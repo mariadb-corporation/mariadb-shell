@@ -60,6 +60,8 @@ Option names are accepted in camelCase (`--outputUrl`) or kebab-case (`--output-
 
 All three functions use the global session's connection and open additional connections with the same options (TLS, compression and so on), one per thread.
 
+The API Reference has the built-in help of [`util.dump_instance()`](../../api-reference/util.md#dump_instance), [`util.dump_schemas()`](../../api-reference/util.md#dump_schemas), and [`util.dump_tables()`](../../api-reference/util.md#dump_tables).
+
 ## Requirements
 
 * MariaDB Server 10.11 or later as the source.

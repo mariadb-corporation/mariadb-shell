@@ -1,0 +1,211 @@
+---
+description: >-
+  Encloses the functions and classes available to interact with a MySQL Server using the traditional MySQL Protocol.
+---
+
+# mysql
+
+Use this module to create a session using the traditional MySQL Protocol, for example for MySQL Servers where the X Protocol is not available.
+
+Note that the API interface on this module is very limited, even you can load schemas, tables and views as objects there are no operations available on them.
+
+The purpose of this module is to allow SQL Execution on MySQL Servers where the X Protocol is not enabled.
+
+To use the properties and functions available on this module you first need to import it.
+
+When running the shell in interactive mode, this module is automatically imported.
+
+## Objects and Classes
+
+| Name | Description |
+| --- | --- |
+| [`mysql.ClassicResult`](mysql-classic-result.md) | Allows browsing through the result information after performing an operation on the database through the MySQL Protocol. |
+| [`mysql.ClassicSession`](mysql-classic-session.md) | Enables interaction with a MySQL Server using the MySQL Protocol. |
+| [`mysql.ErrorCode`](mysql-error-code.md) | MySQL server error codes. |
+| [`mysql.ShellResult`](mysql-shell-result.md) | Encapsulates custom query result and metadata. |
+
+## Functions
+
+| Function | Description |
+| --- | --- |
+| [`get_classic_session()`](#get_classic_session) | Opens a classic MySQL protocol session to a MySQL server. |
+| [`get_session()`](#get_session) | Opens a classic MySQL protocol session to a MySQL server. |
+| [`make_account()`](#make_account) | Joins user and host into an quoted account string. |
+| [`parse_statement_ast()`](#parse_statement_ast) | Parse MySQL statements and return its AST representation. |
+| [`quote_identifier()`](#quote_identifier) | Quote a string as a MySQL identifier, escaping characters when needed. |
+| [`split_account()`](#split_account) | Splits account string into user and host. |
+| [`split_script()`](#split_script) | Split a SQL script into individual statements. |
+| [`tokenize_statement()`](#tokenize_statement) | Lexes a MySQL statement into a list of tokens. |
+| [`unquote_identifier()`](#unquote_identifier) | Unquote a MySQL identifier. |
+
+## get_classic_session()
+
+Opens a classic MySQL protocol session to a MySQL server.
+
+```python
+mysql.get_classic_session(connectionData[, password])
+```
+
+| Parameter | Description |
+| --- | --- |
+| `connectionData` | The connection data for the session |
+| `password` | Password for the session |
+
+**Returns:** A ClassicSession
+
+A ClassicSession object uses the traditional MySQL Protocol to allow executing operations on the connected MySQL Server.
+
+### Connection Data
+
+The connection data may be specified in the following formats:
+
+* A URI string
+* A dictionary with the connection options
+
+A basic URI string has the following format:
+
+\[scheme://\]\[user\[:password\]@\]&lt;host\[:port\]\|socket&gt;\[/schema\]\[?option=value&option=value...\]
+
+For additional information on connection data use [`\? connection`](help-topics/connection.md).
+
+## get_session()
+
+Opens a classic MySQL protocol session to a MySQL server.
+
+```python
+mysql.get_session(connectionData[, password])
+```
+
+| Parameter | Description |
+| --- | --- |
+| `connectionData` | The connection data for the session |
+| `password` | Password for the session |
+
+**Returns:** A ClassicSession
+
+A ClassicSession object uses the traditional MySQL Protocol to allow executing operations on the connected MySQL Server.
+
+### Connection Data
+
+The connection data may be specified in the following formats:
+
+* A URI string
+* A dictionary with the connection options
+
+A basic URI string has the following format:
+
+\[scheme://\]\[user\[:password\]@\]&lt;host\[:port\]\|socket&gt;\[/schema\]\[?option=value&option=value...\]
+
+For additional information on connection data use [`\? connection`](help-topics/connection.md).
+
+## make_account()
+
+Joins user and host into an quoted account string.
+
+```python
+mysql.make_account(user, host)
+```
+
+| Parameter | Description |
+| --- | --- |
+| `user` | User name to join |
+| `host` | Host name to join |
+
+**Returns:** Quoted account string.
+
+## parse_statement_ast()
+
+Parse MySQL statements and return its AST representation.
+
+```python
+mysql.parse_statement_ast(statements[, options])
+```
+
+| Parameter | Description |
+| --- | --- |
+| `statements` | SQL statements to be parsed |
+| `options` | Dictionary of parser options |
+
+**Returns:** AST encoded as a JSON structure
+
+Supported options are: - ansiQuotes: if true, treat \`"\` as an identifier quote - noBackslashEscapes: if true, backslashes do not escape characters in strings
+
+## quote_identifier()
+
+Quote a string as a MySQL identifier, escaping characters when needed.
+
+```python
+mysql.quote_identifier(s)
+```
+
+| Parameter | Description |
+| --- | --- |
+| `s` | the identifier name to be quoted |
+
+**Returns:** Quoted identifier
+
+## split_account()
+
+Splits account string into user and host.
+
+```python
+mysql.split_account(account)
+```
+
+| Parameter | Description |
+| --- | --- |
+| `account` | Account string |
+
+**Returns:** Dictionary with user and host strings
+
+## split_script()
+
+Split a SQL script into individual statements.
+
+```python
+mysql.split_script(script[, options])
+```
+
+| Parameter | Description |
+| --- | --- |
+| `script` | A SQL script as a string containing multiple statements |
+| `options` | Dictionary of parser options |
+
+**Returns:** A list of statements
+
+The default statement delimiter is \`;\` but it can be changed with the DELIMITER keyword, which must be followed by the delimiter character(s) and a newline.
+
+Supported options are: - ansiQuotes: if true, treat \`"\` as an identifier quote - noBackslashEscapes: if true, backslashes do not escape characters in strings
+
+## tokenize_statement()
+
+Lexes a MySQL statement into a list of tokens.
+
+```python
+mysql.tokenize_statement(statement[, options])
+```
+
+| Parameter | Description |
+| --- | --- |
+| `statement` | SQL statement to be tokenized |
+| `options` | Dictionary of tokenizer options |
+
+**Returns:** A list of objects with type and token fields
+
+Supported options are: - ansiQuotes: if true, treat \`"\` as an identifier quote - noBackslashEscapes: if true, backslashes do not escape characters in strings
+
+## unquote_identifier()
+
+Unquote a MySQL identifier.
+
+```python
+mysql.unquote_identifier(s)
+```
+
+| Parameter | Description |
+| --- | --- |
+| `s` | String to unquote |
+
+**Returns:** Unquoted string.
+
+An exception is thrown if the input string is not quoted with backticks.

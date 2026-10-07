@@ -8,7 +8,8 @@ mariadb.com/docs theme.
 
 The setup, theme and npm scripts are the same as those of `docs-ref/` in the
 [MariaDB AI Plugins](https://github.com/mariadb/ai-plugins) repository; keep
-the two in step when either changes.
+the two in step when either changes. The one addition here is the generated
+[API Reference](#api-reference).
 
 | Path | What it is |
 | --- | --- |
@@ -18,8 +19,10 @@ the two in step when either changes.
 | `content/community/README.md` | A stand-in for the Community Tools page. Only its `## MariaDB Shell` and `## MariaDB REST Service` sections are meant for porting. |
 | `content/community/mariadb-shell/` | The MariaDB Shell docs. |
 | `content/community/mariadb-rest-service/` | The MariaDB REST Service (MRS) docs. Its REST SQL reference is checked against the ANTLR grammar in `mysqlshdk/libs/mrs/antlr_grammar/`, whose railroad diagrams go to `content/.gitbook/assets/mariadb-rest-service/sql/` (see below). |
+| `content/community/mariadb-shell/api-reference/` | **Generated** from the shell's built-in help by `npm run api`. Never edit these pages: change the help text in the sources and regenerate. |
 | `content/.gitbook/assets/` | Images, as GitBook stores them. Reference them as `.gitbook/assets/<file>` (with the right `../` depth). |
 | `docusaurus.config.js`, `sidebars.js`, `src/`, `static/` | The preview site only. Never ported. |
+| `scripts/api_reference.py` | The API Reference generator. Never ported. |
 
 ## Preview
 
@@ -36,6 +39,45 @@ From the repository root: `npm run docs-ref`, `npm run docs-ref:build`,
 The build fails on a broken link, a missing `content-ref` target, a link to a
 heading anchor that GitBook doesn't publish, or a `description` over 200
 characters, so a clean build is a useful check before porting.
+
+## API Reference
+
+The pages under `content/community/mariadb-shell/api-reference/` document every global
+object, module and class of the Python API, function by function. They are
+generated from the help built into the shell, the same text `\? <topic>`
+prints, so they only describe what the build actually provides. Regenerate them
+after changing any help text, and commit the result with that change:
+
+```sh
+cd docs-ref
+npm run api       # or, from the repository root: npm run docs-ref:api
+```
+
+The script runs `bld/bin/mariadb-shell --export-help=<file>`, a hidden option
+that writes the help of the Python API as JSON, so build the shell first. It
+then rewrites the whole `api-reference/` folder and its subtree in
+`content/SUMMARY.md`.
+
+The pages also cover the plugins included in the release packages, `msm` and
+`mcp`, which live in the `mariadb-shell-plugins` repository. The script takes
+them from `origin/release/candidate`, the branch the release bundles, of a
+clone next to this repository (`../mariadb-shell-plugins`), whatever branch
+that clone has checked out; run `git fetch` there first. It runs the shell
+with a temporary configuration folder that holds only those plugins, so other
+plugins installed on the machine are left out. Run
+`python3 scripts/api_reference.py --help` for the options that change the
+binary and where the plugins come from.
+
+CI checks that the committed pages are current: after building the shell, it
+runs the script with `--check` against `release/candidate` of the plugins
+repository, and fails if any page differs. When it fails, regenerate and
+commit the pages. A change on `release/candidate` that touches the help of a
+plugin also makes this check fail, on the next pull request of this
+repository, until someone regenerates the pages.
+
+The script stops when the help contains markup it cannot convert. The
+conversion mirrors the console formatting in `mysqlshdk/libs/textui/textui.cc`
+(`format_markup_text()`); extend both when the help gains new markup.
 
 ## Publishing the preview on a web server
 

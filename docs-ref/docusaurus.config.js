@@ -50,13 +50,35 @@ const SPACE_TABS = [
 
 const BASE_URL = (process.env.DOCS_BASE_URL || '/docs/').replace(/^\/?/, '/').replace(/\/?$/, '/');
 
-// Writes build/.htaccess so Apache serves the site's own 404 page. The path
-// has to be absolute, so it is generated from the base URL rather than kept
-// in static/.
+// The landing page of the built site: a redirect to the MariaDB Shell docs.
+// It is written after the build rather than kept in static/, because in
+// `npm start` a static index.html collides with the dev server's own
+// ("Multiple assets emit different content to the same filename index.html").
+const LANDING_PAGE = 'tools/community/mariadb-shell/';
+
+// Writes build/.htaccess so Apache serves the site's own 404 page, and the
+// landing page. The 404 path has to be absolute, so it is generated from the
+// base URL rather than kept in static/.
 function apacheHtaccess() {
   return {
     name: 'apache-htaccess',
     async postBuild({ outDir, baseUrl }) {
+      fs.writeFileSync(
+        `${outDir}/index.html`,
+        [
+          '<!doctype html>',
+          '<html lang="en">',
+          '<head>',
+          '<meta charset="utf-8">',
+          '<title>MariaDB Shell reference</title>',
+          `<meta http-equiv="refresh" content="0; url=${LANDING_PAGE}">`,
+          `<link rel="canonical" href="${LANDING_PAGE}">`,
+          '</head>',
+          `<body><a href="${LANDING_PAGE}">MariaDB Shell reference</a></body>`,
+          '</html>',
+          '',
+        ].join('\n'),
+      );
       fs.writeFileSync(
         `${outDir}/.htaccess`,
         [

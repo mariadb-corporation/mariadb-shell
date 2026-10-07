@@ -13,19 +13,19 @@ description: >-
   GitBook editor is overwritten by the next sync.
 -->
 
-When the shell starts in Python mode, or when you switch to it with `\py`, a set of global objects is ready for use without an import. To list them, run `\?`. For the members of an object, run `\? <object>` or call its `help()` method, for example `util.help()`.
+When the shell starts in Python mode, or when you switch to it with `\py`, a set of global objects is ready for use without an import. To list them, run `\?`. For the members of an object, run `\? <object>` or call its `help()` method, for example `util.help()`. The [API Reference](../api-reference/README.md) has the same help for every object, function, and property.
 
 | Object | Purpose |
 | --- | --- |
-| `shell` | General shell functions: connections, configuration options, credentials, reports, output, and extensions. |
-| `session` | The global session, or `None` when the shell is not connected. |
+| [`shell`](../api-reference/shell.md) | General shell functions: connections, configuration options, credentials, reports, output, and extensions. |
+| `session` | The global session, a [`ClassicSession`](../api-reference/mysql-classic-session.md), or `None` when the shell is not connected. |
 | `db` | Defined for compatibility with scripts written for MySQL Shell. Its value is always `None`. |
-| `mysql` | Functions for opening classic sessions and for parsing SQL and quoting identifiers. |
-| `util` | The dump, load, copy, export, import, password change, and diagnostics utilities. |
-| `sandbox` | Deploys and manages local MariaDB and MySQL test servers. |
-| `plugins` | Installs, lists, updates, and removes shell plugins. |
-| `msm` | Develops, releases, and deploys versioned database schemas with [Schema Management](../schema-management/README.md). Included in the release packages. |
-| `mcp` | Configures and starts the [MCP server](../mcp-server/README.md). Included in the release packages. |
+| [`mysql`](../api-reference/mysql.md) | Functions for opening classic sessions and for parsing SQL and quoting identifiers. |
+| [`util`](../api-reference/util.md) | The dump, load, copy, export, import, password change, and diagnostics utilities. |
+| [`sandbox`](../api-reference/sandbox.md) | Deploys and manages local MariaDB and MySQL test servers. |
+| [`plugins`](../api-reference/plugins.md) | Installs, lists, updates, and removes shell plugins. |
+| [`msm`](../api-reference/msm.md) | Develops, releases, and deploys versioned database schemas with [Schema Management](../schema-management/README.md). Included in the release packages. |
+| [`mcp`](../api-reference/mcp.md) | Configures and starts the [MCP server](../mcp-server/README.md). Included in the release packages. |
 | `dba` | Deploys and manages MariaDB on cloud vendors (MariaDB Cloud, Hetzner, and UpCloud). Each vendor's functions are under `dba.vendor`, for example `dba.vendor.hetzner`. Included in the release packages. |
 
 Plugins and the [extension object](../extending-mariadb-shell/extension-objects.md) API can register additional global objects.
