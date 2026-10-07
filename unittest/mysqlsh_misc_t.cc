@@ -28,6 +28,7 @@
 
 #include "ext/linenoise-ng/include/linenoise.h"
 #include "mysqlshdk/libs/utils/utils_file.h"
+#include "mysqlshdk/libs/utils/utils_json.h"
 #include "mysqlshdk/libs/utils/utils_path.h"
 #include "mysqlshdk/libs/utils/version.h"
 #include "unittest/test_utils.h"
@@ -163,6 +164,50 @@ TEST_F(Mysqlsh_misc, warning_insecure_password) {
       "WARNING: Using a password on the command line interface can be "
       "insecure.");
   wipe_out();
+}
+
+TEST_F(Mysqlsh_misc, export_help) {
+  const auto path =
+      shcore::path::join_path(getenv("TMPDIR"), "export_help.json");
+  const auto option = "--export-help=" + path;
+
+  EXPECT_EQ(0, execute({_mysqlsh, option.c_str(), nullptr}));
+  wipe_out();
+
+  const auto json = shcore::json::parse(shcore::get_text_file(path));
+  shcore::delete_file(path);
+
+  // The help root comes first, with the API topics nested in it
+  ASSERT_TRUE(json.IsArray());
+  ASSERT_FALSE(json.Empty());
+  EXPECT_STREQ("Contents", json[0]["name"].GetString());
+
+  std::function<const shcore::json::Value *(const shcore::json::Value &,
+                                            std::string_view)>
+      find =
+          [&find](const shcore::json::Value &topic,
+                  std::string_view topic_path) -> const shcore::json::Value * {
+    if (topic.HasMember("path") && topic_path == topic["path"].GetString())
+      return &topic;
+    for (const auto &child : topic["children"].GetArray()) {
+      if (const auto found = find(child, topic_path)) return found;
+    }
+    return nullptr;
+  };
+
+  // Python names, with the text resolved but not formatted for the console
+  const auto function = find(json[0], "util.dump_instance");
+  ASSERT_NE(nullptr, function);
+  EXPECT_STREQ("util.dump_instance(outputUrl[, options])",
+               (*function)["signatures"][0].GetString());
+  EXPECT_STREQ("outputUrl", (*function)["params"][0]["name"].GetString());
+  EXPECT_NE(std::string_view::npos,
+            std::string_view((*function)["detail"][0].GetString())
+                .find("<b>outputUrl</b>"));
+
+  // A hidden option
+  execute({_mysqlsh, "--help", nullptr});
+  MY_EXPECT_CMD_OUTPUT_NOT_CONTAINS("--export-help");
 }
 
 #ifdef HAVE_JS

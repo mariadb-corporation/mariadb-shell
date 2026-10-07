@@ -1321,7 +1321,12 @@ Shell_options::Shell_options(
 #ifndef NDEBUG
     (cmdline("--trace-proto"), assign_value(&storage.trace_protocol, true))
 #endif
-        ;
+    // Writes the help of the Python API to a JSON file and exits; generates
+    // the API reference in docs-ref/, so it is left out of --help.
+    (cmdline("--export-help=<file>"),
+    [this](const std::string &, const char *value) {
+      export_help_file = value;
+    });
 
   add_startup_options(!flags.is_set(Option_flags::CONNECTION_ONLY))
     (

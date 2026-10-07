@@ -71,6 +71,7 @@ typedef mysqlshdk::utils::Enum_set<Topic_type, Topic_type::PROPERTY> Topic_mask;
 
 class Help_registry;
 struct Help_topic;
+class JSON_dumper;
 
 struct Help_topic_compare {
   bool operator()(const Help_topic *const &lhs,
@@ -573,6 +574,20 @@ class Help_manager {
       bool do_signatures = true,
       std::function<std::string(const Help_topic *)> format_name_cb = nullptr);
 
+  /**
+   * Exports the help of every topic enabled in the active mode as JSON, for
+   * generating the reference documentation. Shell commands and SQL syntax are
+   * left out.
+   *
+   * The result is an array: the help root, then the topics registered without
+   * a parent, like the global objects of plugins. Each topic is an object
+   * with its child topics nested in it. The text is
+   * the help markup as registered (one paragraph per array element), with
+   * references to other help data, member names and keywords resolved, but
+   * not formatted for the terminal.
+   */
+  std::string export_json();
+
  private:
   // Holds the active mode to be used for the help handling
   IShell_core::Mode m_mode = IShell_core::Mode::None;
@@ -665,6 +680,22 @@ class Help_manager {
 
   std::string get_signature(const Help_topic &function,
                             cli::Shell_cli_mapper *cli = nullptr);
+
+  /**
+   * Helpers of export_json()
+   */
+  void export_topic(const Help_topic &topic, JSON_dumper *json);
+  void export_text(const Help_topic &topic, const std::string &key,
+                   std::vector<std::string> lines, JSON_dumper *json) const;
+  void export_examples(const Help_topic &topic, const std::string &tag,
+                       JSON_dumper *json);
+
+  /**
+   * Full syntax of a function, one entry per overload, i.e.
+   * util.dump_instance(outputUrl[, options])
+   */
+  std::vector<std::string> get_signatures(const Help_topic &function,
+                                          bool bold);
 
   /**
    * Given a list of topic references, retrieves the max length either for
