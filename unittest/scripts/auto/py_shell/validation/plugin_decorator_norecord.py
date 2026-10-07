@@ -23,7 +23,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       testOptionalParameters(aString, anInt, aBool, aDict[, aList][, anUndefined])
             Tests documentation for optional parameters.
@@ -49,7 +49,7 @@ DESCRIPTION
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       testException()
             Test that exception is wrapped correctly.
@@ -254,7 +254,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       test_optional_parameters(aString, anInt, aBool, aDict[, aList][, anUndefined])
             Tests documentation for optional parameters.
@@ -280,7 +280,7 @@ DESCRIPTION
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       test_exception()
             Test that exception is wrapped correctly.
@@ -621,7 +621,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
 SEE ALSO
 
@@ -649,7 +649,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
 #@<OUT> Help for nested aaa
 [[*]]> \? bbb.aaa
@@ -664,7 +664,7 @@ DESCRIPTION
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
 #@<OUT> bbb.aaa.help()
 [[*]]> bbb.aaa.help()
@@ -679,7 +679,7 @@ DESCRIPTION
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
 #@<OUT> Help for bbb
 [[*]]> \? bbb
@@ -695,7 +695,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
 SEE ALSO
 
@@ -723,7 +723,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
 #@<OUT> Help for nested bbb
 [[*]]> \? aaa.bbb
@@ -738,7 +738,7 @@ DESCRIPTION
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
 #@<OUT> aaa.bbb.help()
 [[*]]> aaa.bbb.help()
@@ -753,7 +753,7 @@ DESCRIPTION
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
 
 #@<OUT> Help from thread
@@ -769,7 +769,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
 
 #@<OUT> plugin1.list.data

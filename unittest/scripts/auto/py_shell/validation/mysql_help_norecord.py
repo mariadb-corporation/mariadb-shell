@@ -1,7 +1,7 @@
 #@<OUT> mysql
 NAME
       mysql - Encloses the functions and classes available to interact with a
-              MySQL Server using the traditional MySQL Protocol.
+              MariaDB server using the traditional MySQL Protocol.
 
 DESCRIPTION
       Use this module to create a session using the traditional MySQL Protocol,
@@ -21,17 +21,17 @@ DESCRIPTION
       imported.
 
 CONSTANTS
- - ErrorCode MySQL server error codes.
+ - ErrorCode MariaDB server error codes.
 
 FUNCTIONS
       get_classic_session(connectionData[, password])
-            Opens a classic MySQL protocol session to a MySQL server.
+            Opens a classic MySQL protocol session to a MariaDB server.
 
       get_session(connectionData[, password])
-            Opens a classic MySQL protocol session to a MySQL server.
+            Opens a classic MySQL protocol session to a MariaDB server.
 
       help([member])
-            Provides help about this module and it's members
+            Provides help about this module and its members
 
       make_account(user, host)
             Joins user and host into an quoted account string.
@@ -72,13 +72,13 @@ CLASSES
  - ClassicResult  Allows browsing through the result information after
                   performing an operation on the database through the MySQL
                   Protocol.
- - ClassicSession Enables interaction with a MySQL Server using the MySQL
+ - ClassicSession Enables interaction with a MariaDB server using the MySQL
                   Protocol.
  - ShellResult    Encapsulates custom query result and metadata.
 
 #@<OUT> mysql.get_classic_session
 NAME
-      get_classic_session - Opens a classic MySQL protocol session to a MySQL
+      get_classic_session - Opens a classic MySQL protocol session to a MariaDB
                             server.
 
 SYNTAX
@@ -93,7 +93,7 @@ RETURNS
 
 DESCRIPTION
       A ClassicSession object uses the traditional MySQL Protocol to allow
-      executing operations on the connected MySQL Server.
+      executing operations on the connected MariaDB server.
 
       Connection Data
 
@@ -110,7 +110,7 @@ DESCRIPTION
 
 #@<OUT> mysql.get_session
 NAME
-      get_session - Opens a classic MySQL protocol session to a MySQL server.
+      get_session - Opens a classic MySQL protocol session to a MariaDB server.
 
 SYNTAX
       mysql.get_session(connectionData[, password])
@@ -124,7 +124,7 @@ RETURNS
 
 DESCRIPTION
       A ClassicSession object uses the traditional MySQL Protocol to allow
-      executing operations on the connected MySQL Server.
+      executing operations on the connected MariaDB server.
 
       Connection Data
 
@@ -141,7 +141,7 @@ DESCRIPTION
 
 #@<OUT> mysql.help
 NAME
-      help - Provides help about this module and it's members
+      help - Provides help about this module and its members
 
 SYNTAX
       mysql.help([member])

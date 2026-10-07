@@ -897,7 +897,7 @@ shell.register_sql_handler(name, description, prefixes, callback)
 
 SQL statements are intercepted in user created sessions and when applicable, they are processed using the corresponding SQL Handler.
 
-User created sessions include the MySQL Shell Global Session and the sessions created with the different API functions available.
+User created sessions include the MariaDB Shell Global Session and the sessions created with the different API functions available.
 
 The function provided on the callback parameter is expected to have the following signature:
 

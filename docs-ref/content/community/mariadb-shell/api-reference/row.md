@@ -1,6 +1,6 @@
 ---
 description: >-
-  Represents the a Row in a Result.
+  Represents a Row in a Result.
 ---
 
 # Row

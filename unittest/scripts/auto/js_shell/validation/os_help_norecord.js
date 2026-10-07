@@ -19,7 +19,7 @@ FUNCTIONS
             Retrieves the value of the specified environment variable.
 
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       loadTextFile(path)
             Reads the contents of a text file.
@@ -47,7 +47,7 @@ FUNCTIONS
             component after the last path-separator character.
 
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       isabs(path)
             Checks if the given path is absolute.

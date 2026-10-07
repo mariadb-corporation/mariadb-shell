@@ -1,6 +1,6 @@
 ---
 description: >-
-  Enables interaction with a MySQL Server using the MySQL Protocol.
+  Enables interaction with a MariaDB server using the MySQL Protocol.
 ---
 
 # mysql.ClassicSession
@@ -21,7 +21,7 @@ Provides facilities to execute queries.
 | Function | Description |
 | --- | --- |
 | [`clone()`](#clone) | Creates a new session connected to the same server as this one. |
-| [`close()`](#close) | Closes the internal connection to the MySQL Server held on this session object. |
+| [`close()`](#close) | Closes the internal connection to the MariaDB server held on this session object. |
 | [`commit()`](#commit) | Commits all the operations executed after a call to start\_transaction(). |
 | [`get_client_data()`](#get_client_data) | Returns value associated with the session for the given key. |
 | [`get_connection_id()`](#get_connection_id) | Retrieves the connection id for the current session. |
@@ -56,7 +56,7 @@ A brand new connection is established using the same connection options used by 
 
 ## close()
 
-Closes the internal connection to the MySQL Server held on this session object.
+Closes the internal connection to the MariaDB server held on this session object.
 
 ```python
 <ClassicSession>.close()

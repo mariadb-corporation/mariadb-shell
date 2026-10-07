@@ -93,7 +93,7 @@ FUNCTIONS
             Returns true if the last statement execution has a result set.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       next_result()
             Prepares the SqlResult to start reading data from the next Result
@@ -308,7 +308,7 @@ SYNTAX
 
 #@<OUT> classicresult.help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       <ClassicResult>.help([member])

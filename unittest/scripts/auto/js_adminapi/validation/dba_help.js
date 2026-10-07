@@ -84,7 +84,7 @@ FUNCTIONS
             Returns an object representing a ReplicaSet.
 
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       killSandboxInstance(port[, options])
             Kills a running MySQL Server instance on localhost.
@@ -945,7 +945,7 @@ DESCRIPTION
 
 //@<OUT> Help
 NAME
-      help - Provides help about this object and it's members
+      help - Provides help about this object and its members
 
 SYNTAX
       dba.help([member])

@@ -187,11 +187,11 @@ static shcore::Value g_error_code;
 
 REGISTER_HELP_MODULE(mysql, shellapi);
 REGISTER_HELP(MYSQL_GLOBAL_BRIEF,
-              "Support for connecting to MySQL servers using the classic MySQL "
+              "Support for connecting to MariaDB servers using the classic MySQL "
               "protocol.");
 REGISTER_HELP(MYSQL_BRIEF,
               "Encloses the functions and classes available to interact with a "
-              "MySQL Server using the traditional "
+              "MariaDB server using the traditional "
               "MySQL Protocol.");
 
 REGISTER_HELP(MYSQL_DETAIL,
@@ -213,10 +213,10 @@ REGISTER_HELP(MYSQL_DETAIL4,
               "automatically imported.");
 
 REGISTER_HELP_CONSTANTS(ErrorCode, mysql);
-REGISTER_HELP(ERRORCODE_BRIEF, "MySQL server error codes.");
+REGISTER_HELP(ERRORCODE_BRIEF, "MariaDB server error codes.");
 REGISTER_HELP(ERRORCODE_DETAIL,
               "Constants with the error code values that can be received from "
-              "the MySQL server.");
+              "the MariaDB server.");
 
 REGISTER_MODULE(Mysql, mysql) {
   add_property("ErrorCode|ErrorCode");
@@ -277,7 +277,7 @@ shcore::Value Mysql::get_member(const std::string &prop) const {
 
 REGISTER_HELP_FUNCTION(getClassicSession, mysql);
 REGISTER_HELP_FUNCTION_TEXT(MYSQL_GETCLASSICSESSION, R"*(
-Opens a classic MySQL protocol session to a MySQL server.
+Opens a classic MySQL protocol session to a MariaDB server.
 
 @param connectionData The connection data for the session
 @param password Optional password for the session
@@ -285,7 +285,7 @@ Opens a classic MySQL protocol session to a MySQL server.
 @returns A ClassicSession
 
 A ClassicSession object uses the traditional MySQL Protocol to allow executing
-operations on the connected MySQL Server.
+operations on the connected MariaDB server.
 
 ${TOPIC_CONNECTION_DATA}
 )*");
@@ -306,7 +306,7 @@ ClassicSession get_classic_session(ConnectionData connectionData,
 
 REGISTER_HELP_FUNCTION(getSession, mysql);
 REGISTER_HELP_FUNCTION_TEXT(MYSQL_GETSESSION, R"*(
-Opens a classic MySQL protocol session to a MySQL server.
+Opens a classic MySQL protocol session to a MariaDB server.
 
 @param connectionData The connection data for the session
 @param password Optional password for the session
@@ -314,7 +314,7 @@ Opens a classic MySQL protocol session to a MySQL server.
 @returns A ClassicSession
 
 A ClassicSession object uses the traditional MySQL Protocol to allow executing
-operations on the connected MySQL Server.
+operations on the connected MariaDB server.
 
 ${TOPIC_CONNECTION_DATA}
 )*");

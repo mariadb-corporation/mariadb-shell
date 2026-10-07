@@ -37,7 +37,7 @@ FUNCTIONS
             Creates a Session instance using the provided connection data.
 
       help([member])
-            Provides help about this module and it's members
+            Provides help about this module and its members
 
 CLASSES
  - BaseResult       Base class for the different types of results returned by
@@ -98,7 +98,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
 //@<OUT> Help on Type
 NAME
@@ -165,7 +165,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
 //@<OUT> Help on BaseResult
 NAME
@@ -203,7 +203,7 @@ FUNCTIONS
             The number of warnings produced by the last statement execution.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
 //@<OUT> Help on Collection
 NAME
@@ -265,7 +265,7 @@ FUNCTIONS
             Returns the Session object of this database object.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       modify(searchCondition)
             Creates a collection update handler.
@@ -297,7 +297,7 @@ FUNCTIONS
             collection.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
 //@<OUT> Help on CollectionFind
 NAME
@@ -332,7 +332,7 @@ FUNCTIONS
             operations.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       limit(numberOfDocs)
             Sets the maximum number of documents to be returned by the
@@ -380,7 +380,7 @@ FUNCTIONS
             configured filter and limit.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       limit(numberOfDocs)
             Sets a limit for the documents to be updated by the operations
@@ -422,7 +422,7 @@ FUNCTIONS
             limit.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       limit(numberOfDocs)
             Sets a limit for the documents to be deleted.
@@ -465,7 +465,7 @@ FUNCTIONS
             Returns the Session object of this database object.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
 //@<OUT> Help on DocResult
 NAME
@@ -511,7 +511,7 @@ FUNCTIONS
             The number of warnings produced by the last statement execution.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
 //@<OUT> Help on Result
 NAME
@@ -570,7 +570,7 @@ FUNCTIONS
             The number of warnings produced by the last statement execution.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
 //@<OUT> Help on RowResult
 NAME
@@ -636,7 +636,7 @@ FUNCTIONS
             The number of warnings produced by the last statement execution.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
 //@<OUT> Help on Schema
 NAME
@@ -729,7 +729,7 @@ FUNCTIONS
             Returns a list of Tables for this Schema.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       modifyCollection(name, options)
             Modifies the schema validation of a collection.
@@ -813,7 +813,7 @@ FUNCTIONS
             Retrieves the URI for the current session.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       isOpen()
             Returns true if session is known to be open.
@@ -873,7 +873,7 @@ FUNCTIONS
             Executes the sql statement.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       sql(statement)
             Sets the sql statement to be executed by this handler.
@@ -917,7 +917,7 @@ FUNCTIONS
             Returns the Session object of this database object.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       insert(...)
             Creates TableInsert object to insert new records into the table.
@@ -951,7 +951,7 @@ FUNCTIONS
             Executes the delete operation with all the configured options.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       limit(numberOfRows)
             Sets the maximum number of rows to be deleted by the operation.
@@ -976,7 +976,7 @@ FUNCTIONS
             Executes the insert operation.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       insert(...)
             Initializes the insertion operation.
@@ -1007,7 +1007,7 @@ FUNCTIONS
             operations.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       limit(numberOfRows)
             Sets the maximum number of rows to be returned on the select
@@ -1051,7 +1051,7 @@ FUNCTIONS
             Executes the update operation with all the configured options.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       limit(numberOfRows)
             Sets the maximum number of rows to be updated by the operation.

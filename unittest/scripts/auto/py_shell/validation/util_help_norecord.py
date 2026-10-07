@@ -69,7 +69,7 @@ FUNCTIONS
             Exports the specified table to the data dump file.
 
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
 ?{__have_x_protocol}
       import_json(file[, options])

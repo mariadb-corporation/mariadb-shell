@@ -270,7 +270,7 @@ Reports Shell::reports;
 #endif
 
 // Documentation of shell.version
-REGISTER_HELP(SHELL_VERSION_BRIEF, "MySQL Shell version information.");
+REGISTER_HELP(SHELL_VERSION_BRIEF, "MariaDB Shell version information.");
 
 /**
  * $(SHELL_VERSION_BRIEF)
@@ -797,7 +797,7 @@ described below.
 
 <b>Unix-domain Socket Connections</b>
 
-To connect to a local MySQL server using a Unix-domain socket, the host must
+To connect to a local MariaDB server using a Unix-domain socket, the host must
 be set to 'localhost', no port number should be provided and the socket path
 should be provided.
 
@@ -822,7 +822,7 @@ parenthesis:
 
 <b>Windows Named Pipe Connections</b>
 
-To connect to MySQL server using a named pipe the host must be set to '.', no
+To connect to MariaDB server using a named pipe the host must be set to '.', no
 port number should be provided.
 
 If the pipe name is not provided the default pipe name will be used: MySQL.
@@ -844,7 +844,7 @@ Named pipe connections are only supported on the MySQL protocol.
 Shared memory connections are only allowed if the server has shared memory
 connections enabled using the default shared memory base name: MySQL.
 
-To connect to a local MySQL server using shared memory the host should be set to
+To connect to a local MariaDB server using shared memory the host should be set to
 'localhost' and no port should be provided.
 
 If the server does not have shared memory connections enabled using the default
@@ -2639,7 +2639,7 @@ SQL handler is identified.
 SQL statements are intercepted in user created sessions and when applicable,
 they are processed using the corresponding SQL Handler.
 
-User created sessions include the MySQL Shell Global Session and the sessions
+User created sessions include the MariaDB Shell Global Session and the sessions
 created with the different API functions available.
 
 The function provided on the callback parameter is expected to have the following

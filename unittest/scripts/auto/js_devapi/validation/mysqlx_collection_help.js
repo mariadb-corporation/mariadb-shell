@@ -61,7 +61,7 @@ FUNCTIONS
             Returns the Session object of this database object.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       modify(searchCondition)
             Creates a collection update handler.
@@ -494,7 +494,7 @@ DESCRIPTION
 
 //@<OUT> Help on help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       <Collection>.help([member])

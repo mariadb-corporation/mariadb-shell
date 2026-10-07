@@ -12,7 +12,7 @@ Connection compression is governed by following connection options: "compression
 "compression" accepts following values:
 
 * REQUIRED: connection will only be made when compression negotiation is succesful.
-* PREFFERED: (default for X protocol connections) shell will attempt to establish connection with compression enabled, but if compression negotiation fails, connection will be established without compression.
+* PREFERRED: (default for X protocol connections) shell will attempt to establish connection with compression enabled, but if compression negotiation fails, connection will be established without compression.
 * DISABLED: (defalut for classic protocol connections) connection will be established without compression.
 
 For convenience "compression" also accepts Boolean: 'True', 'False', '1', and '0' values which map to REQUIRED and DISABLED respectively.

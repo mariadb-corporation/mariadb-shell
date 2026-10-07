@@ -68,7 +68,7 @@ FUNCTIONS
             Returns the global session.
 
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       list_credential_helpers()
             Returns a list of strings, where each string is a name of a helper
@@ -669,7 +669,7 @@ DESCRIPTION
 
 #@<OUT> shell.help
 NAME
-      help - Provides help about this object and it's members
+      help - Provides help about this object and its members
 
 SYNTAX
       shell.help([member])
@@ -910,7 +910,7 @@ DESCRIPTION
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       set(optionName, value)
             Sets value of an option.
@@ -1147,7 +1147,7 @@ DESCRIPTION
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       query(session, argv)
             Executes the SQL statement given as arguments.
@@ -1365,7 +1365,7 @@ DESCRIPTION
       SQL statements are intercepted in user created sessions and when
       applicable, they are processed using the corresponding SQL Handler.
 
-      User created sessions include the MySQL Shell Global Session and the
+      User created sessions include the MariaDB Shell Global Session and the
       sessions created with the different API functions available.
 
       The function provided on the callback parameter is expected to have the
@@ -1773,8 +1773,8 @@ described below.
 
 Unix-domain Socket Connections
 
-To connect to a local MySQL server using a Unix-domain socket, the host must be
-set to 'localhost', no port number should be provided and the socket path
+To connect to a local MariaDB server using a Unix-domain socket, the host must
+be set to 'localhost', no port number should be provided and the socket path
 should be provided.
 
 When using the MySQL protocol, the socket path might not be provided, in such
@@ -1798,7 +1798,7 @@ parenthesis:
 
 Windows Named Pipe Connections
 
-To connect to MySQL server using a named pipe the host must be set to '.', no
+To connect to MariaDB server using a named pipe the host must be set to '.', no
 port number should be provided.
 
 If the pipe name is not provided the default pipe name will be used: MySQL.
@@ -1820,7 +1820,7 @@ Windows Shared Memory Connections
 Shared memory connections are only allowed if the server has shared memory
 connections enabled using the default shared memory base name: MySQL.
 
-To connect to a local MySQL server using shared memory the host should be set
+To connect to a local MariaDB server using shared memory the host should be set
 to 'localhost' and no port should be provided.
 
 If the server does not have shared memory connections enabled using the default
@@ -2159,8 +2159,8 @@ described below.
 
 Unix-domain Socket Connections
 
-To connect to a local MySQL server using a Unix-domain socket, the host must be
-set to 'localhost', no port number should be provided and the socket path
+To connect to a local MariaDB server using a Unix-domain socket, the host must
+be set to 'localhost', no port number should be provided and the socket path
 should be provided.
 
 When using the MySQL protocol, the socket path might not be provided, in such
@@ -2184,7 +2184,7 @@ parenthesis:
 
 Windows Named Pipe Connections
 
-To connect to MySQL server using a named pipe the host must be set to '.', no
+To connect to MariaDB server using a named pipe the host must be set to '.', no
 port number should be provided.
 
 If the pipe name is not provided the default pipe name will be used: MySQL.
@@ -2206,7 +2206,7 @@ Windows Shared Memory Connections
 Shared memory connections are only allowed if the server has shared memory
 connections enabled using the default shared memory base name: MySQL.
 
-To connect to a local MySQL server using shared memory the host should be set
+To connect to a local MariaDB server using shared memory the host should be set
 to 'localhost' and no port should be provided.
 
 If the server does not have shared memory connections enabled using the default
@@ -2643,8 +2643,8 @@ described below.
 
 Unix-domain Socket Connections
 
-To connect to a local MySQL server using a Unix-domain socket, the host must be
-set to 'localhost', no port number should be provided and the socket path
+To connect to a local MariaDB server using a Unix-domain socket, the host must
+be set to 'localhost', no port number should be provided and the socket path
 should be provided.
 
 When using the MySQL protocol, the socket path might not be provided, in such
@@ -2668,7 +2668,7 @@ parenthesis:
 
 Windows Named Pipe Connections
 
-To connect to MySQL server using a named pipe the host must be set to '.', no
+To connect to MariaDB server using a named pipe the host must be set to '.', no
 port number should be provided.
 
 If the pipe name is not provided the default pipe name will be used: MySQL.
@@ -2690,7 +2690,7 @@ Windows Shared Memory Connections
 Shared memory connections are only allowed if the server has shared memory
 connections enabled using the default shared memory base name: MySQL.
 
-To connect to a local MySQL server using shared memory the host should be set
+To connect to a local MariaDB server using shared memory the host should be set
 to 'localhost' and no port should be provided.
 
 If the server does not have shared memory connections enabled using the default
@@ -2699,7 +2699,7 @@ base name, the connection will be done using TCP.
 Shared memory connections are only supported on the MySQL protocol.
 
 #@<OUT> Help on extension objects
-The MySQL Shell allows for an extension of its base functionality by using
+The MariaDB Shell allows for an extension of its base functionality by using
 special objects called Extension Objects.
 
 Once an extension object has been created it is possible to attach different
@@ -2711,10 +2711,10 @@ type of object members such as:
 
 Once an extension object has been fully defined it can be registered as a
 regular Global Object. This way the object and its members will be available in
-the scripting languages the MySQL Shell supports, just as any other global
+the scripting languages the MariaDB Shell supports, just as any other global
 object such as shell, util, etc.
 
-Extending the MySQL Shell with extension objects follows this pattern:
+Extending the MariaDB Shell with extension objects follows this pattern:
 
 - Creation of a new extension object.
 - Addition of members (properties, functions)
@@ -2740,7 +2740,7 @@ You can get more details on these functions by executing:
 
 Naming Convention
 
-The core MySQL Shell APIs follow a specific naming convention for object
+The core MariaDB Shell APIs follow a specific naming convention for object
 members. Extension objects should follow the same naming convention for
 consistency reasons.
 
@@ -2751,7 +2751,7 @@ To simplify this across languages, it is important to use camelCaseNaming when
 specifying the 'name' parameter of the shell.add_extension_object_member
 function.
 
-The MySQL Shell will then automatically handle the snake_case_naming for that
+The MariaDB Shell will then automatically handle the snake_case_naming for that
 member when it is switched to Python mode.
 
 NOTE: the naming convention is only applicable for extension object members.
@@ -2791,17 +2791,17 @@ mysql-py>
 
 Automatic Loading of Extension Objects
 
-The MySQL Shell startup logic scans for extension scripts at the following
+The MariaDB Shell startup logic scans for extension scripts at the following
 paths:
 
 - Windows: %AppData%/MariaDB/mariadb-shell/init.d
 - Others ~/.mariadb-shell/init.d
 
 An extension script is either a JavaScript (*.js) or Python (*.py) file which
-will be automatically processed when the MySQL Shell starts.
+will be automatically processed when the MariaDB Shell starts.
 
 These scripts can be used to define extension objects so there are available
-right away when the MySQL Shell starts.
+right away when the MariaDB Shell starts.
 
 #@<OUT> unparse_uri
 NAME
@@ -2865,7 +2865,7 @@ FUNCTIONS
               Shell object in its own context
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
 #@<OUT> ShellContextWrapper.globals
 NAME

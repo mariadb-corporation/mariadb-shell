@@ -5,7 +5,7 @@ description: >-
 
 # Command Line
 
-The MySQL Shell functionality is generally available as API calls, this is objects containing methods to perform specific tasks, they can be called either in JavaScript or Python modes.
+The MariaDB Shell functionality is generally available as API calls, this is objects containing methods to perform specific tasks, they can be called either in JavaScript or Python modes.
 
 The most important functionality (available on the shell global objects) has been integrated in a way that it is possible to call it directly from the command line, by following a specific syntax.
 

@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2015, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -243,7 +244,7 @@ shcore::Value Column::get_member(const std::string &prop) const {
 
 REGISTER_HELP_CLASS(Row, shellapi);
 REGISTER_HELP_CLASS_TEXT(ROW, R"*(
-Represents the a Row in a Result.
+Represents a Row in a Result.
 
 When a row object is created, its fields are exposed as properties of the Row
 object if two conditions are met:

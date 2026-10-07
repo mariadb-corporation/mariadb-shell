@@ -58,7 +58,7 @@ FUNCTIONS
             The number of warnings produced by the last statement execution.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
 //@<OUT> Help on affectedItemsCount
 NAME
@@ -203,7 +203,7 @@ DESCRIPTION
 
 //@<OUT> Help on help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       <Result>.help([member])

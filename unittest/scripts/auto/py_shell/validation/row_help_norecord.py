@@ -3,7 +3,7 @@
 
 #@<OUT> row
 NAME
-      Row - Represents the a Row in a Result.
+      Row - Represents a Row in a Result.
 
 DESCRIPTION
       When a row object is created, its fields are exposed as properties of the
@@ -27,7 +27,7 @@ FUNCTIONS
             Returns number of fields in the Row.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
 #@<OUT> row.get_field
 NAME
@@ -48,7 +48,7 @@ SYNTAX
 
 #@<OUT> row.help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       <Row>.help([member])

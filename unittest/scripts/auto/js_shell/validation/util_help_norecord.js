@@ -53,7 +53,7 @@ FUNCTIONS
             Exports the specified table to the data dump file.
 
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       importJson(file[, options])
             Import JSON documents from file to collection or table in MySQL

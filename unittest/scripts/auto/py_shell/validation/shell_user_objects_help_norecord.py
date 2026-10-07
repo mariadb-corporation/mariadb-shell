@@ -23,7 +23,7 @@ DESCRIPTION
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
 #@<OUT> Now we can ask about member help
 NAME
@@ -52,7 +52,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
 #@<OUT> The member data is updated with all the members
 NAME
@@ -92,7 +92,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
 #@<OUT> The child object is available as well
 NAME
@@ -125,7 +125,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
 #@<OUT> The function help is available
 NAME
@@ -189,7 +189,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       my_function(one, two[, three][, four])
             Simple description for a function.
@@ -256,7 +256,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       my_function(one, two[, three][, four])
             Simple description for a function.
@@ -302,7 +302,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       my_function(one, two[, three][, four])
             Simple description for a function.

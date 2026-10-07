@@ -3,8 +3,8 @@
 
 #@<OUT> session
 NAME
-      ClassicSession - Enables interaction with a MySQL Server using the MySQL
-                       Protocol.
+      ClassicSession - Enables interaction with a MariaDB server using the
+                       MySQL Protocol.
 
 DESCRIPTION
       Provides facilities to execute queries.
@@ -28,7 +28,7 @@ FUNCTIONS
             Creates a new session connected to the same server as this one.
 
       close()
-            Closes the internal connection to the MySQL Server held on this
+            Closes the internal connection to the MariaDB server held on this
             session object.
 
       commit()
@@ -55,7 +55,7 @@ FUNCTIONS
             Retrieves the URI for the current session.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       in_transaction()
             Returns true if the session has a transaction open.
@@ -94,7 +94,7 @@ FUNCTIONS
 
 #@<OUT> session.close
 NAME
-      close - Closes the internal connection to the MySQL Server held on this
+      close - Closes the internal connection to the MariaDB server held on this
               session object.
 
 SYNTAX
@@ -127,7 +127,7 @@ RETURNS
 
 #@<OUT> session.help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       <ClassicSession>.help([member])
