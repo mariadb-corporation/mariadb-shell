@@ -145,7 +145,7 @@ FUNCTIONS
             Returns the name of the Routing Guideline.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       removeDestination(name)
             Remove a destination class from the Routing Guideline.

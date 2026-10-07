@@ -907,7 +907,7 @@ void Help_registry::register_topic(Help_topic *topic, bool new_topic,
     }
 
     add_help(help_tag + "_BRIEF",
-             "Provides help about this " + type + " and it's members");
+             "Provides help about this " + type + " and its members");
 
     add_help(help_tag + "_PARAM",
              "@param member Optional If specified, provides detailed "

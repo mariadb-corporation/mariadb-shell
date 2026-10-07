@@ -25,7 +25,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
 //@<OUT> Help on LockContention.DEFAULT
 NAME
@@ -54,7 +54,7 @@ SYNTAX
 
 //@<OUT> Help on LockContention.help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       mysqlx.LockContention.help([member])

@@ -92,7 +92,7 @@ FUNCTIONS
             Returns a list of Tables for this Schema.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       modify_collection(name, options)
             Modifies the schema validation of a collection.
@@ -324,7 +324,7 @@ DESCRIPTION
 
 #@<OUT> schema.help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       <Schema>.help([member])

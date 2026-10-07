@@ -15,7 +15,7 @@ In general, the Shell connects to the server using TCP connections, unless the c
 
 ## Unix-domain Socket Connections
 
-To connect to a local MySQL server using a Unix-domain socket, the host must be set to 'localhost', no port number should be provided and the socket path should be provided.
+To connect to a local MariaDB server using a Unix-domain socket, the host must be set to 'localhost', no port number should be provided and the socket path should be provided.
 
 When using the MySQL protocol, the socket path might not be provided, in such case a default path for the socket file will be used.
 
@@ -35,7 +35,7 @@ It is possible to skip the URL encoding by enclosing the socket path in parenthe
 
 ## Windows Named Pipe Connections
 
-To connect to MySQL server using a named pipe the host must be set to '.', no port number should be provided.
+To connect to MariaDB server using a named pipe the host must be set to '.', no port number should be provided.
 
 If the pipe name is not provided the default pipe name will be used: MySQL.
 
@@ -52,7 +52,7 @@ Named pipe connections are only supported on the MySQL protocol.
 
 Shared memory connections are only allowed if the server has shared memory connections enabled using the default shared memory base name: MySQL.
 
-To connect to a local MySQL server using shared memory the host should be set to 'localhost' and no port should be provided.
+To connect to a local MariaDB server using shared memory the host should be set to 'localhost' and no port should be provided.
 
 If the server does not have shared memory connections enabled using the default base name, the connection will be done using TCP.
 

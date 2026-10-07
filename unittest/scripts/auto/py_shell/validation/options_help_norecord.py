@@ -125,7 +125,7 @@ DESCRIPTION
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       set(optionName, value)
             Sets value of an option.
@@ -142,7 +142,7 @@ FUNCTIONS
 
 #@<OUT> Help on help
 NAME
-      help - Provides help about this object and it's members
+      help - Provides help about this object and its members
 
 SYNTAX
       shell.options.help([member])

@@ -14,7 +14,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       register_function(parent, name, function[, definition])
             Registers a test utility function.
@@ -34,7 +34,7 @@ DESCRIPTION
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
 #@<OUT> Registration from C++, register_module function
 NAME
@@ -152,7 +152,7 @@ DESCRIPTION
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       string_function(data)
             Brief description for stringFunction.
@@ -197,7 +197,7 @@ FUNCTIONS
             Brief definition for dictFunction.
 
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       string_function(data)
             Brief description for stringFunction.
@@ -267,7 +267,7 @@ FUNCTIONS
             Brief definition for dictFunction.
 
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       object_function1(session)
             Brief definition for objectFunction.
@@ -322,7 +322,7 @@ FUNCTIONS
             Brief definition for dictFunction.
 
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       object_function1(session)
             Brief definition for objectFunction.

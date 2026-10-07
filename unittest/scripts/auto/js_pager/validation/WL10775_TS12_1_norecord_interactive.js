@@ -6,7 +6,7 @@
 //@<OUT> invoke \help mysql
 NAME
       mysql - Encloses the functions and classes available to interact with a
-              MySQL Server using the traditional MySQL Protocol.
+              MariaDB server using the traditional MySQL Protocol.
 
 DESCRIPTION
       Use this module to create a session using the traditional MySQL Protocol,
@@ -26,17 +26,17 @@ DESCRIPTION
       imported.
 
 CONSTANTS
- - ErrorCode MySQL server error codes.
+ - ErrorCode MariaDB server error codes.
 
 FUNCTIONS
       getClassicSession(connectionData[, password])
-            Opens a classic MySQL protocol session to a MySQL server.
+            Opens a classic MySQL protocol session to a MariaDB server.
 
       getSession(connectionData[, password])
-            Opens a classic MySQL protocol session to a MySQL server.
+            Opens a classic MySQL protocol session to a MariaDB server.
 
       help([member])
-            Provides help about this module and it's members
+            Provides help about this module and its members
 
       makeAccount(user, host)
             Joins user and host into an quoted account string.
@@ -77,7 +77,7 @@ CLASSES
  - ClassicResult  Allows browsing through the result information after
                   performing an operation on the database through the MySQL
                   Protocol.
- - ClassicSession Enables interaction with a MySQL Server using the MySQL
+ - ClassicSession Enables interaction with a MariaDB server using the MySQL
                   Protocol.
  - ShellResult    Encapsulates custom query result and metadata.
 //@ set pager to an external command
@@ -91,7 +91,7 @@ Running with arguments: <<<__pager.cmd>>>
 
 NAME
       mysql - Encloses the functions and classes available to interact with a
-              MySQL Server using the traditional MySQL Protocol.
+              MariaDB server using the traditional MySQL Protocol.
 
 DESCRIPTION
       Use this module to create a session using the traditional MySQL Protocol,
@@ -111,17 +111,17 @@ DESCRIPTION
       imported.
 
 CONSTANTS
- - ErrorCode MySQL server error codes.
+ - ErrorCode MariaDB server error codes.
 
 FUNCTIONS
       getClassicSession(connectionData[, password])
-            Opens a classic MySQL protocol session to a MySQL server.
+            Opens a classic MySQL protocol session to a MariaDB server.
 
       getSession(connectionData[, password])
-            Opens a classic MySQL protocol session to a MySQL server.
+            Opens a classic MySQL protocol session to a MariaDB server.
 
       help([member])
-            Provides help about this module and it's members
+            Provides help about this module and its members
 
       makeAccount(user, host)
             Joins user and host into an quoted account string.
@@ -162,6 +162,6 @@ CLASSES
  - ClassicResult  Allows browsing through the result information after
                   performing an operation on the database through the MySQL
                   Protocol.
- - ClassicSession Enables interaction with a MySQL Server using the MySQL
+ - ClassicSession Enables interaction with a MariaDB server using the MySQL
                   Protocol.
  - ShellResult    Encapsulates custom query result and metadata.

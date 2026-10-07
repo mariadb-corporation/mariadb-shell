@@ -19,7 +19,7 @@ FUNCTIONS
             Executes the sql statement.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       sql(statement)
             Sets the sql statement to be executed by this handler.
@@ -70,7 +70,7 @@ DESCRIPTION
 
 //@<OUT> Help on help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       <SqlExecute>.help([member])

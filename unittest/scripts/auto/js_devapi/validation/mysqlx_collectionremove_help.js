@@ -20,7 +20,7 @@ FUNCTIONS
             limit.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       limit(numberOfDocs)
             Sets a limit for the documents to be deleted.
@@ -70,7 +70,7 @@ RETURNS
 
 //@<OUT> Help on help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       <CollectionRemove>.help([member])

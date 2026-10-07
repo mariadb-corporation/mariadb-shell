@@ -45,7 +45,7 @@ FUNCTIONS
             The number of warnings produced by the last statement execution.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
 #@<OUT> docresult.affected_items_count
 NAME
@@ -151,7 +151,7 @@ DESCRIPTION
 
 #@<OUT> docresult.help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       <DocResult>.help([member])

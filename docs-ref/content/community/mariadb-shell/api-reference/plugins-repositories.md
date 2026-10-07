@@ -23,7 +23,7 @@ plugins.repositories.add([url][, kwargs])
 
 | Parameter | Description |
 | --- | --- |
-| `url` | String - The url of a MySQL Shell plugins repository. |
+| `url` | String - The url of a MariaDB Shell plugins repository. |
 | `kwargs` | Dictionary - Optional parameters. |
 
 By calling this function a new plugin repository can be added. The url parameter allows for shortcuts.
@@ -51,7 +51,7 @@ plugins.repositories.list([kwargs])
 | --- | --- |
 | `kwargs` | Dictionary - Optional parameters. |
 
-This function will list all registered MySQL Shell plugin repositories. To add a repository use the plugins.repositories.add() function.
+This function will list all registered MariaDB Shell plugin repositories. To add a repository use the plugins.repositories.add() function.
 
 ### Returns
 
@@ -82,6 +82,6 @@ None
 
 The kwargs parameter accepts the following options:
 
-* url: String - The url of a MySQL Shell plugins repository.
+* url: String - The url of a MariaDB Shell plugins repository.
 * interactive: Bool - Whether user input is accepted.
 * raise\_exceptions: Bool - Whether exceptions are raised.

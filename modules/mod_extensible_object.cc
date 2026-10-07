@@ -41,7 +41,7 @@ namespace mysqlsh {
 REGISTER_HELP_TOPIC(Extension Objects, TOPIC, EXTENSION_OBJECTS, Contents,
                     SCRIPTING);
 REGISTER_HELP_TOPIC_TEXT(EXTENSION_OBJECTS, R"*(
-The MySQL Shell allows for an extension of its base functionality by using
+The MariaDB Shell allows for an extension of its base functionality by using
 special objects called <b>Extension Objects</b>.
 
 Once an extension object has been created it is possible to attach different
@@ -53,10 +53,10 @@ type of object members such as:
 
 Once an extension object has been fully defined it can be registered as a
 regular <b>Global Object</b>. This way the object and its members will be
-available in the scripting languages the MySQL Shell supports, just as any other
+available in the scripting languages the MariaDB Shell supports, just as any other
 global object such as <b>shell</b>, <b>util</b>, etc.
 
-Extending the MySQL Shell with extension objects follows this pattern:
+Extending the MariaDB Shell with extension objects follows this pattern:
 
 @li Creation of a new extension object.
 @li Addition of members (properties, functions)
@@ -83,7 +83,7 @@ You can get more details on these functions by executing:
 
 <b>Naming Convention</b>
 
-The core MySQL Shell APIs follow a specific naming convention for object
+The core MariaDB Shell APIs follow a specific naming convention for object
 members. Extension objects should follow the same naming convention for
 consistency reasons.
 
@@ -94,7 +94,7 @@ To simplify this across languages, it is important to use camelCaseNaming when
 specifying the 'name' parameter of the shell.<<<addExtensionObjectMember>>>
 function.
 
-The MySQL Shell will then automatically handle the snake_case_naming for that
+The MariaDB Shell will then automatically handle the snake_case_naming for that
 member when it is switched to Python mode.
 
 NOTE: the naming convention is only applicable for extension object members.
@@ -137,16 +137,16 @@ mysql-py>
 
 <b>Automatic Loading of Extension Objects</b>
 
-The MySQL Shell startup logic scans for extension scripts at the following paths:
+The MariaDB Shell startup logic scans for extension scripts at the following paths:
 
 @li Windows: @%AppData@%/MariaDB/mariadb-shell/init.d
 @li Others ~/.mariadb-shell/init.d
 
 An extension script is either a JavaScript (*.js) or Python (*.py) file which
-will be automatically processed when the MySQL Shell starts.
+will be automatically processed when the MariaDB Shell starts.
 
 These scripts can be used to define extension objects so there are available
-right away when the MySQL Shell starts.
+right away when the MariaDB Shell starts.
 )*");
 
 namespace {

@@ -16,7 +16,7 @@ Names follow the Python convention: functions and properties use snake\_case. Ke
 | [`shell`](shell.md) | Gives access to general purpose functions and properties. |
 | [`util`](util.md) | Global object that groups miscellaneous tools like upgrade checker and JSON import. |
 | [`sandbox`](sandbox.md) | Deploy and manage local MariaDB and MySQL server sandbox instances. |
-| [`plugins`](plugins.md) | Plugin to manage MySQL Shell plugins |
+| [`plugins`](plugins.md) | Plugin to manage MariaDB Shell plugins |
 | [`msm`](msm.md) | Plugin to manage database schemas. |
 | [`mcp`](mcp.md) | Hosts the MCP Server functionality for the MariaDB AI Plugins. |
 
@@ -24,14 +24,14 @@ Names follow the Python convention: functions and properties use snake\_case. Ke
 
 | Name | Description |
 | --- | --- |
-| [`mysql`](mysql.md) | Encloses the functions and classes available to interact with a MySQL Server using the traditional MySQL Protocol. |
+| [`mysql`](mysql.md) | Encloses the functions and classes available to interact with a MariaDB server using the traditional MySQL Protocol. |
 
 ## Classes
 
 | Name | Description |
 | --- | --- |
 | [`Column`](column.md) | Represents the metadata for a column in a result. |
-| [`Row`](row.md) | Represents the a Row in a Result. |
+| [`Row`](row.md) | Represents a Row in a Result. |
 
 ## Help Topics
 

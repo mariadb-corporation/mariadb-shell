@@ -1,13 +1,13 @@
 ---
 description: >-
-  Plugin to manage MySQL Shell plugins
+  Plugin to manage MariaDB Shell plugins
 ---
 
 # plugins
 
-This global object exposes a list of shell extensions to manage MySQL Shell plugins
+This global object exposes a list of shell extensions to manage MariaDB Shell plugins
 
-Use plugins.about() to get more information about writing MySQL Shell plugins.
+Use plugins.about() to get more information about writing MariaDB Shell plugins.
 
 ## Objects and Classes
 
@@ -19,18 +19,18 @@ Use plugins.about() to get more information about writing MySQL Shell plugins.
 
 | Function | Description |
 | --- | --- |
-| [`about()`](#about) | Prints detailed information about the MySQL Shell plugin support. |
-| [`details()`](#details) | Gives detailed information about a MySQL Shell plugin. |
+| [`about()`](#about) | Prints detailed information about the MariaDB Shell plugin support. |
+| [`details()`](#details) | Gives detailed information about a MariaDB Shell plugin. |
 | [`info()`](#info) | Prints basic information about the plugin manager. |
-| [`install()`](#install) | Installs a MySQL Shell plugin. |
-| [`list()`](#list) | Lists all available MySQL Shell plugins. |
-| [`uninstall()`](#uninstall) | Uninstalls a MySQL Shell plugin. |
-| [`update()`](#update) | Updates MySQL Shell plugins. |
+| [`install()`](#install) | Installs a MariaDB Shell plugin. |
+| [`list()`](#list) | Lists all available MariaDB Shell plugins. |
+| [`uninstall()`](#uninstall) | Uninstalls a MariaDB Shell plugin. |
+| [`update()`](#update) | Updates MariaDB Shell plugins. |
 | [`version()`](#version) | Returns the version number of the plugin manager. |
 
 ## about()
 
-Prints detailed information about the MySQL Shell plugin support.
+Prints detailed information about the MariaDB Shell plugin support.
 
 ```python
 plugins.about()
@@ -42,7 +42,7 @@ None
 
 ## details()
 
-Gives detailed information about a MySQL Shell plugin.
+Gives detailed information about a MariaDB Shell plugin.
 
 ```python
 plugins.details([name][, kwargs])
@@ -75,7 +75,7 @@ None
 
 ## install()
 
-Installs a MySQL Shell plugin.
+Installs a MariaDB Shell plugin.
 
 ```python
 plugins.install([name][, kwargs])
@@ -103,7 +103,7 @@ The kwargs parameter accepts the following options:
 
 ## list()
 
-Lists all available MySQL Shell plugins.
+Lists all available MariaDB Shell plugins.
 
 ```python
 plugins.list([kwargs])
@@ -126,7 +126,7 @@ The kwargs parameter accepts the following options:
 
 ## uninstall()
 
-Uninstalls a MySQL Shell plugin.
+Uninstalls a MariaDB Shell plugin.
 
 ```python
 plugins.uninstall([name][, kwargs])
@@ -151,7 +151,7 @@ The kwargs parameter accepts the following options:
 
 ## update()
 
-Updates MySQL Shell plugins.
+Updates MariaDB Shell plugins.
 
 ```python
 plugins.update([name][, kwargs])

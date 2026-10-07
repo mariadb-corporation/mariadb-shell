@@ -83,7 +83,7 @@ FUNCTIONS
             Returns true if there are records in the result.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       next_result()
             Prepares the ShellResult to start reading data from the next Result
@@ -254,7 +254,7 @@ SYNTAX
 
 #@<OUT> shellresult.help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       <ShellResult>.help([member])

@@ -1,6 +1,6 @@
 ---
 description: >-
-  Encloses the functions and classes available to interact with a MySQL Server using the traditional MySQL Protocol.
+  Encloses the functions and classes available to interact with a MariaDB server using the traditional MySQL Protocol.
 ---
 
 # mysql
@@ -20,16 +20,16 @@ When running the shell in interactive mode, this module is automatically importe
 | Name | Description |
 | --- | --- |
 | [`mysql.ClassicResult`](mysql-classic-result.md) | Allows browsing through the result information after performing an operation on the database through the MySQL Protocol. |
-| [`mysql.ClassicSession`](mysql-classic-session.md) | Enables interaction with a MySQL Server using the MySQL Protocol. |
-| [`mysql.ErrorCode`](mysql-error-code.md) | MySQL server error codes. |
+| [`mysql.ClassicSession`](mysql-classic-session.md) | Enables interaction with a MariaDB server using the MySQL Protocol. |
+| [`mysql.ErrorCode`](mysql-error-code.md) | MariaDB server error codes. |
 | [`mysql.ShellResult`](mysql-shell-result.md) | Encapsulates custom query result and metadata. |
 
 ## Functions
 
 | Function | Description |
 | --- | --- |
-| [`get_classic_session()`](#get_classic_session) | Opens a classic MySQL protocol session to a MySQL server. |
-| [`get_session()`](#get_session) | Opens a classic MySQL protocol session to a MySQL server. |
+| [`get_classic_session()`](#get_classic_session) | Opens a classic MySQL protocol session to a MariaDB server. |
+| [`get_session()`](#get_session) | Opens a classic MySQL protocol session to a MariaDB server. |
 | [`make_account()`](#make_account) | Joins user and host into an quoted account string. |
 | [`parse_statement_ast()`](#parse_statement_ast) | Parse MySQL statements and return its AST representation. |
 | [`quote_identifier()`](#quote_identifier) | Quote a string as a MySQL identifier, escaping characters when needed. |
@@ -40,7 +40,7 @@ When running the shell in interactive mode, this module is automatically importe
 
 ## get_classic_session()
 
-Opens a classic MySQL protocol session to a MySQL server.
+Opens a classic MySQL protocol session to a MariaDB server.
 
 ```python
 mysql.get_classic_session(connectionData[, password])
@@ -53,7 +53,7 @@ mysql.get_classic_session(connectionData[, password])
 
 **Returns:** A ClassicSession
 
-A ClassicSession object uses the traditional MySQL Protocol to allow executing operations on the connected MySQL Server.
+A ClassicSession object uses the traditional MySQL Protocol to allow executing operations on the connected MariaDB server.
 
 ### Connection Data
 
@@ -70,7 +70,7 @@ For additional information on connection data use [`\? connection`](help-topics/
 
 ## get_session()
 
-Opens a classic MySQL protocol session to a MySQL server.
+Opens a classic MySQL protocol session to a MariaDB server.
 
 ```python
 mysql.get_session(connectionData[, password])
@@ -83,7 +83,7 @@ mysql.get_session(connectionData[, password])
 
 **Returns:** A ClassicSession
 
-A ClassicSession object uses the traditional MySQL Protocol to allow executing operations on the connected MySQL Server.
+A ClassicSession object uses the traditional MySQL Protocol to allow executing operations on the connected MariaDB server.
 
 ### Connection Data
 

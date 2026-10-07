@@ -1274,7 +1274,7 @@ Every user-visible name derived from the product name lives in
 | Constant | Value |
 |---|---|
 | `k_shell_binary_name` | `mariadb-shell` |
-| `k_shell_vendor_name` | `MariaDB` (vendor named while no session is open, see §14.10) |
+| `k_shell_vendor_name` | `MariaDB` (vendor named while no session is open, see §14.11) |
 | `k_shell_user_config_dir_unix` | `.mariadb-shell` |
 | `k_shell_config_dir_win_vendor` / `k_shell_config_dir_win` | `MariaDB` / `mariadb-shell` |
 | `k_shell_global_config_dir_unix` | `/etc/mysql/mariadb-shell` |
@@ -1340,7 +1340,7 @@ which every helper's `add_helper_executable()` goes through.
 Only the executables were renamed. The source directory `mysql-secret-store/`,
 the `mysql::secret_store` namespace, the public header path
 `mysql-secret-store/api.h` and the `mysql-secret-store-core` / `-api`
-convenience libraries keep their names, the same way §14.8 leaves the internal
+convenience libraries keep their names, the same way §14.9 leaves the internal
 `mysqlsh` namespace alone.
 
 Nothing changes about *where* secrets live: the backend keys (login file
@@ -1474,7 +1474,37 @@ The AdminAPI `dba.*Sandbox*` help text still documents `~/mysql-sandboxes`
 both are excluded from MariaDB builds by `HAVE_ADMIN_API` and were left untouched
 to keep the upstream diff small.
 
-### 14.8 Deliberately not renamed
+### 14.8 Help text
+
+The built-in help (`\?`, `<object>.help()`, and the API Reference generated from
+it in `docs-ref/`) names the product **MariaDB Shell** and the server
+**MariaDB server** wherever it talks about the shell itself or the server it
+connects to: the `mysql` module and `ClassicSession`, `mysql.ErrorCode`, the
+`get_session()`/`get_classic_session()` functions, the ShellAPI category, the
+connection topics, the Command Line and Extension Objects topics,
+`shell.version`, `shell.register_sql_handler()`, the `\connect`, `\exit`,
+`\quit` and `\history` commands, and the `plugins` plugin
+([init.py](python/plugins/plugins_plugin/init.py),
+[repositories.py](python/packages/mysqlsh/plugin_manager/repositories.py)).
+The protocol keeps its name: "the classic MySQL protocol".
+
+Left as upstream wrote it, to keep the diff small:
+
+- Text about features this build does not have — the upgrade checker in the
+  `util` description, X Protocol and X DevAPI sentences (including the `mysql`
+  module's "where the X Protocol is not available"), JavaScript and
+  `mysql-js>` examples, the `mysqlsh` command name in the Command Line topic,
+  and AdminAPI options in `shell.options`.
+- The help of code excluded from MariaDB builds (`mysqlx`, AdminAPI).
+- MySQL-only options that a MariaDB build still lists (`ocimds`,
+  `compatibility` and the other MySQL HeatWave Service options).
+- `"fileType": "MySQL Shell Plugin Repositories"` in the plugin repositories
+  file, an on-disk format identifier.
+
+The JS, X DevAPI and AdminAPI test expectations were updated along with the
+Python ones, so the tests of a MySQL build agree with the same strings.
+
+### 14.9 Deliberately not renamed
 
 - The scripting API module **`mysqlsh`** (`from mysqlsh import ...`) and its
   package directory `python/packages/mysqlsh` — renaming it would break every
@@ -1495,7 +1525,7 @@ differ from MySQL Shell's. The MSI therefore never sees an installed MySQL Shell
 as an upgradeable predecessor, the two can coexist, and uninstalling one does not
 strip the other's `PATH` entry or event-log registration.
 
-### 14.9 Test-expectation fallout
+### 14.10 Test-expectation fallout
 
 Two classes of test breakage are worth knowing about when touching these names:
 
@@ -1506,7 +1536,7 @@ Two classes of test breakage are worth knowing about when touching these names:
 2. **The prompt.** `unittest/shell_prompt_t.cc` asserts the exact
    escape-sequence string a sample theme renders, so any edit to
    `samples/prompt/*.json` lands there. The themes no longer name the product
-   at all — they read `%vendor%` (§14.10) — and the tests build their
+   at all — they read `%vendor%` (§14.11) — and the tests build their
    expectations with `format_vendor()`. Note the tests read the themes from the
    **build** tree (`Shell_prompt_exe::SetUpTestCase` copies
    `get_share_folder()/prompt`), which only `ninja prompt_files` (or a full
@@ -1518,7 +1548,7 @@ Also note `mysqlshrec` → **`mariadb-shell-rec`**: the name appears both in
 string in several `unittest/scripts/` test scripts — a mismatch makes the child
 shell launch hang rather than fail loudly.
 
-### 14.10 `%vendor%` prompt variable
+### 14.11 `%vendor%` prompt variable
 
 The shell talks to both vendors, so the product name baked into a prompt theme
 is not necessarily the server's. `%vendor%` (set in

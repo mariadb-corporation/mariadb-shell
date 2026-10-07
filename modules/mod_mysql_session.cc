@@ -85,7 +85,7 @@ REGISTER_HELP(CLASSICSESSION_GLOBAL_BRIEF,
               "Represents the currently "
               "open MySQL session.");
 REGISTER_HELP(CLASSICSESSION_BRIEF,
-              "Enables interaction with a MySQL Server "
+              "Enables interaction with a MariaDB server "
               "using the MySQL Protocol.");
 REGISTER_HELP(CLASSICSESSION_DETAIL, "Provides facilities to execute queries.");
 ClassicSession::ClassicSession() { init(); }
@@ -172,7 +172,7 @@ std::string ClassicSession::get_ssl_cipher() const {
 // Documentation of close function
 REGISTER_HELP_FUNCTION(close, ClassicSession);
 REGISTER_HELP(CLASSICSESSION_CLOSE_BRIEF,
-              "Closes the internal connection to the MySQL Server held on this "
+              "Closes the internal connection to the MariaDB server held on this "
               "session object.");
 
 /**

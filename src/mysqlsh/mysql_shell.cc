@@ -427,9 +427,9 @@ REGISTER_HELP_TOPIC(ShellAPI, CATEGORY, shellapi, Contents, SCRIPTING);
 REGISTER_HELP(SHELLAPI_BRIEF,
               "Contains information about the <b>shell</b> and <b>util</b> "
               "global objects as well as the <b>mysql</b> module that enables "
-              "executing SQL on MySQL Servers.");
+              "executing SQL on MariaDB servers.");
 REGISTER_HELP(CMD_CONNECT_BRIEF,
-              "Connects the shell to a MySQL server and "
+              "Connects the shell to a MariaDB server and "
               "assigns the global session.");
 REGISTER_HELP(CMD_CONNECT_SYNTAX, "<b>\\connect</b> [<TYPE>] <URI>");
 REGISTER_HELP(CMD_CONNECT_SYNTAX1, "<b>\\c</b> [<TYPE>] <URI>");
@@ -608,10 +608,10 @@ REGISTER_HELP(CMD_PY_SYNTAX, "<b>\\py</b>");
 REGISTER_HELP(CMD_ML_BRIEF, "Start multi-line input when in SQL mode.");
 REGISTER_HELP(CMD_ML_SYNTAX, "<b>\\</b>");
 
-REGISTER_HELP(CMD_EXIT_BRIEF, "Exits the MySQL Shell, same as \\quit.");
+REGISTER_HELP(CMD_EXIT_BRIEF, "Exits the MariaDB Shell, same as \\quit.");
 REGISTER_HELP(CMD_EXIT_SYNTAX, "<b>\\exit</b>");
 
-REGISTER_HELP(CMD_QUIT_BRIEF, "Exits the MySQL Shell.");
+REGISTER_HELP(CMD_QUIT_BRIEF, "Exits the MariaDB Shell.");
 REGISTER_HELP(CMD_QUIT_SYNTAX, "<b>\\quit</b>");
 
 REGISTER_HELP(CMD_RECONNECT_BRIEF, "Reconnects the global session.");

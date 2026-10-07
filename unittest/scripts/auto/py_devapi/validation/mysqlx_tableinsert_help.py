@@ -14,7 +14,7 @@ FUNCTIONS
             Executes the insert operation.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       insert(...)
             Initializes the insertion operation.
@@ -24,7 +24,7 @@ FUNCTIONS
 
 #@<OUT> tableinsert.help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       <TableInsert>.help([member])
