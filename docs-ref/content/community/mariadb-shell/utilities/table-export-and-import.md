@@ -21,6 +21,8 @@ description: >-
 
 To back up or copy whole schemas with their DDL, use the [dump and load utilities](dump-and-load/) instead.
 
+The API Reference has the built-in help of [`util.export_table()`](../api-reference/util.md#export_table) and [`util.import_table()`](../api-reference/util.md#import_table).
+
 ## Requirements
 
 Both utilities need an open global session. The additional connections they open use the connection options of that session, such as TLS and compression settings.

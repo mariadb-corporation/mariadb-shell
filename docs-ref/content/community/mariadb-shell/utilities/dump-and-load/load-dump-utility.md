@@ -46,6 +46,8 @@ Option names are accepted in camelCase (`--includeSchemas`) or kebab-case (`--in
 
 Load sessions inherit the connection options of the global session, such as TLS and compression.
 
+The API Reference has the built-in help of [`util.load_dump()`](../../api-reference/util.md#load_dump).
+
 ## Requirements
 
 ### Local Data Loading

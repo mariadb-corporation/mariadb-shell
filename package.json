@@ -9,6 +9,7 @@
     "docs-ref:build": "npm --prefix docs-ref run build",
     "docs-ref:serve": "npm --prefix docs-ref run serve",
     "docs-ref:mrs-diagrams": "npm --prefix docs-ref run mrs-diagrams",
-    "docs-ref:mrs-grammar-docs": "npm --prefix docs-ref run mrs-grammar-docs"
+    "docs-ref:mrs-grammar-docs": "npm --prefix docs-ref run mrs-grammar-docs",
+    "docs-ref:api": "npm --prefix docs-ref run api"
   }
 }
