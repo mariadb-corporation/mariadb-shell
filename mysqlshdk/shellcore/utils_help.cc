@@ -39,6 +39,7 @@
 
 #include "mysqlshdk/libs/textui/textui.h"
 #include "mysqlshdk/libs/utils/logger.h"
+#include "mysqlshdk/libs/utils/utils_json.h"
 #include "utils/utils_general.h"
 #include "utils/utils_string.h"
 
@@ -1467,39 +1468,15 @@ void Help_manager::add_simple_function_help(const Help_topic &function,
       // Starts the syntax
       std::string syntax =
           textui::bold(HELP_TITLE_SYNTAX) + HEADER_CONTENT_SEPARATOR;
-      std::string fsyntax;
-
-      if (cli) {
-        fsyntax = shcore::str_join(cli->get_object_chain(), " ") + " " +
-                  textui::bold(shcore::from_camel_case_to_dashes(name));
-      } else {
-        const auto display_name = function.get_name(m_mode);
-
-        if (parent->is_api()) {
-          if (parent->is_class()) {
-            fsyntax += "<" + parent->m_name + ">." + textui::bold(display_name);
-          } else {
-            std::string parent_name = function.m_parent->get_id(
-                m_mode, Topic_id_mode::EXCLUDE_CATEGORIES);
-            fsyntax +=
-                parent_name + HELP_API_SPLITTER + textui::bold(display_name);
-          }
-        } else {
-          fsyntax += textui::bold(display_name);
-        }
-      }
 
       std::vector<std::string> signatures;
 
-      // Ellipsis indicates the function is overloaded
-      if (signature == "(...)") {
-        signatures = resolve_help_text(function, "SIGNATURE");
-
-        for (auto &item : signatures) {
-          item = fsyntax + item;
-        }
+      if (cli) {
+        signatures.emplace_back(
+            shcore::str_join(cli->get_object_chain(), " ") + " " +
+            textui::bold(shcore::from_camel_case_to_dashes(name)) + signature);
       } else {
-        signatures.emplace_back(fsyntax + signature);
+        signatures = get_signatures(function, true);
       }
 
       syntax += textui::format_markup_text(signatures, MAX_HELP_WIDTH,
@@ -1648,6 +1625,40 @@ std::string Help_manager::get_signature(const Help_topic &function,
   }
 
   return signature;
+}
+
+std::vector<std::string> Help_manager::get_signatures(
+    const Help_topic &function, bool bold) {
+  const auto parent = function.m_parent;
+  std::string fsyntax;
+
+  if (parent->is_api()) {
+    if (parent->is_class()) {
+      fsyntax = "<" + parent->m_name + ">.";
+    } else {
+      fsyntax = parent->get_id(m_mode, Topic_id_mode::EXCLUDE_CATEGORIES) +
+                HELP_API_SPLITTER;
+    }
+  }
+
+  const auto display_name = function.get_name(m_mode);
+  fsyntax += bold ? textui::bold(display_name) : display_name;
+
+  const auto signature = get_signature(function);
+  std::vector<std::string> signatures;
+
+  // Ellipsis indicates the function is overloaded
+  if (signature == "(...)") {
+    signatures = resolve_help_text(function, "SIGNATURE");
+
+    for (auto &item : signatures) {
+      item = fsyntax + item;
+    }
+  } else {
+    signatures.emplace_back(fsyntax + signature);
+  }
+
+  return signatures;
 }
 
 /**
@@ -2627,6 +2638,199 @@ std::string Help_manager::get_help(const std::string &topic_id, Topic_mask type,
                            "'");
 
   return get_help(**found_topics->begin(), options);
+}
+
+namespace {
+
+const char *topic_type_name(Topic_type type) {
+  switch (type) {
+    case Topic_type::CATEGORY:
+      return "category";
+    case Topic_type::TOPIC:
+      return "topic";
+    case Topic_type::SQL:
+      return "sql";
+    case Topic_type::COMMAND:
+      return "command";
+    case Topic_type::MODULE:
+      return "module";
+    case Topic_type::CLASS:
+      return "class";
+    case Topic_type::OBJECT:
+      return "object";
+    case Topic_type::GLOBAL_OBJECT:
+      return "global_object";
+    case Topic_type::CONSTANTS:
+      return "constants";
+    case Topic_type::FUNCTION:
+      return "function";
+    case Topic_type::PROPERTY:
+      return "property";
+  }
+
+  return "";
+}
+
+}  // namespace
+
+std::string Help_manager::export_json() {
+  JSON_dumper json(true);
+
+  auto lock = m_registry->ensure_lock();
+  const auto root = m_registry->get_topic(Help_registry::HELP_ROOT);
+
+  json.start_array();
+  export_topic(*root, &json);
+
+  // Global objects of plugins are registered without a parent
+  for (const auto type : {Topic_type::GLOBAL_OBJECT, Topic_type::MODULE,
+                          Topic_type::CLASS, Topic_type::OBJECT}) {
+    for (const auto topic : m_registry->get_help_topics(type)) {
+      if (!topic->m_parent && topic != root && topic->is_enabled(m_mode)) {
+        export_topic(*topic, &json);
+      }
+    }
+  }
+
+  json.end_array();
+
+  return json.str();
+}
+
+void Help_manager::export_topic(const Help_topic &topic, JSON_dumper *json) {
+  const auto &tag = topic.m_help_tag;
+
+  json->start_object();
+  json->append_string("id", topic.get_id());
+  json->append_string("type", topic_type_name(topic.m_type));
+
+  if (topic.is_api()) {
+    json->append_string("name", topic.get_name(m_mode));
+    json->append_string("path",
+                 topic.get_id(m_mode, Topic_id_mode::EXCLUDE_CATEGORIES));
+  } else {
+    json->append_string("name", topic.m_name);
+  }
+
+  // The same lookups as add_name_section()
+  if (topic.is_member() && !topic.is_object()) {
+    export_text(topic, "brief", resolve_help_text(topic, "BRIEF"), json);
+    export_text(topic, "deprecated", resolve_help_text(topic, "DEPRECATED"),
+                json);
+  } else {
+    export_text(topic, "brief", get_help_text(tag + "_BRIEF"), json);
+    export_text(topic, "deprecated", get_help_text(tag + "_DEPRECATED"), json);
+  }
+
+  // The same lookups as format_function_help(), format_property_help() and
+  // format_object_help()
+  if (topic.is_function()) {
+    export_text(topic, "chained", resolve_help_text(topic, "CHAINED"), json);
+
+    json->append("signatures");
+    json->start_array();
+    for (const auto &signature : get_signatures(topic, false)) {
+      json->append_string(signature);
+    }
+    json->end_array();
+
+    json->append("params");
+    json->start_array();
+    for (const auto &[name, description] :
+         parse_function_parameters(resolve_help_text(topic, "PARAM"))) {
+      json->start_object();
+      json->append_string("name", name);
+      export_text(topic, "description", {description}, json);
+      json->end_object();
+    }
+    json->end_array();
+
+    auto returns = resolve_help_text(topic, "RETURNS");
+    if (!returns.empty()) {
+      // Removes the @returns tag
+      returns[0] = returns[0].substr(returns[0].find_first_of(" \t") + 1);
+    }
+    export_text(topic, "returns", std::move(returns), json);
+
+    export_text(topic, "detail", resolve_help_text(topic, "DETAIL"), json);
+    export_text(topic, "throws", resolve_help_text(topic, "THROWS"), json);
+
+    const auto parent = topic.m_parent;
+    const auto name = topic.get_base_name();
+    std::string x_tag = parent->m_id + "." + name + "_EXAMPLE";
+
+    if (m_registry->get_token(x_tag).empty())
+      x_tag = parent->m_name + "_" + name + "_EXAMPLE";
+
+    export_examples(topic, x_tag, json);
+  } else if (topic.is_property()) {
+    export_text(topic, "detail", resolve_help_text(topic, "DETAIL"), json);
+  } else {
+    if (topic.is_topic()) {
+      export_text(topic, "detail", get_help_text(tag), json);
+    } else {
+      export_text(topic, "detail", get_help_text(tag + "_DETAIL"), json);
+    }
+
+    export_text(topic, "closing", get_help_text(tag + "_CLOSING"), json);
+    export_examples(topic, tag + "_EXAMPLE", json);
+  }
+
+  json->append("children");
+  json->start_array();
+  for (const auto child : topic.m_childs) {
+    if (!child->is_enabled(m_mode) || child->is_command() || child->is_sql() ||
+        (child->is_category() &&
+         (child->m_name == Help_registry::HELP_COMMANDS ||
+          child->m_name == Help_registry::HELP_SQL))) {
+      continue;
+    }
+
+    export_topic(*child, json);
+  }
+  json->end_array();
+
+  json->end_object();
+}
+
+void Help_manager::export_text(const Help_topic &topic, const std::string &key,
+                               std::vector<std::string> lines,
+                               JSON_dumper *json) const {
+  if (lines.empty()) return;
+
+  const auto no_format = preprocess_help(topic, &lines);
+
+  json->append_string(key);
+  json->start_array();
+  for (const auto &line : lines) {
+    const auto it = no_format.find(line);
+    json->append_string(it == no_format.end() ? line : it->second);
+  }
+  json->end_array();
+}
+
+void Help_manager::export_examples(const Help_topic &topic,
+                                   const std::string &tag, JSON_dumper *json) {
+  std::string current_tag(tag);
+  std::string example = m_registry->get_token(current_tag);
+
+  if (example.empty()) return;
+
+  json->append("examples");
+  json->start_array();
+
+  for (int index = 1; !example.empty(); ++index) {
+    json->start_object();
+    export_text(topic, "code", {example}, json);
+    export_text(topic, "description", get_help_text(current_tag + "_DESC"),
+                json);
+    json->end_object();
+
+    current_tag = tag + std::to_string(index);
+    example = m_registry->get_token(current_tag);
+  }
+
+  json->end_array();
 }
 
 }  // namespace shcore

@@ -34,6 +34,7 @@
 #include "mysqlshdk/include/shellcore/base_session.h"
 #include "mysqlshdk/include/shellcore/interrupt_helper.h"
 #include "mysqlshdk/include/shellcore/shell_init.h"
+#include "mysqlshdk/include/shellcore/utils_help.h"
 #include "mysqlshdk/libs/textui/textui.h"
 #include "mysqlshdk/libs/utils/atomic_flag.h"
 #include "mysqlshdk/libs/utils/debug.h"
@@ -321,6 +322,21 @@ static std::shared_ptr<mysqlsh::Shell_options> process_args(int *argc,
     shell_options->set_result_format("tabbed");
 
   return shell_options;
+}
+
+// --export-help: writes the help of the Python API, plugins included, as JSON
+static int export_help(const std::string &path) {
+  shcore::Help_manager help;
+  help.set_mode(shcore::IShell_core::Mode::Python);
+
+  if (!shcore::create_file(path, help.export_json(), true)) {
+    mysqlsh::current_console()->print_error(
+        shcore::str_format("Unable to write the help to '%s': %s", path.c_str(),
+                           shcore::errno_to_string(errno).c_str()));
+    return 1;
+  }
+
+  return 0;
 }
 
 static void init_shell(std::shared_ptr<mysqlsh::Command_line_shell> shell) {
@@ -644,6 +660,9 @@ int main(int argc, char **argv) {
       // a startup script's sys.exit(): the shell ends with its code, without
       // connecting or running what the command line asked for
       ret_val = *startup_exit;
+    } else if (!shell_options->action_export_help().empty()) {
+      shell->restore_print();
+      ret_val = export_help(shell_options->action_export_help());
     } else {
       // The banner is printed only when in a real interactive session.
       if (options.interactive) {

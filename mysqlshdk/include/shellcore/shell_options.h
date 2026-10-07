@@ -323,6 +323,8 @@ class Shell_options final : public shcore::Options {
     return print_cmd_line_version_extra;
   }
 
+  const std::string &action_export_help() const { return export_help_file; }
+
   std::vector<std::string> get_named_options();
 
   /// Options from the [client] group of the option files that the shell does
@@ -372,6 +374,7 @@ class Shell_options final : public shcore::Options {
   bool print_cmd_line_helper = false;
   bool print_cmd_line_version = false;
   bool print_cmd_line_version_extra = false;
+  std::string export_help_file;
 
  private:
   void notify(const std::string &option);
