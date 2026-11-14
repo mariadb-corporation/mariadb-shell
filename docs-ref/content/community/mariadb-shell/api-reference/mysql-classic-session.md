@@ -29,12 +29,11 @@ Provides facilities to execute queries.
 | [`get_sql_mode()`](#get_sql_mode) | Retrieves the SQL\_MODE for the current session. |
 | [`get_ssh_uri()`](#get_ssh_uri) | Retrieves the SSH URI for the current session. |
 | [`get_uri()`](#get_uri) | Retrieves the URI for the current session. |
+| [`in_transaction()`](#in_transaction) | Returns true if the session has a transaction open. |
 | [`is_open()`](#is_open) | Returns true if session is known to be open. |
 | [`rollback()`](#rollback) | Discards all the operations executed after a call to start\_transaction(). |
 | [`run_sql()`](#run_sql) | Executes a query and returns the corresponding ClassicResult object. |
 | [`set_client_data()`](#set_client_data) | Associates a value with the session for the given key. |
-| [`set_option_tracker_feature_id()`](#set_option_tracker_feature_id) | Defines the id of an option to be reported as used by the option tracker. |
-| [`set_query_attributes()`](#set_query_attributes) | Defines query attributes that apply to the next statement sent to the server for execution. |
 | [`start_transaction()`](#start_transaction) | Starts a transaction context on the server. |
 | [`track_system_variable()`](#track_system_variable) | Enables session tracking of the given system variable. |
 
@@ -140,6 +139,23 @@ Retrieves the URI for the current session.
 
 **Returns:** A string representing the connection data.
 
+## in_transaction()
+
+Returns true if the session has a transaction open.
+
+```python
+<ClassicSession>.in_transaction()
+```
+
+**Returns:** A boolean value indicating if a transaction is open.
+
+Normally no query is sent, so the session's warnings, FOUND\_ROWS() and ROW\_COUNT() are kept. After a failed statement a statement is sent to get the current state from the server, which clears the session's warnings and errors.
+
+**Errors:**
+
+* LogicError if there's no open session.
+* a database error if that statement fails, e.g. after a lost connection.
+
 ## is_open()
 
 Returns true if session is known to be open.
@@ -202,36 +218,6 @@ Associates a value with the session for the given key.
 | `value` | JSON-like value to be stored. |
 
 Saves a value in the session data structure associated to the given key. The value can be retrieved later using get\_client\_data().
-
-## set_option_tracker_feature_id()
-
-Defines the id of an option to be reported as used by the option tracker.
-
-```python
-<ClassicSession>.set_option_tracker_feature_id(feature_id)
-```
-
-| Parameter | Description |
-| --- | --- |
-| `feature_id` | The id of the option to be marked as used. |
-
-## set_query_attributes()
-
-Defines query attributes that apply to the next statement sent to the server for execution.
-
-```python
-<ClassicSession>.set_query_attributes()
-```
-
-It is possible to define up to 32 pairs of attribute and values for the next executed SQL statement.
-
-To access query attributes within SQL statements for which attributes have been defined, the `query_attributes` component must be installed, this component implements a `mysql_query_attribute_string()` loadable function that takes an attribute name argument and returns the attribute value as a string, or NULL if the attribute does not exist.
-
-To install the `query_attributes` component execute the following statement:
-
-```text
-   session.run_sql('INSTALL COMPONENT "file://component_query_attributes"');
-```
 
 ## start_transaction()
 

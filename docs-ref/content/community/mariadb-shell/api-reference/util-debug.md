@@ -9,13 +9,13 @@ description: >-
 
 | Function | Description |
 | --- | --- |
-| [`collect_diagnostics()`](#collect_diagnostics) | Collects MySQL diagnostics information for standalone and managed topologies |
-| [`collect_high_load_diagnostics()`](#collect_high_load_diagnostics) | Collects MySQL high load diagnostics information |
-| [`collect_slow_query_diagnostics()`](#collect_slow_query_diagnostics) | Collects MySQL diagnostics and profiling information for a slow query |
+| [`collect_diagnostics()`](#collect_diagnostics) | Collects server diagnostics information for standalone and managed topologies |
+| [`collect_high_load_diagnostics()`](#collect_high_load_diagnostics) | Collects server high load diagnostics information |
+| [`collect_slow_query_diagnostics()`](#collect_slow_query_diagnostics) | Collects server diagnostics and profiling information for a slow query |
 
 ## collect_diagnostics()
 
-Collects MySQL diagnostics information for standalone and managed topologies
+Collects server diagnostics information for standalone and managed topologies
 
 ```python
 util.debug.collect_diagnostics(path[, options])
@@ -53,7 +53,7 @@ The options parameter accepts the following options:
 
 ## collect_high_load_diagnostics()
 
-Collects MySQL high load diagnostics information
+Collects server high load diagnostics information
 
 ```python
 util.debug.collect_high_load_diagnostics(path[, options])
@@ -92,7 +92,7 @@ The options parameter accepts the following options:
 
 ## collect_slow_query_diagnostics()
 
-Collects MySQL diagnostics and profiling information for a slow query
+Collects server diagnostics and profiling information for a slow query
 
 ```python
 util.debug.collect_slow_query_diagnostics(path, query[, options])
@@ -118,7 +118,7 @@ When the \`hostInfo\` option is enabled, various other OS level information from
 
 The options parameter accepts the following options:
 
-* delay: Integer - Number of seconds to wait between collection iterations (default 5s).
+* delay: Integer - Number of seconds to wait between collection iterations (default 15s).
 * innodbMutex: Bool - If true, also collects output of SHOW ENGINE INNODB MUTEX. Disabled by default, as this command can have some impact on production performance.
 * pfsInstrumentation: String - One of current, medium, full. Controls whether additional PERFORMANCE\_SCHEMA instruments and consumers are temporarily enabled (default 'current').
 * hostInfo: Bool - If true and the target server is localhost, collects various host diagnostics info. Default true.

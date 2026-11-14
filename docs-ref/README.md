@@ -58,10 +58,11 @@ that writes the help of the Python API as JSON, so build the shell first. It
 then rewrites the whole `api-reference/` folder and its subtree in
 `content/SUMMARY.md`.
 
-The pages also cover the plugins included in the release packages, `msm` and
-`mcp`, which live in the `mariadb-shell-plugins` repository. The script takes
-them from `origin/release/candidate`, the branch the release bundles, of a
-clone next to this repository (`../mariadb-shell-plugins`), whatever branch
+The pages also cover the plugins included in the release packages, which live
+in the `mariadb-shell-plugins` repository and are listed in
+`plugins/external-plugins.txt` (the release workflows bundle the same list).
+The script takes them from `origin/release/candidate`, the branch the release
+bundles, of a clone next to this repository (`../mariadb-shell-plugins`), whatever branch
 that clone has checked out; run `git fetch` there first. It runs the shell
 with a temporary configuration folder that holds only those plugins, so other
 plugins installed on the machine are left out. Run

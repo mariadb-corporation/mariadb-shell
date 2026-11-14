@@ -14,11 +14,14 @@ Names follow the Python convention: functions and properties use snake\_case. Ke
 | Name | Description |
 | --- | --- |
 | [`shell`](shell.md) | Gives access to general purpose functions and properties. |
-| [`util`](util.md) | Global object that groups miscellaneous tools like upgrade checker and JSON import. |
+| [`util`](util.md) | Global object that groups miscellaneous tools like dump, load, copy, and table import and export. |
 | [`sandbox`](sandbox.md) | Deploy and manage local MariaDB and MySQL server sandbox instances. |
 | [`plugins`](plugins.md) | Plugin to manage MariaDB Shell plugins |
 | [`msm`](msm.md) | Plugin to manage database schemas. |
 | [`mcp`](mcp.md) | Hosts the MCP Server functionality for the MariaDB AI Plugins. |
+| [`dba`](dba.md) | Deploys and manages MariaDB Server and MariaDB Galera Cluster deployments. |
+| [`rest`](rest.md) | Global object for the MariaDB REST Service (MRS). |
+| [`task`](task.md) | Follow and cancel background tasks. |
 
 ## Modules
 

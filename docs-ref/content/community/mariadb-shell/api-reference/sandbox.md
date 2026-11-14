@@ -60,15 +60,17 @@ sandbox.deploy(port[, options])
 
 This deploys a plain (raw) standalone instance using the server found on the PATH (or pointed to by 'mariadbdPath'), be it MariaDB or MySQL: no replication or GTID configuration is applied. The server is started, the root password is set and, by default, a root account reachable from any host is created. The instance is left running.
 
-SSL/TLS is enabled by default: the server and the bundled clients are configured with a private certificate authority plus server and client certificates. For MariaDB these are generated into the sandbox directory, which requires the openssl command-line tool; MySQL generates its own while initializing the data directory, so no external tool is needed there. Set the 'ssl' option to false to deploy without TLS.
+SSL/TLS is always enabled where the server can serve it. By default the server and the bundled clients are configured with a private certificate authority plus server and client certificates. For MariaDB these are generated into the sandbox directory, which requires the openssl command-line tool; MySQL generates its own while initializing the data directory, so no external tool is needed there. Set the 'ssl' option to false to generate none: the server then uses a self-signed certificate of its own (MariaDB 11.4 or later, and MySQL), and needs no openssl tool.
 
-The one exception is MariaDB on Windows, where TLS defaults to off: those builds bundle wolfSSL, whose server-side TLS cannot complete a handshake with the shell's client, making a TLS sandbox undeployable. Pass ssl:true to force it (only useful with a MariaDB built against OpenSSL).
+A server that cannot serve TLS that way runs without it, with a note: with 'ssl' false, a MariaDB server older than 11.4, which has no certificate of its own; and a MariaDB Windows build with wolfSSL (stock MariaDB builds; the sandbox servers this project publishes link OpenSSL), whose server-side TLS cannot complete a handshake. Pass ssl:true to generate certificates for the former; the latter cannot serve TLS at all.
 
 To avoid repeating the expensive data directory initialization, the first deployment for a given server version creates a boilerplate under the sandbox directory; later deployments of the same version are created by copying that initialized data directory, so only separate data directories are produced. Set the MARIADB\_SANDBOX\_BOILERPLATE\_DIR environment variable to keep the boilerplates in another directory instead, which lets deployments to different sandbox directories share them.
 
 Set the MARIADB\_SANDBOX\_NO\_SYNC environment variable to a non-empty value to deploy MariaDB instances with 'debug-no-sync', which makes DDL much faster (on macOS especially) at the cost of crash safety for everything but InnoDB. It is meant for test runs; MySQL instances ignore it.
 
 A start and a stop script are written into the sandbox directory. They capture the absolute path to the server binary used for the deployment and reference the instance option file, so the sandbox can be started and stopped from a terminal even when the server binary is not on the PATH.
+
+The instance listens on 127.0.0.1 only. Pass bind\_address in 'mariadbdOptions' (for example "bind\_address=\*") to make it reachable from other hosts; every root account, the remote one included, has the given password.
 
 Sandbox instances are only suitable for deploying and running on the local machine for testing purposes and are not accessible from external networks.
 
@@ -78,7 +80,7 @@ The options parameter accepts the following options:
 * sandboxDir: String - Path where the new instance will be deployed.
 * allowRootFrom: String - Host pattern for a remote root account to create. Defaults to '%'. Set to an empty string to skip creating it.
 * serverId: Integer - server\_id value for the instance. Omitted by default; a plain instance does not require one.
-* ssl: Bool - Whether to generate SSL certificates and enable TLS on the instance. Defaults to true, except for MariaDB on Windows (bundled wolfSSL) where it defaults to false.
+* ssl: Bool - Whether to generate SSL certificates for the instance; false serves TLS with the server's own self-signed certificate instead, where the server makes one. Defaults to true, except for a MariaDB Windows build with wolfSSL, which cannot serve TLS.
 * opensslPath: String - Path to the openssl executable, or to a directory containing it, used to generate the SSL certificates. Located in the MariaDB installation and then on the PATH by default. Ignored for MySQL, which generates its own certificates.
 * mariadbdPath: String - Path to the mariadbd/mysqld binary, or to the server installation directory. Located on the PATH by default.
 * mariadbdOptions: Array - Additional server configuration options to write to the \[mysqld\] section, as 'option=value' strings. These are applied after the SSL options, so they can override them.

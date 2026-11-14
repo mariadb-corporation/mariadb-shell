@@ -16,25 +16,20 @@ The following options are valid for use either in a URI or in a dictionary:
 * ssl-key: The path to the SSL private key file in PEM format.
 * ssl-crl: The path to file that contains certificate revocation lists.
 * ssl-crlpath: The path of directory that contains certificate revocation list files.
-* ssl-cipher: The list of permissible encryption ciphers for connections that use TLS protocols up through TLSv1.2.
+* ssl-fp: The server certificate's fingerprint, in hexadecimal (SHA-1 to SHA-512). Requires TLS, and is checked instead of the certificate authority and the host name.
+* ssl-fplist: The path to a file with the accepted server certificate fingerprints, one per line. Requires TLS, and is checked instead of the certificate authority and the host name.
+* ssl-cipher: The list of permissible encryption ciphers. With OpenSSL, the list also selects the TLS v1.3 cipher suites.
 * tls-version: List of protocols permitted for secure connections.
-* tls-ciphers: List of TLS v1.3 ciphers to use.
 * auth-method: Authentication method.
-* get-server-public-key: Request public key from the server required for RSA key pair-based password exchange. Use when connecting to MySQL 8.0 servers with classic MySQL sessions with SSL mode DISABLED.
+* enable-cleartext-plugin: Allow mysql\_clear\_password, which sends the password unencrypted, on a mysql:// connection. Boolean option, default value "false".
 * server-public-key-path: The path name to a file containing a client-side copy of the public key required by the server for RSA key pair-based password exchange. Use when connecting to MySQL 8.0 servers with classic MySQL sessions with SSL mode DISABLED.
 * connect-timeout: The connection timeout in milliseconds. If not provided a default timeout of 10 seconds will be used. Specifying a value of 0 disables the connection timeout.
 * compression: Enable compression in client/server protocol.
-* compression-algorithms: Use compression algorithm in server/client protocol.
-* compression-level: Use this compression level in the client/server protocol.
 * connection-attributes: List of connection attributes to be registered at the PERFORMANCE\_SCHEMA connection attributes tables.
 * local-infile: Enable/disable LOAD DATA LOCAL INFILE.
 * net-buffer-length: The buffer size for TCP/IP and socket communication.
-* plugin-authentication-kerberos-client-mode: (Windows) Allows defining the kerberos client mode (SSPI, GSSAPI) when using kerberos authentication.
-* plugin-authentication-webauthn-device: Allows selecting the authentication device used for client side webauthn authentication.
-* oci-config-file: Allows defining the OCI configuration file for OCI authentication.
-* authentication-oci-client-config-profile: Allows defining the OCI profile used from the configuration for client side OCI authentication.
-* authentication-openid-connect-client-id-token-file: Allows defining the file path to an OpenId Connect authorization token file when using OpenId Connect authentication.
 * client-interactive: Enable/disable interactive mode for the session.
+* can-handle-expired-passwords: Enable handling of expired account passwords.
 
 When these options are defined in a URI, their values must be URL encoded.
 
@@ -45,7 +40,9 @@ The following options are also valid when a dictionary is used:
 * uri: a URI string.
 * scheme: the protocol to be used on the connection.
 * user: the MySQL user name to be used on the connection.
-* password: the password to be used on the connection.
+* password: the password. If omitted or set to `null`, a stored password is used if available; otherwise, it is prompted for.
+* no-password: if `true`, sets an empty password and prevents prompting for it.
+* password1: alias for password. Takes precedence over password.
 * host: the hostname or IP address to be used on the connection.
 * port: the port to be used in a TCP connection.
 * socket: the socket file name to be used on a connection through unix sockets.

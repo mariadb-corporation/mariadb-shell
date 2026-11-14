@@ -13,14 +13,8 @@ The options object acts as a dictionary, it may contain the following attributes
 * `credentialStore.excludeFilters`: array of URLs for which automatic password storage is disabled, supports glob characters '\*' and '?'
 * `credentialStore.helper`: name of the credential helper to use to fetch/store passwords; a special value "default" is supported to use platform default helper; a special value "&lt;disabled&gt;" is supported to disable the credential store
 * `credentialStore.savePasswords`: controls automatic password storage, allowed values: "always", "prompt" or "never"
-* `dba.connectTimeout`: float, default connection timeout used for sessions created in AdminAPI operations, in seconds
-* `dba.connectivityChecks`: bool, checks SSL settings and network connectivity between instances when creating a cluster, replicaset or clusterset, or adding an instance to one
-* `dba.gtidWaitTimeout`: timeout value in seconds to wait for GTIDs to be synchronized
-* `dba.restartWaitTimeout`: timeout in seconds to wait for MySQL server to come back after a restart during clone recovery
-* `dba.versionCompatibilityChecks`: bool, checks version compatibility for asynchronous replication when managing a ReplicaSet, ClusterSet, or a Cluster with Read-Replicas.
 * `defaultCompress`: Enable compression in client/server protocol by default in global shell sessions.
 * `defaultMode`: shell mode to use when shell is started, allowed values: "js", "py" or "sql"
-* `devapi.dbObjectHandles`: true to enable schema collection and table name aliases in the db object, for DevAPI operations
 * `history.autoSave`: true to save command history when exiting the shell
 * `history.maxSize`: number of entries to keep in command history
 * `history.sql.ignorePattern`: colon separated list of glob patterns to filter out of the command history in SQL mode
@@ -37,9 +31,10 @@ The options object acts as a dictionary, it may contain the following attributes
 * `pager`: string which specifies the external command which is going to be used to display the paged output
 * `passwordsFromStdin`: boolean value that indicates if the shell should read passwords from stdin instead of the tty
 * `resultFormat`: controls the type of output produced for SQL results
-* `sandboxDir`: default path where the new sandbox instances for InnoDB cluster will be deployed
-* `showColumnTypeInfo`: display column type information in SQL mode. Please be aware that output may depend on the protocol you are using to connect to the server, e.g. DbType field is approximated when using X protocol.
+* `sandboxDir`: default path where the sandbox plugin deploys new sandbox instances
+* `showColumnTypeInfo`: display column type information in SQL mode.
 * `showWarnings`: boolean value to indicate whether warnings shall be included when printing a SQL result
+* `slashCommands`: boolean value, default true, to indicate whether shell commands are also accepted with a / prefix, e.g. /quit or /status, as well as with the \\ prefix
 * `ssh.bufferSize` integer, default 10240 bytes, used for tunnel data transfer
 * `ssh.configFile` string, default empty, custom path for SSH configuration. If not defined, the standard SSH paths will be used (`~/.ssh/config`).
 * `useWizards`: read-only, boolean value to indicate if interactive prompting and wizards are enabled by default in AdminAPI and others. Use `--no-wizard` to disable.

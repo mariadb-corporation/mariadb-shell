@@ -9,7 +9,10 @@ The options specified in the connection data determine the type of connection to
 
 The scheme option defines the protocol to be used on the connection, the following are the accepted values:
 
-* mysql: for connections using the MySQL protocol.
+* mariadb: for connections using the MariaDB client-server protocol, the default.
+* mysql: the same as mariadb, so that URIs written for MySQL Shell keep working.
+
+Either scheme takes the +ssh extension, as in mariadb+ssh://user@host, to connect through an SSH tunnel to that host. The ssh-\* options of the URI then configure the tunnel.
 
 In general, the Shell connects to the server using TCP connections, unless the connection data contains the options required to create any of the connections described below.
 
