@@ -87,7 +87,8 @@ jobs:
         with:
           submodules: true
 
-      # 1a. Stage the external shell plugins into plugins/external/ BEFORE the
+      # 1a. Stage the external shell plugins listed in
+      #     plugins/external-plugins.txt into plugins/external/ BEFORE the
       #     container configures, exactly as shell-release.yml does. These
       #     tarballs are published alongside the macOS/Windows ones, so they must
       #     carry the same plugins -- and CPack stages from configure-time
@@ -102,61 +103,8 @@ jobs:
           path: _shell-plugins-src
 
       - name: Bundle External Shell Plugins
-        run: |
-          set -euo pipefail
-          SRC="_shell-plugins-src"
-          DEST="plugins/external"
-          # dba_plugin is a plugin group: dba_core and the vendor plugins are its
-          # subfolders, so copying the folder ships all of them.
-          PLUGINS="rest_plugin msm_plugin mcp_plugin dba_plugin"
-
-          for plugin in $PLUGINS; do
-            if [ -d "$SRC/$plugin" ]; then
-              echo "Bundling $plugin -> $DEST/"
-              rm -rf "$DEST/$plugin"
-              cp -R "$SRC/$plugin" "$DEST/$plugin"
-            else
-              echo "Skipping $plugin (not present in plugins repo)"
-            fi
-          done
-
-          # Strip what must not ship: 'internal' folders, dotfolders (.git,
-          # .vscode) and __pycache__. -depth removes nested matches before their
-          # parents so rm never trips over an already-deleted path.
-          for plugin in $PLUGINS; do
-            target="$DEST/$plugin"
-            [ -d "$target" ] || continue
-            find "$target" -depth -type d \
-              \( -name internal -o -name '.*' -o -name '__pycache__' \) \
-              -exec rm -rf {} +
-          done
-
-          # Strip the development files at the root of each plugin, and at the
-          # root of each sub-plugin of a plugin group such as dba_plugin: the
-          # tests, what runs them (pytest and coverage configuration, and a
-          # requirements.txt that lists pytest), and editor and npm metadata.
-          # Only at a plugin's root: deeper folders keep theirs, because
-          # rest_plugin reads sdk/typescript/package.json at runtime.
-          for plugin in $PLUGINS; do
-            target="$DEST/$plugin"
-            [ -d "$target" ] || continue
-            roots="$target"
-            if [ ! -f "$target/init.py" ] && [ ! -f "$target/init.js" ]; then
-              roots="$(find "$target" -mindepth 2 -maxdepth 2 \
-                \( -name init.py -o -name init.js \) -exec dirname {} \;)"
-            fi
-            for root in $roots; do
-              rm -rf "$root/tests"
-              for f in run_tests.py pytest.ini pytest-coverage.ini .coveragerc \
-                       python.env cspell.json package.json requirements.txt \
-                       .gitignore .markdownlint.json; do
-                rm -f "$root/$f"
-              done
-            done
-          done
-
-          echo "External plugins staged for packaging:"
-          ls -la "$DEST"
+        # The plugins to bundle are listed in plugins/external-plugins.txt.
+        run: bash scripts/stage_external_plugins.sh _shell-plugins-src
 
       # 1b. On the ephemeral hosted runner, hydrate the two caches that actually
       #     cost time to rebuild. Deliberately NOT cached: the vcpkg checkout

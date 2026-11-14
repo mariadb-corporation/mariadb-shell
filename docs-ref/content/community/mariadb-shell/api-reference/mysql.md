@@ -31,12 +31,16 @@ When running the shell in interactive mode, this module is automatically importe
 | [`get_classic_session()`](#get_classic_session) | Opens a classic MySQL protocol session to a MariaDB server. |
 | [`get_session()`](#get_session) | Opens a classic MySQL protocol session to a MariaDB server. |
 | [`make_account()`](#make_account) | Joins user and host into an quoted account string. |
+| [`parse_data_type()`](#parse_data_type) | Parse a MySQL data type definition. |
+| [`parse_ddl_script()`](#parse_ddl_script) | Parse DDL statements and return the detected object changes. |
 | [`parse_statement_ast()`](#parse_statement_ast) | Parse MySQL statements and return its AST representation. |
 | [`quote_identifier()`](#quote_identifier) | Quote a string as a MySQL identifier, escaping characters when needed. |
+| [`quote_string()`](#quote_string) | Quote a string as a MySQL string literal, escaping characters when needed. |
 | [`split_account()`](#split_account) | Splits account string into user and host. |
 | [`split_script()`](#split_script) | Split a SQL script into individual statements. |
 | [`tokenize_statement()`](#tokenize_statement) | Lexes a MySQL statement into a list of tokens. |
 | [`unquote_identifier()`](#unquote_identifier) | Unquote a MySQL identifier. |
+| [`unquote_string()`](#unquote_string) | Unquote a MySQL string literal. |
 
 ## get_classic_session()
 
@@ -113,6 +117,43 @@ mysql.make_account(user, host)
 
 **Returns:** Quoted account string.
 
+## parse_data_type()
+
+Parse a MySQL data type definition.
+
+```python
+mysql.parse_data_type(typeDefinition)
+```
+
+| Parameter | Description |
+| --- | --- |
+| `typeDefinition` | MySQL data type definition |
+
+**Returns:** Dictionary with the parsed type, precision, scale, length, explicit parameters, and flags. Absent precision, scale, and length values are null.
+
+## parse_ddl_script()
+
+Parse DDL statements and return the detected object changes.
+
+```python
+mysql.parse_ddl_script(script[, options])
+```
+
+| Parameter | Description |
+| --- | --- |
+| `script` | SQL script with DDL statements |
+| `options` | Dictionary of parser options |
+
+**Returns:** Dictionary with parsed DDL changes
+
+Supported options are:
+
+* schema: default schema for unqualified object names
+* ignoreErrors: if true, ignore statements that cannot be parsed
+* version: MySQL server version to parse against; defaults to Shell version
+* ansiQuotes: if true, treat \`"\` as an identifier quote. Default is false.
+* noBackslashEscapes: if true, backslashes do not escape characters in strings.   Default is false.
+
 ## parse_statement_ast()
 
 Parse MySQL statements and return its AST representation.
@@ -128,7 +169,10 @@ mysql.parse_statement_ast(statements[, options])
 
 **Returns:** AST encoded as a JSON structure
 
-Supported options are: - ansiQuotes: if true, treat \`"\` as an identifier quote - noBackslashEscapes: if true, backslashes do not escape characters in strings
+Supported options are:
+
+* ansiQuotes: if true, treat \`"\` as an identifier quote
+* noBackslashEscapes: if true, backslashes do not escape characters in strings
 
 ## quote_identifier()
 
@@ -143,6 +187,20 @@ mysql.quote_identifier(s)
 | `s` | the identifier name to be quoted |
 
 **Returns:** Quoted identifier
+
+## quote_string()
+
+Quote a string as a MySQL string literal, escaping characters when needed.
+
+```python
+mysql.quote_string(s)
+```
+
+| Parameter | Description |
+| --- | --- |
+| `s` | the string value to be quoted |
+
+**Returns:** Quoted string
 
 ## split_account()
 
@@ -175,7 +233,10 @@ mysql.split_script(script[, options])
 
 The default statement delimiter is \`;\` but it can be changed with the DELIMITER keyword, which must be followed by the delimiter character(s) and a newline.
 
-Supported options are: - ansiQuotes: if true, treat \`"\` as an identifier quote - noBackslashEscapes: if true, backslashes do not escape characters in strings
+Supported options are:
+
+* ansiQuotes: if true, treat \`"\` as an identifier quote
+* noBackslashEscapes: if true, backslashes do not escape characters in strings
 
 ## tokenize_statement()
 
@@ -192,7 +253,10 @@ mysql.tokenize_statement(statement[, options])
 
 **Returns:** A list of objects with type and token fields
 
-Supported options are: - ansiQuotes: if true, treat \`"\` as an identifier quote - noBackslashEscapes: if true, backslashes do not escape characters in strings
+Supported options are:
+
+* ansiQuotes: if true, treat \`"\` as an identifier quote
+* noBackslashEscapes: if true, backslashes do not escape characters in strings
 
 ## unquote_identifier()
 
@@ -209,3 +273,17 @@ mysql.unquote_identifier(s)
 **Returns:** Unquoted string.
 
 An exception is thrown if the input string is not quoted with backticks.
+
+## unquote_string()
+
+Unquote a MySQL string literal.
+
+```python
+mysql.unquote_string(s)
+```
+
+| Parameter | Description |
+| --- | --- |
+| `s` | String to unquote |
+
+**Returns:** Unquoted string

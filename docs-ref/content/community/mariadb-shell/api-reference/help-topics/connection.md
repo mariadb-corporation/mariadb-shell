@@ -29,25 +29,20 @@ The following options are valid for use either in a URI or in a dictionary:
 * ssl-key: The path to the SSL private key file in PEM format.
 * ssl-crl: The path to file that contains certificate revocation lists.
 * ssl-crlpath: The path of directory that contains certificate revocation list files.
-* ssl-cipher: The list of permissible encryption ciphers for connections that use TLS protocols up through TLSv1.2.
+* ssl-fp: The server certificate's fingerprint, in hexadecimal (SHA-1 to SHA-512). Requires TLS, and is checked instead of the certificate authority and the host name.
+* ssl-fplist: The path to a file with the accepted server certificate fingerprints, one per line. Requires TLS, and is checked instead of the certificate authority and the host name.
+* ssl-cipher: The list of permissible encryption ciphers. With OpenSSL, the list also selects the TLS v1.3 cipher suites.
 * tls-version: List of protocols permitted for secure connections.
-* tls-ciphers: List of TLS v1.3 ciphers to use.
 * auth-method: Authentication method.
-* get-server-public-key: Request public key from the server required for RSA key pair-based password exchange. Use when connecting to MySQL 8.0 servers with classic MySQL sessions with SSL mode DISABLED.
+* enable-cleartext-plugin: Allow mysql\_clear\_password, which sends the password unencrypted, on a mysql:// connection. Boolean option, default value "false".
 * server-public-key-path: The path name to a file containing a client-side copy of the public key required by the server for RSA key pair-based password exchange. Use when connecting to MySQL 8.0 servers with classic MySQL sessions with SSL mode DISABLED.
 * connect-timeout: The connection timeout in milliseconds. If not provided a default timeout of 10 seconds will be used. Specifying a value of 0 disables the connection timeout.
 * compression: Enable compression in client/server protocol.
-* compression-algorithms: Use compression algorithm in server/client protocol.
-* compression-level: Use this compression level in the client/server protocol.
 * connection-attributes: List of connection attributes to be registered at the PERFORMANCE\_SCHEMA connection attributes tables.
 * local-infile: Enable/disable LOAD DATA LOCAL INFILE.
 * net-buffer-length: The buffer size for TCP/IP and socket communication.
-* plugin-authentication-kerberos-client-mode: (Windows) Allows defining the kerberos client mode (SSPI, GSSAPI) when using kerberos authentication.
-* plugin-authentication-webauthn-device: Allows selecting the authentication device used for client side webauthn authentication.
-* oci-config-file: Allows defining the OCI configuration file for OCI authentication.
-* authentication-oci-client-config-profile: Allows defining the OCI profile used from the configuration for client side OCI authentication.
-* authentication-openid-connect-client-id-token-file: Allows defining the file path to an OpenId Connect authorization token file when using OpenId Connect authentication.
 * client-interactive: Enable/disable interactive mode for the session.
+* can-handle-expired-passwords: Enable handling of expired account passwords.
 
 When these options are defined in a URI, their values must be URL encoded.
 
@@ -58,7 +53,9 @@ The following options are also valid when a dictionary is used:
 * uri: a URI string.
 * scheme: the protocol to be used on the connection.
 * user: the MySQL user name to be used on the connection.
-* password: the password to be used on the connection.
+* password: the password. If omitted or set to `null`, a stored password is used if available; otherwise, it is prompted for.
+* no-password: if `true`, sets an empty password and prevents prompting for it.
+* password1: alias for password. Takes precedence over password.
 * host: the hostname or IP address to be used on the connection.
 * port: the port to be used in a TCP connection.
 * socket: the socket file name to be used on a connection through unix sockets.
@@ -84,7 +81,10 @@ The options specified in the connection data determine the type of connection to
 
 The scheme option defines the protocol to be used on the connection, the following are the accepted values:
 
-* mysql: for connections using the MySQL protocol.
+* mariadb: for connections using the MariaDB client-server protocol, the default.
+* mysql: the same as mariadb, so that URIs written for MySQL Shell keep working.
+
+Either scheme takes the +ssh extension, as in mariadb+ssh://user@host, to connect through an SSH tunnel to that host. The ssh-\* options of the URI then configure the tunnel.
 
 In general, the Shell connects to the server using TCP connections, unless the connection data contains the options required to create any of the connections described below.
 
@@ -143,9 +143,11 @@ The ssl-mode option accepts the following values:
 * VERIFY\_CA
 * VERIFY\_IDENTITY
 
+With a mariadb:// URI, or none, the default requires TLS and verifies the server certificate, as the mariadb client does. PREFERRED and REQUIRED are not modes of that client: they fall back, with a warning, to the default and to TLS without a certificate check. With a mysql:// URI, the default is PREFERRED, as in MySQL Shell.
+
 ## TLS Version
 
-The tls-version option accepts values in the following format: TLSv&lt;version&gt;, e.g. TLSv1.2, TLSv1.3.
+The tls-version option accepts TLSv1.2, TLSv1.3, or both, separated by a comma, in any letter case. TLSv1.0 and TLSv1.1 in a list are ignored with a warning; any other value makes the connection fail.
 
 ## Authentication method
 
@@ -162,30 +164,15 @@ In case of X protocol session, it should be one of:
 
 ## Connection Compression
 
-Connection compression is governed by following connection options: "compression", "compression-algorithms", and "compression-level".
+Connection compression is governed by the "compression" connection option. Compressed connections use zlib.
 
 "compression" accepts following values:
 
-* REQUIRED: connection will only be made when compression negotiation is succesful.
-* PREFERRED: (default for X protocol connections) shell will attempt to establish connection with compression enabled, but if compression negotiation fails, connection will be established without compression.
-* DISABLED: (defalut for classic protocol connections) connection will be established without compression.
+* REQUIRED: connection will be established with compression enabled.
+* PREFERRED: same as REQUIRED.
+* DISABLED: (default) connection will be established without compression.
 
 For convenience "compression" also accepts Boolean: 'True', 'False', '1', and '0' values which map to REQUIRED and DISABLED respectively.
-
-"compression-algorithms" expects comma separated list of algorithms. Supported algorithms include:
-
-* zstd
-* zlib
-* lz4 (X protocol only)
-* uncompressed - special value, which if it appears in the list, causes connection to succeed even if compression negotiation fails.
-
-If "compression" connection option is not defined, its value will be deduced from "compression-algorithms" value when it is provided.
-
-"compression-level" expects an integer value. Valid range depends on the compression algorithm and server configuration, but generally following is expected:
-
-* zstd: 1-22 (default 3)
-* zlib: 1-9 (default 3), supported only by X protocol
-* lz4: 0-16 (default 2), supported only by X protocol.
 
 ## Connection Attributes
 

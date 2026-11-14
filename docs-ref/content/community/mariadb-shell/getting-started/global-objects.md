@@ -1,7 +1,7 @@
 ---
 description: >-
   The objects that MariaDB Shell makes available in Python mode: shell,
-  session, db, mysql, util, sandbox, plugins, msm, mcp, and dba.
+  session, db, mysql, util, sandbox, plugins, task, msm, mcp, dba, and rest.
 ---
 
 # Global Objects
@@ -24,9 +24,11 @@ When the shell starts in Python mode, or when you switch to it with `\py`, a set
 | [`util`](../api-reference/util.md) | The dump, load, copy, export, import, password change, and diagnostics utilities. |
 | [`sandbox`](../api-reference/sandbox.md) | Deploys and manages local MariaDB and MySQL test servers. |
 | [`plugins`](../api-reference/plugins.md) | Installs, lists, updates, and removes shell plugins. |
+| [`task`](../api-reference/task.md) | Follows and cancels the background tasks that long-running plugin functions start. |
 | [`msm`](../api-reference/msm.md) | Develops, releases, and deploys versioned database schemas with [Schema Management](../schema-management/README.md). Included in the release packages. |
 | [`mcp`](../api-reference/mcp.md) | Configures and starts the [MCP server](../mcp-server/README.md). Included in the release packages. |
-| `dba` | Deploys and manages MariaDB on cloud vendors (MariaDB Cloud, Hetzner, and UpCloud). Each vendor's functions are under `dba.vendor`, for example `dba.vendor.hetzner`. Included in the release packages. |
+| [`dba`](../api-reference/dba.md) | Deploys and manages MariaDB on cloud vendors (MariaDB Cloud, Hetzner, and UpCloud). Each vendor's functions are under `dba.vendor`, for example `dba.vendor.hetzner`. Included in the release packages. |
+| [`rest`](../api-reference/rest.md) | Generates the SDK files of the [MariaDB REST Service](../../mariadb-rest-service/README.md) and dumps and loads its services, content sets, and projects. The services themselves are managed with REST SQL statements. Included in the release packages. |
 
 Plugins and the [extension object](../extending-mariadb-shell/extension-objects.md) API can register additional global objects.
 
@@ -100,6 +102,10 @@ The `sandbox` object deploys, starts, stops, kills, and deletes local server ins
 ## plugins
 
 The `plugins` object manages plugins that extend the shell: `list()`, `install()`, `update()`, `uninstall()`, `details()`, and the `repositories` property for plugin repositories. `plugins.about()` describes how to write a plugin. See [Plugins](../extending-mariadb-shell/plugins.md).
+
+## task
+
+Some plugin functions, such as `dba.create.vendor.object()`, start a background task and return its id at once instead of waiting for the work to finish. The `task` object follows those tasks: `task.list()` lists them, optionally of one type, `task.get()` returns the state, progress, and messages of one, and `task.cancel()` asks one to stop. Tasks live in the shell process that started them, and a finished task is kept for an hour. `task` isn't available through command line integration; there, those functions wait for their task and return its result instead.
 
 ## Using Global Objects in Python Modules
 

@@ -24,9 +24,10 @@ edit the help text in the sources, never the pages.
 
 The shell runs with a temporary user configuration folder that holds only the
 plugins to document, so the pages do not depend on what is installed on the
-machine that runs this. Those plugins come from the release/candidate branch
-of mariadb-shell-plugins, as in the release packages, and CI checks the pages
-against the same branch (--check).
+machine that runs this. Those plugins are the ones listed in
+plugins/external-plugins.txt, taken from the release/candidate branch of
+mariadb-shell-plugins, as in the release packages; CI checks the pages against
+the same branch (--check).
 """
 
 import argparse
@@ -48,9 +49,9 @@ OUT_REL = "community/mariadb-shell/api-reference"
 OUT = os.path.join(CONTENT, OUT_REL)
 TOPICS_DIR = "help-topics"
 
-# Plugins that are not part of the shell build but are included in the
-# release packages.
-DEFAULT_PLUGINS = ["msm_plugin", "mcp_plugin"]
+# The plugins of mariadb-shell-plugins that the release packages bundle, and so
+# the ones to document. The release workflows read the same list.
+PLUGIN_LIST = os.path.join(REPO, "plugins", "external-plugins.txt")
 
 # Order of the top-level objects, as on the Global Objects page; anything else
 # follows in alphabetical order.
@@ -224,9 +225,13 @@ class Generator:
                     out.append("**" + escape(part) + "**")
             else:
                 part = replace_markup(part)
-                if re.search(r"@[a-z]{2,}|</?[a-z]+>|\$\{|!\{|<<<", part):
+                # Help tokens are upper case (${TOPIC}): a lower-case ${name}
+                # is text, such as a string.Template placeholder, and so is a
+                # decorator such as @plugin_function.
+                markup = r"@[a-z]{2,}(?![\w(])|[$!]\{[A-Z0-9_]+\}|<<<"
+                if re.search(markup + r"|</?[a-z]+>", part):
                     # Allow placeholders like <pattern>, which are text
-                    for tag in re.findall(r"@[a-z]{2,}|\$\{|!\{|<<<", part):
+                    for tag in re.findall(markup, part):
                         if tag not in ("@localhost", "@host"):
                             self.unknown_markup.append((page.path, part))
                 out.append(self.link_help_references(part, page))
@@ -609,6 +614,16 @@ def stage_plugins(target, plugins, plugins_dir, plugins_repo, plugins_ref):
                             ignore=IGNORED)
 
 
+def bundled_plugins():
+    """The plugin folders listed in plugins/external-plugins.txt."""
+    plugins = []
+    for line in read(PLUGIN_LIST).splitlines():
+        line = line.split("#", 1)[0].strip()
+        if line:
+            plugins.append(line)
+    return plugins
+
+
 def export_help(shell, stage):
     with tempfile.TemporaryDirectory() as home:
         os.mkdir(os.path.join(home, "plugins"))
@@ -630,9 +645,9 @@ def main():
         "--shell", default=os.path.join(REPO, "bld", "bin", "mariadb-shell"),
         help="the mariadb-shell binary (default: %(default)s)")
     parser.add_argument(
-        "--plugins", default=",".join(DEFAULT_PLUGINS),
+        "--plugins", default=None,
         help="comma-separated plugin folders to document, empty for none "
-             "(default: %(default)s)")
+             "(default: those listed in plugins/external-plugins.txt)")
     parser.add_argument(
         "--plugins-repo",
         default=os.path.join(os.path.dirname(REPO), "mariadb-shell-plugins"),
@@ -658,7 +673,10 @@ def main():
         if args.from_json:
             roots = json.loads(read(args.from_json))
         else:
-            plugins = [p for p in args.plugins.split(",") if p]
+            if args.plugins is None:
+                plugins = bundled_plugins()
+            else:
+                plugins = [p for p in args.plugins.split(",") if p]
             roots = export_help(args.shell, lambda target: stage_plugins(
                 target, plugins, args.plugins_dir, args.plugins_repo,
                 args.plugins_ref))

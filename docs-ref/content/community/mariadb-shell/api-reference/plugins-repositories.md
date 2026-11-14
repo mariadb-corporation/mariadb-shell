@@ -28,7 +28,7 @@ plugins.repositories.add([url][, kwargs])
 
 By calling this function a new plugin repository can be added. The url parameter allows for shortcuts.
 
-'domain.com' expands to https://domain.com/mysql-shell-plugins-manifest.json 'domain.com/plugins' expands to https://domain.com/plugins/mysql-shell-plugins-manifest.json 'github/username' expands to https://raw.githubusercontent.com/username/mysql-shell-plugins/master/mysql-shell-plugins-manifest.json 'github/username/repo' expands to https://raw.githubusercontent.com/username/repo/master/mysql-shell-plugins-manifest.json
+'domain.com' expands to https://domain.com/mariadb-shell-plugins-manifest.json 'domain.com/plugins' expands to https://domain.com/plugins/mariadb-shell-plugins-manifest.json 'github/username' expands to https://raw.githubusercontent.com/username/mariadb-shell-plugins/master/mariadb-shell-plugins-manifest.json 'github/username/repo' expands to https://raw.githubusercontent.com/username/repo/master/mariadb-shell-plugins-manifest.json
 
 ### Returns
 

@@ -1,6 +1,6 @@
 ---
 description: >-
-  Global object that groups miscellaneous tools like upgrade checker and JSON import.
+  Global object that groups miscellaneous tools like dump, load, copy, and table import and export.
 ---
 
 # util
@@ -1138,7 +1138,7 @@ Each parallel connection sets the following session variables:
 
 * SET SQL\_MODE = ''; -- Clear SQL Mode
 * SET NAMES ?; -- Set to characterSet option if provided by user.
-* SET unique\_checks = 0
+* SET unique\_checks = 0 -- on MariaDB only when `replaceDuplicates` is true: with duplicates skipped, MariaDB's bulk insert into an empty InnoDB table can drop rows without a warning.
 * SET foreign\_key\_checks = 0
 * SET check\_constraint\_checks = 0 -- MariaDB only, which enforces CHECK constraints per session rather than per constraint.
 * SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
