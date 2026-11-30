@@ -599,13 +599,13 @@ e.g.: \? mysqlx.Table.select
 |The following topics were found at the SQL Syntax category:|
 |- Account Management|
 |For help on a specific topic use: \? <topic>|
-|e.g.: \? Account Management|
+|e.g.: \? |
 
 //@ Help for SQL Syntax, with x session
 |The following topics were found at the SQL Syntax category:|
 |- Account Management|
 |For help on a specific topic use: \? <topic>|
-|e.g.: \? Account Management|
+|e.g.: \? |
 
 //@<OUT> Help for SQL Syntax, no connection
 SQL help requires the Shell to be connected to a MySQL server.
