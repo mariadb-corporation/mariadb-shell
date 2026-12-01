@@ -75,8 +75,8 @@ ENV PATH="/opt/rh/gcc-toolset-14/root/usr/bin:${PATH}" \
 # The version is pinned, so a security fix in OpenSSL means bumping it here
 # and rebuilding the sandbox servers. The SHA-256 is the one published with the
 # release, checked against an independent download.
-ARG OPENSSL_VERSION=3.5.9
-ARG OPENSSL_SHA256=603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a
+ARG OPENSSL_VERSION=3.5.10
+ARG OPENSSL_SHA256=809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
 RUN mkdir -p /tmp/openssl-src && cd /tmp/openssl-src && \
     curl -fsSL -o openssl.tar.gz \
       "https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/openssl-${OPENSSL_VERSION}.tar.gz" && \
