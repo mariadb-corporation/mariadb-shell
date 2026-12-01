@@ -622,6 +622,10 @@ port-version — it usually already carries the fix, and pinning to it is cheape
 and more maintainable than a local overlay port. This applies to all triplets;
 arm64-windows is just the canary.
 
+The one overlay port is OpenSSL (`vcpkg-ports/openssl`, see its README): vcpkg's
+port follows the newest OpenSSL line, which is short-lived, and the shell stays on
+the 3.5 LTS line. It has no entry in `overrides`; its version is in the port.
+
 Related trap: Visual Studio 2022's developer environment sets `VCPKG_ROOT` to its
 own **bundled, non-git** vcpkg (`…/VC/vcpkg`). `bootstrap_vcpkg.cmake` used to
 honour `$ENV{VCPKG_ROOT}`, try to `git clone` into it (`destination path already

@@ -25,3 +25,7 @@ unittest/data/mrs/
 # scripts with their own copyright headers from the project settings, and
 # the Workbench files belong to the schema model.
 mysqlshdk/libs/mrs/db_schema/
+
+# vcpkg's own openssl port (MIT), kept as an overlay: see
+# vcpkg-ports/README.md. Its files keep vcpkg's form.
+vcpkg-ports/openssl/

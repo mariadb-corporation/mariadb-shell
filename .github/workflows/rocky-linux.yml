@@ -157,12 +157,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ci/docker/rocky9-${{ matrix.arch }}/vcpkg-archives
-          key: vcpkg-archives-${{ matrix.arch }}-${{ hashFiles('vcpkg.json') }}
+          key: vcpkg-archives-${{ matrix.arch }}-${{ hashFiles('vcpkg.json', 'vcpkg-ports/**') }}
           restore-keys: |
             vcpkg-archives-${{ matrix.arch }}-
 
-      #     Python links the vcpkg OpenSSL/zlib/sqlite3, so vcpkg.json is part of
-      #     the key here on purpose: a dependency bump rebuilds the interpreter
+      #     Python links the vcpkg OpenSSL/zlib/sqlite3, so vcpkg.json and the
+      #     overlay ports (vcpkg-ports/, OpenSSL's version) are part of the key
+      #     here on purpose: a dependency bump rebuilds the interpreter
       #     rather than reusing one linked against the previous closure. No
       #     restore-keys, for the same reason.
       #
@@ -178,7 +179,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ci/docker/rocky9-${{ matrix.arch }}/python/Python-${{ env.PYTHON_VERSION }}
-          key: python-${{ matrix.arch }}-${{ env.PYTHON_VERSION }}-${{ hashFiles('vcpkg.json', 'docker/linux-rocky9.Dockerfile') }}
+          key: python-${{ matrix.arch }}-${{ env.PYTHON_VERSION }}-${{ hashFiles('vcpkg.json', 'vcpkg-ports/**', 'docker/linux-rocky9.Dockerfile') }}
 
       # 2. Build the Rocky Linux 9 Docker Builder Image
       - name: Build Rocky Linux Docker Image
@@ -243,8 +244,9 @@ jobs:
           # beside the install, not in it, so it never reaches the package.
           if [ "${{ matrix.hosted }}" != "true" ]; then
             STAMP_FILE="$PYTHON_DIR/.build-inputs"
-            STAMP_NOW="$(cat "${{ github.workspace }}/vcpkg.json" \
-                             "${{ github.workspace }}/docker/linux-rocky9.Dockerfile" \
+            STAMP_NOW="$(cd "${{ github.workspace }}" && \
+                         cat vcpkg.json $(find vcpkg-ports -type f | LC_ALL=C sort) \
+                             docker/linux-rocky9.Dockerfile \
                          | sha256sum | cut -d' ' -f1)"
             if [ -d "$PYTHON_INSTALL" ] && \
                [ "$(cat "$STAMP_FILE" 2>/dev/null)" != "$STAMP_NOW" ]; then
