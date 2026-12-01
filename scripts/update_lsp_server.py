@@ -24,7 +24,8 @@ import sys
 SUBMODULE = "src/lsp-server"
 BRANCH = "main"
 # The vcpkg ports mariadb-lsp links from the package; cmake/lsp_server.cmake
-# requires both manifests to override them to the same versions.
+# requires both manifests to pin them to the same versions (an overlay port's,
+# else an override's).
 SHARED_PORTS = ("openssl", "zlib")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -69,10 +70,25 @@ def confirm(prompt):
     return ask(f"{prompt} [y/N] ").lower() in ("y", "yes")
 
 
-def override_versions(manifest):
-    return {o["name"]: o.get("version")
-            for o in manifest.get("overrides", [])
+def _version(entry):
+    v = entry.get("version")
+    return f"{v}#{entry['port-version']}" if v and entry.get("port-version") else v
+
+
+def pinned_versions(manifest, read):
+    """Port -> pinned version of SHARED_PORTS: the overlay port's (read(path)
+    returns the text of a file relative to the manifest, or None), else the
+    override's."""
+    pins = {o["name"]: _version(o) for o in manifest.get("overrides", [])
             if o.get("name") in SHARED_PORTS}
+    overlays = (manifest.get("vcpkg-configuration") or {}).get("overlay-ports", [])
+    for port in SHARED_PORTS:
+        for d in overlays:
+            text = read(os.path.normpath(os.path.join(d, port, "vcpkg.json")))
+            if text is not None:
+                pins[port] = f"{_version(json.loads(text))} (overlay port)"
+                break
+    return pins
 
 
 def vcpkg_mismatches(sha):
@@ -86,10 +102,18 @@ def vcpkg_mismatches(sha):
     if ours.get("builtin-baseline") != theirs.get("builtin-baseline"):
         problems.append(f"builtin-baseline: this tree {ours.get('builtin-baseline')}, "
                         f"lsp-server {theirs.get('builtin-baseline')}")
-    a, b = override_versions(ours), override_versions(theirs)
+    def read_ours(path):
+        try:
+            with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+                return f.read()
+        except OSError:
+            return None
+
+    a = pinned_versions(ours, read_ours)
+    b = pinned_versions(theirs, lambda path: git("show", f"{sha}:{path}", check=False))
     for port in SHARED_PORTS:
         if a.get(port) != b.get(port):
-            problems.append(f"{port} override: this tree {a.get(port) or 'none'}, "
+            problems.append(f"{port}: this tree {a.get(port) or 'none'}, "
                             f"lsp-server {b.get(port) or 'none'}")
     return problems
 
