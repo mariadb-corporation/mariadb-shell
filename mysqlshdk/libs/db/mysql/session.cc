@@ -32,6 +32,8 @@
 #include <errmsg.h>
 #endif
 
+#include <algorithm>
+#include <array>
 #include <cctype>
 #include <mutex>
 #include <regex>
@@ -132,6 +134,25 @@ int accept_any_server_cert(struct st_ma_pvio_tls * /* ctls */,
                            unsigned int /* flags */) {
   if (t_connecting) t_connecting->net.tls_verify_status = 0;
   return 0;
+}
+
+// The authentication plugins that send the password unencrypted.
+bool sends_password_unencrypted(std::string_view plugin) {
+  return plugin == mysqlshdk::db::kAuthMethodClearPassword ||
+         plugin == mysqlshdk::db::kAuthMethodDialog;
+}
+
+// The client authentication plugins the shell bundles, less those two.
+// mysql_old_password stays out, as Connector/C has it by default.
+constexpr std::array<std::string_view, 6> k_password_safe_auth_plugins = {
+    "mysql_native_password", "client_ed25519",  "parsec",
+    "caching_sha2_password", "sha256_password", "auth_gssapi_client"};
+
+// The plugins that can prove a self-signed server certificate through the
+// password hash (MariaDB 11.4+), the others cannot.
+bool proves_certificate(std::string_view plugin) {
+  return plugin == "mysql_native_password" || plugin == "client_ed25519" ||
+         plugin == "parsec";
 }
 #endif
 }  // namespace
@@ -420,6 +441,9 @@ void Session_impl::connect(
     mysql_options(_mysql, MYSQL_SERVER_PUBLIC_KEY, server_public_key.c_str());
   }
 
+#ifdef MARIADB_BUILD
+  setup_auth_plugins(used_ssl_mode);
+#else
   if (connection_options.has(mysqlshdk::db::kAuthMethod)) {
     const auto &auth = connection_options.get(mysqlshdk::db::kAuthMethod);
 
@@ -445,6 +469,7 @@ void Session_impl::connect(
 
     mysql_options(_mysql, MYSQL_DEFAULT_AUTH, auth.c_str());
   }
+#endif
 
   {  // Sets the connection timeout (comes in milliseconds, must be in
      // seconds)
@@ -628,6 +653,64 @@ void Session_impl::connect(
       connect(connection_options);
       return;
     }
+
+    // Connector/C's messages don't say why an authentication plugin was
+    // refused (see setup_auth_plugins()).
+    const auto code = mysql_errno(_mysql);
+    std::string message = mysql_error(_mysql);
+    std::optional<std::string> explained;
+
+    if (m_auth_plugins_restricted && code == CR_PLUGIN_NOT_ALLOWED) {
+      // "Authentication plugin '<name>' couldn't be found in ..."
+      std::string plugin = message;
+      if (const auto begin = message.find('\''),
+          end = message.find('\'', begin + 1);
+          begin != std::string::npos && end != std::string::npos) {
+        plugin = message.substr(begin + 1, end - begin - 1);
+      }
+      explained =
+          sends_password_unencrypted(plugin)
+              ? shcore::str_format(
+                    "The server asked for the '%s' authentication plugin, "
+                    "which sends the password unencrypted. A mysql:// "
+                    "connection allows it only when asked for: "
+                    "--auth-method=%s with ssl-mode=REQUIRED or stricter, or "
+                    "a socket%s.",
+                    plugin.c_str(), plugin.c_str(),
+                    plugin == mysqlshdk::db::kAuthMethodClearPassword
+                        ? ", or --enable-cleartext-plugin"
+                        : "")
+              : shcore::str_format(
+                    "The server asked for the '%s' authentication plugin, "
+                    "which this connection does not allow.",
+                    plugin.c_str());
+    } else if (m_certificate_proof && code == CR_SSL_CONNECTION_ERROR) {
+      // The certificate is unverified and the login cannot prove it: a server
+      // switch to such a plugin, or --auth-method naming one.
+      const auto &co = _connection_options;
+      const auto auth = co.has_value(mysqlshdk::db::kAuthMethod)
+                            ? co.get(mysqlshdk::db::kAuthMethod)
+                            : std::string{};
+      if (message.find("Failed to verify the server certificate") !=
+              std::string::npos ||
+          (!auth.empty() && !proves_certificate(auth))) {
+        while (!message.empty() && message.back() == '.') message.pop_back();
+        explained =
+            message +
+            ". The login uses an authentication plugin that cannot prove the "
+            "server's self-signed certificate through the password, such as "
+            "dialog (PAM), mysql_clear_password, caching_sha2_password or "
+            "auth_gssapi_client. Give ssl-ca to verify the certificate, "
+            "connect through a socket, or use ssl-mode=REQUIRED to skip the "
+            "check.";
+      }
+    }
+
+    if (explained) {
+      const std::string sqlstate = mysql_sqlstate(_mysql);
+      close();
+      throw mysqlshdk::db::Error(explained->c_str(), code, sqlstate.c_str());
+    }
 #endif
     throw_on_connection_fail();
   }
@@ -668,6 +751,66 @@ void Session_impl::connect(
     _connection_options.remove(kRegisterFactor);
   }
 #endif
+}
+
+void Session_impl::setup_auth_plugins(
+    const std::optional<mysqlshdk::db::Ssl_mode> &used_ssl_mode) {
+  using mysqlshdk::db::kAuthMethod;
+  using mysqlshdk::db::kAuthMethodClearPassword;
+  using mysqlshdk::db::Ssl_mode;
+
+  const auto &co = _connection_options;
+  m_auth_plugins_restricted = false;
+
+  const auto auth =
+      co.has_value(kAuthMethod) ? co.get(kAuthMethod) : std::string{};
+  if (!auth.empty()) mysql_options(_mysql, MYSQL_DEFAULT_AUTH, auth.c_str());
+
+  // A server can make the client switch to any authentication plugin, and
+  // --auth-method only picks the one the client starts with. On mariadb://
+  // Connector/C guards the plugins that send the password unencrypted, as in
+  // the mariadb client: with the server certificate unverified, it refuses
+  // those that cannot prove it through the password hash. mysql:// follows
+  // MySQL Shell, which libmysqlclient protected: mysql_clear_password (and
+  // dialog, which libmysqlclient does not ship) only when asked for, by
+  // --auth-method with TLS (REQUIRED or stricter) or a socket, or by
+  // enable-cleartext-plugin. Connector/C ignores MYSQL_ENABLE_CLEARTEXT_PLUGIN,
+  // so the shell keeps them out with MARIADB_OPT_RESTRICTED_AUTH.
+  if (!co.has_scheme() || co.get_scheme() != mysqlshdk::db::kSchemeMySQL) {
+    return;
+  }
+
+  const bool cleartext_enabled =
+      co.is_enabled(mysqlshdk::db::kEnableCleartextPlugin);
+
+  if (sends_password_unencrypted(auth) &&
+      !(auth == kAuthMethodClearPassword && cleartext_enabled)) {
+    const bool local =
+        co.has_transport_type() &&
+        co.get_transport_type() != mysqlshdk::db::Transport_type::Tcp;
+    const auto mode = used_ssl_mode.value_or(Ssl_mode::Preferred);
+    if (!local && (mode == Ssl_mode::Disabled || mode == Ssl_mode::Preferred)) {
+      throw std::runtime_error(shcore::str_format(
+          "Authentication method '%s' sends the password unencrypted, so a "
+          "mysql:// connection requires ssl-mode=REQUIRED or stricter for it, "
+          "or a socket.",
+          auth.c_str()));
+    }
+  }
+
+  std::vector<std::string> allowed(k_password_safe_auth_plugins.begin(),
+                                   k_password_safe_auth_plugins.end());
+  if (cleartext_enabled) allowed.emplace_back(kAuthMethodClearPassword);
+  if (!auth.empty() &&
+      std::find(allowed.begin(), allowed.end(), auth) == allowed.end()) {
+    allowed.push_back(auth);
+  }
+  // Connector/C matches a plugin name against this list with strstr(); a name
+  // that is only part of one finds no plugin, and the connector's fallback
+  // plugin sends nothing.
+  mysql_optionsv(_mysql, MARIADB_OPT_RESTRICTED_AUTH,
+                 shcore::str_join(allowed, ",").c_str());
+  m_auth_plugins_restricted = true;
 }
 
 void Session_impl::add_connection_warning(const std::string &message) {
@@ -779,6 +922,7 @@ std::optional<mysqlshdk::db::Ssl_mode> Session_impl::setup_ssl(
         co.has_scheme() && co.get_scheme() == mysqlshdk::db::kSchemeMySQL;
     const auto mode = ssl_mode.value_or(Ssl_mode::Preferred);
 
+    m_certificate_proof = false;
     bool tls = true;
     bool verify = true;
     bool any_cert = false;
@@ -822,6 +966,12 @@ std::optional<mysqlshdk::db::Ssl_mode> Session_impl::setup_ssl(
             "ssl-ca to verify it.");
       }
     }
+
+    // Connector/C verifies, and accepts a self-signed certificate the login
+    // proves through the password hash.
+    m_certificate_proof = tls && verify && !any_cert && !mysql_client &&
+                          !co.has_value(mysqlshdk::db::kSslCa) &&
+                          !co.has_value(mysqlshdk::db::kSslCaPath);
 
     my_bool enforce = tls ? 1 : 0;
     my_bool verify_cert = verify ? 1 : 0;

@@ -67,6 +67,9 @@ const std::set<std::string> db_connection_attributes = {
     kSslMode,
     kAuthMethod,
     kServerPublicKeyPath,
+#ifdef MARIADB_BUILD
+    kEnableCleartextPlugin,
+#endif
     kConnectTimeout,
     kNetReadTimeout,
     kNetWriteTimeout,

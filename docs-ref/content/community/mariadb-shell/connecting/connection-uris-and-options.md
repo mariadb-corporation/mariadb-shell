@@ -114,6 +114,8 @@ Add options to the query string of a URI, separated by `&`, or use them as keys 
 | `compression` | Protocol compression. See [Compressed Connections](compressed-connections.md). |
 | `connection-attributes` | Key-value pairs that the server records for the session. See [Connection Attributes](#connection-attributes). |
 | `local-infile` | Whether the client allows `LOAD DATA LOCAL INFILE`. See [Local Data Loading](#local-data-loading). |
+| `auth-method` | The authentication plugin the login starts with. See [Authentication Plugins](#authentication-plugins). |
+| `enable-cleartext-plugin` | Whether a `mysql://` connection allows `mysql_clear_password`. Default: `false`. See [Authentication Plugins](#authentication-plugins). |
 | `ssh-host`, `ssh-user`, `ssh-port`, `ssh-identity-file`, `ssh-config-file` | SSH tunnel settings, valid only with a `+ssh` scheme. See [SSH Tunnels](ssh-tunnels.md). |
 
 ### Connection Attributes
@@ -169,7 +171,24 @@ MariaDB Shell logs in with whichever authentication plugin the account uses; you
 | `gssapi` | `auth_gssapi_client`. On Linux it uses the system Kerberos libraries (`libgssapi_krb5.so.2`, from the `krb5-libs` or `libgssapi-krb5-2` package). |
 | `caching_sha2_password`, `sha256_password` | `caching_sha2_password`, `sha256_password` |
 
-`mysql_clear_password` sends the password as plain text, so use it only over an encrypted connection. If a client plugin is missing, the login fails with `Plugin <name> could not be loaded`.
+If a client plugin is missing, the login fails with `Plugin <name> could not be loaded`.
+
+#### Plugins That Send the Password Unencrypted
+
+`mysql_clear_password` and `dialog` (used for PAM) send the password as plain text, which someone between the client and the server could read. The server decides which plugin a login uses; `auth-method` only picks the one the client starts with. So MariaDB Shell refuses them where the password could be exposed, also when the server asks for them:
+
+* A `mariadb://` connection, or one without a scheme, behaves like the `mariadb` client. It allows them when the server certificate is verified (with `ssl-ca`), over a socket or named pipe, to `127.0.0.1` or `::1`, and with `ssl-mode` `REQUIRED` or `DISABLED`, which you choose deliberately. Against a self-signed certificate that the login can't prove through the password, the connection fails:
+
+  ```text
+  MySQL Error 2026 (HY000): TLS/SSL error: Failed to verify the server certificate. The login uses an authentication plugin that cannot prove the server's self-signed certificate through the password, such as dialog (PAM), mysql_clear_password, caching_sha2_password or auth_gssapi_client. Give ssl-ca to verify the certificate, connect through a socket, or use ssl-mode=REQUIRED to skip the check.
+  ```
+
+* A `mysql://` connection behaves like MySQL Shell. It allows them only when you ask for them: with `auth-method` naming the plugin and `ssl-mode` `REQUIRED` or stricter, or a socket, or for `mysql_clear_password`, with `enable-cleartext-plugin`:
+
+  ```sh
+  mariadb-shell 'mysql://pam_user@db1:3306?auth-method=dialog&ssl-mode=REQUIRED'
+  mariadb-shell --enable-cleartext-plugin 'mysql://ldap_user@db1:3306'
+  ```
 
 ## Connection Dictionaries
 

@@ -47,6 +47,9 @@ namespace {
 const std::set<std::string> uri_extra_options = {
     kAuthMethod,
     kServerPublicKeyPath,
+#ifdef MARIADB_BUILD
+    kEnableCleartextPlugin,
+#endif
     kConnectTimeout,
     kNetReadTimeout,
     kNetWriteTimeout,
@@ -718,6 +721,9 @@ void Connection_options::set(const std::string &name,
     if (
 #ifndef MARIADB_BUILD
         compare(name, kGetServerPublicKey) == 0 ||
+#endif
+#ifdef MARIADB_BUILD
+        compare(name, kEnableCleartextPlugin) == 0 ||
 #endif
         compare(name, kClientInteractive) == 0 ||
         compare(name, kCanHandleExpiredPasswords) == 0 ||

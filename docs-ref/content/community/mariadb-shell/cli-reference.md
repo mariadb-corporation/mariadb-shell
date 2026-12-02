@@ -120,6 +120,7 @@ Without a mode option, the shell starts in the mode set by the `defaultMode` [co
 | `-C`, `--compress[=<value>]` | Compress the client/server protocol. The values are `REQUIRED`, `PREFERRED`, `DISABLED`, and the Booleans `true`, `false`, `1`, and `0`, which mean `REQUIRED` and `DISABLED`. Without a value, the option means `REQUIRED`. The default is `DISABLED`. See [Compressed Connections](connecting/compressed-connections.md). |
 | `--local-infile[=<bool>]` | Allow `LOAD DATA LOCAL INFILE` statements in the session. |
 | `--auth-method=<plugin>` | Client authentication plugin to start with, such as `client_ed25519` or `caching_sha2_password`. The server can still switch the connection to another plugin. |
+| `--enable-cleartext-plugin` | Allow `mysql_clear_password`, which sends the password unencrypted, on a `mysql://` connection. See [Plugins That Send the Password Unencrypted](connecting/connection-uris-and-options.md#plugins-that-send-the-password-unencrypted). |
 | `--mysql-plugin-dir[=<path>]` | Directory with the client authentication plugins. |
 | `--server-public-key-path=<file>` | File with a local copy of the server's RSA public key, for password exchange with `caching_sha2_password` or `sha256_password` over an unencrypted connection. Without it, the shell asks the server for the key. |
 

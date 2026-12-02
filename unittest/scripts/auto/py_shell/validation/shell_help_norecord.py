@@ -1635,6 +1635,10 @@ The following options are valid for use either in a URI or in a dictionary:
   option, default value "false".
 ?{}
 - auth-method: Authentication method.
+?{__mariadb_build}
+- enable-cleartext-plugin: Allow mysql_clear_password, which sends the password
+  unencrypted, on a mysql:// connection. Boolean option, default value "false".
+?{}
 ?{not __mariadb_build}
 - get-server-public-key: Request public key from the server required for RSA
   key pair-based password exchange. Use when connecting to MySQL 8.0 servers
@@ -2002,6 +2006,10 @@ The following options are valid for use either in a URI or in a dictionary:
   option, default value "false".
 ?{}
 - auth-method: Authentication method.
+?{__mariadb_build}
+- enable-cleartext-plugin: Allow mysql_clear_password, which sends the password
+  unencrypted, on a mysql:// connection. Boolean option, default value "false".
+?{}
 ?{not __mariadb_build}
 - get-server-public-key: Request public key from the server required for RSA
   key pair-based password exchange. Use when connecting to MySQL 8.0 servers
@@ -2467,6 +2475,10 @@ The following options are valid for use either in a URI or in a dictionary:
   option, default value "false".
 ?{}
 - auth-method: Authentication method.
+?{__mariadb_build}
+- enable-cleartext-plugin: Allow mysql_clear_password, which sends the password
+  unencrypted, on a mysql:// connection. Boolean option, default value "false".
+?{}
 ?{not __mariadb_build}
 - get-server-public-key: Request public key from the server required for RSA
   key pair-based password exchange. Use when connecting to MySQL 8.0 servers
