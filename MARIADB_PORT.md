@@ -156,7 +156,7 @@ was adapted to libmariadb, which lacks several MySQL 8.x client APIs:
 
 | MySQL API | MariaDB handling |
 |---|---|
-| `MYSQL_OPT_SSL_MODE` / `MYSQL_OPT_SSL_ENFORCE` | mapped best-effort onto `MYSQL_OPT_SSL_VERIFY_SERVER_CERT`; **`ssl-mode=REQUIRED` cannot be strictly enforced** and warns at runtime |
+| `MYSQL_OPT_SSL_MODE` | mapped onto `MYSQL_OPT_SSL_ENFORCE`, `MYSQL_OPT_SSL_VERIFY_SERVER_CERT` and `MARIADB_OPT_TLS_VERIFICATION_CALLBACK` (`Session_impl::setup_ssl()`), per scheme. TLS asked for is never optional to the connector, whose caching_sha2_password client sends the password in clear on a plaintext connection it was asked to encrypt. `mariadb://`, and a connection without a scheme (`Connection_options::set_classic_scheme()` defaults to it), follow the `mariadb` client: TLS mandatory and verified by the connector (self-signed accepted through the password-hash proof), no plaintext retry, verification off with a warning for a passwordless TCP login; `PREFERRED` and `REQUIRED` fall back, with a warning, to the default and to TLS without a certificate check. `mysql://` follows MySQL Shell: `PREFERRED` and `REQUIRED` accept any certificate, `REQUIRED` fails without TLS, `PREFERRED` then connects again with TLS off (`Session_impl::connect()`); `mysql.get_classic_session()` keeps the X DevAPI `REQUIRED` default there only. On both schemes `VERIFY_CA` is `VERIFY_IDENTITY`: the connector has no chain-only check, and always checks the host name of a non-local address once verification is on. Its exceptions also hold on `mysql://`: it checks nothing for `127.0.0.1`, `::1` or a socket unless `ssl-ca` is given (then the chain only), and without `ssl-ca` it accepts a self-signed certificate the password hash proves, where MySQL's `VERIFY_*` would fail. The undocumented environment variable `MARIADB_SHELL_DEFAULT_SCHEME=mysql` makes a connection without a scheme `mysql://`; the test harness (`test_main.cc`) sets it when the target server is MySQL, so the upstream tests, which write URIs without a scheme, keep working against MySQL's self-signed certificates |
 | query attributes (`mysql_bind_param`) | not supported — dropped, warns if used |
 | MFA (`MAX_AUTH_FACTORS`, `MYSQL_OPT_USER_PASSWORD`) | primary password routed through `mysql_real_connect`; `password2`/`password3` and `--password2`/`--password3` are not built (`password1` stays, an alias of `password`) |
 | `MYSQL_OPT_COMPRESSION_ALGORITHMS`, `MYSQL_OPT_ZSTD_COMPRESSION_LEVEL`, `MYSQL_OPT_TLS_CIPHERSUITES`, `MYSQL_OPT_TLS_KEX`, `MYSQL_OPT_FORCE_PQC`, `MYSQL_OPT_USE_PQC_SIGN` | not in libmariadb — the matching connection options and command-line flags are not built: an invalid option, not an ignored one |
@@ -303,12 +303,10 @@ growth instead of scanning for `----args-separator----`).
 
 1. **Binlog utilities** — not built for MariaDB (§4); porting them is
    [AIPL-24](https://jira.mariadb.org/browse/AIPL-24).
-2. **`ssl-mode=REQUIRED`** — cannot be strictly enforced with this libmariadb
-   (warns at runtime); confirm acceptable or use a newer Connector/C.
-3. **Replication channel error mapping** — `ER_REPLICA_CHANNEL_DOES_NOT_EXIST`
+2. **Replication channel error mapping** — `ER_REPLICA_CHANNEL_DOES_NOT_EXIST`
    was mapped to `ER_MASTER_INFO`; verify against a live server (AdminAPI-adjacent
    path, unlikely to be hit by core flows).
-4. **Scripting modes** — JavaScript is dropped (no `--js`). **Python is enabled**
+3. **Scripting modes** — JavaScript is dropped (no `--js`). **Python is enabled**
    (`-DHAVE_PYTHON=1 -DBUNDLED_PYTHON_DIR=...`) and `--py` works. For clean
    plugin loading, install `certifi` into the bundled Python (otherwise a
    non-fatal "errors loading plugins" warning appears).

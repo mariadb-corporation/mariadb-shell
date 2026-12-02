@@ -5,6 +5,15 @@ def call_mysqlsh(command_line_args, stdin=""):
 
 shell.connect(__mysqluripwd)
 
+# The shell runs below log in with a password: a login without one gets a
+# warning that the server certificate is not verified, which --json prints as
+# an object of its own. mysql://, as the sandbox URIs, so that a MySQL server's
+# self-signed certificate is not verified either.
+session.run_sql("DROP USER IF EXISTS fmt_user@'%'")
+session.run_sql("CREATE USER fmt_user@'%' IDENTIFIED BY 'fmt_pwd'")
+session.run_sql("GRANT ALL ON inline_sql_formatting.* TO fmt_user@'%'")
+fmt_uri = f"mysql://fmt_user:fmt_pwd@localhost:{__mysql_port}"
+
 session.run_sql("DROP SCHEMA IF EXISTS inline_sql_formatting")
 session.run_sql("CREATE SCHEMA inline_sql_formatting")
 session.run_sql("""CREATE TABLE inline_sql_formatting.employees (
@@ -27,67 +36,68 @@ for employee in [
 query = "SELECT * FROM inline_sql_formatting.employees"
 
 #@<OUT> Default output
-call_mysqlsh([__mysqluripwd, "-i", "-e", query])
+call_mysqlsh([fmt_uri, "-i", "-e", query])
 
 #@<OUT> Vertical output
-call_mysqlsh([__mysqluripwd, "-i", "-e", f"{query}\\G"])
+call_mysqlsh([fmt_uri, "-i", "-e", f"{query}\\G"])
 
 #@<OUT> Tabbed output
-call_mysqlsh([__mysqluripwd, "-i", "-e", f"{query}\\GT"])
+call_mysqlsh([fmt_uri, "-i", "-e", f"{query}\\GT"])
 
 #@<OUT> Tabbed output without headers
-call_mysqlsh([__mysqluripwd, "-i", "-e", f"{query}\\Gt"])
+call_mysqlsh([fmt_uri, "-i", "-e", f"{query}\\Gt"])
 
 #@<OUT> Full JSON Output
-call_mysqlsh([__mysqluripwd, "-i", "-e", f"{query}\\GJ"])
+call_mysqlsh([fmt_uri, "-i", "-e", f"{query}\\GJ"])
 
 #@<OUT> Record List JSON Output
-call_mysqlsh([__mysqluripwd, "-i", "-e", f"{query}\\Gj"])
+call_mysqlsh([fmt_uri, "-i", "-e", f"{query}\\Gj"])
 
 #@<OUT> Full JSON Output honors --json=pretty [USE:Full JSON Output]
-call_mysqlsh([__mysqluripwd, "--json=pretty", "-i", "-e", f"{query}\\GJ"])
+call_mysqlsh([fmt_uri, "--json=pretty", "-i", "-e", f"{query}\\GJ"])
 
 #@<OUT> Record List JSON Output honors --json=pretty [USE:Record List JSON Output]
-call_mysqlsh([__mysqluripwd, "--json=pretty", "-i", "-e", f"{query}\\Gj"])
+call_mysqlsh([fmt_uri, "--json=pretty", "-i", "-e", f"{query}\\Gj"])
 
 #@<OUT> Full JSON Output honors --json=raw
-call_mysqlsh([__mysqluripwd, "--json=raw", "-i", "-e", f"{query}\\GJ"])
+call_mysqlsh([fmt_uri, "--json=raw", "-i", "-e", f"{query}\\GJ"])
 
 #@<OUT> Record List JSON Output honors --json=raw
-call_mysqlsh([__mysqluripwd, "--json=raw", "-i", "-e", f"{query}\\Gj"])
+call_mysqlsh([fmt_uri, "--json=raw", "-i", "-e", f"{query}\\Gj"])
 
 # The tabbed formats are not JSON, so they can not override the JSON wrapping,
 # the --json option wins and the format letter is ignored
 #@<OUT> Tabbed output is ignored while --json is enabled
-call_mysqlsh([__mysqluripwd, "--json=raw", "-i", "-e", f"{query}\\GT"])
+call_mysqlsh([fmt_uri, "--json=raw", "-i", "-e", f"{query}\\GT"])
 
 #@<OUT> Tabbed output without headers is ignored while --json is enabled [USE:Tabbed output is ignored while --json is enabled]
-call_mysqlsh([__mysqluripwd, "--json=raw", "-i", "-e", f"{query}\\Gt"])
+call_mysqlsh([fmt_uri, "--json=raw", "-i", "-e", f"{query}\\Gt"])
 
 # The statement delimiters are also handled when the input is a script rather
 # than an interactive session
 #@<OUT> Batch execution honors the format
-call_mysqlsh([__mysqluripwd, "--sql", "-e", f"{query}\\GT"])
+call_mysqlsh([fmt_uri, "--sql", "-e", f"{query}\\GT"])
 
 #@<OUT> Script read from stdin honors the format
-call_mysqlsh([__mysqluripwd, "--sql"], f"{query}\\GT\n")
+call_mysqlsh([fmt_uri, "--sql"], f"{query}\\GT\n")
 
 #@<OUT> A \sql one liner honors the format
-call_mysqlsh([__mysqluripwd, "--py", "-i", "-e", f"\\sql {query}\\Gt"])
+call_mysqlsh([fmt_uri, "--py", "-i", "-e", f"\\sql {query}\\Gt"])
 
 # The format letter belongs to the delimiter, so it is consumed with it
 #@<OUT> The format letter is not left behind for the next statement
-call_mysqlsh([__mysqluripwd, "--sql", "-i", "-e",
+call_mysqlsh([fmt_uri, "--sql", "-i", "-e",
               "SELECT 1 AS first\\GTSELECT 2 AS second;"])
 
 #@<OUT> A letter which is not a format starts the next statement
-call_mysqlsh([__mysqluripwd, "--sql", "-i", "-e",
+call_mysqlsh([fmt_uri, "--sql", "-i", "-e",
               "SELECT 1 AS first\\GSELECT 2 AS second;"])
 
 #@<> The delimiter does not modify the configured options
-call_mysqlsh([__mysqluripwd, "--py", "-i", "-e",
+call_mysqlsh([fmt_uri, "--py", "-i", "-e",
               f"\\sql {query}\\Gt\nprint(shell.options.resultFormat)"])
 EXPECT_STDOUT_CONTAINS("table")
 
 #@<> TearDown
 session.run_sql("DROP SCHEMA IF EXISTS inline_sql_formatting")
+session.run_sql("DROP USER IF EXISTS fmt_user@'%'")

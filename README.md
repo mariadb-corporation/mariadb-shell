@@ -195,10 +195,16 @@ it connects to MariaDB servers as well as to MySQL servers reachable over the
 same protocol. It is built and validated against the MariaDB server version
 recorded in the build output of `mariadb-shell --version`.
 
-Note that `--ssl-mode=REQUIRED` cannot be strictly enforced by every
-Connector/C version the shell may be built against; when it cannot, the shell
-warns at connection time. See [MARIADB_PORT.md](MARIADB_PORT.md) for the current
-list of items under validation.
+A `mariadb://` connection, or one without a scheme, behaves like the `mariadb`
+client: it requires TLS and verifies the server certificate (a MariaDB 11.4+
+self-signed certificate is accepted when the login proves it). To connect to a
+server without TLS, or to a MySQL server with its auto-generated certificate,
+use a `mysql://` URI, which behaves like MySQL Shell, or give `ssl-ca` or
+`ssl-mode`. See
+[Encrypted Connections](docs-ref/content/community/mariadb-shell/connecting/encrypted-connections.md).
+
+See [MARIADB_PORT.md](MARIADB_PORT.md) for the current list of items under
+validation.
 
 ## Files and Environment
 

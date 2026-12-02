@@ -28,6 +28,8 @@
 
 #include <algorithm>
 #include <array>
+#include <mutex>
+#include <set>
 #include <string>
 #include <utility>
 
@@ -584,6 +586,30 @@ shcore::Value::Map_type_ref get_connection_map(
 
 namespace {
 
+// Shows what a classic connection did differently from what its options asked
+// for (see mysqlshdk::db::mysql::Session::get_connection_warnings()), once per
+// server and warning: the workers of a dump or a load open the same connection
+// many times.
+void show_connection_warnings(const mysqlshdk::db::mysql::Session &session) {
+  static std::mutex mutex;
+  static std::set<std::string> shown;
+
+  // The session has logged them already; there is no console yet when a
+  // process connects during startup.
+  const auto console = current_console(true);
+  if (!console) return;
+
+  const auto endpoint = session.get_connection_options().uri_endpoint();
+
+  for (const auto &warning : session.get_connection_warnings()) {
+    {
+      std::lock_guard lock(mutex);
+      if (!shown.insert(endpoint + '\n' + warning).second) continue;
+    }
+    console->print_warning(warning);
+  }
+}
+
 #ifdef HAVE_X_PROTOCOL
 std::shared_ptr<mysqlshdk::db::mysqlx::Session> create_x_session() {
   auto xsession = mysqlshdk::db::mysqlx::Session::create();
@@ -598,6 +624,7 @@ std::shared_ptr<mysqlshdk::db::mysqlx::Session> create_x_session() {
 std::shared_ptr<mysqlshdk::db::ISession> create_and_connect(
     const Connection_options &connection_options) {
   std::shared_ptr<mysqlshdk::db::ISession> session;
+  std::shared_ptr<mysqlshdk::db::mysql::Session> classic;
   std::optional<mysqlshdk::db::Error> orig_exception;
 
   Connection_options copy = connection_options;
@@ -609,11 +636,11 @@ std::shared_ptr<mysqlshdk::db::ISession> create_and_connect(
   if (type == mysqlsh::SessionType::Auto) {
     try {
       type = mysqlsh::SessionType::Classic;
-      session = mysqlshdk::db::mysql::Session::create();
-      copy.set_scheme("mysql");
-      session->connect(copy);
+      classic = mysqlshdk::db::mysql::Session::create();
+      copy.set_classic_scheme();
+      connect_classic_session(classic, copy);
 
-      return session;
+      return classic;
     } catch (const mysqlshdk::db::Error &e) {
 #ifdef HAVE_X_PROTOCOL
       // Unknown message received from server indicates an attempt to create
@@ -626,6 +653,7 @@ std::shared_ptr<mysqlshdk::db::ISession> create_and_connect(
            strstr(e.what(), "waiting for initial"))) {
         type = mysqlsh::SessionType::X;
         copy.set_scheme("mysqlx");
+        classic.reset();
 
         orig_exception = e;
       } else {
@@ -651,7 +679,7 @@ std::shared_ptr<mysqlshdk::db::ISession> create_and_connect(
       break;
 #endif
     case mysqlsh::SessionType::Classic:
-      session = mysqlshdk::db::mysql::Session::create();
+      session = classic = mysqlshdk::db::mysql::Session::create();
       break;
     default:
       throw shcore::Exception::argument_error(
@@ -660,7 +688,11 @@ std::shared_ptr<mysqlshdk::db::ISession> create_and_connect(
   }
 
   try {
-    session->connect(copy);
+    if (classic) {
+      connect_classic_session(classic, copy);
+    } else {
+      session->connect(copy);
+    }
   } catch (const mysqlshdk::db::Error &e) {
     if (!orig_exception ||
         (e.code() != CR_CONNECTION_ERROR && e.code() != CR_SERVER_GONE_ERROR)) {
@@ -674,6 +706,18 @@ std::shared_ptr<mysqlshdk::db::ISession> create_and_connect(
 
   return session;
 }
+
+}  // namespace
+
+void connect_classic_session(
+    const std::shared_ptr<mysqlshdk::db::mysql::Session> &session,
+    const Connection_options &options) {
+  shcore::on_leave_scope show_warnings(
+      [&session]() { show_connection_warnings(*session); });
+  session->connect(options);
+}
+
+namespace {
 
 std::shared_ptr<mysqlshdk::db::ISession> create_session(
     const Connection_options &connection_options,
@@ -927,11 +971,7 @@ std::shared_ptr<mysqlshdk::db::ISession> establish_mysql_session(
     bool prompt_in_loop) {
   Connection_options copy = options;
 
-  if (copy.has_scheme()) {
-    copy.clear_scheme();
-  }
-
-  copy.set_scheme("mysql");
+  copy.set_classic_scheme();
 
   return establish_session(copy, prompt_for_password, prompt_in_loop);
 }
@@ -945,7 +985,7 @@ Connection_options get_classic_connection_options(
   }
   // switch from X protocol to classic
   if (SessionType::Classic != co.get_session_type()) {
-    co.set_scheme("mysql");
+    co.set_classic_scheme();
 
     if (co.has_port()) {
       const auto result = session->query("SELECT @@GLOBAL.port");

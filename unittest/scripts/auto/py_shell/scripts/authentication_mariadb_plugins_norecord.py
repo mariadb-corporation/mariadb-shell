@@ -28,8 +28,13 @@ def load_server_plugin(name):
         session.run_sql(f"INSTALL SONAME '{row[1]}'")
     return True
 
+# The logins go to 127.0.0.1, which Connector/C takes for a local connection
+# and does not verify the certificate of. Over "localhost" a mariadb://
+# connection verifies the sandbox's self-signed certificate through the
+# password hash, which only some of these plugins can give (see
+# ssl_mode_mariadb_norecord.py).
 def check_login(user, password):
-    uri = f"{user}:{password}@localhost:{__mysql_sandbox_port1}"
+    uri = f"{user}:{password}@127.0.0.1:{__mysql_sandbox_port1}"
     s = mysql.get_classic_session(uri)
     EXPECT_EQ(f"{user}@%", s.run_sql("SELECT current_user()").fetch_one()[0])
     s.close()
@@ -39,7 +44,7 @@ def check_login(user, password):
     WIPE_OUTPUT()
 
 def check_wrong_password(user):
-    EXPECT_THROWS(lambda: mysql.get_classic_session(f"{user}:wrong@localhost:{__mysql_sandbox_port1}"), f"Access denied for user '{user}'")
+    EXPECT_THROWS(lambda: mysql.get_classic_session(f"{user}:wrong@127.0.0.1:{__mysql_sandbox_port1}"), f"Access denied for user '{user}'")
 
 # -----------------------------------------------------------------------------
 # setup

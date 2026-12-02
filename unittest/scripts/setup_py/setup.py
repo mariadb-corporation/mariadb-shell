@@ -829,7 +829,7 @@ def get_socket_path(session, uri=None):
     if uri is None:
         uri = session.uri
     row = session.run_sql(
-        f"SELECT @@{'socket' if 'mysql' == shell.parse_uri(uri).scheme else 'mysqlx_socket'}, @@datadir").fetch_one()
+        f"SELECT @@{'socket' if shell.parse_uri(uri).scheme in ('mysql', 'mariadb') else 'mysqlx_socket'}, @@datadir").fetch_one()
     if row[0][0] == '/' or __os_type == "windows":
         p = row[0]
     else:

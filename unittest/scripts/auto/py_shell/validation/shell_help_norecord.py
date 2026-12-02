@@ -1826,6 +1826,14 @@ The ssl-mode option accepts the following values:
 - VERIFY_CA
 - VERIFY_IDENTITY
 
+?{__mariadb_build}
+With a mariadb:// URI, or none, the default requires TLS and verifies the
+server certificate, as the mariadb client does. PREFERRED and REQUIRED are not
+modes of that client: they fall back, with a warning, to the default and to TLS
+without a certificate check. With a mysql:// URI, the default is PREFERRED, as
+in MySQL Shell.
+
+?{}
 TLS Version
 
 The tls-version option accepts values in the following format: TLSv<version>,
@@ -2185,6 +2193,14 @@ The ssl-mode option accepts the following values:
 - VERIFY_CA
 - VERIFY_IDENTITY
 
+?{__mariadb_build}
+With a mariadb:// URI, or none, the default requires TLS and verifies the
+server certificate, as the mariadb client does. PREFERRED and REQUIRED are not
+modes of that client: they fall back, with a warning, to the default and to TLS
+without a certificate check. With a mysql:// URI, the default is PREFERRED, as
+in MySQL Shell.
+
+?{}
 TLS Version
 
 The tls-version option accepts values in the following format: TLSv<version>,

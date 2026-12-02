@@ -201,7 +201,7 @@ void Replayer_mysql::do_connect(
 
   mysqlshdk::db::Connection_options data(data_);
 
-  if (!data.has_scheme()) data.set_scheme("mysql");
+  data.set_classic_scheme();
 
   _impl->connect(data);
 }

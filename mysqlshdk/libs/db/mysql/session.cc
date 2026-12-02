@@ -49,6 +49,7 @@
 #include "mysqlshdk/libs/utils/profiling.h"
 #include "mysqlshdk/libs/utils/shell_naming.h"
 #include "mysqlshdk/libs/utils/utils_general.h"
+#include "mysqlshdk/libs/utils/utils_string.h"
 
 #ifdef _WIN32
 typedef unsigned int uint;
@@ -114,6 +115,25 @@ int reject_local_infile_error(void * /* userdata */, char * /* error_msg */,
   return CR_LOAD_DATA_LOCAL_INFILE_REJECTED;
 #endif
 }
+
+#ifdef MARIADB_BUILD
+// The handle mysql_real_connect() is connecting on this thread, for
+// accept_any_server_cert(), which Connector/C calls from inside that call.
+thread_local MYSQL *t_connecting = nullptr;
+
+// TLS verification callback for ssl-mode PREFERRED and REQUIRED: TLS is
+// mandatory (so Connector/C refuses a server without it instead of carrying
+// on in plaintext) but any certificate is accepted, as in MySQL. Clearing
+// tls_verify_status also turns off what MariaDB 11.4+ does with an unverified
+// certificate: the post-login proof through the password hash, and the
+// refusal of auth plugins that cannot give it. MARIADB_TLS is Connector/C's
+// typedef of this struct; it is never dereferenced here.
+int accept_any_server_cert(struct st_ma_pvio_tls * /* ctls */,
+                           unsigned int /* flags */) {
+  if (t_connecting) t_connecting->net.tls_verify_status = 0;
+  return 0;
+}
+#endif
 }  // namespace
 
 const Session_impl::Local_infile_callbacks
@@ -328,6 +348,11 @@ void Session_impl::connect(
 
   _connection_options = connection_options;
   _connection_options.set_default_data();
+  // Before the TLS setup, which depends on it.
+  _connection_options.set_classic_scheme();
+  // connect() calls itself for PREFERRED's plaintext retry; the warnings of
+  // the first attempt stay.
+  if (!m_tls_fallback) m_connection_warnings.clear();
 
 #ifndef MARIADB_BUILD
   // Pluggable-authentication plugins (kerberos/oci/webauthn/openid/fido) and
@@ -554,6 +579,11 @@ void Session_impl::connect(
                          ? _connection_options.get_host().c_str()
                          : nullptr;
 
+#ifdef MARIADB_BUILD
+  t_connecting = _mysql;
+  shcore::on_leave_scope clear_connecting([]() { t_connecting = nullptr; });
+#endif
+
   if (!mysql_real_connect(_mysql, host,
                           _connection_options.has_user()
                               ? _connection_options.get_user().c_str()
@@ -576,6 +606,29 @@ void Session_impl::connect(
                               ? _connection_options.get_socket().c_str()
                               : NULL,
                           flags)) {
+#ifdef MARIADB_BUILD
+    // mysql:// with ssl-mode PREFERRED and a server that offers no TLS:
+    // Connector/C refused to go on without it (see setup_ssl()) before sending
+    // any credentials. Connect again with TLS off, so the authentication
+    // plugins know the connection is plaintext.
+    if (!m_tls_fallback && _connection_options.has_scheme() &&
+        _connection_options.get_scheme() == mysqlshdk::db::kSchemeMySQL &&
+        used_ssl_mode.value_or(mysqlshdk::db::Ssl_mode::Preferred) ==
+            mysqlshdk::db::Ssl_mode::Preferred &&
+        mysql_errno(_mysql) == CR_SSL_CONNECTION_ERROR &&
+        _mysql->server_capabilities != 0 &&
+        !(_mysql->server_capabilities & CLIENT_SSL)) {
+      log_info("%s offers no TLS; connecting again without it (ssl-mode=%s)",
+               _connection_options.uri_endpoint().c_str(),
+               mysqlshdk::db::kSslModePreferred);
+      close();
+      m_tls_fallback = true;
+      shcore::on_leave_scope reset_fallback(
+          [this]() { m_tls_fallback = false; });
+      connect(connection_options);
+      return;
+    }
+#endif
     throw_on_connection_fail();
   }
 
@@ -586,9 +639,6 @@ void Session_impl::connect(
     log_sql_handler->log_connect(_connection_options.uri_endpoint(),
                                  get_thread_id());
   }
-
-  if (!_connection_options.has_scheme())
-    _connection_options.set_scheme("mysql");
 
   // When neither port or socket were specified on the connection data
   // it means it was able to use default connection data
@@ -620,8 +670,14 @@ void Session_impl::connect(
 #endif
 }
 
+void Session_impl::add_connection_warning(const std::string &message) {
+  log_warning("%s: %s", _connection_options.uri_endpoint().c_str(),
+              message.c_str());
+  m_connection_warnings.push_back(message);
+}
+
 std::optional<mysqlshdk::db::Ssl_mode> Session_impl::setup_ssl(
-    const mysqlshdk::db::Ssl_options &ssl_options) const {
+    const mysqlshdk::db::Ssl_options &ssl_options) {
   int value;
 
   std::optional<mysqlshdk::db::Ssl_mode> ssl_mode;
@@ -639,46 +695,52 @@ std::optional<mysqlshdk::db::Ssl_mode> Session_impl::setup_ssl(
       ssl_mode = ssl_options.get_mode();
     }
 
-    if (ssl_options.has_ca())
-      mysql_options(_mysql, MYSQL_OPT_SSL_CA, (ssl_options.get_ca().c_str()));
+    // On connect()'s plaintext retry for PREFERRED, none of the TLS options
+    // is set: any of them makes Connector/C ask for TLS again.
+    if (!m_tls_fallback) {
+      if (ssl_options.has_ca())
+        mysql_options(_mysql, MYSQL_OPT_SSL_CA, (ssl_options.get_ca().c_str()));
 
-    if (ssl_options.has_capath())
-      mysql_options(_mysql, MYSQL_OPT_SSL_CAPATH,
-                    (ssl_options.get_capath().c_str()));
+      if (ssl_options.has_capath())
+        mysql_options(_mysql, MYSQL_OPT_SSL_CAPATH,
+                      (ssl_options.get_capath().c_str()));
 
-    if (ssl_options.has_crl())
-      mysql_options(_mysql, MYSQL_OPT_SSL_CRL, (ssl_options.get_crl().c_str()));
+      if (ssl_options.has_crl())
+        mysql_options(_mysql, MYSQL_OPT_SSL_CRL,
+                      (ssl_options.get_crl().c_str()));
 
-    if (ssl_options.has_crlpath())
-      mysql_options(_mysql, MYSQL_OPT_SSL_CRLPATH,
-                    (ssl_options.get_crlpath().c_str()));
+      if (ssl_options.has_crlpath())
+        mysql_options(_mysql, MYSQL_OPT_SSL_CRLPATH,
+                      (ssl_options.get_crlpath().c_str()));
 
-    if (ssl_options.has_cipher())
-      mysql_options(_mysql, MYSQL_OPT_SSL_CIPHER,
-                    (ssl_options.get_cipher().c_str()));
+      if (ssl_options.has_cipher())
+        mysql_options(_mysql, MYSQL_OPT_SSL_CIPHER,
+                      (ssl_options.get_cipher().c_str()));
 
-    if (ssl_options.has_tls_version())
-      mysql_options(_mysql, MYSQL_OPT_TLS_VERSION,
-                    (ssl_options.get_tls_version().c_str()));
+      if (ssl_options.has_tls_version())
+        mysql_options(_mysql, MYSQL_OPT_TLS_VERSION,
+                      (ssl_options.get_tls_version().c_str()));
 
 #ifndef MARIADB_BUILD
-    if (ssl_options.has_tls_ciphersuites())
-      mysql_options(_mysql, MYSQL_OPT_TLS_CIPHERSUITES,
-                    (ssl_options.get_tls_ciphersuites().c_str()));
+      if (ssl_options.has_tls_ciphersuites())
+        mysql_options(_mysql, MYSQL_OPT_TLS_CIPHERSUITES,
+                      (ssl_options.get_tls_ciphersuites().c_str()));
 #endif
 
 #ifndef MARIADB_BUILD
-    if (ssl_options.has_tls_kex())
-      mysql_options(_mysql, MYSQL_OPT_TLS_KEX,
-                    ssl_options.get_tls_kex().c_str());
+      if (ssl_options.has_tls_kex())
+        mysql_options(_mysql, MYSQL_OPT_TLS_KEX,
+                      ssl_options.get_tls_kex().c_str());
 #endif
 
-    if (ssl_options.has_cert())
-      mysql_options(_mysql, MYSQL_OPT_SSL_CERT,
-                    (ssl_options.get_cert().c_str()));
+      if (ssl_options.has_cert())
+        mysql_options(_mysql, MYSQL_OPT_SSL_CERT,
+                      (ssl_options.get_cert().c_str()));
 
-    if (ssl_options.has_key())
-      mysql_options(_mysql, MYSQL_OPT_SSL_KEY, (ssl_options.get_key().c_str()));
+      if (ssl_options.has_key())
+        mysql_options(_mysql, MYSQL_OPT_SSL_KEY,
+                      (ssl_options.get_key().c_str()));
+    }
 
 #ifndef MARIADB_BUILD
     value = static_cast<int>(*ssl_mode);
@@ -688,36 +750,87 @@ std::optional<mysqlshdk::db::Ssl_mode> Session_impl::setup_ssl(
 
 #ifdef MARIADB_BUILD
   // libmariadb does not expose MYSQL_OPT_SSL_MODE, so the shell's ssl-mode is
-  // mapped onto the two levers the connector does provide:
-  //   * MYSQL_OPT_SSL_ENFORCE          -- forces TLS (sets options.use_ssl);
-  //                                       without it the connector never even
-  //                                       attempts TLS, so it stays plaintext.
-  //   * MYSQL_OPT_SSL_VERIFY_SERVER_CERT -- validates the server certificate.
-  // Mapping:
-  //   DISABLED               -> TLS off
-  //   PREFERRED / REQUIRED   -> TLS enforced, certificate NOT verified
-  //   VERIFY_CA / _IDENTITY  -> TLS enforced, certificate verified
-  // PREFERRED enforces TLS rather than the MySQL "use TLS only if offered"
-  // behavior: the connector has no opportunistic mode, and MariaDB servers ship
-  // with TLS enabled by default (self-signed certs are auto-generated). This is
-  // what lets the shell connect to servers configured with
-  // require_secure_transport=ON. Verification stays off for PREFERRED/REQUIRED
-  // because Connector/C 3.4+ verifies by default, which would otherwise reject
-  // those self-signed server certificates (e.g. when connecting with an empty
-  // password, where the connector cannot validate the cert via the account
-  // password). The default ssl-mode (no SSL options given) is PREFERRED.
+  // mapped onto the levers the connector does provide:
+  //   * MYSQL_OPT_SSL_ENFORCE            -- asks for TLS (options.use_ssl).
+  //   * MYSQL_OPT_SSL_VERIFY_SERVER_CERT -- makes TLS mandatory: without it,
+  //     a server that offers no TLS gets a plaintext connection, with
+  //     use_ssl still set.
+  //   * MARIADB_OPT_TLS_VERIFICATION_CALLBACK -- what verifying means.
+  // TLS asked for must never be optional to the connector: on a plaintext
+  // connection with use_ssl set, its caching_sha2_password client sends the
+  // password in clear (is_connection_secure() tests use_ssl, not the
+  // negotiated CLIENT_SSL).
+  //
+  // The scheme decides which client the shell behaves like. mysql:// is MySQL
+  // Shell: PREFERRED (the default) and REQUIRED accept any certificate
+  // (accept_any_server_cert), REQUIRED fails without TLS, and PREFERRED then
+  // connects again with TLS off (m_tls_fallback, see connect()), where the
+  // password goes through RSA. mariadb://, and a connection with no scheme,
+  // is the mariadb client: TLS mandatory and verified by the connector, which
+  // accepts a self-signed certificate (MariaDB 11.4+) when the login proves it
+  // through the password hash. PREFERRED and REQUIRED are not modes of that
+  // client: they fall back, with a warning, to the default and to TLS without
+  // a certificate check (mariadb --disable-ssl-verify-server-cert).
   (void)value;
   {
-    const auto effective_mode =
-        ssl_mode.value_or(mysqlshdk::db::Ssl_mode::Preferred);
-    my_bool enforce =
-        (effective_mode == mysqlshdk::db::Ssl_mode::Disabled) ? 0 : 1;
-    my_bool verify = (effective_mode == mysqlshdk::db::Ssl_mode::VerifyCa ||
-                      effective_mode == mysqlshdk::db::Ssl_mode::VerifyIdentity)
-                         ? 1
-                         : 0;
+    using mysqlshdk::db::Ssl_mode;
+    const auto &co = _connection_options;
+    const bool mysql_client =
+        co.has_scheme() && co.get_scheme() == mysqlshdk::db::kSchemeMySQL;
+    const auto mode = ssl_mode.value_or(Ssl_mode::Preferred);
+
+    bool tls = true;
+    bool verify = true;
+    bool any_cert = false;
+
+    if (m_tls_fallback || mode == Ssl_mode::Disabled) {
+      tls = false;
+      verify = false;
+    } else if (mysql_client) {
+      any_cert = mode == Ssl_mode::Preferred || mode == Ssl_mode::Required;
+    } else {
+      if (ssl_options.has_mode() && mode == Ssl_mode::Preferred) {
+        add_connection_warning(shcore::str_format(
+            "ssl-mode=%s is not a mode of the mariadb client: a mariadb:// "
+            "connection requires TLS and verifies the server certificate. "
+            "Use a mysql:// URI for MySQL's PREFERRED, or ssl-mode=%s for "
+            "no TLS.",
+            shcore::str_upper(mysqlshdk::db::kSslModePreferred).c_str(),
+            shcore::str_upper(mysqlshdk::db::kSslModeDisabled).c_str()));
+      } else if (ssl_options.has_mode() && mode == Ssl_mode::Required) {
+        any_cert = true;
+        add_connection_warning(shcore::str_format(
+            "ssl-mode=%s is not a mode of the mariadb client: using TLS "
+            "without verifying the server certificate instead, as mariadb "
+            "--disable-ssl-verify-server-cert does. Leave ssl-mode out to "
+            "verify the certificate.",
+            shcore::str_upper(mysqlshdk::db::kSslModeRequired).c_str()));
+      }
+
+      // As the mariadb client: a login without a password cannot prove a
+      // certificate the CA list does not vouch for, so over TCP it is not
+      // verified, and there is no password to protect.
+      if (!any_cert && mode != Ssl_mode::VerifyCa &&
+          mode != Ssl_mode::VerifyIdentity &&
+          (!co.has_password() || co.get_password().empty()) &&
+          co.has_transport_type() &&
+          co.get_transport_type() == mysqlshdk::db::Transport_type::Tcp) {
+        verify = false;
+        add_connection_warning(
+            "The server certificate is not verified for a login without a "
+            "password, which cannot prove a self-signed certificate. Give "
+            "ssl-ca to verify it.");
+      }
+    }
+
+    my_bool enforce = tls ? 1 : 0;
+    my_bool verify_cert = verify ? 1 : 0;
     mysql_options(_mysql, MYSQL_OPT_SSL_ENFORCE, &enforce);
-    mysql_options(_mysql, MYSQL_OPT_SSL_VERIFY_SERVER_CERT, &verify);
+    mysql_options(_mysql, MYSQL_OPT_SSL_VERIFY_SERVER_CERT, &verify_cert);
+    if (any_cert) {
+      mysql_optionsv(_mysql, MARIADB_OPT_TLS_VERIFICATION_CALLBACK,
+                     accept_any_server_cert);
+    }
   }
 #else
   const bool force_pqc = ssl_options.get_force_pqc();
