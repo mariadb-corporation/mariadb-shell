@@ -28,6 +28,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <csignal>
 #include <cstdio>
 #include <fstream>
 #include <iostream>
@@ -55,6 +56,7 @@
 #include <unistd.h>
 #endif
 
+#include "mysqlshdk/include/shellcore/interrupt_handler.h"
 #include "mysqlshdk/include/shellcore/shell_init.h"
 #include "mysqlshdk/libs/config/config_file.h"
 #include "mysqlshdk/libs/db/mysql/session.h"
@@ -4677,7 +4679,24 @@ int Testutils::call_mysqlsh_c(const std::vector<std::string> &args,
     // Starts the process
     process.start();
 
-    if (!std_input.empty()) {
+    // When the test times out, its watchdog interrupts it (see
+    // Shell_script_tester); the reads below don't notice, so the child is
+    // killed, which ends them. SIGKILL rather than Process_launcher::kill(),
+    // which would also close the pipes this thread is reading from.
+    shcore::Interrupt_handler kill_child([&process]() {
+#ifdef _WIN32
+      ::TerminateProcess(process.get_pid(), 1);
+#else
+      ::kill(process.get_pid(), SIGKILL);
+#endif
+      return true;
+    });
+
+    if (std_input.empty()) {
+      // No input: a child that asks for some anyway (a password prompt) sees
+      // EOF instead of waiting forever.
+      process.finish_writing();
+    } else {
       const auto tokens = shcore::str_split(std_input, "|");
       if (tokens.size() != 2) {
         process.write(&std_input[0], std_input.size());
