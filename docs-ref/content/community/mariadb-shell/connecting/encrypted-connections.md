@@ -14,7 +14,7 @@ description: >-
   GitBook editor is overwritten by the next sync.
 -->
 
-MariaDB Shell encrypts connections with TLS through MariaDB Connector/C. By default, it uses TLS whenever the server supports it. To protect against a server impersonator, you also need to verify the server certificate with `ssl-mode=VERIFY_CA` or `VERIFY_IDENTITY`.
+MariaDB Shell encrypts connections with TLS through MariaDB Connector/C. How it does so by default depends on the connection's scheme: a `mariadb://` connection, or one without a scheme, behaves like the `mariadb` command-line client and requires TLS with a verified server certificate; a `mysql://` connection behaves like MySQL Shell and uses TLS when the server supports it, without checking the certificate.
 
 You set the TLS options in a URI, in a connection dictionary, on the command line, or in an option file. In a URI, encode file paths or enclose them in parentheses.
 
@@ -54,31 +54,61 @@ To check whether a session is encrypted, run `\status`. The `SSL` line shows the
 
 ## SSL Modes
 
-The `ssl-mode` option (`--ssl-mode`) accepts five values. Connector/C has no direct equivalent of this option, so MariaDB Shell maps each value onto the connector's own settings. The resulting behavior differs from MySQL Shell for `PREFERRED` and `REQUIRED`:
+The `ssl-mode` option (`--ssl-mode`) accepts five values. Connector/C has no direct equivalent of this option, so MariaDB Shell maps each value onto the connector's own settings, according to the scheme.
 
-| Value | Encryption | Server certificate | Server without TLS |
+### `mariadb://` and Connections Without a Scheme
+
+These connections follow the `mariadb` client. A connection without a scheme includes a host given on the command line, a Python dictionary without `scheme`, and the sessions that plugins open.
+
+| `ssl-mode` | Encryption | Server certificate | Server without TLS |
+| --- | --- | --- | --- |
+| Not set | Required | Verified (see [Certificate Verification](#certificate-verification)) | Fails with error 2026. |
+| `DISABLED` | Off, like `mariadb --skip-ssl` | Not checked | Connects without TLS. |
+| `PREFERRED` | Not a mode of the `mariadb` client: the shell warns and uses the default instead. | | |
+| `REQUIRED` | Not a mode of the `mariadb` client: the shell warns and uses TLS without a certificate check instead, like `mariadb --disable-ssl-verify-server-cert`. | Not checked | Fails with error 2026. |
+| `VERIFY_CA`, `VERIFY_IDENTITY` | Required | Verified | Fails with error 2026. |
+
+A login without a password, over TCP and without `ssl-ca`, can't prove a self-signed certificate. As the `mariadb` client does, the shell then doesn't verify the certificate and prints a warning.
+
+### `mysql://`
+
+These connections follow MySQL Shell.
+
+| `ssl-mode` | Encryption | Server certificate | Server without TLS |
 | --- | --- | --- | --- |
 | `DISABLED` | Off | Not checked | Connects without TLS. |
-| `PREFERRED` | On if the server supports it | Not checked | Connects without TLS. |
-| `REQUIRED` | On if the server supports it | Not checked | Connects without TLS. |
-| `VERIFY_CA` | Required | Verified | Fails with error 2026. |
-| `VERIFY_IDENTITY` | Required | Verified | Fails with error 2026. |
+| `PREFERRED` (the default) | On if the server supports it | Not checked | Connects without TLS. |
+| `REQUIRED` | Required | Not checked | Fails with error 2026. |
+| `VERIFY_CA`, `VERIFY_IDENTITY` | Required | Verified | Fails with error 2026. |
 
-If you don't set `ssl-mode`, MariaDB Shell uses `PREFERRED`. If you set `ssl-ca` or `ssl-capath` without `ssl-mode`, it uses `VERIFY_CA`.
+`mysql.get_classic_session()` uses `REQUIRED` by default for `mysql://` connections, as in MySQL Shell.
 
-{% hint style="danger" %}
-`ssl-mode=REQUIRED` doesn't guarantee an encrypted connection. If the server has TLS turned off, MariaDB Shell connects in plain text, without an error or a warning. To make sure that a connection is encrypted, use `VERIFY_CA` or `VERIFY_IDENTITY`, which refuse a server without TLS.
+### Both Schemes
+
+If you set `ssl-ca` or `ssl-capath` without `ssl-mode`, the shell uses `VERIFY_CA`. A connection that requires TLS fails against a server without TLS before any credentials are sent:
+
+```text
+MySQL Error 2026 (HY000): TLS/SSL error: SSL is required, but the server does not support it
+```
+
+Without TLS, passwords never travel in clear text through `caching_sha2_password` or `sha256_password`: the shell encrypts them with the server's RSA key.
+
+{% hint style="warning" %}
+A mode that doesn't check the server certificate encrypts the connection but doesn't prove who is at the other end. To protect against a server impersonator, keep the `mariadb://` default or use `VERIFY_CA` or `VERIFY_IDENTITY`.
 {% endhint %}
 
 ### Certificate Verification
 
 With `VERIFY_CA` and `VERIFY_IDENTITY`, Connector/C checks the server certificate against your certificate authority (CA), and also checks that the host name or IP address you connect to matches the certificate. In this build, the two values therefore behave the same: both include the host name check. Connect with a name that appears in the server certificate's subject alternative names or common name, such as `db1.example.com`, not with an alias or an address that the certificate doesn't list.
 
-You normally give the CA with `ssl-ca`. If you leave it out, Connector/C can still verify the self-signed certificate that MariaDB Server 11.4 and later generates automatically, provided that you log in with a password: the client then checks the certificate's fingerprint against a value derived from the password. If verification isn't possible, the connection fails, for example:
+You normally give the CA with `ssl-ca`. If you leave it out, which is the default for `mariadb://` connections, on either scheme Connector/C can still verify the self-signed certificate that MariaDB Server 11.4 and later generates automatically, provided that the login proves it: the server sends a value derived from the password and the certificate, and the client checks it. Only authentication plugins that work with a password hash can do that: `mysql_native_password`, `client_ed25519` and `parsec`. Logins through `caching_sha2_password`, `mysql_clear_password`, `dialog` (PAM) or `auth_gssapi_client`, logins without a password, and connections to MySQL servers, which don't send the value, need `ssl-ca` instead, or a `mysql://` URI. If verification isn't possible, the connection fails, for example:
 
 ```text
-MySQL Error 2026 (HY000): TLS/SSL error: self-signed certificate in certificate chain
+MySQL Error 2026 (HY000): TLS/SSL error: Failed to verify the server certificate
+MySQL Error 2026 (HY000): TLS/SSL error: Certificate verification failure: The certificate is NOT trusted.
 ```
+
+Connector/C doesn't verify connections to `127.0.0.1` or `::1`, which it considers local, unless you give `ssl-ca` or `ssl-capath`: it then checks the certificate against that CA, but not the host name. On Linux and macOS it does verify TCP connections to the name `localhost`; on Windows it considers `localhost` local too.
 
 ### Rules for Combining Options
 

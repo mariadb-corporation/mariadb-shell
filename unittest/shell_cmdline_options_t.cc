@@ -42,6 +42,20 @@ namespace shcore {
 #define IS_NULLABLE true
 #define AS__STRING(x) std::to_string(x)
 
+// The scheme a classic session gets when nothing names one: mysql:// when
+// the harness runs against a MySQL server (see MARIADB_SHELL_DEFAULT_SCHEME in
+// test_main.cc).
+std::string classic_scheme() {
+#ifdef MARIADB_BUILD
+  const char *default_scheme = getenv("MARIADB_SHELL_DEFAULT_SCHEME");
+  return default_scheme && std::string_view{default_scheme} == "mysql"
+             ? "mysql"
+             : "mariadb";
+#else
+  return "mysql";
+#endif
+}
+
 std::string session_type_name(mysqlsh::SessionType type) {
   std::string ret_val;
 
@@ -50,7 +64,7 @@ std::string session_type_name(mysqlsh::SessionType type) {
       ret_val = "auto";
       break;
     case mysqlsh::SessionType::Classic:
-      ret_val = "mysql";
+      ret_val = classic_scheme();
       break;
 #ifdef HAVE_X_PROTOCOL
     case mysqlsh::SessionType::X:
@@ -939,8 +953,9 @@ TEST_F(Shell_cmdline_options, app) {
                          !IS_CONNECTION_DATA, !IS_NULLABLE,
                          "execute_statement");
 
-  test_option_with_no_value("--mysql", "session-type",
-                            session_type_name(mysqlsh::SessionType::Classic));
+  // --mysql asks for mysql:// (MySQL Shell's behavior); --sqlc only for a
+  // classic session, which gets the default classic scheme.
+  test_option_with_no_value("--mysql", "session-type", "mysql");
 #ifdef HAVE_X_PROTOCOL
   test_option_with_no_value("--mysqlx", "session-type",
                             session_type_name(mysqlsh::SessionType::X));

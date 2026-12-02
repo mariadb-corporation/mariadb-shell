@@ -30,6 +30,7 @@
 #include <vector>
 
 #include "modules/mod_mysql_resultset.h"
+#include "modules/mod_utils.h"
 #include "modules/mysqlxtest_utils.h"
 #include "mysqlshdk/include/scripting/obj_date.h"
 #include "mysqlshdk/include/shellcore/interrupt_handler.h"
@@ -146,7 +147,7 @@ void ClassicSession::connect(
   try {
     _session = mysqlshdk::db::mysql::Session::create();
 
-    _session->connect(options);
+    connect_classic_session(_session, options);
 
     _session->set_option_tracker_feature_id(Shell_feature::SHELL_USE);
   }
@@ -602,9 +603,16 @@ Any ClassicSession::get_client_data(str key) {}
 std::shared_ptr<shcore::Object_bridge> ClassicSession::create(
     const mysqlshdk::db::Connection_options &co_) {
   auto co = co_;
+  co.set_classic_scheme();
   // DevAPI getClassicSession uses ssl-mode = REQUIRED by default if no
-  // ssl-ca or ssl-capath are specified
-  if (!co.get_ssl_options().has_mode() &&
+  // ssl-ca or ssl-capath are specified. In the MariaDB build only mysql://
+  // does, as MySQL Shell; mariadb:// has the mariadb client's default, which
+  // already requires TLS and verifies the certificate.
+  if (
+#ifdef MARIADB_BUILD
+      co.get_scheme() == mysqlshdk::db::kSchemeMySQL &&
+#endif
+      !co.get_ssl_options().has_mode() &&
       !co.has_value(mysqlshdk::db::kSslCa) &&
       !co.has_value(mysqlshdk::db::kSslCaPath)) {
     co.get_ssl_options().set_mode(mysqlshdk::db::Ssl_mode::Required);

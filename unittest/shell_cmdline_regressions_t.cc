@@ -676,7 +676,19 @@ TEST_F(Command_line_test, bug35751281_tcp_override_socket) {
 #endif
            "-pbla", "--verbose", nullptr});
 #ifdef _WIN32
-  MY_EXPECT_CMD_OUTPUT_CONTAINS("Connecting to MySQL at: mysql://root@");
+  {
+    // A named pipe URI shows its scheme: mariadb:// unless the harness runs
+    // against a MySQL server (MARIADB_SHELL_DEFAULT_SCHEME in test_main.cc).
+#ifdef MARIADB_BUILD
+    const char *scheme = getenv("MARIADB_SHELL_DEFAULT_SCHEME");
+    const std::string expected =
+        scheme && std::string_view{scheme} == "mysql" ? "mysql" : "mariadb";
+#else
+    const std::string expected = "mysql";
+#endif
+    MY_EXPECT_CMD_OUTPUT_CONTAINS("Connecting to MySQL at: " + expected +
+                                  "://root@");
+  }
 #else
   MY_EXPECT_CMD_OUTPUT_CONTAINS("Connecting to MySQL at: root@");
 #endif

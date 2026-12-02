@@ -943,6 +943,15 @@ REGISTER_HELP(TOPIC_CONNECTION_OPTION_SSL_MODE3, "@li PREFERRED");
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_SSL_MODE4, "@li REQUIRED");
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_SSL_MODE5, "@li VERIFY_CA");
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_SSL_MODE6, "@li VERIFY_IDENTITY");
+#ifdef MARIADB_BUILD
+REGISTER_HELP(TOPIC_CONNECTION_OPTION_SSL_MODE7,
+              "With a mariadb:// URI, or none, the default requires TLS and "
+              "verifies the server certificate, as the mariadb client does. "
+              "PREFERRED and REQUIRED are not modes of that client: they fall "
+              "back, with a warning, to the default and to TLS without a "
+              "certificate check. With a mysql:// URI, the default is "
+              "PREFERRED, as in MySQL Shell.");
+#endif
 
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_TLS_VERSION, "<b>TLS Version</b>");
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_TLS_VERSION1,

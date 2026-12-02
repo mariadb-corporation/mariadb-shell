@@ -276,7 +276,14 @@ class Session_impl : public std::enable_shared_from_this<Session_impl> {
       const std::vector<Query_attribute> &query_attributes = {});
   // Will return the SSL mode set in the connection, if any
   std::optional<mysqlshdk::db::Ssl_mode> setup_ssl(
-      const mysqlshdk::db::Ssl_options &ssl_options) const;
+      const mysqlshdk::db::Ssl_options &ssl_options);
+
+  // Records what the connection does differently from what was asked for
+  // (see setup_ssl()), and logs it; the shell shows them to the user.
+  void add_connection_warning(const std::string &message);
+  const std::vector<std::string> &get_connection_warnings() const {
+    return m_connection_warnings;
+  }
   void throw_on_connection_fail();
 
   void setup_default_character_set();
@@ -329,6 +336,12 @@ class Session_impl : public std::enable_shared_from_this<Session_impl> {
   Local_infile_callbacks m_local_infile;
 
   bool m_is_mysql_native_password = false;
+
+  // Set while connect() connects again with TLS off, for ssl-mode PREFERRED
+  // and a server that offers no TLS (MariaDB build only).
+  bool m_tls_fallback = false;
+
+  std::vector<std::string> m_connection_warnings;
 };
 
 class SHCORE_PUBLIC Session : public ISession,
@@ -370,6 +383,16 @@ class SHCORE_PUBLIC Session : public ISession,
     return _impl->get_ssl_cipher();
   }
   bool is_open() const override { return _impl->is_open(); }
+
+  /**
+   * What the last connect() did differently from what its options asked for
+   * (an ssl-mode the mariadb client does not have, a certificate left
+   * unverified), even when it failed. Logged, not shown: showing them is up to
+   * the caller.
+   */
+  const std::vector<std::string> &get_connection_warnings() const {
+    return _impl->get_connection_warnings();
+  }
 
   uint64_t get_connection_id() const override { return _impl->get_thread_id(); }
 

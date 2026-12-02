@@ -380,6 +380,25 @@ void Connection_options::set_scheme(const std::string &scheme) {
   set_scheme_extension(scheme.substr(plus + 1));
 }
 
+void Connection_options::set_classic_scheme() {
+  if (has_scheme() &&
+      (get_scheme() == kSchemeMariaDb || get_scheme() == kSchemeMySQL)) {
+    return;
+  }
+#ifdef MARIADB_BUILD
+  // MARIADB_SHELL_DEFAULT_SCHEME=mysql makes it mysql:// instead. Not
+  // documented for users, who should give the scheme: it is how the test suite
+  // runs its tests, which write URIs without one, against a MySQL server.
+  const char *default_scheme =
+      shcore::getenv_shell("MARIADB_SHELL_DEFAULT_SCHEME");
+  set_scheme(default_scheme && std::string_view{default_scheme} == kSchemeMySQL
+                 ? kSchemeMySQL
+                 : kSchemeMariaDb);
+#else
+  set_scheme(kSchemeMySQL);
+#endif
+}
+
 void Connection_options::set_scheme_extension(const std::string &extension) {
   if (extension != kSchemeExtensionSsh) {
     throw std::invalid_argument("Scheme extension [" + extension +

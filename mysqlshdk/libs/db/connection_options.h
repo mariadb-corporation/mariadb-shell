@@ -122,6 +122,16 @@ class SHCORE_PUBLIC Connection_options : public IConnection {
   void set_scheme(const std::string &scheme) override;
 
   /**
+   * Gives a connection that uses the classic protocol a classic scheme: keeps
+   * `mariadb` or `mysql` as given, and otherwise (no scheme, or `mysqlx`)
+   * sets the default, `mariadb` in the MariaDB build (`mysql` when the
+   * MARIADB_SHELL_DEFAULT_SCHEME environment variable says so). The two differ
+   * in more than the name there: `mysql://` gets MySQL Shell's TLS behavior,
+   * `mariadb://` the mariadb client's.
+   */
+  void set_classic_scheme();
+
+  /**
    * Works the SSH endpoint out from the `+ssh` extension and the authority.
    *
    * Public because it has to run once everything else is known, and the two

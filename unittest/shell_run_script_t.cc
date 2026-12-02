@@ -794,7 +794,7 @@ Attempting to reconnect to 'mysql://)";
       R"(mysql-js []> session.runSql('select 1');
 TLS/SSL error: unexpected eof while reading (MySQL Error 2026)
 The global session got disconnected..
-Attempting to reconnect to 'mysql://)";
+Attempting to reconnect to ')";
   // Since CONC-818, Connector/C reports that EOF as CR_SERVER_LOST, which is
   // also what a connection without TLS gets (i.e. on Windows). Both are
   // accepted: the fix shipped without a version bump (3.4.10 either way), so
@@ -803,7 +803,7 @@ Attempting to reconnect to 'mysql://)";
       R"(mysql-js []> session.runSql('select 1');
 Lost connection to server during query (MySQL Error 2013)
 The global session got disconnected..
-Attempting to reconnect to 'mysql://)";
+Attempting to reconnect to ')";
 #endif
   static constexpr auto third_execution =
       R"(The global session was successfully reconnected.
@@ -829,6 +829,13 @@ mysql-js []> session.runSql('select 1');
   MY_EXPECT_CMD_OUTPUT_CONTAINS(second_execution);
 #endif
   MY_EXPECT_CMD_OUTPUT_CONTAINS(third_execution);
+#ifdef MARIADB_BUILD
+  // A URI without a scheme is mariadb://, but mysql:// against a MySQL server
+  // (the harness sets MARIADB_SHELL_DEFAULT_SCHEME, see test_main.cc).
+  MY_EXPECT_CMD_OUTPUT_CONTAINS(
+      std::string("Attempting to reconnect to '") +
+      (target_server_is_maria_db() ? "mariadb" : "mysql") + "://");
+#endif
 }
 
 TEST_F(ShellExeRunScript, reconnect_mysqlx_session_js) {
@@ -889,7 +896,7 @@ Attempting to reconnect to 'mysql://)";
   static constexpr auto second_execution =
       R"(MySQL Error (2013): Lost connection to server during query
 The global session got disconnected..
-Attempting to reconnect to 'mysql://)";
+Attempting to reconnect to ')";
 #else
   // Killing a TLS connection makes libmariadb/OpenSSL 3.x report an abrupt
   // TLS EOF (CR_SSL_CONNECTION_ERROR) on the first failed query rather than
@@ -898,14 +905,14 @@ Attempting to reconnect to 'mysql://)";
   static constexpr auto second_execution =
       R"(MySQL Error (2026): TLS/SSL error: unexpected eof while reading
 The global session got disconnected..
-Attempting to reconnect to 'mysql://)";
+Attempting to reconnect to ')";
   // Since CONC-818, Connector/C reports that EOF as CR_SERVER_LOST, as on
   // Windows. Both are accepted: the fix shipped without a version bump (3.4.10
   // either way), so the library version can't tell them apart.
   static constexpr auto second_execution_server_lost =
       R"(MySQL Error (2013): Lost connection to server during query
 The global session got disconnected..
-Attempting to reconnect to 'mysql://)";
+Attempting to reconnect to ')";
 #endif
   static constexpr auto third_execution =
       R"(The global session was successfully reconnected.
@@ -931,6 +938,13 @@ mysql-py []> session.run_sql('select 1');
   MY_EXPECT_CMD_OUTPUT_CONTAINS(second_execution);
 #endif
   MY_EXPECT_CMD_OUTPUT_CONTAINS(third_execution);
+#ifdef MARIADB_BUILD
+  // A URI without a scheme is mariadb://, but mysql:// against a MySQL server
+  // (the harness sets MARIADB_SHELL_DEFAULT_SCHEME, see test_main.cc).
+  MY_EXPECT_CMD_OUTPUT_CONTAINS(
+      std::string("Attempting to reconnect to '") +
+      (target_server_is_maria_db() ? "mariadb" : "mysql") + "://");
+#endif
 }
 
 #ifdef HAVE_X_PROTOCOL

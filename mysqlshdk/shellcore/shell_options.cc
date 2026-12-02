@@ -197,7 +197,7 @@ mysqlshdk::db::Connection_options Shell_options::Storage::connection_options()
   }
 
   if (has_multi_passwords()) {
-    target_server.set_scheme("mysql");
+    target_server.set_classic_scheme();
   }
 
 #ifndef MARIADB_BUILD
@@ -789,7 +789,8 @@ Shell_options::Shell_options(
             &Shell_options::override_session_type, this, _1, _2))
 #endif
     (cmdline("--mc", "--mysql"),
-        "Uses connection data to create a classic session.",
+        "Uses connection data to create a classic session, as a mysql:// "
+        "URI does.",
         std::bind(
             &Shell_options::override_session_type, this, _1, _2));
 
@@ -1375,9 +1376,9 @@ Shell_options::Shell_options(
     if (storage.has_connection_data() &&
         !storage.connection_data.has_scheme() &&
         mycnf_connection_data.has_data()) {
-      // default to mysql:// if we got connection options from my.cnf but we
-      // still don't know what session type to use
-      storage.connection_data.set_scheme("mysql");
+      // default to a classic session if we got connection options from my.cnf
+      // but we still don't know what session type to use
+      storage.connection_data.set_classic_scheme();
     }
 
     check_password_conflicts();
@@ -1672,7 +1673,13 @@ void Shell_options::override_session_type(const std::string &option,
 
   switch (session_type) {
     case mysqlsh::SessionType::Classic:
-      storage.connection_data.set_scheme("mysql");
+      // --mysql (--mc) asks for MySQL Shell's behavior, as mysql:// does;
+      // --sqlc only for a classic session, so it keeps a classic scheme given.
+      if (option == "--mysql" || option == "--mc") {
+        storage.connection_data.set_scheme(mysqlshdk::db::kSchemeMySQL);
+      } else {
+        storage.connection_data.set_classic_scheme();
+      }
       break;
 #ifdef HAVE_X_PROTOCOL
     case mysqlsh::SessionType::X:

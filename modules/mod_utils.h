@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2017, 2026, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -39,7 +40,10 @@
 
 namespace mysqlshdk::db {
 class SHCORE_PUBLIC IRow;
+namespace mysql {
+class SHCORE_PUBLIC Session;
 }
+}  // namespace mysqlshdk::db
 
 namespace mysqlsh {
 
@@ -154,6 +158,15 @@ std::shared_ptr<mysqlshdk::db::ISession> SHCORE_PUBLIC establish_session(
 std::shared_ptr<mysqlshdk::db::ISession> SHCORE_PUBLIC
 establish_mysql_session(const Connection_options &options,
                         bool prompt_for_password, bool prompt_in_loop = false);
+
+/**
+ * Connects a classic session and shows the user what the connection did
+ * differently from what its options asked for (the session's connection
+ * warnings), once per server and warning, also when the connection fails.
+ */
+void SHCORE_PUBLIC connect_classic_session(
+    const std::shared_ptr<mysqlshdk::db::mysql::Session> &session,
+    const Connection_options &options);
 
 /**
  * Provides connection options for a classic session. If session parameter is a

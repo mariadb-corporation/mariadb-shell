@@ -429,6 +429,19 @@ void detect_mysql_environment(int port, const char *pwd) {
     std::cerr << "Falling back to " << hostname_ip << " for the server IP.\n";
   }
 
+#ifdef MARIADB_BUILD
+  // A connection without a scheme is mariadb://, which verifies the server
+  // certificate and cannot prove a MySQL server's self-signed one. The tests
+  // write their URIs without a scheme, so against MySQL they get mysql://,
+  // here and in the shells they start.
+  if (std::string::npos ==
+          shcore::str_lower(g_target_server_version.get_extra())
+              .find("mariadb") &&
+      !getenv("MARIADB_SHELL_DEFAULT_SCHEME")) {
+    shcore::setenv("MARIADB_SHELL_DEFAULT_SCHEME", "mysql");
+  }
+#endif
+
   std::cout << "Target MySQL server:\n";
   std::cout << "version=" << g_target_server_version.get_full() << "\n";
   std::cout << "hostname=" << hostname << ", ip=" << hostname_ip << "\n";
