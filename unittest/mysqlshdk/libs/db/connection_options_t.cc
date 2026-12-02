@@ -510,6 +510,11 @@ TEST(Connection_options, case_insensitive_options) {
   combine(mysqlshdk::db::kSslForcePqc, bool_callback);
   combine(mysqlshdk::db::kSslUsePqcSign, bool_callback);
 #endif
+#ifdef MARIADB_BUILD
+  combine(mysqlshdk::db::kEnableCleartextPlugin,
+          std::bind(case_insensitive::callback, std::placeholders::_1,
+                    std::placeholders::_2, "true"));
+#endif
 
   std::set<std::string> attributes(uri_connection_attributes.begin(),
                                    uri_connection_attributes.end());
@@ -521,6 +526,9 @@ TEST(Connection_options, case_insensitive_options) {
 #endif
   attributes.erase(mysqlshdk::db::kClientInteractive);
   attributes.erase(mysqlshdk::db::kServerPublicKeyPath);
+#ifdef MARIADB_BUILD
+  attributes.erase(mysqlshdk::db::kEnableCleartextPlugin);
+#endif
   attributes.erase(mysqlshdk::db::kConnectTimeout);
   attributes.erase(mysqlshdk::db::kNetReadTimeout);
   attributes.erase(mysqlshdk::db::kNetWriteTimeout);

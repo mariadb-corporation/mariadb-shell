@@ -918,7 +918,17 @@ Shell_options::Shell_options(
         "to MySQL 8.0 servers with classic sessions with SSL mode DISABLED.",
         [this](const std::string&, const char* value) {
           storage.connection_data.set(mysqlshdk::db::kServerPublicKeyPath, value);
-        });
+        })
+#ifdef MARIADB_BUILD
+    (cmdline("--enable-cleartext-plugin"), "Allow the mysql_clear_password "
+        "authentication plugin, which sends the password unencrypted, on a "
+        "mysql:// connection.",
+        [this](const std::string&, const char*) {
+          storage.connection_data.set(mysqlshdk::db::kEnableCleartextPlugin,
+                                      "true");
+        })
+#endif
+    ;
 
   add_startup_options(!flags.is_set(Option_flags::CONNECTION_ONLY))
     (cmdline("-i", "--interactive[=full]"),

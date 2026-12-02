@@ -640,6 +640,10 @@ REGISTER_HELP(TOPIC_CONNECTION_OPTION_PASSWORDS1,
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_PASSWORDS2,
               "@li password1: alias for password. Takes precedence over "
               "password.");
+REGISTER_HELP(TOPIC_CONNECTION_OPTION_ENABLE_CLEARTEXT_PLUGIN,
+              "@li enable-cleartext-plugin: Allow mysql_clear_password, which "
+              "sends the password unencrypted, on a mysql:// connection. "
+              "Boolean option, default value \"false\".");
 #endif
 
 #ifndef MARIADB_BUILD
@@ -678,6 +682,7 @@ ${TOPIC_CONNECTION_OPTION_TLS_KEX}
 ${TOPIC_CONNECTION_OPTION_FORCE_PQC}
 ${TOPIC_CONNECTION_OPTION_USE_PQC_SIGN}
 @li auth-method: Authentication method.
+${TOPIC_CONNECTION_OPTION_ENABLE_CLEARTEXT_PLUGIN}
 ${TOPIC_CONNECTION_OPTION_GET_SERVER_PUBLIC_KEY}
 @li server-public-key-path: The path name to a file containing a
 client-side copy of the public key required by the server for RSA key

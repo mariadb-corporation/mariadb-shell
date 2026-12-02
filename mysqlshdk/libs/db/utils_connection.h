@@ -120,6 +120,12 @@ inline constexpr const char kAuthMethod[] = "auth-method";
 inline constexpr const char kGetServerPublicKey[] = "get-server-public-key";
 #endif
 inline constexpr const char kServerPublicKeyPath[] = "server-public-key-path";
+#ifdef MARIADB_BUILD
+// MySQL's way to allow mysql_clear_password, which mysql:// connections follow
+// (see Session_impl::setup_auth_plugins()).
+inline constexpr const char kEnableCleartextPlugin[] =
+    "enable-cleartext-plugin";
+#endif
 inline constexpr const char kConnectTimeout[] = "connect-timeout";
 inline constexpr const char kNetReadTimeout[] = "net-read-timeout";
 inline constexpr const char kNetWriteTimeout[] = "net-write-timeout";
@@ -183,6 +189,9 @@ inline constexpr const char kCompressionPreferred[] = "PREFERRED";
 inline constexpr const char kCompressionDisabled[] = "DISABLED";
 
 inline constexpr char kAuthMethodClearPassword[] = "mysql_clear_password";
+#ifdef MARIADB_BUILD
+inline constexpr char kAuthMethodDialog[] = "dialog";
+#endif
 inline constexpr char kAuthMethodLdapSasl[] = "authentication_ldap_sasl_client";
 inline constexpr char kAuthMethodKerberos[] = "authentication_kerberos_client";
 inline constexpr char kAuthMethodOci[] = "authentication_oci_client";
@@ -228,6 +237,9 @@ inline const std::set<std::string> uri_connection_attributes = {
     kGetServerPublicKey,
 #endif
     kServerPublicKeyPath,
+#ifdef MARIADB_BUILD
+    kEnableCleartextPlugin,
+#endif
     kConnectTimeout,
     kNetReadTimeout,
     kNetWriteTimeout,

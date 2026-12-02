@@ -1362,6 +1362,17 @@ own `mariadb` client ships: `client_ed25519`, `parsec`, `dialog`,
 `mysql_clear_password`, `caching_sha2_password`, `sha256_password` and
 `auth_gssapi_client`. `mysql_native_password` is built into libmariadbclient.
 
+Connector/C lets the server switch the login to any of them, and ignores
+`MYSQL_ENABLE_CLEARTEXT_PLUGIN`, which is how libmysqlclient keeps
+`mysql_clear_password` off. On `mariadb://` that is the `mariadb` client's
+behavior: the connector itself refuses the plugins that cannot prove a
+self-signed certificate through the password hash, and the shell only explains
+the refusal (`Session_impl::connect()`). On `mysql://`,
+`Session_impl::setup_auth_plugins()` restores MySQL Shell's rule through
+`MARIADB_OPT_RESTRICTED_AUTH`: `mysql_clear_password` and `dialog` only when
+`auth-method` names them with `ssl-mode` REQUIRED or stricter (or a socket), or
+`enable-cleartext-plugin` (MySQL's option) allows `mysql_clear_password`.
+
 `auth_gssapi_client` is built only where the connector finds `krb5-config`
 (on Windows it uses SSPI and needs nothing). Linux builds need `krb5-devel` /
 `libkrb5-dev`. macOS has `/usr/bin/krb5-config`, but the connector searches

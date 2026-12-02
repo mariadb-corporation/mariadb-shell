@@ -207,7 +207,14 @@ with MySQL Shell's TLS behavior\&.
 .PP
 \fB\-\-auth\-method=\fR\fImethod\fR
 .RS 4
-Name of the client authentication plugin to use\&.
+Name of the client authentication plugin to start with\&. The server can
+switch the login to another one\&.
+.RE
+.PP
+\fB\-\-enable\-cleartext\-plugin\fR
+.RS 4
+Allow mysql_clear_password, which sends the password unencrypted, on a
+mysql:// connection\&.
 .RE
 .PP
 \fB\-\-mysql\-plugin\-dir\fR[=\fIpath\fR]

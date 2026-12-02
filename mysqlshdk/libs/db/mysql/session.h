@@ -278,6 +278,13 @@ class Session_impl : public std::enable_shared_from_this<Session_impl> {
   std::optional<mysqlshdk::db::Ssl_mode> setup_ssl(
       const mysqlshdk::db::Ssl_options &ssl_options);
 
+#ifdef MARIADB_BUILD
+  // Sets the plugin to start with and, on mysql://, the ones the server may
+  // switch to.
+  void setup_auth_plugins(
+      const std::optional<mysqlshdk::db::Ssl_mode> &used_ssl_mode);
+#endif
+
   // Records what the connection does differently from what was asked for
   // (see setup_ssl()), and logs it; the shell shows them to the user.
   void add_connection_warning(const std::string &message);
@@ -342,6 +349,14 @@ class Session_impl : public std::enable_shared_from_this<Session_impl> {
   bool m_tls_fallback = false;
 
   std::vector<std::string> m_connection_warnings;
+
+  // Set by setup_auth_plugins() when it restricted the plugins (mysql://).
+  bool m_auth_plugins_restricted = false;
+
+  // Set by setup_ssl() when Connector/C verifies the certificate and accepts a
+  // self-signed one only through the login's password proof (the mariadb://
+  // default).
+  bool m_certificate_proof = false;
 };
 
 class SHCORE_PUBLIC Session : public ISession,
