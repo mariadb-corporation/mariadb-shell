@@ -186,6 +186,38 @@ def _cnf_value(path):
     return path.replace("\\", "/")
 
 
+# What a backslash followed by each character means in an option file value.
+# The server's reader (mysys my_default.c) turns these into the character and
+# keeps any other backslash as written.
+_CNF_ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "b": "\b", "s": " ",
+                '"': '"', "'": "'", "\\": "\\"}
+
+
+def _cnf_escape(value):
+    """'value' as an option file has to spell it to be read back unchanged.
+
+    Every backslash is doubled: written as is, the server would read a Windows
+    path such as 'C:\\temp\\bin' with a tab and a backspace in it.
+    """
+    return str(value).replace("\\", "\\\\")
+
+
+def _cnf_unescape(value):
+    """An option file value as the server reads it (see _CNF_ESCAPES)."""
+    out = []
+    i = 0
+    while i < len(value):
+        c = value[i]
+        if c == "\\" and i + 1 < len(value):
+            nxt = value[i + 1]
+            out.append(_CNF_ESCAPES.get(nxt, "\\" + nxt))
+            i += 2
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
 def is_listening(host, port, timeout=1.0):
     """Return True if something accepts TCP connections on host:port."""
     try:
@@ -253,7 +285,7 @@ def _configured_mysqld_options(sandbox_dir):
                 elif section == "mysqld":
                     key, sep, value = line.partition("=")
                     options[_option_name(key)] = (
-                        value.strip() if sep else None)
+                        _cnf_unescape(value.strip()) if sep else None)
     except OSError:
         return {}
     return options
@@ -941,7 +973,11 @@ def _parse_option_list(opts):
 
 
 def _write_option_file(path, sections):
-    """Write a my.cnf style file. sections is {section: {key: value|None}}."""
+    """Write a my.cnf style file. sections is {section: {key: value|None}}.
+
+    Values are written as given, backslashes escaped (see _cnf_escape()), so a
+    caller's Windows path reaches the server unchanged.
+    """
     lines = []
     for section, opts in sections.items():
         lines.append("[{0}]".format(section))
@@ -949,7 +985,7 @@ def _write_option_file(path, sections):
             if value is None:
                 lines.append(key)
             else:
-                lines.append("{0} = {1}".format(key, value))
+                lines.append("{0} = {1}".format(key, _cnf_escape(value)))
         lines.append("")
     with open(path, "w") as f:
         f.write("\n".join(lines))

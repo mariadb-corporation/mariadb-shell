@@ -70,6 +70,39 @@ def test_write_option_file_bare_key_has_no_equals(sandboxlib, tmp_path):
     assert "skip_name_resolve =" not in lines
 
 
+def test_write_option_file_escapes_backslashes(sandboxlib, tmp_path):
+    # Written as is, the server would read '\t' and '\b' in this path as a tab
+    # and a backspace (mysys my_default.c), and fail to use it.
+    path = str(tmp_path / "my.cnf")
+    windows_path = "F:\\dev\\shell\\bld\\bin\\test-execution-logs\\tmp"
+    sandboxlib._write_option_file(path, {"mysqld": {"tmpdir": windows_path}})
+    with open(path) as f:
+        written = f.read()
+    assert "tmpdir = F:\\\\dev\\\\shell\\\\bld\\\\bin\\\\test-execution-logs\\\\tmp" in written
+
+
+def test_cnf_unescape_reads_as_the_server_does(sandboxlib):
+    unescape = sandboxlib._cnf_unescape
+    assert unescape("a\\\\b") == "a\\b"
+    assert unescape("a\\tb\\nc\\sd") == "a\tb\nc d"
+    # an unknown escape keeps its backslash, as does a trailing one
+    assert unescape("C:\\dev") == "C:\\dev"
+    assert unescape("end\\") == "end\\"
+
+
+def test_option_file_values_roundtrip(sandboxlib, tmp_path):
+    # what _write_option_file writes, _configured_mysqld_options reads back
+    sandbox_dir = str(tmp_path)
+    values = {"tmpdir": "F:\\dev\\test-execution-logs\\tmp",
+              "socket": "C:\\temp\\b c\\mysql.sock",
+              "datadir": "/var/lib/data"}
+    sandboxlib._write_option_file(sandboxlib._cnf_path(sandbox_dir),
+                                  {"mysqld": dict(values)})
+    read = sandboxlib._configured_mysqld_options(sandbox_dir)
+    for key, value in values.items():
+        assert read[key] == value, key
+
+
 # --------------------------------------------------------------------------- #
 # _build_option_file
 # --------------------------------------------------------------------------- #
