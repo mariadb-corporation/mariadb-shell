@@ -192,7 +192,9 @@ TEST(Cmdline_shell, help) {
   shell.print_cmd_line_helper();
   EXPECT_TRUE(shcore::str_beginswith(capture, "MariaDB Shell "));
   EXPECT_TRUE(strstr(capture.c_str(), "Copyright (c)"));
-  EXPECT_TRUE(strstr(capture.c_str(), "Oracle and/or its"));
+  EXPECT_TRUE(strstr(capture.c_str(), "Copyright (c) 2016, " PACKAGE_YEAR
+                                      ", Oracle, MariaDB plc and others.\n"));
+  EXPECT_FALSE(strstr(capture.c_str(), "trademark"));
   EXPECT_TRUE(strstr(capture.c_str(), "Usage examples:"));
 
   capture.clear();

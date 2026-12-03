@@ -27,8 +27,8 @@ set(client_input_file "${CMAKE_SOURCE_DIR}/mysql-secret-store/cmake/client.cc.in
 function(add_helper_executable)
   # split into multiple lines to avoid git-hook false-positive
   set(copyright "Copyright (c) 2018, ${PACKAGE_YEAR}")
-  set(owner "Oracle and/or its affiliates")
-  add_definitions("-DMYSH_HELPER_COPYRIGHT=\"${copyright}, ${owner}. All rights reserved.\"")
+  set(owner "Oracle, MariaDB plc and others")
+  add_definitions("-DMYSH_HELPER_COPYRIGHT=\"${copyright}, ${owner}.\"")
 
   configure_file(${client_input_file} client.cc)
 

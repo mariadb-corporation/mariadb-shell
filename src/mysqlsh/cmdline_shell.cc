@@ -1238,11 +1238,9 @@ void Command_line_shell::print_cmd_line_helper() {
   help_msg += mysqlshdk::utils::k_shell_version.get_full();
   println(help_msg);
   println("");
-  // Splitting line in two so the git hook does not complain
+  // as the banner, and as the mariadb client's --help
   println("Copyright (c) 2016, " PACKAGE_YEAR ", "
-          "Oracle and/or its affiliates.");
-  println("Oracle is a registered trademark of Oracle Corporation and/or its affiliates.");
-  println("Other names may be trademarks of their respective owners.");
+          "Oracle, MariaDB plc and others.");
   println("");
   const std::string bin{shcore::k_shell_binary_name};
   println("Usage: " + bin + " [OPTIONS] [URI]");
