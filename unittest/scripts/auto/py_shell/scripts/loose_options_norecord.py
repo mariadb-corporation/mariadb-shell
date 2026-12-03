@@ -139,9 +139,10 @@ EXPECT_STDOUT_NOT_CONTAINS("unknown option")
 EXPECT_STDOUT_CONTAINS("column type info: True")
 WIPE_OUTPUT()
 
-#@<> ssl-verify-server-cert verifies the server's certificate
+#@<> ssl-verify-server-cert verifies the server's certificate {__os_type != "windows"}
 # It is --ssl-mode=VERIFY_IDENTITY, which the sandbox's self-signed certificate
-# fails.
+# fails. Not on Windows, where Connector/C takes "localhost" for local and
+# verifies nothing there.
 for cnf in ["[client]\nssl-verify-server-cert\n", "[client]\nssl_verify_server_cert=ON\n", "[client]\nloose-ssl-verify-server-cert=1\n", "[mariadb-shell]\nenable-ssl-verify-server-cert\n"]:
     connect_with_cnf(cnf)
     EXPECT_STDOUT_NOT_CONTAINS("unknown option")
@@ -165,9 +166,9 @@ for entry in ["skip-ssl-verify-server-cert", "disable-ssl-verify-server-cert", "
     EXPECT_STDOUT_CONTAINS("connected: True")
     WIPE_OUTPUT()
 
-#@<> ssl-verify-server-cert turned off restores the SSL mode it replaced
+#@<> ssl-verify-server-cert turned off restores the SSL mode it replaced {__os_type != "windows"}
 # VERIFY_CA fails on the sandbox's self-signed certificate; cleared, it would
-# connect.
+# connect. Not on Windows, for the reason above.
 connect_with_cnf("[client]\nssl-mode=VERIFY_CA\nssl-verify-server-cert\nskip-ssl-verify-server-cert\n")
 EXPECT_STDOUT_CONTAINS("Error 2026 (HY000)")
 WIPE_OUTPUT()

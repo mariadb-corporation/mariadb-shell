@@ -1024,17 +1024,10 @@ class Shell_prompt_exe : public tests::Command_line_test {
         shcore::path::join_path(shcore::get_share_folder(), "prompt"),
         s_prompt_dir);
 
-#if defined(MARIADB_BUILD) && defined(_WIN32)
-    s_ssl_prompt = "";
-    s_ssl_prompt_x = "";
-    s_ssl_mysql_prompt = "";
-    s_ssl_enabled = "";
-#else
     s_ssl_prompt = " ssl";
     s_ssl_prompt_x = " \xEE\x82\xA2";
     s_ssl_mysql_prompt = " ssl/mysql";
     s_ssl_enabled = "SSL";
-#endif
   }
 
   static void TearDownTestCase() {

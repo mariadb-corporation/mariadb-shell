@@ -55,17 +55,21 @@ def deploy(port, options=None):
     root password is set and, by default, a root account reachable from any host
     is created. The instance is left running.
 
-    SSL/TLS is enabled by default: the server and the bundled clients are
-    configured with a private certificate authority plus server and client
-    certificates. For MariaDB these are generated into the sandbox directory,
-    which requires the openssl command-line tool; MySQL generates its own while
-    initializing the data directory, so no external tool is needed there. Set the
-    'ssl' option to false to deploy without TLS.
+    SSL/TLS is always enabled where the server can serve it. By default the
+    server and the bundled clients are configured with a private certificate
+    authority plus server and client certificates. For MariaDB these are
+    generated into the sandbox directory, which requires the openssl
+    command-line tool; MySQL generates its own while initializing the data
+    directory, so no external tool is needed there. Set the 'ssl' option to
+    false to generate none: the server then uses a self-signed certificate of
+    its own (MariaDB 11.4 or later, and MySQL), and needs no openssl tool.
 
-    The one exception is MariaDB on Windows, where TLS defaults to off: those
-    builds bundle wolfSSL, whose server-side TLS cannot complete a handshake with
-    the shell's client, making a TLS sandbox undeployable. Pass ssl:true to force
-    it (only useful with a MariaDB built against OpenSSL).
+    A server that cannot serve TLS that way runs without it, with a note: with
+    'ssl' false, a MariaDB server older than 11.4, which has no certificate of
+    its own; and a MariaDB Windows build with wolfSSL (stock MariaDB builds;
+    the sandbox servers this project publishes link OpenSSL), whose
+    server-side TLS cannot complete a handshake. Pass ssl:true to generate
+    certificates for the former; the latter cannot serve TLS at all.
 
     To avoid repeating the expensive data directory initialization, the first
     deployment for a given server version creates a boilerplate under the
@@ -96,9 +100,10 @@ def deploy(port, options=None):
             Defaults to '%'. Set to an empty string to skip creating it.
         serverId (int): server_id value for the instance. Omitted by default;
             a plain instance does not require one.
-        ssl (bool): Whether to generate SSL certificates and enable TLS on the
-            instance. Defaults to true, except for MariaDB on Windows (bundled
-            wolfSSL) where it defaults to false.
+        ssl (bool): Whether to generate SSL certificates for the instance;
+            false serves TLS with the server's own self-signed certificate
+            instead, where the server makes one. Defaults to true, except for a
+            MariaDB Windows build with wolfSSL, which cannot serve TLS.
         opensslPath (str): Path to the openssl executable, or to a directory
             containing it, used to generate the SSL certificates. Located in
             the MariaDB installation and then on the PATH by default. Ignored
