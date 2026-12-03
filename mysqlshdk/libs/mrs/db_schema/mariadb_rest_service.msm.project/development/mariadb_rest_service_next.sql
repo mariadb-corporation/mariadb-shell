@@ -94,11 +94,11 @@ DELIMITER ;
 
 SOURCE './sections/140-10_tables.sql'[ln5:]; -- Without the header
 
-SOURCE './sections/140-20_table_additions.sql'[89:]; -- Remove copyright
+SOURCE './sections/140-20_table_additions.sql'[ln3:]; -- Without the header
 
-SOURCE './sections/140-30_inserts.sql'[89:]; -- Remove copyright
+SOURCE './sections/140-30_inserts.sql'[ln3:]; -- Without the header
 
-SOURCE './sections/140-40_default_static_content.sql'[89:]; -- Remove copyright
+SOURCE './sections/140-40_default_static_content.sql'[ln3:]; -- Without the header
 
 -- #############################################################################
 -- MSM Section 150: Idempotent Schema Objects
@@ -112,15 +112,15 @@ SOURCE './sections/140-40_default_static_content.sql'[89:]; -- Remove copyright
 -- EVENTS, ...).
 -- #############################################################################
 
-SOURCE './sections/150-10_views.sql'[89:]; -- Remove copyright
+SOURCE './sections/150-10_views.sql'[ln3:]; -- Without the header
 
-SOURCE './sections/150-20_procedures_functions.sql'[89:]; -- Remove copyright
+SOURCE './sections/150-20_procedures_functions.sql'[ln3:]; -- Without the header
 
-SOURCE './sections/150-30_triggers.sql'[89:]; -- Remove copyright
+SOURCE './sections/150-30_triggers.sql'[ln3:]; -- Without the header
 
-SOURCE './sections/150-40_audit_log_triggers.sql'[89:]; -- Remove copyright
+SOURCE './sections/150-40_audit_log_triggers.sql'[ln3:]; -- Without the header
 
-SOURCE './sections/150-50_events.sql'[89:]; -- Remove copyright
+SOURCE './sections/150-50_events.sql'[ln3:]; -- Without the header
 
 DELIMITER %%
 
@@ -133,7 +133,7 @@ CREATE PROCEDURE `restore_roles`()
 SQL SECURITY DEFINER
 COMMENT 'This procedure restores all the ROLEs required by the MariaDB REST Service.'
 BEGIN
-    SOURCE './sections/170_roles.sql'[89:]; -- Remove copyright
+    SOURCE './sections/170_roles.sql'[ln3:]; -- Without the header
 END%%
 
 DELIMITER ;
@@ -160,7 +160,7 @@ SOURCE './sections/160_schema_diagrams.sql'[ln5:]; -- Without the header
 -- This section is used to define the ROLEs and GRANT statements.
 -- #############################################################################
 
-SOURCE './sections/170_roles.sql'[89:]; -- Remove copyright
+SOURCE './sections/170_roles.sql'[ln3:]; -- Without the header
 
 -- #############################################################################
 -- MSM Section 180: REST Service Definition
