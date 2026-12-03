@@ -59,6 +59,26 @@ s = shell.open_session(ca_options("127.0.0.1"))
 EXPECT_NE("", s.run_sql("SHOW SESSION STATUS LIKE 'Ssl_cipher'").fetch_one()[1])
 s.close()
 
+#@<> mariadb:// pins a MySQL server's own certificate with ssl-fp
+# The fingerprint replaces the CA and host checks, so "localhost" connects
+# too; a wrong one is refused, without the advice to use mysql://.
+import hashlib, re, ssl
+with open(testutil.get_sandbox_path(__mysql_sandbox_port1, "server-cert.pem")) as f:
+    # the file may hold more than one certificate; the server's comes first
+    pem = re.search(r"-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----", f.read(), re.S).group(0)
+fp = hashlib.sha256(ssl.PEM_cert_to_DER_cert(pem)).hexdigest()
+
+s = shell.open_session({"scheme": "mariadb", "user": "root", "password": "root", "host": "localhost", "port": __mysql_sandbox_port1, "ssl-fp": fp})
+EXPECT_NE("", s.run_sql("SHOW SESSION STATUS LIKE 'Ssl_cipher'").fetch_one()[1])
+s.close()
+
+try:
+    shell.open_session({"scheme": "mariadb", "user": "root", "password": "root", "host": "localhost", "port": __mysql_sandbox_port1, "ssl-fp": "00" * 32})
+    testutil.fail("a wrong fingerprint was accepted")
+except Exception as e:
+    EXPECT_CONTAINS(["Fingerprint validation of peer certificate failed"], str(e))
+    EXPECT_NOT_CONTAINS(["The server is MySQL"], str(e))
+
 #@<> cleanup
 testutil.destroy_sandbox(__mysql_sandbox_port1)
 testutil.destroy_sandbox(__mysql_sandbox_port2)

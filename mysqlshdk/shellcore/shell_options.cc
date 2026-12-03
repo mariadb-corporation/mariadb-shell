@@ -1195,6 +1195,18 @@ Shell_options::Shell_options(
         "The path to the directory that contains certificate revocation-list "
         "files in PEM format.",
         std::bind(&Ssl_options::set_crlpath, &storage.connection_data.get_ssl_options(), _2))
+#ifdef MARIADB_BUILD
+    (cmdline("--ssl-fp=<fingerprint>"),
+        "The server certificate's fingerprint, in hexadecimal (SHA-1 to "
+        "SHA-512). Requires TLS, and is checked instead of the certificate "
+        "authority and the host name.",
+        std::bind(&Ssl_options::set_fp, &storage.connection_data.get_ssl_options(), _2))
+    (cmdline("--ssl-fplist=<file_name>"),
+        "A file with the accepted server certificate fingerprints, one per "
+        "line. Requires TLS, and is checked instead of the certificate "
+        "authority and the host name.",
+        std::bind(&Ssl_options::set_fplist, &storage.connection_data.get_ssl_options(), _2))
+#endif
     (cmdline("--ssl-mode=<mode>"), "SSL mode to use. Allowed values: DISABLED,"
         "PREFERRED, REQUIRED, VERIFY_CA, VERIFY_IDENTITY.",
         std::bind(&Shell_options::set_ssl_mode, this, _1, _2))

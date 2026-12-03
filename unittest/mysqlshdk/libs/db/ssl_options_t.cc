@@ -355,6 +355,47 @@ TEST(Ssl_options, crlpath_functions) {
   MY_EXPECT_THROW(std::invalid_argument, msg.c_str(), options.get_crlpath());
 }
 
+#ifdef MARIADB_BUILD
+TEST(Ssl_options, fp_functions) {
+  Ssl_options options;
+  EXPECT_FALSE(options.has_pinned_certificate());
+
+  options.set_fp("AA:BB");
+  EXPECT_TRUE(options.has_fp());
+  EXPECT_TRUE(options.has_pinned_certificate());
+  EXPECT_TRUE(options.has_data());
+  EXPECT_STREQ("AA:BB", options.get_fp().c_str());
+  options.clear_fp();
+  EXPECT_FALSE(options.has_pinned_certificate());
+
+  options.set_fplist("/path/to/fplist");
+  EXPECT_TRUE(options.has_fplist());
+  EXPECT_TRUE(options.has_pinned_certificate());
+  EXPECT_STREQ("/path/to/fplist", options.get_fplist().c_str());
+
+  // the generic setter, as a URI or a dictionary uses it
+  Ssl_options generic;
+  generic.set(mysqlshdk::db::kSslFp, "cafe");
+  EXPECT_STREQ("cafe", generic.get_fp().c_str());
+}
+
+TEST(Ssl_options, fp_and_ssl_mode) {
+  using mysqlshdk::db::Ssl_mode;
+  // pinning needs TLS, so DISABLED refuses it; every other mode takes it
+  Ssl_options options;
+  options.set_fp("cafe");
+  options.set_mode(Ssl_mode::Disabled);
+  MY_EXPECT_THROW(std::invalid_argument,
+                  "SSL options are not allowed when ssl-mode is set to "
+                  "'disabled'.",
+                  options.validate());
+  for (auto mode : {Ssl_mode::Preferred, Ssl_mode::Required}) {
+    options.set_mode(mode);
+    EXPECT_NO_THROW(options.validate());
+  }
+}
+#endif
+
 TEST(Ssl_options, key_functions) {
   Ssl_options options;
   std::string msg;

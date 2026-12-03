@@ -59,6 +59,12 @@ struct SHCORE_PUBLIC Ssl_options : public mysqlshdk::utils::Nullable_options {
   bool has_crlpath() const { return has_value(kSslCrlPath); }
   bool has_cipher() const { return has_value(kSslCipher); }
   bool has_tls_version() const { return has_value(kSslTlsVersion); }
+#ifdef MARIADB_BUILD
+  bool has_fp() const { return has_value(kSslFp); }
+  bool has_fplist() const { return has_value(kSslFpList); }
+  // A fingerprint pins the server certificate (see kSslFp).
+  bool has_pinned_certificate() const { return has_fp() || has_fplist(); }
+#endif
 #ifndef MARIADB_BUILD
   bool has_tls_ciphersuites() const { return has_value(kSslTlsCiphersuites); }
   bool has_tls_kex() const { return has_value(kSslTlsKex); }
@@ -76,6 +82,10 @@ struct SHCORE_PUBLIC Ssl_options : public mysqlshdk::utils::Nullable_options {
   const std::string &get_crlpath() const { return _get(kSslCrlPath); }
   const std::string &get_cipher() const { return _get(kSslCipher); }
   const std::string &get_tls_version() const { return _get(kSslTlsVersion); }
+#ifdef MARIADB_BUILD
+  const std::string &get_fp() const { return _get(kSslFp); }
+  const std::string &get_fplist() const { return _get(kSslFpList); }
+#endif
 #ifndef MARIADB_BUILD
   const std::string &get_tls_ciphersuites() const {
     return _get(kSslTlsCiphersuites);
@@ -94,6 +104,10 @@ struct SHCORE_PUBLIC Ssl_options : public mysqlshdk::utils::Nullable_options {
   void clear_crlpath() { clear_value(kSslCrlPath); }
   void clear_cipher() { clear_value(kSslCipher); }
   void clear_tls_version() { clear_value(kSslTlsVersion); }
+#ifdef MARIADB_BUILD
+  void clear_fp() { clear_value(kSslFp); }
+  void clear_fplist() { clear_value(kSslFpList); }
+#endif
 #ifndef MARIADB_BUILD
   void clear_tls_ciphersuites() { clear_value(kSslTlsCiphersuites); }
   void clear_tls_kex() { clear_value(kSslTlsKex); }
@@ -108,6 +122,10 @@ struct SHCORE_PUBLIC Ssl_options : public mysqlshdk::utils::Nullable_options {
   void set_crlpath(const std::string &value);
   void set_cipher(const std::string &value);
   void set_tls_version(const std::string &value);
+#ifdef MARIADB_BUILD
+  void set_fp(const std::string &value);
+  void set_fplist(const std::string &value);
+#endif
 #ifndef MARIADB_BUILD
   void set_tls_ciphersuites(const std::string &value);
   void set_tls_kex(const std::string &value);

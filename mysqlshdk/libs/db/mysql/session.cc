@@ -638,6 +638,7 @@ void Session_impl::connect(
     // plugins know the connection is plaintext.
     if (!m_tls_fallback && _connection_options.has_scheme() &&
         _connection_options.get_scheme() == mysqlshdk::db::kSchemeMySQL &&
+        !_connection_options.get_ssl_options().has_pinned_certificate() &&
         used_ssl_mode.value_or(mysqlshdk::db::Ssl_mode::Preferred) ==
             mysqlshdk::db::Ssl_mode::Preferred &&
         mysql_errno(_mysql) == CR_SSL_CONNECTION_ERROR &&
@@ -689,6 +690,8 @@ void Session_impl::connect(
                  _connection_options.get_scheme() ==
                      mysqlshdk::db::kSchemeMySQL) &&
                (_mysql->server_capabilities & CLIENT_MYSQL) &&
+               !_connection_options.get_ssl_options()
+                    .has_pinned_certificate() &&
                (m_certificate_proof ||
                 !(_mysql->server_capabilities & CLIENT_SSL))) {
       // A MySQL server (MariaDB 10.2 and later clear CLIENT_MYSQL in their
@@ -889,6 +892,16 @@ std::optional<mysqlshdk::db::Ssl_mode> Session_impl::setup_ssl(
         mysql_options(_mysql, MYSQL_OPT_TLS_VERSION,
                       (ssl_options.get_tls_version().c_str()));
 
+#ifdef MARIADB_BUILD
+      if (ssl_options.has_fp())
+        mysql_optionsv(_mysql, MARIADB_OPT_TLS_PEER_FP,
+                       ssl_options.get_fp().c_str());
+
+      if (ssl_options.has_fplist())
+        mysql_optionsv(_mysql, MARIADB_OPT_TLS_PEER_FP_LIST,
+                       ssl_options.get_fplist().c_str());
+#endif
+
 #ifndef MARIADB_BUILD
       if (ssl_options.has_tls_ciphersuites())
         mysql_options(_mysql, MYSQL_OPT_TLS_CIPHERSUITES,
@@ -939,6 +952,12 @@ std::optional<mysqlshdk::db::Ssl_mode> Session_impl::setup_ssl(
   // through the password hash. PREFERRED and REQUIRED are not modes of that
   // client: they fall back, with a warning, to the default and to TLS without
   // a certificate check (mariadb --disable-ssl-verify-server-cert).
+  //
+  // ssl-fp and ssl-fplist pin the certificate, on either scheme, as in the
+  // mariadb client: Connector/C then requires TLS and its own callback checks
+  // the fingerprint instead of the CA chain and the host name, so the shell
+  // installs no callback of its own, retries nothing in plaintext and warns
+  // about no mode.
   (void)value;
   {
     using mysqlshdk::db::Ssl_mode;
@@ -946,6 +965,7 @@ std::optional<mysqlshdk::db::Ssl_mode> Session_impl::setup_ssl(
     const bool mysql_client =
         co.has_scheme() && co.get_scheme() == mysqlshdk::db::kSchemeMySQL;
     const auto mode = ssl_mode.value_or(Ssl_mode::Preferred);
+    const bool pinned = ssl_options.has_pinned_certificate();
 
     m_certificate_proof = false;
     bool tls = true;
@@ -955,6 +975,8 @@ std::optional<mysqlshdk::db::Ssl_mode> Session_impl::setup_ssl(
     if (m_tls_fallback || mode == Ssl_mode::Disabled) {
       tls = false;
       verify = false;
+    } else if (pinned) {
+      // Connector/C checks the fingerprint; nothing to add.
     } else if (mysql_client) {
       any_cert = mode == Ssl_mode::Preferred || mode == Ssl_mode::Required;
     } else {
@@ -995,6 +1017,7 @@ std::optional<mysqlshdk::db::Ssl_mode> Session_impl::setup_ssl(
     // Connector/C verifies, and accepts a self-signed certificate the login
     // proves through the password hash.
     m_certificate_proof = tls && verify && !any_cert && !mysql_client &&
+                          !pinned &&
                           !co.has_value(mysqlshdk::db::kSslCa) &&
                           !co.has_value(mysqlshdk::db::kSslCaPath);
 

@@ -257,6 +257,11 @@ Client public key certificate and private key, in PEM format\&.
 Certificate revocation list file, or directory of such files, in PEM format\&.
 .RE
 .PP
+\fB\-\-ssl\-fp=\fR\fIfingerprint\fR, \fB\-\-ssl\-fplist=\fR\fIfile\fR
+.RS 4
+The server certificate's fingerprint, in hexadecimal (SHA\-1 to SHA\-512), or a file of accepted fingerprints, one per line\&. Requires TLS, and is checked instead of the certificate authority and the host name\&.
+.RE
+.PP
 \fB\-\-ssl\-cipher=\fR\fIcipher_list\fR
 .RS 4
 Permissible ciphers for connections that use TLS protocols up through
