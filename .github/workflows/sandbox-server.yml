@@ -160,8 +160,11 @@ jobs:
           if ($LASTEXITCODE) { throw 'vcpkg bootstrap failed' }
           # --vcpkg-root: the Visual Studio environment (step 1) sets VCPKG_ROOT
           # to Visual Studio's bundled vcpkg, which this must not use.
+          # [tools]: the port has no default features, and without it there
+          # is no openssl.exe for the version check below (the shell's
+          # manifest asks for the same feature).
           $triplet = '${{ matrix.arch }}-windows'
-          & "$root/vcpkg.exe" install "openssl:$triplet" `
+          & "$root/vcpkg.exe" install "openssl[tools]:$triplet" `
             --vcpkg-root="$root" `
             --overlay-ports="$env:GITHUB_WORKSPACE/ci-config/vcpkg-ports" `
             --binarysource="clear;files,$cache,readwrite"
