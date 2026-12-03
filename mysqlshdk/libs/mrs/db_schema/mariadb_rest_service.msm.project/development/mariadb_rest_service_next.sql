@@ -92,7 +92,7 @@ DELIMITER ;
 -- CREATE TABLE statements and standard INSERTs.
 -- #############################################################################
 
-SOURCE './sections/140-10_tables.sql'[695:-115]; -- Ignore header and footer
+SOURCE './sections/140-10_tables.sql'[ln5:]; -- Without the header
 
 SOURCE './sections/140-20_table_additions.sql'[89:]; -- Remove copyright
 

@@ -30,8 +30,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "url_host",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 18, "character": 0}, "end": {"line": 24, "character": 15}},
-      "selection_range": {"start": {"line": 18, "character": 27}, "end": {"line": 18, "character": 37}},
+      "range": {"start": {"line": 7, "character": 0}, "end": {"line": 13, "character": 15}},
+      "selection_range": {"start": {"line": 7, "character": 27}, "end": {"line": 7, "character": 37}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -52,8 +52,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 19, "character": 2}, "end": {"line": 19, "character": 38}},
-          "selection_range": {"start": {"line": 19, "character": 2}, "end": {"line": 19, "character": 6}}
+          "range": {"start": {"line": 8, "character": 2}, "end": {"line": 8, "character": 38}},
+          "selection_range": {"start": {"line": 8, "character": 2}, "end": {"line": 8, "character": 6}}
         },
         {
           "name": "name",
@@ -73,8 +73,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 20, "character": 2}, "end": {"line": 20, "character": 143}},
-          "selection_range": {"start": {"line": 20, "character": 2}, "end": {"line": 20, "character": 8}}
+          "range": {"start": {"line": 9, "character": 2}, "end": {"line": 9, "character": 143}},
+          "selection_range": {"start": {"line": 9, "character": 2}, "end": {"line": 9, "character": 8}}
         },
         {
           "name": "comments",
@@ -94,8 +94,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 21, "character": 2}, "end": {"line": 21, "character": 30}},
-          "selection_range": {"start": {"line": 21, "character": 2}, "end": {"line": 21, "character": 12}}
+          "range": {"start": {"line": 10, "character": 2}, "end": {"line": 10, "character": 30}},
+          "selection_range": {"start": {"line": 10, "character": 2}, "end": {"line": 10, "character": 12}}
         }
       ],
       "indexes": [
@@ -110,8 +110,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 22, "character": 2}, "end": {"line": 22, "character": 20}},
-          "selection_range": {"start": {"line": 22, "character": 2}, "end": {"line": 22, "character": 20}}
+          "range": {"start": {"line": 11, "character": 2}, "end": {"line": 11, "character": 20}},
+          "selection_range": {"start": {"line": 11, "character": 2}, "end": {"line": 11, "character": 20}}
         },
         {
           "name": "name_UNIQUE",
@@ -124,8 +124,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 23, "character": 2}, "end": {"line": 23, "character": 49}},
-          "selection_range": {"start": {"line": 23, "character": 15}, "end": {"line": 23, "character": 28}}
+          "range": {"start": {"line": 12, "character": 2}, "end": {"line": 12, "character": 49}},
+          "selection_range": {"start": {"line": 12, "character": 15}, "end": {"line": 12, "character": 28}}
         }
       ],
       "foreign_keys": [],
@@ -138,8 +138,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "service",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 30, "character": 0}, "end": {"line": 62, "character": 15}},
-      "selection_range": {"start": {"line": 30, "character": 27}, "end": {"line": 30, "character": 36}},
+      "range": {"start": {"line": 19, "character": 0}, "end": {"line": 51, "character": 15}},
+      "selection_range": {"start": {"line": 19, "character": 27}, "end": {"line": 19, "character": 36}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -160,8 +160,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 31, "character": 2}, "end": {"line": 31, "character": 38}},
-          "selection_range": {"start": {"line": 31, "character": 2}, "end": {"line": 31, "character": 6}}
+          "range": {"start": {"line": 20, "character": 2}, "end": {"line": 20, "character": 38}},
+          "selection_range": {"start": {"line": 20, "character": 2}, "end": {"line": 20, "character": 6}}
         },
         {
           "name": "parent_id",
@@ -181,8 +181,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 32, "character": 2}, "end": {"line": 32, "character": 23}},
-          "selection_range": {"start": {"line": 32, "character": 2}, "end": {"line": 32, "character": 13}}
+          "range": {"start": {"line": 21, "character": 2}, "end": {"line": 21, "character": 23}},
+          "selection_range": {"start": {"line": 21, "character": 2}, "end": {"line": 21, "character": 13}}
         },
         {
           "name": "url_host_id",
@@ -202,8 +202,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 33, "character": 2}, "end": {"line": 33, "character": 29}},
-          "selection_range": {"start": {"line": 33, "character": 2}, "end": {"line": 33, "character": 15}}
+          "range": {"start": {"line": 22, "character": 2}, "end": {"line": 22, "character": 29}},
+          "selection_range": {"start": {"line": 22, "character": 2}, "end": {"line": 22, "character": 15}}
         },
         {
           "name": "url_context_root",
@@ -223,8 +223,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 34, "character": 2}, "end": {"line": 34, "character": 198}},
-          "selection_range": {"start": {"line": 34, "character": 2}, "end": {"line": 34, "character": 20}}
+          "range": {"start": {"line": 23, "character": 2}, "end": {"line": 23, "character": 198}},
+          "selection_range": {"start": {"line": 23, "character": 2}, "end": {"line": 23, "character": 20}}
         },
         {
           "name": "url_protocol",
@@ -244,8 +244,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "set(\'HTTP\',\'HTTPS\')",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 35, "character": 2}, "end": {"line": 35, "character": 62}},
-          "selection_range": {"start": {"line": 35, "character": 2}, "end": {"line": 35, "character": 16}}
+          "range": {"start": {"line": 24, "character": 2}, "end": {"line": 24, "character": 62}},
+          "selection_range": {"start": {"line": 24, "character": 2}, "end": {"line": 24, "character": 16}}
         },
         {
           "name": "name",
@@ -286,8 +286,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 37, "character": 2}, "end": {"line": 37, "character": 38}},
-          "selection_range": {"start": {"line": 37, "character": 2}, "end": {"line": 37, "character": 11}}
+          "range": {"start": {"line": 26, "character": 2}, "end": {"line": 26, "character": 38}},
+          "selection_range": {"start": {"line": 26, "character": 2}, "end": {"line": 26, "character": 11}}
         },
         {
           "name": "published",
@@ -307,8 +307,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 38, "character": 2}, "end": {"line": 38, "character": 40}},
-          "selection_range": {"start": {"line": 38, "character": 2}, "end": {"line": 38, "character": 13}}
+          "range": {"start": {"line": 27, "character": 2}, "end": {"line": 27, "character": 40}},
+          "selection_range": {"start": {"line": 27, "character": 2}, "end": {"line": 27, "character": 13}}
         },
         {
           "name": "in_development",
@@ -328,8 +328,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 39, "character": 2}, "end": {"line": 39, "character": 990}},
-          "selection_range": {"start": {"line": 39, "character": 2}, "end": {"line": 39, "character": 18}}
+          "range": {"start": {"line": 28, "character": 2}, "end": {"line": 28, "character": 990}},
+          "selection_range": {"start": {"line": 28, "character": 2}, "end": {"line": 28, "character": 18}}
         },
         {
           "name": "comments",
@@ -349,8 +349,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 40, "character": 2}, "end": {"line": 40, "character": 30}},
-          "selection_range": {"start": {"line": 40, "character": 2}, "end": {"line": 40, "character": 12}}
+          "range": {"start": {"line": 29, "character": 2}, "end": {"line": 29, "character": 30}},
+          "selection_range": {"start": {"line": 29, "character": 2}, "end": {"line": 29, "character": 12}}
         },
         {
           "name": "options",
@@ -370,8 +370,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 41, "character": 2}, "end": {"line": 41, "character": 21}},
-          "selection_range": {"start": {"line": 41, "character": 2}, "end": {"line": 41, "character": 11}}
+          "range": {"start": {"line": 30, "character": 2}, "end": {"line": 30, "character": 21}},
+          "selection_range": {"start": {"line": 30, "character": 2}, "end": {"line": 30, "character": 11}}
         },
         {
           "name": "auth_path",
@@ -391,8 +391,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 42, "character": 2}, "end": {"line": 42, "character": 219}},
-          "selection_range": {"start": {"line": 42, "character": 2}, "end": {"line": 42, "character": 13}}
+          "range": {"start": {"line": 31, "character": 2}, "end": {"line": 31, "character": 219}},
+          "selection_range": {"start": {"line": 31, "character": 2}, "end": {"line": 31, "character": 13}}
         },
         {
           "name": "auth_completed_url",
@@ -412,8 +412,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 43, "character": 2}, "end": {"line": 43, "character": 321}},
-          "selection_range": {"start": {"line": 43, "character": 2}, "end": {"line": 43, "character": 22}}
+          "range": {"start": {"line": 32, "character": 2}, "end": {"line": 32, "character": 321}},
+          "selection_range": {"start": {"line": 32, "character": 2}, "end": {"line": 32, "character": 22}}
         },
         {
           "name": "auth_completed_url_validation",
@@ -433,8 +433,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 44, "character": 2}, "end": {"line": 44, "character": 257}},
-          "selection_range": {"start": {"line": 44, "character": 2}, "end": {"line": 44, "character": 33}}
+          "range": {"start": {"line": 33, "character": 2}, "end": {"line": 33, "character": 257}},
+          "selection_range": {"start": {"line": 33, "character": 2}, "end": {"line": 33, "character": 33}}
         },
         {
           "name": "auth_completed_page_content",
@@ -454,8 +454,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "text",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 45, "character": 2}, "end": {"line": 45, "character": 138}},
-          "selection_range": {"start": {"line": 45, "character": 2}, "end": {"line": 45, "character": 31}}
+          "range": {"start": {"line": 34, "character": 2}, "end": {"line": 34, "character": 138}},
+          "selection_range": {"start": {"line": 34, "character": 2}, "end": {"line": 34, "character": 31}}
         },
         {
           "name": "enable_sql_endpoint",
@@ -475,8 +475,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 46, "character": 2}, "end": {"line": 46, "character": 50}},
-          "selection_range": {"start": {"line": 46, "character": 2}, "end": {"line": 46, "character": 23}}
+          "range": {"start": {"line": 35, "character": 2}, "end": {"line": 35, "character": 50}},
+          "selection_range": {"start": {"line": 35, "character": 2}, "end": {"line": 35, "character": 23}}
         },
         {
           "name": "custom_metadata_schema",
@@ -496,8 +496,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 47, "character": 2}, "end": {"line": 47, "character": 44}},
-          "selection_range": {"start": {"line": 47, "character": 2}, "end": {"line": 47, "character": 26}}
+          "range": {"start": {"line": 36, "character": 2}, "end": {"line": 36, "character": 44}},
+          "selection_range": {"start": {"line": 36, "character": 2}, "end": {"line": 36, "character": 26}}
         },
         {
           "name": "metadata",
@@ -517,8 +517,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 48, "character": 2}, "end": {"line": 48, "character": 22}},
-          "selection_range": {"start": {"line": 48, "character": 2}, "end": {"line": 48, "character": 12}}
+          "range": {"start": {"line": 37, "character": 2}, "end": {"line": 37, "character": 22}},
+          "selection_range": {"start": {"line": 37, "character": 2}, "end": {"line": 37, "character": 12}}
         }
       ],
       "indexes": [
@@ -533,8 +533,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 49, "character": 2}, "end": {"line": 49, "character": 20}},
-          "selection_range": {"start": {"line": 49, "character": 2}, "end": {"line": 49, "character": 20}}
+          "range": {"start": {"line": 38, "character": 2}, "end": {"line": 38, "character": 20}},
+          "selection_range": {"start": {"line": 38, "character": 2}, "end": {"line": 38, "character": 20}}
         },
         {
           "name": "fk_service_url_host1_idx",
@@ -547,8 +547,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 50, "character": 2}, "end": {"line": 50, "character": 62}},
-          "selection_range": {"start": {"line": 50, "character": 8}, "end": {"line": 50, "character": 34}}
+          "range": {"start": {"line": 39, "character": 2}, "end": {"line": 39, "character": 62}},
+          "selection_range": {"start": {"line": 39, "character": 8}, "end": {"line": 39, "character": 34}}
         },
         {
           "name": "fk_service_service1_idx",
@@ -561,8 +561,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 51, "character": 2}, "end": {"line": 51, "character": 59}},
-          "selection_range": {"start": {"line": 51, "character": 8}, "end": {"line": 51, "character": 33}}
+          "range": {"start": {"line": 40, "character": 2}, "end": {"line": 40, "character": 59}},
+          "selection_range": {"start": {"line": 40, "character": 8}, "end": {"line": 40, "character": 33}}
         }
       ],
       "foreign_keys": [
@@ -575,8 +575,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 52, "character": 2}, "end": {"line": 56, "character": 23}},
-          "selection_range": {"start": {"line": 52, "character": 2}, "end": {"line": 56, "character": 23}},
+          "range": {"start": {"line": 41, "character": 2}, "end": {"line": 45, "character": 23}},
+          "selection_range": {"start": {"line": 41, "character": 2}, "end": {"line": 45, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -590,8 +590,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 57, "character": 2}, "end": {"line": 61, "character": 23}},
-          "selection_range": {"start": {"line": 57, "character": 2}, "end": {"line": 61, "character": 23}},
+          "range": {"start": {"line": 46, "character": 2}, "end": {"line": 50, "character": 23}},
+          "selection_range": {"start": {"line": 46, "character": 2}, "end": {"line": 50, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": false
@@ -615,8 +615,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "rest_schema",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 68, "character": 0}, "end": {"line": 88, "character": 15}},
-      "selection_range": {"start": {"line": 68, "character": 27}, "end": {"line": 68, "character": 40}},
+      "range": {"start": {"line": 57, "character": 0}, "end": {"line": 77, "character": 15}},
+      "selection_range": {"start": {"line": 57, "character": 27}, "end": {"line": 57, "character": 40}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -637,8 +637,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 69, "character": 2}, "end": {"line": 69, "character": 38}},
-          "selection_range": {"start": {"line": 69, "character": 2}, "end": {"line": 69, "character": 6}}
+          "range": {"start": {"line": 58, "character": 2}, "end": {"line": 58, "character": 38}},
+          "selection_range": {"start": {"line": 58, "character": 2}, "end": {"line": 58, "character": 6}}
         },
         {
           "name": "service_id",
@@ -658,8 +658,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 70, "character": 2}, "end": {"line": 70, "character": 28}},
-          "selection_range": {"start": {"line": 70, "character": 2}, "end": {"line": 70, "character": 14}}
+          "range": {"start": {"line": 59, "character": 2}, "end": {"line": 59, "character": 28}},
+          "selection_range": {"start": {"line": 59, "character": 2}, "end": {"line": 59, "character": 14}}
         },
         {
           "name": "name",
@@ -679,8 +679,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 71, "character": 2}, "end": {"line": 71, "character": 30}},
-          "selection_range": {"start": {"line": 71, "character": 2}, "end": {"line": 71, "character": 8}}
+          "range": {"start": {"line": 60, "character": 2}, "end": {"line": 60, "character": 30}},
+          "selection_range": {"start": {"line": 60, "character": 2}, "end": {"line": 60, "character": 8}}
         },
         {
           "name": "schema_type",
@@ -700,8 +700,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "enum(\'DATABASE_SCHEMA\',\'SCRIPT_MODULE\')",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 72, "character": 2}, "end": {"line": 72, "character": 91}},
-          "selection_range": {"start": {"line": 72, "character": 2}, "end": {"line": 72, "character": 15}}
+          "range": {"start": {"line": 61, "character": 2}, "end": {"line": 61, "character": 91}},
+          "selection_range": {"start": {"line": 61, "character": 2}, "end": {"line": 61, "character": 15}}
         },
         {
           "name": "request_path",
@@ -721,8 +721,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 73, "character": 2}, "end": {"line": 73, "character": 38}},
-          "selection_range": {"start": {"line": 73, "character": 2}, "end": {"line": 73, "character": 16}}
+          "range": {"start": {"line": 62, "character": 2}, "end": {"line": 62, "character": 38}},
+          "selection_range": {"start": {"line": 62, "character": 2}, "end": {"line": 62, "character": 16}}
         },
         {
           "name": "requires_auth",
@@ -742,8 +742,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 74, "character": 2}, "end": {"line": 74, "character": 44}},
-          "selection_range": {"start": {"line": 74, "character": 2}, "end": {"line": 74, "character": 17}}
+          "range": {"start": {"line": 63, "character": 2}, "end": {"line": 63, "character": 44}},
+          "selection_range": {"start": {"line": 63, "character": 2}, "end": {"line": 63, "character": 17}}
         },
         {
           "name": "enabled",
@@ -763,8 +763,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 75, "character": 2}, "end": {"line": 75, "character": 38}},
-          "selection_range": {"start": {"line": 75, "character": 2}, "end": {"line": 75, "character": 11}}
+          "range": {"start": {"line": 64, "character": 2}, "end": {"line": 64, "character": 38}},
+          "selection_range": {"start": {"line": 64, "character": 2}, "end": {"line": 64, "character": 11}}
         },
         {
           "name": "internal",
@@ -784,8 +784,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 76, "character": 2}, "end": {"line": 76, "character": 39}},
-          "selection_range": {"start": {"line": 76, "character": 2}, "end": {"line": 76, "character": 12}}
+          "range": {"start": {"line": 65, "character": 2}, "end": {"line": 65, "character": 39}},
+          "selection_range": {"start": {"line": 65, "character": 2}, "end": {"line": 65, "character": 12}}
         },
         {
           "name": "items_per_page",
@@ -805,8 +805,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "int(10) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 77, "character": 2}, "end": {"line": 77, "character": 47}},
-          "selection_range": {"start": {"line": 77, "character": 2}, "end": {"line": 77, "character": 18}}
+          "range": {"start": {"line": 66, "character": 2}, "end": {"line": 66, "character": 47}},
+          "selection_range": {"start": {"line": 66, "character": 2}, "end": {"line": 66, "character": 18}}
         },
         {
           "name": "comments",
@@ -826,8 +826,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 78, "character": 2}, "end": {"line": 78, "character": 30}},
-          "selection_range": {"start": {"line": 78, "character": 2}, "end": {"line": 78, "character": 12}}
+          "range": {"start": {"line": 67, "character": 2}, "end": {"line": 67, "character": 30}},
+          "selection_range": {"start": {"line": 67, "character": 2}, "end": {"line": 67, "character": 12}}
         },
         {
           "name": "options",
@@ -847,8 +847,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 79, "character": 2}, "end": {"line": 79, "character": 21}},
-          "selection_range": {"start": {"line": 79, "character": 2}, "end": {"line": 79, "character": 11}}
+          "range": {"start": {"line": 68, "character": 2}, "end": {"line": 68, "character": 21}},
+          "selection_range": {"start": {"line": 68, "character": 2}, "end": {"line": 68, "character": 11}}
         },
         {
           "name": "metadata",
@@ -868,8 +868,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 80, "character": 2}, "end": {"line": 80, "character": 22}},
-          "selection_range": {"start": {"line": 80, "character": 2}, "end": {"line": 80, "character": 12}}
+          "range": {"start": {"line": 69, "character": 2}, "end": {"line": 69, "character": 22}},
+          "selection_range": {"start": {"line": 69, "character": 2}, "end": {"line": 69, "character": 12}}
         }
       ],
       "indexes": [
@@ -884,8 +884,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 81, "character": 2}, "end": {"line": 81, "character": 20}},
-          "selection_range": {"start": {"line": 81, "character": 2}, "end": {"line": 81, "character": 20}}
+          "range": {"start": {"line": 70, "character": 2}, "end": {"line": 70, "character": 20}},
+          "selection_range": {"start": {"line": 70, "character": 2}, "end": {"line": 70, "character": 20}}
         },
         {
           "name": "fk_rest_schema_service1_idx",
@@ -898,8 +898,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 82, "character": 2}, "end": {"line": 82, "character": 64}},
-          "selection_range": {"start": {"line": 82, "character": 8}, "end": {"line": 82, "character": 37}}
+          "range": {"start": {"line": 71, "character": 2}, "end": {"line": 71, "character": 64}},
+          "selection_range": {"start": {"line": 71, "character": 8}, "end": {"line": 71, "character": 37}}
         }
       ],
       "foreign_keys": [
@@ -912,8 +912,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 83, "character": 2}, "end": {"line": 87, "character": 23}},
-          "selection_range": {"start": {"line": 83, "character": 2}, "end": {"line": 87, "character": 23}},
+          "range": {"start": {"line": 72, "character": 2}, "end": {"line": 76, "character": 23}},
+          "selection_range": {"start": {"line": 72, "character": 2}, "end": {"line": 76, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -937,8 +937,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "rest_object",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 94, "character": 0}, "end": {"line": 120, "character": 15}},
-      "selection_range": {"start": {"line": 94, "character": 27}, "end": {"line": 94, "character": 40}},
+      "range": {"start": {"line": 83, "character": 0}, "end": {"line": 109, "character": 15}},
+      "selection_range": {"start": {"line": 83, "character": 27}, "end": {"line": 83, "character": 40}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -959,8 +959,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 95, "character": 2}, "end": {"line": 95, "character": 38}},
-          "selection_range": {"start": {"line": 95, "character": 2}, "end": {"line": 95, "character": 6}}
+          "range": {"start": {"line": 84, "character": 2}, "end": {"line": 84, "character": 38}},
+          "selection_range": {"start": {"line": 84, "character": 2}, "end": {"line": 84, "character": 6}}
         },
         {
           "name": "rest_schema_id",
@@ -980,8 +980,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 96, "character": 2}, "end": {"line": 96, "character": 32}},
-          "selection_range": {"start": {"line": 96, "character": 2}, "end": {"line": 96, "character": 18}}
+          "range": {"start": {"line": 85, "character": 2}, "end": {"line": 85, "character": 32}},
+          "selection_range": {"start": {"line": 85, "character": 2}, "end": {"line": 85, "character": 18}}
         },
         {
           "name": "name",
@@ -1001,8 +1001,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 97, "character": 2}, "end": {"line": 97, "character": 30}},
-          "selection_range": {"start": {"line": 97, "character": 2}, "end": {"line": 97, "character": 8}}
+          "range": {"start": {"line": 86, "character": 2}, "end": {"line": 86, "character": 30}},
+          "selection_range": {"start": {"line": 86, "character": 2}, "end": {"line": 86, "character": 8}}
         },
         {
           "name": "request_path",
@@ -1022,8 +1022,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 98, "character": 2}, "end": {"line": 98, "character": 38}},
-          "selection_range": {"start": {"line": 98, "character": 2}, "end": {"line": 98, "character": 16}}
+          "range": {"start": {"line": 87, "character": 2}, "end": {"line": 87, "character": 38}},
+          "selection_range": {"start": {"line": 87, "character": 2}, "end": {"line": 87, "character": 16}}
         },
         {
           "name": "enabled",
@@ -1043,8 +1043,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 99, "character": 2}, "end": {"line": 99, "character": 38}},
-          "selection_range": {"start": {"line": 99, "character": 2}, "end": {"line": 99, "character": 11}}
+          "range": {"start": {"line": 88, "character": 2}, "end": {"line": 88, "character": 38}},
+          "selection_range": {"start": {"line": 88, "character": 2}, "end": {"line": 88, "character": 11}}
         },
         {
           "name": "internal",
@@ -1064,8 +1064,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 100, "character": 2}, "end": {"line": 100, "character": 39}},
-          "selection_range": {"start": {"line": 100, "character": 2}, "end": {"line": 100, "character": 12}}
+          "range": {"start": {"line": 89, "character": 2}, "end": {"line": 89, "character": 39}},
+          "selection_range": {"start": {"line": 89, "character": 2}, "end": {"line": 89, "character": 12}}
         },
         {
           "name": "object_type",
@@ -1085,8 +1085,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "enum(\'TABLE\',\'VIEW\',\'PROCEDURE\',\'FUNCTION\',\'SCRIPT\')",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 101, "character": 2}, "end": {"line": 101, "character": 81}},
-          "selection_range": {"start": {"line": 101, "character": 2}, "end": {"line": 101, "character": 15}}
+          "range": {"start": {"line": 90, "character": 2}, "end": {"line": 90, "character": 81}},
+          "selection_range": {"start": {"line": 90, "character": 2}, "end": {"line": 90, "character": 15}}
         },
         {
           "name": "crud_operations",
@@ -1106,8 +1106,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "set(\'CREATE\',\'READ\',\'UPDATE\',\'DELETE\')",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 102, "character": 2}, "end": {"line": 102, "character": 224}},
-          "selection_range": {"start": {"line": 102, "character": 2}, "end": {"line": 102, "character": 19}}
+          "range": {"start": {"line": 91, "character": 2}, "end": {"line": 91, "character": 224}},
+          "selection_range": {"start": {"line": 91, "character": 2}, "end": {"line": 91, "character": 19}}
         },
         {
           "name": "format",
@@ -1127,8 +1127,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "enum(\'FEED\',\'ITEM\',\'MEDIA\')",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 103, "character": 2}, "end": {"line": 103, "character": 345}},
-          "selection_range": {"start": {"line": 103, "character": 2}, "end": {"line": 103, "character": 10}}
+          "range": {"start": {"line": 92, "character": 2}, "end": {"line": 92, "character": 345}},
+          "selection_range": {"start": {"line": 92, "character": 2}, "end": {"line": 92, "character": 10}}
         },
         {
           "name": "items_per_page",
@@ -1148,8 +1148,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "int(10) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 104, "character": 2}, "end": {"line": 104, "character": 36}},
-          "selection_range": {"start": {"line": 104, "character": 2}, "end": {"line": 104, "character": 18}}
+          "range": {"start": {"line": 93, "character": 2}, "end": {"line": 93, "character": 36}},
+          "selection_range": {"start": {"line": 93, "character": 2}, "end": {"line": 93, "character": 18}}
         },
         {
           "name": "media_type",
@@ -1169,8 +1169,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(45)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 105, "character": 2}, "end": {"line": 105, "character": 31}},
-          "selection_range": {"start": {"line": 105, "character": 2}, "end": {"line": 105, "character": 14}}
+          "range": {"start": {"line": 94, "character": 2}, "end": {"line": 94, "character": 31}},
+          "selection_range": {"start": {"line": 94, "character": 2}, "end": {"line": 94, "character": 14}}
         },
         {
           "name": "auto_detect_media_type",
@@ -1190,8 +1190,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 106, "character": 2}, "end": {"line": 106, "character": 53}},
-          "selection_range": {"start": {"line": 106, "character": 2}, "end": {"line": 106, "character": 26}}
+          "range": {"start": {"line": 95, "character": 2}, "end": {"line": 95, "character": 53}},
+          "selection_range": {"start": {"line": 95, "character": 2}, "end": {"line": 95, "character": 26}}
         },
         {
           "name": "requires_auth",
@@ -1211,8 +1211,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 107, "character": 2}, "end": {"line": 107, "character": 44}},
-          "selection_range": {"start": {"line": 107, "character": 2}, "end": {"line": 107, "character": 17}}
+          "range": {"start": {"line": 96, "character": 2}, "end": {"line": 96, "character": 44}},
+          "selection_range": {"start": {"line": 96, "character": 2}, "end": {"line": 96, "character": 17}}
         },
         {
           "name": "auth_stored_procedure",
@@ -1232,8 +1232,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 108, "character": 2}, "end": {"line": 108, "character": 367}},
-          "selection_range": {"start": {"line": 108, "character": 2}, "end": {"line": 108, "character": 25}}
+          "range": {"start": {"line": 97, "character": 2}, "end": {"line": 97, "character": 367}},
+          "selection_range": {"start": {"line": 97, "character": 2}, "end": {"line": 97, "character": 25}}
         },
         {
           "name": "options",
@@ -1253,8 +1253,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 109, "character": 2}, "end": {"line": 109, "character": 282}},
-          "selection_range": {"start": {"line": 109, "character": 2}, "end": {"line": 109, "character": 11}}
+          "range": {"start": {"line": 98, "character": 2}, "end": {"line": 98, "character": 282}},
+          "selection_range": {"start": {"line": 98, "character": 2}, "end": {"line": 98, "character": 11}}
         },
         {
           "name": "details",
@@ -1274,8 +1274,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 110, "character": 2}, "end": {"line": 110, "character": 21}},
-          "selection_range": {"start": {"line": 110, "character": 2}, "end": {"line": 110, "character": 11}}
+          "range": {"start": {"line": 99, "character": 2}, "end": {"line": 99, "character": 21}},
+          "selection_range": {"start": {"line": 99, "character": 2}, "end": {"line": 99, "character": 11}}
         },
         {
           "name": "comments",
@@ -1295,8 +1295,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 111, "character": 2}, "end": {"line": 111, "character": 30}},
-          "selection_range": {"start": {"line": 111, "character": 2}, "end": {"line": 111, "character": 12}}
+          "range": {"start": {"line": 100, "character": 2}, "end": {"line": 100, "character": 30}},
+          "selection_range": {"start": {"line": 100, "character": 2}, "end": {"line": 100, "character": 12}}
         },
         {
           "name": "metadata",
@@ -1316,8 +1316,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 112, "character": 2}, "end": {"line": 112, "character": 22}},
-          "selection_range": {"start": {"line": 112, "character": 2}, "end": {"line": 112, "character": 12}}
+          "range": {"start": {"line": 101, "character": 2}, "end": {"line": 101, "character": 22}},
+          "selection_range": {"start": {"line": 101, "character": 2}, "end": {"line": 101, "character": 12}}
         }
       ],
       "indexes": [
@@ -1332,8 +1332,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 113, "character": 2}, "end": {"line": 113, "character": 20}},
-          "selection_range": {"start": {"line": 113, "character": 2}, "end": {"line": 113, "character": 20}}
+          "range": {"start": {"line": 102, "character": 2}, "end": {"line": 102, "character": 20}},
+          "selection_range": {"start": {"line": 102, "character": 2}, "end": {"line": 102, "character": 20}}
         },
         {
           "name": "fk_rest_objects_rest_schema1_idx",
@@ -1346,8 +1346,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 114, "character": 2}, "end": {"line": 114, "character": 73}},
-          "selection_range": {"start": {"line": 114, "character": 8}, "end": {"line": 114, "character": 42}}
+          "range": {"start": {"line": 103, "character": 2}, "end": {"line": 103, "character": 73}},
+          "selection_range": {"start": {"line": 103, "character": 8}, "end": {"line": 103, "character": 42}}
         }
       ],
       "foreign_keys": [
@@ -1360,8 +1360,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 115, "character": 2}, "end": {"line": 119, "character": 23}},
-          "selection_range": {"start": {"line": 115, "character": 2}, "end": {"line": 119, "character": 23}},
+          "range": {"start": {"line": 104, "character": 2}, "end": {"line": 108, "character": 23}},
+          "selection_range": {"start": {"line": 104, "character": 2}, "end": {"line": 108, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -1385,8 +1385,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "auth_vendor",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 126, "character": 0}, "end": {"line": 134, "character": 15}},
-      "selection_range": {"start": {"line": 126, "character": 27}, "end": {"line": 126, "character": 40}},
+      "range": {"start": {"line": 115, "character": 0}, "end": {"line": 123, "character": 15}},
+      "selection_range": {"start": {"line": 115, "character": 27}, "end": {"line": 115, "character": 40}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -1407,8 +1407,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 127, "character": 2}, "end": {"line": 127, "character": 38}},
-          "selection_range": {"start": {"line": 127, "character": 2}, "end": {"line": 127, "character": 6}}
+          "range": {"start": {"line": 116, "character": 2}, "end": {"line": 116, "character": 38}},
+          "selection_range": {"start": {"line": 116, "character": 2}, "end": {"line": 116, "character": 6}}
         },
         {
           "name": "name",
@@ -1428,8 +1428,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(65)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 128, "character": 2}, "end": {"line": 128, "character": 29}},
-          "selection_range": {"start": {"line": 128, "character": 2}, "end": {"line": 128, "character": 8}}
+          "range": {"start": {"line": 117, "character": 2}, "end": {"line": 117, "character": 29}},
+          "selection_range": {"start": {"line": 117, "character": 2}, "end": {"line": 117, "character": 8}}
         },
         {
           "name": "validation_url",
@@ -1449,8 +1449,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 129, "character": 2}, "end": {"line": 129, "character": 215}},
-          "selection_range": {"start": {"line": 129, "character": 2}, "end": {"line": 129, "character": 18}}
+          "range": {"start": {"line": 118, "character": 2}, "end": {"line": 118, "character": 215}},
+          "selection_range": {"start": {"line": 118, "character": 2}, "end": {"line": 118, "character": 18}}
         },
         {
           "name": "enabled",
@@ -1470,8 +1470,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 130, "character": 2}, "end": {"line": 130, "character": 38}},
-          "selection_range": {"start": {"line": 130, "character": 2}, "end": {"line": 130, "character": 11}}
+          "range": {"start": {"line": 119, "character": 2}, "end": {"line": 119, "character": 38}},
+          "selection_range": {"start": {"line": 119, "character": 2}, "end": {"line": 119, "character": 11}}
         },
         {
           "name": "comments",
@@ -1491,8 +1491,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 131, "character": 2}, "end": {"line": 131, "character": 30}},
-          "selection_range": {"start": {"line": 131, "character": 2}, "end": {"line": 131, "character": 12}}
+          "range": {"start": {"line": 120, "character": 2}, "end": {"line": 120, "character": 30}},
+          "selection_range": {"start": {"line": 120, "character": 2}, "end": {"line": 120, "character": 12}}
         },
         {
           "name": "options",
@@ -1512,8 +1512,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 132, "character": 2}, "end": {"line": 132, "character": 21}},
-          "selection_range": {"start": {"line": 132, "character": 2}, "end": {"line": 132, "character": 11}}
+          "range": {"start": {"line": 121, "character": 2}, "end": {"line": 121, "character": 21}},
+          "selection_range": {"start": {"line": 121, "character": 2}, "end": {"line": 121, "character": 11}}
         }
       ],
       "indexes": [
@@ -1528,8 +1528,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 133, "character": 2}, "end": {"line": 133, "character": 20}},
-          "selection_range": {"start": {"line": 133, "character": 2}, "end": {"line": 133, "character": 20}}
+          "range": {"start": {"line": 122, "character": 2}, "end": {"line": 122, "character": 20}},
+          "selection_range": {"start": {"line": 122, "character": 2}, "end": {"line": 122, "character": 20}}
         }
       ],
       "foreign_keys": [],
@@ -1542,8 +1542,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "auth_app",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 140, "character": 0}, "end": {"line": 161, "character": 15}},
-      "selection_range": {"start": {"line": 140, "character": 27}, "end": {"line": 140, "character": 37}},
+      "range": {"start": {"line": 129, "character": 0}, "end": {"line": 150, "character": 15}},
+      "selection_range": {"start": {"line": 129, "character": 27}, "end": {"line": 129, "character": 37}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -1564,8 +1564,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 141, "character": 2}, "end": {"line": 141, "character": 38}},
-          "selection_range": {"start": {"line": 141, "character": 2}, "end": {"line": 141, "character": 6}}
+          "range": {"start": {"line": 130, "character": 2}, "end": {"line": 130, "character": 38}},
+          "selection_range": {"start": {"line": 130, "character": 2}, "end": {"line": 130, "character": 6}}
         },
         {
           "name": "auth_vendor_id",
@@ -1585,8 +1585,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 142, "character": 2}, "end": {"line": 142, "character": 32}},
-          "selection_range": {"start": {"line": 142, "character": 2}, "end": {"line": 142, "character": 18}}
+          "range": {"start": {"line": 131, "character": 2}, "end": {"line": 131, "character": 32}},
+          "selection_range": {"start": {"line": 131, "character": 2}, "end": {"line": 131, "character": 18}}
         },
         {
           "name": "name",
@@ -1606,8 +1606,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(45)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 143, "character": 2}, "end": {"line": 143, "character": 29}},
-          "selection_range": {"start": {"line": 143, "character": 2}, "end": {"line": 143, "character": 8}}
+          "range": {"start": {"line": 132, "character": 2}, "end": {"line": 132, "character": 29}},
+          "selection_range": {"start": {"line": 132, "character": 2}, "end": {"line": 132, "character": 8}}
         },
         {
           "name": "description",
@@ -1627,8 +1627,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 144, "character": 2}, "end": {"line": 144, "character": 33}},
-          "selection_range": {"start": {"line": 144, "character": 2}, "end": {"line": 144, "character": 15}}
+          "range": {"start": {"line": 133, "character": 2}, "end": {"line": 133, "character": 33}},
+          "selection_range": {"start": {"line": 133, "character": 2}, "end": {"line": 133, "character": 15}}
         },
         {
           "name": "url",
@@ -1648,8 +1648,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 145, "character": 2}, "end": {"line": 145, "character": 25}},
-          "selection_range": {"start": {"line": 145, "character": 2}, "end": {"line": 145, "character": 7}}
+          "range": {"start": {"line": 134, "character": 2}, "end": {"line": 134, "character": 25}},
+          "selection_range": {"start": {"line": 134, "character": 2}, "end": {"line": 134, "character": 7}}
         },
         {
           "name": "url_direct_auth",
@@ -1669,8 +1669,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 146, "character": 2}, "end": {"line": 146, "character": 37}},
-          "selection_range": {"start": {"line": 146, "character": 2}, "end": {"line": 146, "character": 19}}
+          "range": {"start": {"line": 135, "character": 2}, "end": {"line": 135, "character": 37}},
+          "selection_range": {"start": {"line": 135, "character": 2}, "end": {"line": 135, "character": 19}}
         },
         {
           "name": "access_token",
@@ -1690,8 +1690,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(1024)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 147, "character": 2}, "end": {"line": 147, "character": 94}},
-          "selection_range": {"start": {"line": 147, "character": 2}, "end": {"line": 147, "character": 16}}
+          "range": {"start": {"line": 136, "character": 2}, "end": {"line": 136, "character": 94}},
+          "selection_range": {"start": {"line": 136, "character": 2}, "end": {"line": 136, "character": 16}}
         },
         {
           "name": "app_id",
@@ -1711,8 +1711,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(1024)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 148, "character": 2}, "end": {"line": 148, "character": 29}},
-          "selection_range": {"start": {"line": 148, "character": 2}, "end": {"line": 148, "character": 10}}
+          "range": {"start": {"line": 137, "character": 2}, "end": {"line": 137, "character": 29}},
+          "selection_range": {"start": {"line": 137, "character": 2}, "end": {"line": 137, "character": 10}}
         },
         {
           "name": "enabled",
@@ -1732,8 +1732,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 149, "character": 2}, "end": {"line": 149, "character": 24}},
-          "selection_range": {"start": {"line": 149, "character": 2}, "end": {"line": 149, "character": 11}}
+          "range": {"start": {"line": 138, "character": 2}, "end": {"line": 138, "character": 24}},
+          "selection_range": {"start": {"line": 138, "character": 2}, "end": {"line": 138, "character": 11}}
         },
         {
           "name": "limit_to_registered_users",
@@ -1753,8 +1753,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 150, "character": 2}, "end": {"line": 150, "character": 298}},
-          "selection_range": {"start": {"line": 150, "character": 2}, "end": {"line": 150, "character": 29}}
+          "range": {"start": {"line": 139, "character": 2}, "end": {"line": 139, "character": 298}},
+          "selection_range": {"start": {"line": 139, "character": 2}, "end": {"line": 139, "character": 29}}
         },
         {
           "name": "default_role_id",
@@ -1774,8 +1774,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 151, "character": 2}, "end": {"line": 151, "character": 155}},
-          "selection_range": {"start": {"line": 151, "character": 2}, "end": {"line": 151, "character": 19}}
+          "range": {"start": {"line": 140, "character": 2}, "end": {"line": 140, "character": 155}},
+          "selection_range": {"start": {"line": 140, "character": 2}, "end": {"line": 140, "character": 19}}
         },
         {
           "name": "options",
@@ -1795,8 +1795,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 152, "character": 2}, "end": {"line": 152, "character": 21}},
-          "selection_range": {"start": {"line": 152, "character": 2}, "end": {"line": 152, "character": 11}}
+          "range": {"start": {"line": 141, "character": 2}, "end": {"line": 141, "character": 21}},
+          "selection_range": {"start": {"line": 141, "character": 2}, "end": {"line": 141, "character": 11}}
         }
       ],
       "indexes": [
@@ -1811,8 +1811,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 153, "character": 2}, "end": {"line": 153, "character": 20}},
-          "selection_range": {"start": {"line": 153, "character": 2}, "end": {"line": 153, "character": 20}}
+          "range": {"start": {"line": 142, "character": 2}, "end": {"line": 142, "character": 20}},
+          "selection_range": {"start": {"line": 142, "character": 2}, "end": {"line": 142, "character": 20}}
         },
         {
           "name": "fk_auth_app_auth_vendor1_idx",
@@ -1825,8 +1825,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 154, "character": 2}, "end": {"line": 154, "character": 69}},
-          "selection_range": {"start": {"line": 154, "character": 8}, "end": {"line": 154, "character": 38}}
+          "range": {"start": {"line": 143, "character": 2}, "end": {"line": 143, "character": 69}},
+          "selection_range": {"start": {"line": 143, "character": 8}, "end": {"line": 143, "character": 38}}
         },
         {
           "name": "name_UNIQUE",
@@ -1839,8 +1839,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 155, "character": 2}, "end": {"line": 155, "character": 49}},
-          "selection_range": {"start": {"line": 155, "character": 15}, "end": {"line": 155, "character": 28}}
+          "range": {"start": {"line": 144, "character": 2}, "end": {"line": 144, "character": 49}},
+          "selection_range": {"start": {"line": 144, "character": 15}, "end": {"line": 144, "character": 28}}
         }
       ],
       "foreign_keys": [
@@ -1853,8 +1853,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 156, "character": 2}, "end": {"line": 160, "character": 23}},
-          "selection_range": {"start": {"line": 156, "character": 2}, "end": {"line": 160, "character": 23}},
+          "range": {"start": {"line": 145, "character": 2}, "end": {"line": 149, "character": 23}},
+          "selection_range": {"start": {"line": 145, "character": 2}, "end": {"line": 149, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -1869,8 +1869,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "mrs_user",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 167, "character": 0}, "end": {"line": 188, "character": 15}},
-      "selection_range": {"start": {"line": 167, "character": 27}, "end": {"line": 167, "character": 37}},
+      "range": {"start": {"line": 156, "character": 0}, "end": {"line": 177, "character": 15}},
+      "selection_range": {"start": {"line": 156, "character": 27}, "end": {"line": 156, "character": 37}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -1891,8 +1891,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 168, "character": 2}, "end": {"line": 168, "character": 38}},
-          "selection_range": {"start": {"line": 168, "character": 2}, "end": {"line": 168, "character": 6}}
+          "range": {"start": {"line": 157, "character": 2}, "end": {"line": 157, "character": 38}},
+          "selection_range": {"start": {"line": 157, "character": 2}, "end": {"line": 157, "character": 6}}
         },
         {
           "name": "auth_app_id",
@@ -1912,8 +1912,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 169, "character": 2}, "end": {"line": 169, "character": 29}},
-          "selection_range": {"start": {"line": 169, "character": 2}, "end": {"line": 169, "character": 15}}
+          "range": {"start": {"line": 158, "character": 2}, "end": {"line": 158, "character": 29}},
+          "selection_range": {"start": {"line": 158, "character": 2}, "end": {"line": 158, "character": 15}}
         },
         {
           "name": "name",
@@ -1933,8 +1933,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(225)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 170, "character": 2}, "end": {"line": 170, "character": 26}},
-          "selection_range": {"start": {"line": 170, "character": 2}, "end": {"line": 170, "character": 8}}
+          "range": {"start": {"line": 159, "character": 2}, "end": {"line": 159, "character": 26}},
+          "selection_range": {"start": {"line": 159, "character": 2}, "end": {"line": 159, "character": 8}}
         },
         {
           "name": "email",
@@ -1954,8 +1954,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 171, "character": 2}, "end": {"line": 171, "character": 27}},
-          "selection_range": {"start": {"line": 171, "character": 2}, "end": {"line": 171, "character": 9}}
+          "range": {"start": {"line": 160, "character": 2}, "end": {"line": 160, "character": 27}},
+          "selection_range": {"start": {"line": 160, "character": 2}, "end": {"line": 160, "character": 9}}
         },
         {
           "name": "vendor_user_id",
@@ -1975,8 +1975,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 172, "character": 2}, "end": {"line": 172, "character": 36}},
-          "selection_range": {"start": {"line": 172, "character": 2}, "end": {"line": 172, "character": 18}}
+          "range": {"start": {"line": 161, "character": 2}, "end": {"line": 161, "character": 36}},
+          "selection_range": {"start": {"line": 161, "character": 2}, "end": {"line": 161, "character": 18}}
         },
         {
           "name": "login_permitted",
@@ -1996,8 +1996,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 173, "character": 2}, "end": {"line": 173, "character": 46}},
-          "selection_range": {"start": {"line": 173, "character": 2}, "end": {"line": 173, "character": 19}}
+          "range": {"start": {"line": 162, "character": 2}, "end": {"line": 162, "character": 46}},
+          "selection_range": {"start": {"line": 162, "character": 2}, "end": {"line": 162, "character": 19}}
         },
         {
           "name": "mapped_user_id",
@@ -2017,8 +2017,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 174, "character": 2}, "end": {"line": 174, "character": 36}},
-          "selection_range": {"start": {"line": 174, "character": 2}, "end": {"line": 174, "character": 18}}
+          "range": {"start": {"line": 163, "character": 2}, "end": {"line": 163, "character": 36}},
+          "selection_range": {"start": {"line": 163, "character": 2}, "end": {"line": 163, "character": 18}}
         },
         {
           "name": "app_options",
@@ -2038,8 +2038,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 175, "character": 2}, "end": {"line": 175, "character": 25}},
-          "selection_range": {"start": {"line": 175, "character": 2}, "end": {"line": 175, "character": 15}}
+          "range": {"start": {"line": 164, "character": 2}, "end": {"line": 164, "character": 25}},
+          "selection_range": {"start": {"line": 164, "character": 2}, "end": {"line": 164, "character": 15}}
         },
         {
           "name": "auth_string",
@@ -2059,8 +2059,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "text",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 176, "character": 2}, "end": {"line": 176, "character": 25}},
-          "selection_range": {"start": {"line": 176, "character": 2}, "end": {"line": 176, "character": 15}}
+          "range": {"start": {"line": 165, "character": 2}, "end": {"line": 165, "character": 25}},
+          "selection_range": {"start": {"line": 165, "character": 2}, "end": {"line": 165, "character": 15}}
         },
         {
           "name": "options",
@@ -2080,8 +2080,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 177, "character": 2}, "end": {"line": 177, "character": 21}},
-          "selection_range": {"start": {"line": 177, "character": 2}, "end": {"line": 177, "character": 11}}
+          "range": {"start": {"line": 166, "character": 2}, "end": {"line": 166, "character": 21}},
+          "selection_range": {"start": {"line": 166, "character": 2}, "end": {"line": 166, "character": 11}}
         }
       ],
       "indexes": [
@@ -2096,8 +2096,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 178, "character": 2}, "end": {"line": 178, "character": 20}},
-          "selection_range": {"start": {"line": 178, "character": 2}, "end": {"line": 178, "character": 20}}
+          "range": {"start": {"line": 167, "character": 2}, "end": {"line": 167, "character": 20}},
+          "selection_range": {"start": {"line": 167, "character": 2}, "end": {"line": 167, "character": 20}}
         },
         {
           "name": "fk_auth_user_auth_app1_idx",
@@ -2110,8 +2110,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 179, "character": 2}, "end": {"line": 179, "character": 64}},
-          "selection_range": {"start": {"line": 179, "character": 8}, "end": {"line": 179, "character": 36}}
+          "range": {"start": {"line": 168, "character": 2}, "end": {"line": 168, "character": 64}},
+          "selection_range": {"start": {"line": 168, "character": 8}, "end": {"line": 168, "character": 36}}
         },
         {
           "name": "mrs_use_vendor_user_id",
@@ -2124,8 +2124,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 180, "character": 2}, "end": {"line": 180, "character": 63}},
-          "selection_range": {"start": {"line": 180, "character": 8}, "end": {"line": 180, "character": 32}}
+          "range": {"start": {"line": 169, "character": 2}, "end": {"line": 169, "character": 63}},
+          "selection_range": {"start": {"line": 169, "character": 8}, "end": {"line": 169, "character": 32}}
         },
         {
           "name": "mrs_user_name",
@@ -2138,8 +2138,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 181, "character": 2}, "end": {"line": 181, "character": 44}},
-          "selection_range": {"start": {"line": 181, "character": 8}, "end": {"line": 181, "character": 23}}
+          "range": {"start": {"line": 170, "character": 2}, "end": {"line": 170, "character": 44}},
+          "selection_range": {"start": {"line": 170, "character": 8}, "end": {"line": 170, "character": 23}}
         },
         {
           "name": "mrs_user_email",
@@ -2152,8 +2152,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 182, "character": 2}, "end": {"line": 182, "character": 46}},
-          "selection_range": {"start": {"line": 182, "character": 8}, "end": {"line": 182, "character": 24}}
+          "range": {"start": {"line": 171, "character": 2}, "end": {"line": 171, "character": 46}},
+          "selection_range": {"start": {"line": 171, "character": 8}, "end": {"line": 171, "character": 24}}
         }
       ],
       "foreign_keys": [
@@ -2166,8 +2166,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 183, "character": 2}, "end": {"line": 187, "character": 23}},
-          "selection_range": {"start": {"line": 183, "character": 2}, "end": {"line": 187, "character": 23}},
+          "range": {"start": {"line": 172, "character": 2}, "end": {"line": 176, "character": 23}},
+          "selection_range": {"start": {"line": 172, "character": 2}, "end": {"line": 176, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -2199,8 +2199,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "config",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 194, "character": 0}, "end": {"line": 199, "character": 15}},
-      "selection_range": {"start": {"line": 194, "character": 27}, "end": {"line": 194, "character": 35}},
+      "range": {"start": {"line": 183, "character": 0}, "end": {"line": 188, "character": 15}},
+      "selection_range": {"start": {"line": 183, "character": 27}, "end": {"line": 183, "character": 35}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -2221,8 +2221,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 195, "character": 2}, "end": {"line": 195, "character": 33}},
-          "selection_range": {"start": {"line": 195, "character": 2}, "end": {"line": 195, "character": 6}}
+          "range": {"start": {"line": 184, "character": 2}, "end": {"line": 184, "character": 33}},
+          "selection_range": {"start": {"line": 184, "character": 2}, "end": {"line": 184, "character": 6}}
         },
         {
           "name": "service_enabled",
@@ -2242,8 +2242,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 196, "character": 2}, "end": {"line": 196, "character": 32}},
-          "selection_range": {"start": {"line": 196, "character": 2}, "end": {"line": 196, "character": 19}}
+          "range": {"start": {"line": 185, "character": 2}, "end": {"line": 185, "character": 32}},
+          "selection_range": {"start": {"line": 185, "character": 2}, "end": {"line": 185, "character": 19}}
         },
         {
           "name": "data",
@@ -2263,8 +2263,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 197, "character": 2}, "end": {"line": 197, "character": 18}},
-          "selection_range": {"start": {"line": 197, "character": 2}, "end": {"line": 197, "character": 8}}
+          "range": {"start": {"line": 186, "character": 2}, "end": {"line": 186, "character": 18}},
+          "selection_range": {"start": {"line": 186, "character": 2}, "end": {"line": 186, "character": 8}}
         }
       ],
       "indexes": [
@@ -2279,8 +2279,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 198, "character": 2}, "end": {"line": 198, "character": 20}},
-          "selection_range": {"start": {"line": 198, "character": 2}, "end": {"line": 198, "character": 20}}
+          "range": {"start": {"line": 187, "character": 2}, "end": {"line": 187, "character": 20}},
+          "selection_range": {"start": {"line": 187, "character": 2}, "end": {"line": 187, "character": 20}}
         }
       ],
       "foreign_keys": [],
@@ -2302,8 +2302,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "redirect",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 205, "character": 0}, "end": {"line": 212, "character": 15}},
-      "selection_range": {"start": {"line": 205, "character": 27}, "end": {"line": 205, "character": 37}},
+      "range": {"start": {"line": 194, "character": 0}, "end": {"line": 201, "character": 15}},
+      "selection_range": {"start": {"line": 194, "character": 27}, "end": {"line": 194, "character": 37}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -2324,8 +2324,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 206, "character": 2}, "end": {"line": 206, "character": 38}},
-          "selection_range": {"start": {"line": 206, "character": 2}, "end": {"line": 206, "character": 6}}
+          "range": {"start": {"line": 195, "character": 2}, "end": {"line": 195, "character": 38}},
+          "selection_range": {"start": {"line": 195, "character": 2}, "end": {"line": 195, "character": 6}}
         },
         {
           "name": "pattern",
@@ -2345,8 +2345,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(1024)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 207, "character": 2}, "end": {"line": 207, "character": 34}},
-          "selection_range": {"start": {"line": 207, "character": 2}, "end": {"line": 207, "character": 11}}
+          "range": {"start": {"line": 196, "character": 2}, "end": {"line": 196, "character": 34}},
+          "selection_range": {"start": {"line": 196, "character": 2}, "end": {"line": 196, "character": 11}}
         },
         {
           "name": "target",
@@ -2366,8 +2366,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(1024)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 208, "character": 2}, "end": {"line": 208, "character": 33}},
-          "selection_range": {"start": {"line": 208, "character": 2}, "end": {"line": 208, "character": 10}}
+          "range": {"start": {"line": 197, "character": 2}, "end": {"line": 197, "character": 33}},
+          "selection_range": {"start": {"line": 197, "character": 2}, "end": {"line": 197, "character": 10}}
         },
         {
           "name": "kind",
@@ -2387,8 +2387,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "enum(\'REDIRECT\',\'REWRITE\')",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 209, "character": 2}, "end": {"line": 209, "character": 64}},
-          "selection_range": {"start": {"line": 209, "character": 2}, "end": {"line": 209, "character": 8}}
+          "range": {"start": {"line": 198, "character": 2}, "end": {"line": 198, "character": 64}},
+          "selection_range": {"start": {"line": 198, "character": 2}, "end": {"line": 198, "character": 8}}
         },
         {
           "name": "in_development",
@@ -2408,8 +2408,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 210, "character": 2}, "end": {"line": 210, "character": 28}},
-          "selection_range": {"start": {"line": 210, "character": 2}, "end": {"line": 210, "character": 18}}
+          "range": {"start": {"line": 199, "character": 2}, "end": {"line": 199, "character": 28}},
+          "selection_range": {"start": {"line": 199, "character": 2}, "end": {"line": 199, "character": 18}}
         }
       ],
       "indexes": [
@@ -2424,8 +2424,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 211, "character": 2}, "end": {"line": 211, "character": 20}},
-          "selection_range": {"start": {"line": 211, "character": 2}, "end": {"line": 211, "character": 20}}
+          "range": {"start": {"line": 200, "character": 2}, "end": {"line": 200, "character": 20}},
+          "selection_range": {"start": {"line": 200, "character": 2}, "end": {"line": 200, "character": 20}}
         }
       ],
       "foreign_keys": [],
@@ -2438,8 +2438,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "url_host_alias",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 218, "character": 0}, "end": {"line": 229, "character": 15}},
-      "selection_range": {"start": {"line": 218, "character": 27}, "end": {"line": 218, "character": 43}},
+      "range": {"start": {"line": 207, "character": 0}, "end": {"line": 218, "character": 15}},
+      "selection_range": {"start": {"line": 207, "character": 27}, "end": {"line": 207, "character": 43}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -2460,8 +2460,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 219, "character": 2}, "end": {"line": 219, "character": 38}},
-          "selection_range": {"start": {"line": 219, "character": 2}, "end": {"line": 219, "character": 6}}
+          "range": {"start": {"line": 208, "character": 2}, "end": {"line": 208, "character": 38}},
+          "selection_range": {"start": {"line": 208, "character": 2}, "end": {"line": 208, "character": 6}}
         },
         {
           "name": "url_host_id",
@@ -2481,8 +2481,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 220, "character": 2}, "end": {"line": 220, "character": 29}},
-          "selection_range": {"start": {"line": 220, "character": 2}, "end": {"line": 220, "character": 15}}
+          "range": {"start": {"line": 209, "character": 2}, "end": {"line": 209, "character": 29}},
+          "selection_range": {"start": {"line": 209, "character": 2}, "end": {"line": 209, "character": 15}}
         },
         {
           "name": "alias",
@@ -2502,8 +2502,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 221, "character": 2}, "end": {"line": 221, "character": 111}},
-          "selection_range": {"start": {"line": 221, "character": 2}, "end": {"line": 221, "character": 9}}
+          "range": {"start": {"line": 210, "character": 2}, "end": {"line": 210, "character": 111}},
+          "selection_range": {"start": {"line": 210, "character": 2}, "end": {"line": 210, "character": 9}}
         }
       ],
       "indexes": [
@@ -2518,8 +2518,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 222, "character": 2}, "end": {"line": 222, "character": 20}},
-          "selection_range": {"start": {"line": 222, "character": 2}, "end": {"line": 222, "character": 20}}
+          "range": {"start": {"line": 211, "character": 2}, "end": {"line": 211, "character": 20}},
+          "selection_range": {"start": {"line": 211, "character": 2}, "end": {"line": 211, "character": 20}}
         },
         {
           "name": "fk_url_host_alias_url_host1_idx",
@@ -2532,8 +2532,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 223, "character": 2}, "end": {"line": 223, "character": 69}},
-          "selection_range": {"start": {"line": 223, "character": 8}, "end": {"line": 223, "character": 41}}
+          "range": {"start": {"line": 212, "character": 2}, "end": {"line": 212, "character": 69}},
+          "selection_range": {"start": {"line": 212, "character": 8}, "end": {"line": 212, "character": 41}}
         }
       ],
       "foreign_keys": [
@@ -2546,8 +2546,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 224, "character": 2}, "end": {"line": 228, "character": 23}},
-          "selection_range": {"start": {"line": 224, "character": 2}, "end": {"line": 228, "character": 23}},
+          "range": {"start": {"line": 213, "character": 2}, "end": {"line": 217, "character": 23}},
+          "selection_range": {"start": {"line": 213, "character": 2}, "end": {"line": 217, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -2562,8 +2562,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "content_set",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 235, "character": 0}, "end": {"line": 252, "character": 15}},
-      "selection_range": {"start": {"line": 235, "character": 27}, "end": {"line": 235, "character": 40}},
+      "range": {"start": {"line": 224, "character": 0}, "end": {"line": 241, "character": 15}},
+      "selection_range": {"start": {"line": 224, "character": 27}, "end": {"line": 224, "character": 40}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -2584,8 +2584,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 236, "character": 2}, "end": {"line": 236, "character": 38}},
-          "selection_range": {"start": {"line": 236, "character": 2}, "end": {"line": 236, "character": 6}}
+          "range": {"start": {"line": 225, "character": 2}, "end": {"line": 225, "character": 38}},
+          "selection_range": {"start": {"line": 225, "character": 2}, "end": {"line": 225, "character": 6}}
         },
         {
           "name": "service_id",
@@ -2605,8 +2605,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 237, "character": 2}, "end": {"line": 237, "character": 28}},
-          "selection_range": {"start": {"line": 237, "character": 2}, "end": {"line": 237, "character": 14}}
+          "range": {"start": {"line": 226, "character": 2}, "end": {"line": 226, "character": 28}},
+          "selection_range": {"start": {"line": 226, "character": 2}, "end": {"line": 226, "character": 14}}
         },
         {
           "name": "content_type",
@@ -2626,8 +2626,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "enum(\'STATIC\',\'SCRIPTS\')",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 238, "character": 2}, "end": {"line": 238, "character": 68}},
-          "selection_range": {"start": {"line": 238, "character": 2}, "end": {"line": 238, "character": 16}}
+          "range": {"start": {"line": 227, "character": 2}, "end": {"line": 227, "character": 68}},
+          "selection_range": {"start": {"line": 227, "character": 2}, "end": {"line": 227, "character": 16}}
         },
         {
           "name": "request_path",
@@ -2647,8 +2647,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 239, "character": 2}, "end": {"line": 239, "character": 38}},
-          "selection_range": {"start": {"line": 239, "character": 2}, "end": {"line": 239, "character": 16}}
+          "range": {"start": {"line": 228, "character": 2}, "end": {"line": 228, "character": 38}},
+          "selection_range": {"start": {"line": 228, "character": 2}, "end": {"line": 228, "character": 16}}
         },
         {
           "name": "requires_auth",
@@ -2668,8 +2668,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 240, "character": 2}, "end": {"line": 240, "character": 44}},
-          "selection_range": {"start": {"line": 240, "character": 2}, "end": {"line": 240, "character": 17}}
+          "range": {"start": {"line": 229, "character": 2}, "end": {"line": 229, "character": 44}},
+          "selection_range": {"start": {"line": 229, "character": 2}, "end": {"line": 229, "character": 17}}
         },
         {
           "name": "enabled",
@@ -2689,8 +2689,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 241, "character": 2}, "end": {"line": 241, "character": 38}},
-          "selection_range": {"start": {"line": 241, "character": 2}, "end": {"line": 241, "character": 11}}
+          "range": {"start": {"line": 230, "character": 2}, "end": {"line": 230, "character": 38}},
+          "selection_range": {"start": {"line": 230, "character": 2}, "end": {"line": 230, "character": 11}}
         },
         {
           "name": "internal",
@@ -2710,8 +2710,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 242, "character": 2}, "end": {"line": 242, "character": 39}},
-          "selection_range": {"start": {"line": 242, "character": 2}, "end": {"line": 242, "character": 12}}
+          "range": {"start": {"line": 231, "character": 2}, "end": {"line": 231, "character": 39}},
+          "selection_range": {"start": {"line": 231, "character": 2}, "end": {"line": 231, "character": 12}}
         },
         {
           "name": "comments",
@@ -2731,8 +2731,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 243, "character": 2}, "end": {"line": 243, "character": 30}},
-          "selection_range": {"start": {"line": 243, "character": 2}, "end": {"line": 243, "character": 12}}
+          "range": {"start": {"line": 232, "character": 2}, "end": {"line": 232, "character": 30}},
+          "selection_range": {"start": {"line": 232, "character": 2}, "end": {"line": 232, "character": 12}}
         },
         {
           "name": "options",
@@ -2752,8 +2752,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 244, "character": 2}, "end": {"line": 244, "character": 21}},
-          "selection_range": {"start": {"line": 244, "character": 2}, "end": {"line": 244, "character": 11}}
+          "range": {"start": {"line": 233, "character": 2}, "end": {"line": 233, "character": 21}},
+          "selection_range": {"start": {"line": 233, "character": 2}, "end": {"line": 233, "character": 11}}
         }
       ],
       "indexes": [
@@ -2768,8 +2768,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 245, "character": 2}, "end": {"line": 245, "character": 20}},
-          "selection_range": {"start": {"line": 245, "character": 2}, "end": {"line": 245, "character": 20}}
+          "range": {"start": {"line": 234, "character": 2}, "end": {"line": 234, "character": 20}},
+          "selection_range": {"start": {"line": 234, "character": 2}, "end": {"line": 234, "character": 20}}
         },
         {
           "name": "fk_static_content_version_service1_idx",
@@ -2782,8 +2782,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 246, "character": 2}, "end": {"line": 246, "character": 75}},
-          "selection_range": {"start": {"line": 246, "character": 8}, "end": {"line": 246, "character": 48}}
+          "range": {"start": {"line": 235, "character": 2}, "end": {"line": 235, "character": 75}},
+          "selection_range": {"start": {"line": 235, "character": 8}, "end": {"line": 235, "character": 48}}
         }
       ],
       "foreign_keys": [
@@ -2796,8 +2796,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 247, "character": 2}, "end": {"line": 251, "character": 23}},
-          "selection_range": {"start": {"line": 247, "character": 2}, "end": {"line": 251, "character": 23}},
+          "range": {"start": {"line": 236, "character": 2}, "end": {"line": 240, "character": 23}},
+          "selection_range": {"start": {"line": 236, "character": 2}, "end": {"line": 240, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -2812,8 +2812,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "content_file",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 258, "character": 0}, "end": {"line": 274, "character": 15}},
-      "selection_range": {"start": {"line": 258, "character": 27}, "end": {"line": 258, "character": 41}},
+      "range": {"start": {"line": 247, "character": 0}, "end": {"line": 263, "character": 15}},
+      "selection_range": {"start": {"line": 247, "character": 27}, "end": {"line": 247, "character": 41}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -2834,8 +2834,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 259, "character": 2}, "end": {"line": 259, "character": 38}},
-          "selection_range": {"start": {"line": 259, "character": 2}, "end": {"line": 259, "character": 6}}
+          "range": {"start": {"line": 248, "character": 2}, "end": {"line": 248, "character": 38}},
+          "selection_range": {"start": {"line": 248, "character": 2}, "end": {"line": 248, "character": 6}}
         },
         {
           "name": "content_set_id",
@@ -2855,8 +2855,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 260, "character": 2}, "end": {"line": 260, "character": 32}},
-          "selection_range": {"start": {"line": 260, "character": 2}, "end": {"line": 260, "character": 18}}
+          "range": {"start": {"line": 249, "character": 2}, "end": {"line": 249, "character": 32}},
+          "selection_range": {"start": {"line": 249, "character": 2}, "end": {"line": 249, "character": 18}}
         },
         {
           "name": "request_path",
@@ -2876,8 +2876,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 261, "character": 2}, "end": {"line": 261, "character": 50}},
-          "selection_range": {"start": {"line": 261, "character": 2}, "end": {"line": 261, "character": 16}}
+          "range": {"start": {"line": 250, "character": 2}, "end": {"line": 250, "character": 50}},
+          "selection_range": {"start": {"line": 250, "character": 2}, "end": {"line": 250, "character": 16}}
         },
         {
           "name": "requires_auth",
@@ -2897,8 +2897,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 262, "character": 2}, "end": {"line": 262, "character": 44}},
-          "selection_range": {"start": {"line": 262, "character": 2}, "end": {"line": 262, "character": 17}}
+          "range": {"start": {"line": 251, "character": 2}, "end": {"line": 251, "character": 44}},
+          "selection_range": {"start": {"line": 251, "character": 2}, "end": {"line": 251, "character": 17}}
         },
         {
           "name": "enabled",
@@ -2918,8 +2918,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 263, "character": 2}, "end": {"line": 263, "character": 38}},
-          "selection_range": {"start": {"line": 263, "character": 2}, "end": {"line": 263, "character": 11}}
+          "range": {"start": {"line": 252, "character": 2}, "end": {"line": 252, "character": 38}},
+          "selection_range": {"start": {"line": 252, "character": 2}, "end": {"line": 252, "character": 11}}
         },
         {
           "name": "content",
@@ -2939,8 +2939,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longblob",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 264, "character": 2}, "end": {"line": 264, "character": 29}},
-          "selection_range": {"start": {"line": 264, "character": 2}, "end": {"line": 264, "character": 11}}
+          "range": {"start": {"line": 253, "character": 2}, "end": {"line": 253, "character": 29}},
+          "selection_range": {"start": {"line": 253, "character": 2}, "end": {"line": 253, "character": 11}}
         },
         {
           "name": "size",
@@ -2960,8 +2960,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "bigint(20)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 265, "character": 2}, "end": {"line": 265, "character": 60}},
-          "selection_range": {"start": {"line": 265, "character": 2}, "end": {"line": 265, "character": 8}}
+          "range": {"start": {"line": 254, "character": 2}, "end": {"line": 254, "character": 60}},
+          "selection_range": {"start": {"line": 254, "character": 2}, "end": {"line": 254, "character": 8}}
         },
         {
           "name": "options",
@@ -2981,8 +2981,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 266, "character": 2}, "end": {"line": 266, "character": 21}},
-          "selection_range": {"start": {"line": 266, "character": 2}, "end": {"line": 266, "character": 11}}
+          "range": {"start": {"line": 255, "character": 2}, "end": {"line": 255, "character": 21}},
+          "selection_range": {"start": {"line": 255, "character": 2}, "end": {"line": 255, "character": 11}}
         }
       ],
       "indexes": [
@@ -2997,8 +2997,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 267, "character": 2}, "end": {"line": 267, "character": 20}},
-          "selection_range": {"start": {"line": 267, "character": 2}, "end": {"line": 267, "character": 20}}
+          "range": {"start": {"line": 256, "character": 2}, "end": {"line": 256, "character": 20}},
+          "selection_range": {"start": {"line": 256, "character": 2}, "end": {"line": 256, "character": 20}}
         },
         {
           "name": "fk_content_content_set1_idx",
@@ -3011,8 +3011,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 268, "character": 2}, "end": {"line": 268, "character": 68}},
-          "selection_range": {"start": {"line": 268, "character": 8}, "end": {"line": 268, "character": 37}}
+          "range": {"start": {"line": 257, "character": 2}, "end": {"line": 257, "character": 68}},
+          "selection_range": {"start": {"line": 257, "character": 8}, "end": {"line": 257, "character": 37}}
         }
       ],
       "foreign_keys": [
@@ -3025,8 +3025,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 269, "character": 2}, "end": {"line": 273, "character": 23}},
-          "selection_range": {"start": {"line": 269, "character": 2}, "end": {"line": 273, "character": 23}},
+          "range": {"start": {"line": 258, "character": 2}, "end": {"line": 262, "character": 23}},
+          "selection_range": {"start": {"line": 258, "character": 2}, "end": {"line": 262, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -3041,8 +3041,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "audit_log",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 280, "character": 0}, "end": {"line": 297, "character": 15}},
-      "selection_range": {"start": {"line": 280, "character": 27}, "end": {"line": 280, "character": 38}},
+      "range": {"start": {"line": 269, "character": 0}, "end": {"line": 286, "character": 15}},
+      "selection_range": {"start": {"line": 269, "character": 27}, "end": {"line": 269, "character": 38}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -3063,8 +3063,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "bigint(20) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 281, "character": 2}, "end": {"line": 281, "character": 46}},
-          "selection_range": {"start": {"line": 281, "character": 2}, "end": {"line": 281, "character": 6}}
+          "range": {"start": {"line": 270, "character": 2}, "end": {"line": 270, "character": 46}},
+          "selection_range": {"start": {"line": 270, "character": 2}, "end": {"line": 270, "character": 6}}
         },
         {
           "name": "schema_name",
@@ -3084,8 +3084,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 282, "character": 2}, "end": {"line": 282, "character": 33}},
-          "selection_range": {"start": {"line": 282, "character": 2}, "end": {"line": 282, "character": 15}}
+          "range": {"start": {"line": 271, "character": 2}, "end": {"line": 271, "character": 33}},
+          "selection_range": {"start": {"line": 271, "character": 2}, "end": {"line": 271, "character": 15}}
         },
         {
           "name": "table_name",
@@ -3105,8 +3105,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 283, "character": 2}, "end": {"line": 283, "character": 36}},
-          "selection_range": {"start": {"line": 283, "character": 2}, "end": {"line": 283, "character": 14}}
+          "range": {"start": {"line": 272, "character": 2}, "end": {"line": 272, "character": 36}},
+          "selection_range": {"start": {"line": 272, "character": 2}, "end": {"line": 272, "character": 14}}
         },
         {
           "name": "dml_type",
@@ -3126,8 +3126,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "enum(\'INSERT\',\'UPDATE\',\'DELETE\')",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 284, "character": 2}, "end": {"line": 284, "character": 56}},
-          "selection_range": {"start": {"line": 284, "character": 2}, "end": {"line": 284, "character": 12}}
+          "range": {"start": {"line": 273, "character": 2}, "end": {"line": 273, "character": 56}},
+          "selection_range": {"start": {"line": 273, "character": 2}, "end": {"line": 273, "character": 12}}
         },
         {
           "name": "old_row_data",
@@ -3147,8 +3147,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 285, "character": 2}, "end": {"line": 285, "character": 26}},
-          "selection_range": {"start": {"line": 285, "character": 2}, "end": {"line": 285, "character": 16}}
+          "range": {"start": {"line": 274, "character": 2}, "end": {"line": 274, "character": 26}},
+          "selection_range": {"start": {"line": 274, "character": 2}, "end": {"line": 274, "character": 16}}
         },
         {
           "name": "new_row_data",
@@ -3168,8 +3168,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 286, "character": 2}, "end": {"line": 286, "character": 26}},
-          "selection_range": {"start": {"line": 286, "character": 2}, "end": {"line": 286, "character": 16}}
+          "range": {"start": {"line": 275, "character": 2}, "end": {"line": 275, "character": 26}},
+          "selection_range": {"start": {"line": 275, "character": 2}, "end": {"line": 275, "character": 16}}
         },
         {
           "name": "changed_by",
@@ -3189,8 +3189,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 287, "character": 2}, "end": {"line": 287, "character": 36}},
-          "selection_range": {"start": {"line": 287, "character": 2}, "end": {"line": 287, "character": 14}}
+          "range": {"start": {"line": 276, "character": 2}, "end": {"line": 276, "character": 36}},
+          "selection_range": {"start": {"line": 276, "character": 2}, "end": {"line": 276, "character": 14}}
         },
         {
           "name": "changed_at",
@@ -3210,8 +3210,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "timestamp(6)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 288, "character": 2}, "end": {"line": 288, "character": 36}},
-          "selection_range": {"start": {"line": 288, "character": 2}, "end": {"line": 288, "character": 14}}
+          "range": {"start": {"line": 277, "character": 2}, "end": {"line": 277, "character": 36}},
+          "selection_range": {"start": {"line": 277, "character": 2}, "end": {"line": 277, "character": 14}}
         },
         {
           "name": "old_row_id",
@@ -3231,8 +3231,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 289, "character": 2}, "end": {"line": 289, "character": 24}},
-          "selection_range": {"start": {"line": 289, "character": 2}, "end": {"line": 289, "character": 14}}
+          "range": {"start": {"line": 278, "character": 2}, "end": {"line": 278, "character": 24}},
+          "selection_range": {"start": {"line": 278, "character": 2}, "end": {"line": 278, "character": 14}}
         },
         {
           "name": "new_row_id",
@@ -3252,8 +3252,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 290, "character": 2}, "end": {"line": 290, "character": 24}},
-          "selection_range": {"start": {"line": 290, "character": 2}, "end": {"line": 290, "character": 14}}
+          "range": {"start": {"line": 279, "character": 2}, "end": {"line": 279, "character": 24}},
+          "selection_range": {"start": {"line": 279, "character": 2}, "end": {"line": 279, "character": 14}}
         }
       ],
       "indexes": [
@@ -3268,8 +3268,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 291, "character": 2}, "end": {"line": 291, "character": 20}},
-          "selection_range": {"start": {"line": 291, "character": 2}, "end": {"line": 291, "character": 20}}
+          "range": {"start": {"line": 280, "character": 2}, "end": {"line": 280, "character": 20}},
+          "selection_range": {"start": {"line": 280, "character": 2}, "end": {"line": 280, "character": 20}}
         },
         {
           "name": "idx_table_name",
@@ -3282,8 +3282,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 292, "character": 2}, "end": {"line": 292, "character": 51}},
-          "selection_range": {"start": {"line": 292, "character": 8}, "end": {"line": 292, "character": 24}}
+          "range": {"start": {"line": 281, "character": 2}, "end": {"line": 281, "character": 51}},
+          "selection_range": {"start": {"line": 281, "character": 8}, "end": {"line": 281, "character": 24}}
         },
         {
           "name": "idx_changed_at",
@@ -3296,8 +3296,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 293, "character": 2}, "end": {"line": 293, "character": 51}},
-          "selection_range": {"start": {"line": 293, "character": 8}, "end": {"line": 293, "character": 24}}
+          "range": {"start": {"line": 282, "character": 2}, "end": {"line": 282, "character": 51}},
+          "selection_range": {"start": {"line": 282, "character": 8}, "end": {"line": 282, "character": 24}}
         },
         {
           "name": "idx_changed_by",
@@ -3310,8 +3310,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 294, "character": 2}, "end": {"line": 294, "character": 51}},
-          "selection_range": {"start": {"line": 294, "character": 8}, "end": {"line": 294, "character": 24}}
+          "range": {"start": {"line": 283, "character": 2}, "end": {"line": 283, "character": 51}},
+          "selection_range": {"start": {"line": 283, "character": 8}, "end": {"line": 283, "character": 24}}
         },
         {
           "name": "idx_new_row_id",
@@ -3324,8 +3324,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 295, "character": 2}, "end": {"line": 295, "character": 51}},
-          "selection_range": {"start": {"line": 295, "character": 8}, "end": {"line": 295, "character": 24}}
+          "range": {"start": {"line": 284, "character": 2}, "end": {"line": 284, "character": 51}},
+          "selection_range": {"start": {"line": 284, "character": 8}, "end": {"line": 284, "character": 24}}
         },
         {
           "name": "idx_old_row_id",
@@ -3338,8 +3338,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 296, "character": 2}, "end": {"line": 296, "character": 51}},
-          "selection_range": {"start": {"line": 296, "character": 8}, "end": {"line": 296, "character": 24}}
+          "range": {"start": {"line": 285, "character": 2}, "end": {"line": 285, "character": 51}},
+          "selection_range": {"start": {"line": 285, "character": 8}, "end": {"line": 285, "character": 24}}
         }
       ],
       "foreign_keys": [],
@@ -3352,8 +3352,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "mrs_role",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 303, "character": 0}, "end": {"line": 324, "character": 15}},
-      "selection_range": {"start": {"line": 303, "character": 27}, "end": {"line": 303, "character": 37}},
+      "range": {"start": {"line": 292, "character": 0}, "end": {"line": 313, "character": 15}},
+      "selection_range": {"start": {"line": 292, "character": 27}, "end": {"line": 292, "character": 37}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -3374,8 +3374,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 304, "character": 2}, "end": {"line": 304, "character": 38}},
-          "selection_range": {"start": {"line": 304, "character": 2}, "end": {"line": 304, "character": 6}}
+          "range": {"start": {"line": 293, "character": 2}, "end": {"line": 293, "character": 38}},
+          "selection_range": {"start": {"line": 293, "character": 2}, "end": {"line": 293, "character": 6}}
         },
         {
           "name": "derived_from_role_id",
@@ -3395,8 +3395,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 305, "character": 2}, "end": {"line": 305, "character": 34}},
-          "selection_range": {"start": {"line": 305, "character": 2}, "end": {"line": 305, "character": 24}}
+          "range": {"start": {"line": 294, "character": 2}, "end": {"line": 294, "character": 34}},
+          "selection_range": {"start": {"line": 294, "character": 2}, "end": {"line": 294, "character": 24}}
         },
         {
           "name": "specific_to_service_id",
@@ -3416,8 +3416,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 306, "character": 2}, "end": {"line": 306, "character": 36}},
-          "selection_range": {"start": {"line": 306, "character": 2}, "end": {"line": 306, "character": 26}}
+          "range": {"start": {"line": 295, "character": 2}, "end": {"line": 295, "character": 36}},
+          "selection_range": {"start": {"line": 295, "character": 2}, "end": {"line": 295, "character": 26}}
         },
         {
           "name": "caption",
@@ -3437,8 +3437,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(150)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 307, "character": 2}, "end": {"line": 307, "character": 33}},
-          "selection_range": {"start": {"line": 307, "character": 2}, "end": {"line": 307, "character": 11}}
+          "range": {"start": {"line": 296, "character": 2}, "end": {"line": 296, "character": 33}},
+          "selection_range": {"start": {"line": 296, "character": 2}, "end": {"line": 296, "character": 11}}
         },
         {
           "name": "description",
@@ -3458,8 +3458,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 308, "character": 2}, "end": {"line": 308, "character": 33}},
-          "selection_range": {"start": {"line": 308, "character": 2}, "end": {"line": 308, "character": 15}}
+          "range": {"start": {"line": 297, "character": 2}, "end": {"line": 297, "character": 33}},
+          "selection_range": {"start": {"line": 297, "character": 2}, "end": {"line": 297, "character": 15}}
         },
         {
           "name": "options",
@@ -3479,8 +3479,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 309, "character": 2}, "end": {"line": 309, "character": 21}},
-          "selection_range": {"start": {"line": 309, "character": 2}, "end": {"line": 309, "character": 11}}
+          "range": {"start": {"line": 298, "character": 2}, "end": {"line": 298, "character": 21}},
+          "selection_range": {"start": {"line": 298, "character": 2}, "end": {"line": 298, "character": 11}}
         }
       ],
       "indexes": [
@@ -3495,8 +3495,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 310, "character": 2}, "end": {"line": 310, "character": 20}},
-          "selection_range": {"start": {"line": 310, "character": 2}, "end": {"line": 310, "character": 20}}
+          "range": {"start": {"line": 299, "character": 2}, "end": {"line": 299, "character": 20}},
+          "selection_range": {"start": {"line": 299, "character": 2}, "end": {"line": 299, "character": 20}}
         },
         {
           "name": "fk_priv_role_priv_role1_idx",
@@ -3509,8 +3509,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 311, "character": 2}, "end": {"line": 311, "character": 74}},
-          "selection_range": {"start": {"line": 311, "character": 8}, "end": {"line": 311, "character": 37}}
+          "range": {"start": {"line": 300, "character": 2}, "end": {"line": 300, "character": 74}},
+          "selection_range": {"start": {"line": 300, "character": 8}, "end": {"line": 300, "character": 37}}
         },
         {
           "name": "fk_auth_role_service1_idx",
@@ -3523,8 +3523,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 312, "character": 2}, "end": {"line": 312, "character": 74}},
-          "selection_range": {"start": {"line": 312, "character": 8}, "end": {"line": 312, "character": 35}}
+          "range": {"start": {"line": 301, "character": 2}, "end": {"line": 301, "character": 74}},
+          "selection_range": {"start": {"line": 301, "character": 8}, "end": {"line": 301, "character": 35}}
         },
         {
           "name": "unique_caption_per_service",
@@ -3540,8 +3540,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 313, "character": 2}, "end": {"line": 313, "character": 97}},
-          "selection_range": {"start": {"line": 313, "character": 15}, "end": {"line": 313, "character": 43}}
+          "range": {"start": {"line": 302, "character": 2}, "end": {"line": 302, "character": 97}},
+          "selection_range": {"start": {"line": 302, "character": 15}, "end": {"line": 302, "character": 43}}
         }
       ],
       "foreign_keys": [
@@ -3554,8 +3554,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 319, "character": 2}, "end": {"line": 323, "character": 23}},
-          "selection_range": {"start": {"line": 319, "character": 2}, "end": {"line": 323, "character": 23}},
+          "range": {"start": {"line": 308, "character": 2}, "end": {"line": 312, "character": 23}},
+          "selection_range": {"start": {"line": 308, "character": 2}, "end": {"line": 312, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": false
@@ -3585,8 +3585,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "mrs_user_has_role",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 330, "character": 0}, "end": {"line": 348, "character": 15}},
-      "selection_range": {"start": {"line": 330, "character": 27}, "end": {"line": 330, "character": 46}},
+      "range": {"start": {"line": 319, "character": 0}, "end": {"line": 337, "character": 15}},
+      "selection_range": {"start": {"line": 319, "character": 27}, "end": {"line": 319, "character": 46}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -3607,8 +3607,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 331, "character": 2}, "end": {"line": 331, "character": 25}},
-          "selection_range": {"start": {"line": 331, "character": 2}, "end": {"line": 331, "character": 11}}
+          "range": {"start": {"line": 320, "character": 2}, "end": {"line": 320, "character": 25}},
+          "selection_range": {"start": {"line": 320, "character": 2}, "end": {"line": 320, "character": 11}}
         },
         {
           "name": "role_id",
@@ -3628,8 +3628,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 332, "character": 2}, "end": {"line": 332, "character": 25}},
-          "selection_range": {"start": {"line": 332, "character": 2}, "end": {"line": 332, "character": 11}}
+          "range": {"start": {"line": 321, "character": 2}, "end": {"line": 321, "character": 25}},
+          "selection_range": {"start": {"line": 321, "character": 2}, "end": {"line": 321, "character": 11}}
         },
         {
           "name": "comments",
@@ -3649,8 +3649,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 333, "character": 2}, "end": {"line": 333, "character": 30}},
-          "selection_range": {"start": {"line": 333, "character": 2}, "end": {"line": 333, "character": 12}}
+          "range": {"start": {"line": 322, "character": 2}, "end": {"line": 322, "character": 30}},
+          "selection_range": {"start": {"line": 322, "character": 2}, "end": {"line": 322, "character": 12}}
         },
         {
           "name": "options",
@@ -3670,8 +3670,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 334, "character": 2}, "end": {"line": 334, "character": 21}},
-          "selection_range": {"start": {"line": 334, "character": 2}, "end": {"line": 334, "character": 11}}
+          "range": {"start": {"line": 323, "character": 2}, "end": {"line": 323, "character": 21}},
+          "selection_range": {"start": {"line": 323, "character": 2}, "end": {"line": 323, "character": 11}}
         }
       ],
       "indexes": [
@@ -3686,8 +3686,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 335, "character": 2}, "end": {"line": 335, "character": 36}},
-          "selection_range": {"start": {"line": 335, "character": 2}, "end": {"line": 335, "character": 36}}
+          "range": {"start": {"line": 324, "character": 2}, "end": {"line": 324, "character": 36}},
+          "selection_range": {"start": {"line": 324, "character": 2}, "end": {"line": 324, "character": 36}}
         },
         {
           "name": "fk_auth_user_has_privilege_role_privilege_role1_idx",
@@ -3700,8 +3700,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 336, "character": 2}, "end": {"line": 336, "character": 85}},
-          "selection_range": {"start": {"line": 336, "character": 8}, "end": {"line": 336, "character": 61}}
+          "range": {"start": {"line": 325, "character": 2}, "end": {"line": 325, "character": 85}},
+          "selection_range": {"start": {"line": 325, "character": 8}, "end": {"line": 325, "character": 61}}
         },
         {
           "name": "fk_auth_user_has_privilege_role_auth_user1_idx",
@@ -3714,8 +3714,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 337, "character": 2}, "end": {"line": 337, "character": 80}},
-          "selection_range": {"start": {"line": 337, "character": 8}, "end": {"line": 337, "character": 56}}
+          "range": {"start": {"line": 326, "character": 2}, "end": {"line": 326, "character": 80}},
+          "selection_range": {"start": {"line": 326, "character": 8}, "end": {"line": 326, "character": 56}}
         }
       ],
       "foreign_keys": [
@@ -3728,8 +3728,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 338, "character": 2}, "end": {"line": 342, "character": 23}},
-          "selection_range": {"start": {"line": 338, "character": 2}, "end": {"line": 342, "character": 23}},
+          "range": {"start": {"line": 327, "character": 2}, "end": {"line": 331, "character": 23}},
+          "selection_range": {"start": {"line": 327, "character": 2}, "end": {"line": 331, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -3743,8 +3743,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 343, "character": 2}, "end": {"line": 347, "character": 23}},
-          "selection_range": {"start": {"line": 343, "character": 2}, "end": {"line": 347, "character": 23}},
+          "range": {"start": {"line": 332, "character": 2}, "end": {"line": 336, "character": 23}},
+          "selection_range": {"start": {"line": 332, "character": 2}, "end": {"line": 336, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -3759,8 +3759,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "mrs_user_hierarchy_type",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 354, "character": 0}, "end": {"line": 367, "character": 15}},
-      "selection_range": {"start": {"line": 354, "character": 27}, "end": {"line": 354, "character": 52}},
+      "range": {"start": {"line": 343, "character": 0}, "end": {"line": 356, "character": 15}},
+      "selection_range": {"start": {"line": 343, "character": 27}, "end": {"line": 343, "character": 52}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -3781,8 +3781,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 355, "character": 2}, "end": {"line": 355, "character": 38}},
-          "selection_range": {"start": {"line": 355, "character": 2}, "end": {"line": 355, "character": 6}}
+          "range": {"start": {"line": 344, "character": 2}, "end": {"line": 344, "character": 38}},
+          "selection_range": {"start": {"line": 344, "character": 2}, "end": {"line": 344, "character": 6}}
         },
         {
           "name": "caption",
@@ -3802,8 +3802,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(150)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 356, "character": 2}, "end": {"line": 356, "character": 29}},
-          "selection_range": {"start": {"line": 356, "character": 2}, "end": {"line": 356, "character": 11}}
+          "range": {"start": {"line": 345, "character": 2}, "end": {"line": 345, "character": 29}},
+          "selection_range": {"start": {"line": 345, "character": 2}, "end": {"line": 345, "character": 11}}
         },
         {
           "name": "description",
@@ -3823,8 +3823,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 357, "character": 2}, "end": {"line": 357, "character": 33}},
-          "selection_range": {"start": {"line": 357, "character": 2}, "end": {"line": 357, "character": 15}}
+          "range": {"start": {"line": 346, "character": 2}, "end": {"line": 346, "character": 33}},
+          "selection_range": {"start": {"line": 346, "character": 2}, "end": {"line": 346, "character": 15}}
         },
         {
           "name": "specific_to_service_id",
@@ -3844,8 +3844,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 358, "character": 2}, "end": {"line": 358, "character": 36}},
-          "selection_range": {"start": {"line": 358, "character": 2}, "end": {"line": 358, "character": 26}}
+          "range": {"start": {"line": 347, "character": 2}, "end": {"line": 347, "character": 36}},
+          "selection_range": {"start": {"line": 347, "character": 2}, "end": {"line": 347, "character": 26}}
         },
         {
           "name": "options",
@@ -3865,8 +3865,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 359, "character": 2}, "end": {"line": 359, "character": 21}},
-          "selection_range": {"start": {"line": 359, "character": 2}, "end": {"line": 359, "character": 11}}
+          "range": {"start": {"line": 348, "character": 2}, "end": {"line": 348, "character": 21}},
+          "selection_range": {"start": {"line": 348, "character": 2}, "end": {"line": 348, "character": 11}}
         }
       ],
       "indexes": [
@@ -3881,8 +3881,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 360, "character": 2}, "end": {"line": 360, "character": 20}},
-          "selection_range": {"start": {"line": 360, "character": 2}, "end": {"line": 360, "character": 20}}
+          "range": {"start": {"line": 349, "character": 2}, "end": {"line": 349, "character": 20}},
+          "selection_range": {"start": {"line": 349, "character": 2}, "end": {"line": 349, "character": 20}}
         },
         {
           "name": "fk_user_hierarchy_type_service1_idx",
@@ -3895,8 +3895,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 361, "character": 2}, "end": {"line": 361, "character": 84}},
-          "selection_range": {"start": {"line": 361, "character": 8}, "end": {"line": 361, "character": 45}}
+          "range": {"start": {"line": 350, "character": 2}, "end": {"line": 350, "character": 84}},
+          "selection_range": {"start": {"line": 350, "character": 8}, "end": {"line": 350, "character": 45}}
         }
       ],
       "foreign_keys": [
@@ -3909,8 +3909,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 362, "character": 2}, "end": {"line": 366, "character": 23}},
-          "selection_range": {"start": {"line": 362, "character": 2}, "end": {"line": 366, "character": 23}},
+          "range": {"start": {"line": 351, "character": 2}, "end": {"line": 355, "character": 23}},
+          "selection_range": {"start": {"line": 351, "character": 2}, "end": {"line": 355, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": false
@@ -3925,8 +3925,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "mrs_user_hierarchy",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 373, "character": 0}, "end": {"line": 396, "character": 15}},
-      "selection_range": {"start": {"line": 373, "character": 27}, "end": {"line": 373, "character": 47}},
+      "range": {"start": {"line": 362, "character": 0}, "end": {"line": 385, "character": 15}},
+      "selection_range": {"start": {"line": 362, "character": 27}, "end": {"line": 362, "character": 47}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -3947,8 +3947,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 374, "character": 2}, "end": {"line": 374, "character": 25}},
-          "selection_range": {"start": {"line": 374, "character": 2}, "end": {"line": 374, "character": 11}}
+          "range": {"start": {"line": 363, "character": 2}, "end": {"line": 363, "character": 25}},
+          "selection_range": {"start": {"line": 363, "character": 2}, "end": {"line": 363, "character": 11}}
         },
         {
           "name": "reporting_to_user_id",
@@ -3968,8 +3968,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 375, "character": 2}, "end": {"line": 375, "character": 38}},
-          "selection_range": {"start": {"line": 375, "character": 2}, "end": {"line": 375, "character": 24}}
+          "range": {"start": {"line": 364, "character": 2}, "end": {"line": 364, "character": 38}},
+          "selection_range": {"start": {"line": 364, "character": 2}, "end": {"line": 364, "character": 24}}
         },
         {
           "name": "user_hierarchy_type_id",
@@ -3989,8 +3989,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 376, "character": 2}, "end": {"line": 376, "character": 40}},
-          "selection_range": {"start": {"line": 376, "character": 2}, "end": {"line": 376, "character": 26}}
+          "range": {"start": {"line": 365, "character": 2}, "end": {"line": 365, "character": 40}},
+          "selection_range": {"start": {"line": 365, "character": 2}, "end": {"line": 365, "character": 26}}
         },
         {
           "name": "options",
@@ -4010,8 +4010,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 377, "character": 2}, "end": {"line": 377, "character": 21}},
-          "selection_range": {"start": {"line": 377, "character": 2}, "end": {"line": 377, "character": 11}}
+          "range": {"start": {"line": 366, "character": 2}, "end": {"line": 366, "character": 21}},
+          "selection_range": {"start": {"line": 366, "character": 2}, "end": {"line": 366, "character": 11}}
         }
       ],
       "indexes": [
@@ -4030,8 +4030,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 378, "character": 2}, "end": {"line": 378, "character": 75}},
-          "selection_range": {"start": {"line": 378, "character": 2}, "end": {"line": 378, "character": 75}}
+          "range": {"start": {"line": 367, "character": 2}, "end": {"line": 367, "character": 75}},
+          "selection_range": {"start": {"line": 367, "character": 2}, "end": {"line": 367, "character": 75}}
         },
         {
           "name": "fk_user_hierarchy_auth_user2_idx",
@@ -4044,8 +4044,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 379, "character": 2}, "end": {"line": 379, "character": 79}},
-          "selection_range": {"start": {"line": 379, "character": 8}, "end": {"line": 379, "character": 42}}
+          "range": {"start": {"line": 368, "character": 2}, "end": {"line": 368, "character": 79}},
+          "selection_range": {"start": {"line": 368, "character": 8}, "end": {"line": 368, "character": 42}}
         },
         {
           "name": "fk_user_hierarchy_hierarchy_type1_idx",
@@ -4058,8 +4058,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 380, "character": 2}, "end": {"line": 380, "character": 86}},
-          "selection_range": {"start": {"line": 380, "character": 8}, "end": {"line": 380, "character": 47}}
+          "range": {"start": {"line": 369, "character": 2}, "end": {"line": 369, "character": 86}},
+          "selection_range": {"start": {"line": 369, "character": 8}, "end": {"line": 369, "character": 47}}
         }
       ],
       "foreign_keys": [
@@ -4072,8 +4072,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 381, "character": 2}, "end": {"line": 385, "character": 23}},
-          "selection_range": {"start": {"line": 381, "character": 2}, "end": {"line": 385, "character": 23}},
+          "range": {"start": {"line": 370, "character": 2}, "end": {"line": 374, "character": 23}},
+          "selection_range": {"start": {"line": 370, "character": 2}, "end": {"line": 374, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -4087,8 +4087,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 386, "character": 2}, "end": {"line": 390, "character": 23}},
-          "selection_range": {"start": {"line": 386, "character": 2}, "end": {"line": 390, "character": 23}},
+          "range": {"start": {"line": 375, "character": 2}, "end": {"line": 379, "character": 23}},
+          "selection_range": {"start": {"line": 375, "character": 2}, "end": {"line": 379, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -4102,8 +4102,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 391, "character": 2}, "end": {"line": 395, "character": 23}},
-          "selection_range": {"start": {"line": 391, "character": 2}, "end": {"line": 395, "character": 23}},
+          "range": {"start": {"line": 380, "character": 2}, "end": {"line": 384, "character": 23}},
+          "selection_range": {"start": {"line": 380, "character": 2}, "end": {"line": 384, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -4118,8 +4118,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "mrs_privilege",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 402, "character": 0}, "end": {"line": 416, "character": 15}},
-      "selection_range": {"start": {"line": 402, "character": 27}, "end": {"line": 402, "character": 42}},
+      "range": {"start": {"line": 391, "character": 0}, "end": {"line": 405, "character": 15}},
+      "selection_range": {"start": {"line": 391, "character": 27}, "end": {"line": 391, "character": 42}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -4140,8 +4140,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 403, "character": 2}, "end": {"line": 403, "character": 38}},
-          "selection_range": {"start": {"line": 403, "character": 2}, "end": {"line": 403, "character": 6}}
+          "range": {"start": {"line": 392, "character": 2}, "end": {"line": 392, "character": 38}},
+          "selection_range": {"start": {"line": 392, "character": 2}, "end": {"line": 392, "character": 6}}
         },
         {
           "name": "role_id",
@@ -4161,8 +4161,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 404, "character": 2}, "end": {"line": 404, "character": 25}},
-          "selection_range": {"start": {"line": 404, "character": 2}, "end": {"line": 404, "character": 11}}
+          "range": {"start": {"line": 393, "character": 2}, "end": {"line": 393, "character": 25}},
+          "selection_range": {"start": {"line": 393, "character": 2}, "end": {"line": 393, "character": 11}}
         },
         {
           "name": "crud_operations",
@@ -4182,8 +4182,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "set(\'CREATE\',\'READ\',\'UPDATE\',\'DELETE\')",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 405, "character": 2}, "end": {"line": 405, "character": 81}},
-          "selection_range": {"start": {"line": 405, "character": 2}, "end": {"line": 405, "character": 19}}
+          "range": {"start": {"line": 394, "character": 2}, "end": {"line": 394, "character": 81}},
+          "selection_range": {"start": {"line": 394, "character": 2}, "end": {"line": 394, "character": 19}}
         },
         {
           "name": "service_path",
@@ -4203,8 +4203,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 406, "character": 2}, "end": {"line": 406, "character": 50}},
-          "selection_range": {"start": {"line": 406, "character": 2}, "end": {"line": 406, "character": 16}}
+          "range": {"start": {"line": 395, "character": 2}, "end": {"line": 395, "character": 50}},
+          "selection_range": {"start": {"line": 395, "character": 2}, "end": {"line": 395, "character": 16}}
         },
         {
           "name": "schema_path",
@@ -4224,8 +4224,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 407, "character": 2}, "end": {"line": 407, "character": 49}},
-          "selection_range": {"start": {"line": 407, "character": 2}, "end": {"line": 407, "character": 15}}
+          "range": {"start": {"line": 396, "character": 2}, "end": {"line": 396, "character": 49}},
+          "selection_range": {"start": {"line": 396, "character": 2}, "end": {"line": 396, "character": 15}}
         },
         {
           "name": "object_path",
@@ -4245,8 +4245,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 408, "character": 2}, "end": {"line": 408, "character": 49}},
-          "selection_range": {"start": {"line": 408, "character": 2}, "end": {"line": 408, "character": 15}}
+          "range": {"start": {"line": 397, "character": 2}, "end": {"line": 397, "character": 49}},
+          "selection_range": {"start": {"line": 397, "character": 2}, "end": {"line": 397, "character": 15}}
         },
         {
           "name": "options",
@@ -4266,8 +4266,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 409, "character": 2}, "end": {"line": 409, "character": 21}},
-          "selection_range": {"start": {"line": 409, "character": 2}, "end": {"line": 409, "character": 11}}
+          "range": {"start": {"line": 398, "character": 2}, "end": {"line": 398, "character": 21}},
+          "selection_range": {"start": {"line": 398, "character": 2}, "end": {"line": 398, "character": 11}}
         }
       ],
       "indexes": [
@@ -4282,8 +4282,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 410, "character": 2}, "end": {"line": 410, "character": 20}},
-          "selection_range": {"start": {"line": 410, "character": 2}, "end": {"line": 410, "character": 20}}
+          "range": {"start": {"line": 399, "character": 2}, "end": {"line": 399, "character": 20}},
+          "selection_range": {"start": {"line": 399, "character": 2}, "end": {"line": 399, "character": 20}}
         }
       ],
       "foreign_keys": [
@@ -4296,8 +4296,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 411, "character": 2}, "end": {"line": 415, "character": 23}},
-          "selection_range": {"start": {"line": 411, "character": 2}, "end": {"line": 415, "character": 23}},
+          "range": {"start": {"line": 400, "character": 2}, "end": {"line": 404, "character": 23}},
+          "selection_range": {"start": {"line": 400, "character": 2}, "end": {"line": 404, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -4312,8 +4312,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "mrs_user_group",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 422, "character": 0}, "end": {"line": 435, "character": 15}},
-      "selection_range": {"start": {"line": 422, "character": 27}, "end": {"line": 422, "character": 43}},
+      "range": {"start": {"line": 411, "character": 0}, "end": {"line": 424, "character": 15}},
+      "selection_range": {"start": {"line": 411, "character": 27}, "end": {"line": 411, "character": 43}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -4334,8 +4334,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 423, "character": 2}, "end": {"line": 423, "character": 38}},
-          "selection_range": {"start": {"line": 423, "character": 2}, "end": {"line": 423, "character": 6}}
+          "range": {"start": {"line": 412, "character": 2}, "end": {"line": 412, "character": 38}},
+          "selection_range": {"start": {"line": 412, "character": 2}, "end": {"line": 412, "character": 6}}
         },
         {
           "name": "specific_to_service_id",
@@ -4355,8 +4355,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 424, "character": 2}, "end": {"line": 424, "character": 36}},
-          "selection_range": {"start": {"line": 424, "character": 2}, "end": {"line": 424, "character": 26}}
+          "range": {"start": {"line": 413, "character": 2}, "end": {"line": 413, "character": 36}},
+          "selection_range": {"start": {"line": 413, "character": 2}, "end": {"line": 413, "character": 26}}
         },
         {
           "name": "caption",
@@ -4376,8 +4376,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(45)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 425, "character": 2}, "end": {"line": 425, "character": 28}},
-          "selection_range": {"start": {"line": 425, "character": 2}, "end": {"line": 425, "character": 11}}
+          "range": {"start": {"line": 414, "character": 2}, "end": {"line": 414, "character": 28}},
+          "selection_range": {"start": {"line": 414, "character": 2}, "end": {"line": 414, "character": 11}}
         },
         {
           "name": "description",
@@ -4397,8 +4397,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 426, "character": 2}, "end": {"line": 426, "character": 33}},
-          "selection_range": {"start": {"line": 426, "character": 2}, "end": {"line": 426, "character": 15}}
+          "range": {"start": {"line": 415, "character": 2}, "end": {"line": 415, "character": 33}},
+          "selection_range": {"start": {"line": 415, "character": 2}, "end": {"line": 415, "character": 15}}
         },
         {
           "name": "options",
@@ -4418,8 +4418,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 427, "character": 2}, "end": {"line": 427, "character": 21}},
-          "selection_range": {"start": {"line": 427, "character": 2}, "end": {"line": 427, "character": 11}}
+          "range": {"start": {"line": 416, "character": 2}, "end": {"line": 416, "character": 21}},
+          "selection_range": {"start": {"line": 416, "character": 2}, "end": {"line": 416, "character": 11}}
         }
       ],
       "indexes": [
@@ -4434,8 +4434,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 428, "character": 2}, "end": {"line": 428, "character": 20}},
-          "selection_range": {"start": {"line": 428, "character": 2}, "end": {"line": 428, "character": 20}}
+          "range": {"start": {"line": 417, "character": 2}, "end": {"line": 417, "character": 20}},
+          "selection_range": {"start": {"line": 417, "character": 2}, "end": {"line": 417, "character": 20}}
         },
         {
           "name": "fk_user_group_service1_idx",
@@ -4448,8 +4448,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 429, "character": 2}, "end": {"line": 429, "character": 75}},
-          "selection_range": {"start": {"line": 429, "character": 8}, "end": {"line": 429, "character": 36}}
+          "range": {"start": {"line": 418, "character": 2}, "end": {"line": 418, "character": 75}},
+          "selection_range": {"start": {"line": 418, "character": 8}, "end": {"line": 418, "character": 36}}
         }
       ],
       "foreign_keys": [
@@ -4462,8 +4462,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 430, "character": 2}, "end": {"line": 434, "character": 23}},
-          "selection_range": {"start": {"line": 430, "character": 2}, "end": {"line": 434, "character": 23}},
+          "range": {"start": {"line": 419, "character": 2}, "end": {"line": 423, "character": 23}},
+          "selection_range": {"start": {"line": 419, "character": 2}, "end": {"line": 423, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": false
@@ -4478,8 +4478,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "mrs_user_group_has_role",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 441, "character": 0}, "end": {"line": 458, "character": 15}},
-      "selection_range": {"start": {"line": 441, "character": 27}, "end": {"line": 441, "character": 52}},
+      "range": {"start": {"line": 430, "character": 0}, "end": {"line": 447, "character": 15}},
+      "selection_range": {"start": {"line": 430, "character": 27}, "end": {"line": 430, "character": 52}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -4500,8 +4500,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 442, "character": 2}, "end": {"line": 442, "character": 31}},
-          "selection_range": {"start": {"line": 442, "character": 2}, "end": {"line": 442, "character": 17}}
+          "range": {"start": {"line": 431, "character": 2}, "end": {"line": 431, "character": 31}},
+          "selection_range": {"start": {"line": 431, "character": 2}, "end": {"line": 431, "character": 17}}
         },
         {
           "name": "role_id",
@@ -4521,8 +4521,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 443, "character": 2}, "end": {"line": 443, "character": 25}},
-          "selection_range": {"start": {"line": 443, "character": 2}, "end": {"line": 443, "character": 11}}
+          "range": {"start": {"line": 432, "character": 2}, "end": {"line": 432, "character": 25}},
+          "selection_range": {"start": {"line": 432, "character": 2}, "end": {"line": 432, "character": 11}}
         },
         {
           "name": "options",
@@ -4542,8 +4542,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 444, "character": 2}, "end": {"line": 444, "character": 21}},
-          "selection_range": {"start": {"line": 444, "character": 2}, "end": {"line": 444, "character": 11}}
+          "range": {"start": {"line": 433, "character": 2}, "end": {"line": 433, "character": 21}},
+          "selection_range": {"start": {"line": 433, "character": 2}, "end": {"line": 433, "character": 11}}
         }
       ],
       "indexes": [
@@ -4561,8 +4561,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 445, "character": 2}, "end": {"line": 445, "character": 42}},
-          "selection_range": {"start": {"line": 445, "character": 2}, "end": {"line": 445, "character": 42}}
+          "range": {"start": {"line": 434, "character": 2}, "end": {"line": 434, "character": 42}},
+          "selection_range": {"start": {"line": 434, "character": 2}, "end": {"line": 434, "character": 42}}
         },
         {
           "name": "fk_user_group_has_auth_role_auth_role1_idx",
@@ -4575,8 +4575,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 446, "character": 2}, "end": {"line": 446, "character": 76}},
-          "selection_range": {"start": {"line": 446, "character": 8}, "end": {"line": 446, "character": 52}}
+          "range": {"start": {"line": 435, "character": 2}, "end": {"line": 435, "character": 76}},
+          "selection_range": {"start": {"line": 435, "character": 8}, "end": {"line": 435, "character": 52}}
         },
         {
           "name": "fk_user_group_has_auth_role_user_group1_idx",
@@ -4589,8 +4589,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 447, "character": 2}, "end": {"line": 447, "character": 83}},
-          "selection_range": {"start": {"line": 447, "character": 8}, "end": {"line": 447, "character": 53}}
+          "range": {"start": {"line": 436, "character": 2}, "end": {"line": 436, "character": 83}},
+          "selection_range": {"start": {"line": 436, "character": 8}, "end": {"line": 436, "character": 53}}
         }
       ],
       "foreign_keys": [
@@ -4603,8 +4603,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 448, "character": 2}, "end": {"line": 452, "character": 23}},
-          "selection_range": {"start": {"line": 448, "character": 2}, "end": {"line": 452, "character": 23}},
+          "range": {"start": {"line": 437, "character": 2}, "end": {"line": 441, "character": 23}},
+          "selection_range": {"start": {"line": 437, "character": 2}, "end": {"line": 441, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -4618,8 +4618,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 453, "character": 2}, "end": {"line": 457, "character": 23}},
-          "selection_range": {"start": {"line": 453, "character": 2}, "end": {"line": 457, "character": 23}},
+          "range": {"start": {"line": 442, "character": 2}, "end": {"line": 446, "character": 23}},
+          "selection_range": {"start": {"line": 442, "character": 2}, "end": {"line": 446, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -4634,8 +4634,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "mrs_user_has_group",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 464, "character": 0}, "end": {"line": 482, "character": 15}},
-      "selection_range": {"start": {"line": 464, "character": 27}, "end": {"line": 464, "character": 47}},
+      "range": {"start": {"line": 453, "character": 0}, "end": {"line": 471, "character": 15}},
+      "selection_range": {"start": {"line": 453, "character": 27}, "end": {"line": 453, "character": 47}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -4656,8 +4656,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 465, "character": 2}, "end": {"line": 465, "character": 25}},
-          "selection_range": {"start": {"line": 465, "character": 2}, "end": {"line": 465, "character": 11}}
+          "range": {"start": {"line": 454, "character": 2}, "end": {"line": 454, "character": 25}},
+          "selection_range": {"start": {"line": 454, "character": 2}, "end": {"line": 454, "character": 11}}
         },
         {
           "name": "user_group_id",
@@ -4677,8 +4677,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 466, "character": 2}, "end": {"line": 466, "character": 31}},
-          "selection_range": {"start": {"line": 466, "character": 2}, "end": {"line": 466, "character": 17}}
+          "range": {"start": {"line": 455, "character": 2}, "end": {"line": 455, "character": 31}},
+          "selection_range": {"start": {"line": 455, "character": 2}, "end": {"line": 455, "character": 17}}
         },
         {
           "name": "comments",
@@ -4698,8 +4698,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 467, "character": 2}, "end": {"line": 467, "character": 30}},
-          "selection_range": {"start": {"line": 467, "character": 2}, "end": {"line": 467, "character": 12}}
+          "range": {"start": {"line": 456, "character": 2}, "end": {"line": 456, "character": 30}},
+          "selection_range": {"start": {"line": 456, "character": 2}, "end": {"line": 456, "character": 12}}
         },
         {
           "name": "options",
@@ -4719,8 +4719,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 468, "character": 2}, "end": {"line": 468, "character": 21}},
-          "selection_range": {"start": {"line": 468, "character": 2}, "end": {"line": 468, "character": 11}}
+          "range": {"start": {"line": 457, "character": 2}, "end": {"line": 457, "character": 21}},
+          "selection_range": {"start": {"line": 457, "character": 2}, "end": {"line": 457, "character": 11}}
         }
       ],
       "indexes": [
@@ -4738,8 +4738,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 469, "character": 2}, "end": {"line": 469, "character": 42}},
-          "selection_range": {"start": {"line": 469, "character": 2}, "end": {"line": 469, "character": 42}}
+          "range": {"start": {"line": 458, "character": 2}, "end": {"line": 458, "character": 42}},
+          "selection_range": {"start": {"line": 458, "character": 2}, "end": {"line": 458, "character": 42}}
         },
         {
           "name": "fk_auth_user_has_user_group_user_group1_idx",
@@ -4752,8 +4752,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 470, "character": 2}, "end": {"line": 470, "character": 83}},
-          "selection_range": {"start": {"line": 470, "character": 8}, "end": {"line": 470, "character": 53}}
+          "range": {"start": {"line": 459, "character": 2}, "end": {"line": 459, "character": 83}},
+          "selection_range": {"start": {"line": 459, "character": 8}, "end": {"line": 459, "character": 53}}
         },
         {
           "name": "fk_auth_user_has_user_group_auth_user1_idx",
@@ -4766,8 +4766,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 471, "character": 2}, "end": {"line": 471, "character": 76}},
-          "selection_range": {"start": {"line": 471, "character": 8}, "end": {"line": 471, "character": 52}}
+          "range": {"start": {"line": 460, "character": 2}, "end": {"line": 460, "character": 76}},
+          "selection_range": {"start": {"line": 460, "character": 8}, "end": {"line": 460, "character": 52}}
         }
       ],
       "foreign_keys": [
@@ -4780,8 +4780,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 472, "character": 2}, "end": {"line": 476, "character": 23}},
-          "selection_range": {"start": {"line": 472, "character": 2}, "end": {"line": 476, "character": 23}},
+          "range": {"start": {"line": 461, "character": 2}, "end": {"line": 465, "character": 23}},
+          "selection_range": {"start": {"line": 461, "character": 2}, "end": {"line": 465, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -4795,8 +4795,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 477, "character": 2}, "end": {"line": 481, "character": 23}},
-          "selection_range": {"start": {"line": 477, "character": 2}, "end": {"line": 481, "character": 23}},
+          "range": {"start": {"line": 466, "character": 2}, "end": {"line": 470, "character": 23}},
+          "selection_range": {"start": {"line": 466, "character": 2}, "end": {"line": 470, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -4811,8 +4811,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "mrs_group_hierarchy_type",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 488, "character": 0}, "end": {"line": 494, "character": 15}},
-      "selection_range": {"start": {"line": 488, "character": 27}, "end": {"line": 488, "character": 53}},
+      "range": {"start": {"line": 477, "character": 0}, "end": {"line": 483, "character": 15}},
+      "selection_range": {"start": {"line": 477, "character": 27}, "end": {"line": 477, "character": 53}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -4833,8 +4833,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 489, "character": 2}, "end": {"line": 489, "character": 38}},
-          "selection_range": {"start": {"line": 489, "character": 2}, "end": {"line": 489, "character": 6}}
+          "range": {"start": {"line": 478, "character": 2}, "end": {"line": 478, "character": 38}},
+          "selection_range": {"start": {"line": 478, "character": 2}, "end": {"line": 478, "character": 6}}
         },
         {
           "name": "caption",
@@ -4854,8 +4854,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(150)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 490, "character": 2}, "end": {"line": 490, "character": 29}},
-          "selection_range": {"start": {"line": 490, "character": 2}, "end": {"line": 490, "character": 11}}
+          "range": {"start": {"line": 479, "character": 2}, "end": {"line": 479, "character": 29}},
+          "selection_range": {"start": {"line": 479, "character": 2}, "end": {"line": 479, "character": 11}}
         },
         {
           "name": "description",
@@ -4875,8 +4875,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 491, "character": 2}, "end": {"line": 491, "character": 33}},
-          "selection_range": {"start": {"line": 491, "character": 2}, "end": {"line": 491, "character": 15}}
+          "range": {"start": {"line": 480, "character": 2}, "end": {"line": 480, "character": 33}},
+          "selection_range": {"start": {"line": 480, "character": 2}, "end": {"line": 480, "character": 15}}
         },
         {
           "name": "options",
@@ -4896,8 +4896,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 492, "character": 2}, "end": {"line": 492, "character": 21}},
-          "selection_range": {"start": {"line": 492, "character": 2}, "end": {"line": 492, "character": 11}}
+          "range": {"start": {"line": 481, "character": 2}, "end": {"line": 481, "character": 21}},
+          "selection_range": {"start": {"line": 481, "character": 2}, "end": {"line": 481, "character": 11}}
         }
       ],
       "indexes": [
@@ -4912,8 +4912,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 493, "character": 2}, "end": {"line": 493, "character": 20}},
-          "selection_range": {"start": {"line": 493, "character": 2}, "end": {"line": 493, "character": 20}}
+          "range": {"start": {"line": 482, "character": 2}, "end": {"line": 482, "character": 20}},
+          "selection_range": {"start": {"line": 482, "character": 2}, "end": {"line": 482, "character": 20}}
         }
       ],
       "foreign_keys": [],
@@ -4926,8 +4926,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "mrs_user_group_hierarchy",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 500, "character": 0}, "end": {"line": 525, "character": 15}},
-      "selection_range": {"start": {"line": 500, "character": 27}, "end": {"line": 500, "character": 53}},
+      "range": {"start": {"line": 489, "character": 0}, "end": {"line": 514, "character": 15}},
+      "selection_range": {"start": {"line": 489, "character": 27}, "end": {"line": 489, "character": 53}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -4948,8 +4948,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 501, "character": 2}, "end": {"line": 501, "character": 31}},
-          "selection_range": {"start": {"line": 501, "character": 2}, "end": {"line": 501, "character": 17}}
+          "range": {"start": {"line": 490, "character": 2}, "end": {"line": 490, "character": 31}},
+          "selection_range": {"start": {"line": 490, "character": 2}, "end": {"line": 490, "character": 17}}
         },
         {
           "name": "parent_group_id",
@@ -4969,8 +4969,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 502, "character": 2}, "end": {"line": 502, "character": 33}},
-          "selection_range": {"start": {"line": 502, "character": 2}, "end": {"line": 502, "character": 19}}
+          "range": {"start": {"line": 491, "character": 2}, "end": {"line": 491, "character": 33}},
+          "selection_range": {"start": {"line": 491, "character": 2}, "end": {"line": 491, "character": 19}}
         },
         {
           "name": "group_hierarchy_type_id",
@@ -4990,8 +4990,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 503, "character": 2}, "end": {"line": 503, "character": 41}},
-          "selection_range": {"start": {"line": 503, "character": 2}, "end": {"line": 503, "character": 27}}
+          "range": {"start": {"line": 492, "character": 2}, "end": {"line": 492, "character": 41}},
+          "selection_range": {"start": {"line": 492, "character": 2}, "end": {"line": 492, "character": 27}}
         },
         {
           "name": "level",
@@ -5011,8 +5011,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "int(10) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 504, "character": 2}, "end": {"line": 504, "character": 41}},
-          "selection_range": {"start": {"line": 504, "character": 2}, "end": {"line": 504, "character": 9}}
+          "range": {"start": {"line": 493, "character": 2}, "end": {"line": 493, "character": 41}},
+          "selection_range": {"start": {"line": 493, "character": 2}, "end": {"line": 493, "character": 9}}
         },
         {
           "name": "options",
@@ -5032,8 +5032,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 505, "character": 2}, "end": {"line": 505, "character": 21}},
-          "selection_range": {"start": {"line": 505, "character": 2}, "end": {"line": 505, "character": 11}}
+          "range": {"start": {"line": 494, "character": 2}, "end": {"line": 494, "character": 21}},
+          "selection_range": {"start": {"line": 494, "character": 2}, "end": {"line": 494, "character": 11}}
         }
       ],
       "indexes": [
@@ -5052,8 +5052,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 506, "character": 2}, "end": {"line": 506, "character": 77}},
-          "selection_range": {"start": {"line": 506, "character": 2}, "end": {"line": 506, "character": 77}}
+          "range": {"start": {"line": 495, "character": 2}, "end": {"line": 495, "character": 77}},
+          "selection_range": {"start": {"line": 495, "character": 2}, "end": {"line": 495, "character": 77}}
         },
         {
           "name": "fk_user_group_has_user_group_user_group2_idx",
@@ -5066,8 +5066,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 507, "character": 2}, "end": {"line": 507, "character": 86}},
-          "selection_range": {"start": {"line": 507, "character": 8}, "end": {"line": 507, "character": 54}}
+          "range": {"start": {"line": 496, "character": 2}, "end": {"line": 496, "character": 86}},
+          "selection_range": {"start": {"line": 496, "character": 8}, "end": {"line": 496, "character": 54}}
         },
         {
           "name": "fk_user_group_has_user_group_user_group1_idx",
@@ -5080,8 +5080,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 508, "character": 2}, "end": {"line": 508, "character": 84}},
-          "selection_range": {"start": {"line": 508, "character": 8}, "end": {"line": 508, "character": 54}}
+          "range": {"start": {"line": 497, "character": 2}, "end": {"line": 497, "character": 84}},
+          "selection_range": {"start": {"line": 497, "character": 8}, "end": {"line": 497, "character": 54}}
         },
         {
           "name": "fk_user_group_hierarchy_group_hierarchy_type1_idx",
@@ -5094,8 +5094,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 509, "character": 2}, "end": {"line": 509, "character": 99}},
-          "selection_range": {"start": {"line": 509, "character": 8}, "end": {"line": 509, "character": 59}}
+          "range": {"start": {"line": 498, "character": 2}, "end": {"line": 498, "character": 99}},
+          "selection_range": {"start": {"line": 498, "character": 8}, "end": {"line": 498, "character": 59}}
         }
       ],
       "foreign_keys": [
@@ -5108,8 +5108,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 510, "character": 2}, "end": {"line": 514, "character": 23}},
-          "selection_range": {"start": {"line": 510, "character": 2}, "end": {"line": 514, "character": 23}},
+          "range": {"start": {"line": 499, "character": 2}, "end": {"line": 503, "character": 23}},
+          "selection_range": {"start": {"line": 499, "character": 2}, "end": {"line": 503, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -5123,8 +5123,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 515, "character": 2}, "end": {"line": 519, "character": 23}},
-          "selection_range": {"start": {"line": 515, "character": 2}, "end": {"line": 519, "character": 23}},
+          "range": {"start": {"line": 504, "character": 2}, "end": {"line": 508, "character": 23}},
+          "selection_range": {"start": {"line": 504, "character": 2}, "end": {"line": 508, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -5138,8 +5138,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 520, "character": 2}, "end": {"line": 524, "character": 23}},
-          "selection_range": {"start": {"line": 520, "character": 2}, "end": {"line": 524, "character": 23}},
+          "range": {"start": {"line": 509, "character": 2}, "end": {"line": 513, "character": 23}},
+          "selection_range": {"start": {"line": 509, "character": 2}, "end": {"line": 513, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -5154,8 +5154,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "mrs_rest_object_row_group_security",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 531, "character": 0}, "end": {"line": 551, "character": 15}},
-      "selection_range": {"start": {"line": 531, "character": 27}, "end": {"line": 531, "character": 63}},
+      "range": {"start": {"line": 520, "character": 0}, "end": {"line": 540, "character": 15}},
+      "selection_range": {"start": {"line": 520, "character": 27}, "end": {"line": 520, "character": 63}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -5176,8 +5176,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 532, "character": 2}, "end": {"line": 532, "character": 32}},
-          "selection_range": {"start": {"line": 532, "character": 2}, "end": {"line": 532, "character": 18}}
+          "range": {"start": {"line": 521, "character": 2}, "end": {"line": 521, "character": 32}},
+          "selection_range": {"start": {"line": 521, "character": 2}, "end": {"line": 521, "character": 18}}
         },
         {
           "name": "group_hierarchy_type_id",
@@ -5197,8 +5197,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 533, "character": 2}, "end": {"line": 533, "character": 41}},
-          "selection_range": {"start": {"line": 533, "character": 2}, "end": {"line": 533, "character": 27}}
+          "range": {"start": {"line": 522, "character": 2}, "end": {"line": 522, "character": 41}},
+          "selection_range": {"start": {"line": 522, "character": 2}, "end": {"line": 522, "character": 27}}
         },
         {
           "name": "row_group_ownership_column",
@@ -5218,8 +5218,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 534, "character": 2}, "end": {"line": 534, "character": 52}},
-          "selection_range": {"start": {"line": 534, "character": 2}, "end": {"line": 534, "character": 30}}
+          "range": {"start": {"line": 523, "character": 2}, "end": {"line": 523, "character": 52}},
+          "selection_range": {"start": {"line": 523, "character": 2}, "end": {"line": 523, "character": 30}}
         },
         {
           "name": "level",
@@ -5239,8 +5239,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "int(10) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 535, "character": 2}, "end": {"line": 535, "character": 41}},
-          "selection_range": {"start": {"line": 535, "character": 2}, "end": {"line": 535, "character": 9}}
+          "range": {"start": {"line": 524, "character": 2}, "end": {"line": 524, "character": 41}},
+          "selection_range": {"start": {"line": 524, "character": 2}, "end": {"line": 524, "character": 9}}
         },
         {
           "name": "match_level",
@@ -5260,8 +5260,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "enum(\'HIGHER\',\'EQUAL OR HIGHER\',\'EQUAL\',\'LOWER OR EQUAL\',\'LOWER\')",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 536, "character": 2}, "end": {"line": 536, "character": 111}},
-          "selection_range": {"start": {"line": 536, "character": 2}, "end": {"line": 536, "character": 15}}
+          "range": {"start": {"line": 525, "character": 2}, "end": {"line": 525, "character": 111}},
+          "selection_range": {"start": {"line": 525, "character": 2}, "end": {"line": 525, "character": 15}}
         },
         {
           "name": "options",
@@ -5281,8 +5281,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 537, "character": 2}, "end": {"line": 537, "character": 21}},
-          "selection_range": {"start": {"line": 537, "character": 2}, "end": {"line": 537, "character": 11}}
+          "range": {"start": {"line": 526, "character": 2}, "end": {"line": 526, "character": 21}},
+          "selection_range": {"start": {"line": 526, "character": 2}, "end": {"line": 526, "character": 11}}
         }
       ],
       "indexes": [
@@ -5297,8 +5297,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 538, "character": 2}, "end": {"line": 538, "character": 67}},
-          "selection_range": {"start": {"line": 538, "character": 8}, "end": {"line": 538, "character": 36}}
+          "range": {"start": {"line": 527, "character": 2}, "end": {"line": 527, "character": 67}},
+          "selection_range": {"start": {"line": 527, "character": 8}, "end": {"line": 527, "character": 36}}
         },
         {
           "name": "fk_rest_object_row_security_group_hierarchy_type1_idx",
@@ -5311,8 +5311,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 539, "character": 2}, "end": {"line": 539, "character": 103}},
-          "selection_range": {"start": {"line": 539, "character": 8}, "end": {"line": 539, "character": 63}}
+          "range": {"start": {"line": 528, "character": 2}, "end": {"line": 528, "character": 103}},
+          "selection_range": {"start": {"line": 528, "character": 8}, "end": {"line": 528, "character": 63}}
         },
         {
           "name": null,
@@ -5328,8 +5328,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 540, "character": 2}, "end": {"line": 540, "character": 59}},
-          "selection_range": {"start": {"line": 540, "character": 2}, "end": {"line": 540, "character": 59}}
+          "range": {"start": {"line": 529, "character": 2}, "end": {"line": 529, "character": 59}},
+          "selection_range": {"start": {"line": 529, "character": 2}, "end": {"line": 529, "character": 59}}
         }
       ],
       "foreign_keys": [
@@ -5342,8 +5342,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 541, "character": 2}, "end": {"line": 545, "character": 23}},
-          "selection_range": {"start": {"line": 541, "character": 2}, "end": {"line": 545, "character": 23}},
+          "range": {"start": {"line": 530, "character": 2}, "end": {"line": 534, "character": 23}},
+          "selection_range": {"start": {"line": 530, "character": 2}, "end": {"line": 534, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -5357,8 +5357,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 546, "character": 2}, "end": {"line": 550, "character": 23}},
-          "selection_range": {"start": {"line": 546, "character": 2}, "end": {"line": 550, "character": 23}},
+          "range": {"start": {"line": 535, "character": 2}, "end": {"line": 539, "character": 23}},
+          "selection_range": {"start": {"line": 535, "character": 2}, "end": {"line": 539, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -5373,8 +5373,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "rest_daemon",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 557, "character": 0}, "end": {"line": 569, "character": 24}},
-      "selection_range": {"start": {"line": 557, "character": 27}, "end": {"line": 557, "character": 40}},
+      "range": {"start": {"line": 546, "character": 0}, "end": {"line": 558, "character": 24}},
+      "selection_range": {"start": {"line": 546, "character": 27}, "end": {"line": 546, "character": 40}},
       "options": {"engine": "InnoDB", "comment": "no_audit_log"},
       "columns": [
         {
@@ -5395,8 +5395,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 558, "character": 2}, "end": {"line": 558, "character": 155}},
-          "selection_range": {"start": {"line": 558, "character": 2}, "end": {"line": 558, "character": 6}}
+          "range": {"start": {"line": 547, "character": 2}, "end": {"line": 547, "character": 155}},
+          "selection_range": {"start": {"line": 547, "character": 2}, "end": {"line": 547, "character": 6}}
         },
         {
           "name": "name",
@@ -5416,8 +5416,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 559, "character": 2}, "end": {"line": 559, "character": 197}},
-          "selection_range": {"start": {"line": 559, "character": 2}, "end": {"line": 559, "character": 8}}
+          "range": {"start": {"line": 548, "character": 2}, "end": {"line": 548, "character": 197}},
+          "selection_range": {"start": {"line": 548, "character": 2}, "end": {"line": 548, "character": 8}}
         },
         {
           "name": "address",
@@ -5437,8 +5437,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 560, "character": 2}, "end": {"line": 560, "character": 188}},
-          "selection_range": {"start": {"line": 560, "character": 2}, "end": {"line": 560, "character": 11}}
+          "range": {"start": {"line": 549, "character": 2}, "end": {"line": 549, "character": 188}},
+          "selection_range": {"start": {"line": 549, "character": 2}, "end": {"line": 549, "character": 11}}
         },
         {
           "name": "product_name",
@@ -5458,8 +5458,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(128)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 561, "character": 2}, "end": {"line": 561, "character": 111}},
-          "selection_range": {"start": {"line": 561, "character": 2}, "end": {"line": 561, "character": 16}}
+          "range": {"start": {"line": 550, "character": 2}, "end": {"line": 550, "character": 111}},
+          "selection_range": {"start": {"line": 550, "character": 2}, "end": {"line": 550, "character": 16}}
         },
         {
           "name": "version",
@@ -5479,8 +5479,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(12)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 562, "character": 2}, "end": {"line": 562, "character": 202}},
-          "selection_range": {"start": {"line": 562, "character": 2}, "end": {"line": 562, "character": 11}}
+          "range": {"start": {"line": 551, "character": 2}, "end": {"line": 551, "character": 202}},
+          "selection_range": {"start": {"line": 551, "character": 2}, "end": {"line": 551, "character": 11}}
         },
         {
           "name": "last_check_in",
@@ -5500,8 +5500,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "timestamp",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 563, "character": 2}, "end": {"line": 563, "character": 280}},
-          "selection_range": {"start": {"line": 563, "character": 2}, "end": {"line": 563, "character": 17}}
+          "range": {"start": {"line": 552, "character": 2}, "end": {"line": 552, "character": 280}},
+          "selection_range": {"start": {"line": 552, "character": 2}, "end": {"line": 552, "character": 17}}
         },
         {
           "name": "attributes",
@@ -5521,8 +5521,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 564, "character": 2}, "end": {"line": 564, "character": 107}},
-          "selection_range": {"start": {"line": 564, "character": 2}, "end": {"line": 564, "character": 14}}
+          "range": {"start": {"line": 553, "character": 2}, "end": {"line": 553, "character": 107}},
+          "selection_range": {"start": {"line": 553, "character": 2}, "end": {"line": 553, "character": 14}}
         },
         {
           "name": "options",
@@ -5542,8 +5542,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 565, "character": 2}, "end": {"line": 565, "character": 72}},
-          "selection_range": {"start": {"line": 565, "character": 2}, "end": {"line": 565, "character": 11}}
+          "range": {"start": {"line": 554, "character": 2}, "end": {"line": 554, "character": 72}},
+          "selection_range": {"start": {"line": 554, "character": 2}, "end": {"line": 554, "character": 11}}
         }
       ],
       "indexes": [
@@ -5558,8 +5558,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 566, "character": 2}, "end": {"line": 566, "character": 20}},
-          "selection_range": {"start": {"line": 566, "character": 2}, "end": {"line": 566, "character": 20}}
+          "range": {"start": {"line": 555, "character": 2}, "end": {"line": 555, "character": 20}},
+          "selection_range": {"start": {"line": 555, "character": 2}, "end": {"line": 555, "character": 20}}
         },
         {
           "name": "address_name",
@@ -5572,8 +5572,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 567, "character": 2}, "end": {"line": 567, "character": 65}},
-          "selection_range": {"start": {"line": 567, "character": 15}, "end": {"line": 567, "character": 29}}
+          "range": {"start": {"line": 556, "character": 2}, "end": {"line": 556, "character": 65}},
+          "selection_range": {"start": {"line": 556, "character": 15}, "end": {"line": 556, "character": 29}}
         }
       ],
       "foreign_keys": [],
@@ -5586,8 +5586,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "rest_daemon_status",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 575, "character": 0}, "end": {"line": 597, "character": 24}},
-      "selection_range": {"start": {"line": 575, "character": 27}, "end": {"line": 575, "character": 47}},
+      "range": {"start": {"line": 564, "character": 0}, "end": {"line": 586, "character": 24}},
+      "selection_range": {"start": {"line": 564, "character": 27}, "end": {"line": 564, "character": 47}},
       "options": {"engine": "InnoDB", "comment": "no_audit_log"},
       "columns": [
         {
@@ -5608,8 +5608,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "bigint(20) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 576, "character": 2}, "end": {"line": 576, "character": 46}},
-          "selection_range": {"start": {"line": 576, "character": 2}, "end": {"line": 576, "character": 6}}
+          "range": {"start": {"line": 565, "character": 2}, "end": {"line": 565, "character": 46}},
+          "selection_range": {"start": {"line": 565, "character": 2}, "end": {"line": 565, "character": 6}}
         },
         {
           "name": "rest_daemon_id",
@@ -5629,8 +5629,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 577, "character": 2}, "end": {"line": 577, "character": 32}},
-          "selection_range": {"start": {"line": 577, "character": 2}, "end": {"line": 577, "character": 18}}
+          "range": {"start": {"line": 566, "character": 2}, "end": {"line": 566, "character": 32}},
+          "selection_range": {"start": {"line": 566, "character": 2}, "end": {"line": 566, "character": 18}}
         },
         {
           "name": "status_time",
@@ -5650,8 +5650,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "timestamp",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 578, "character": 2}, "end": {"line": 578, "character": 103}},
-          "selection_range": {"start": {"line": 578, "character": 2}, "end": {"line": 578, "character": 15}}
+          "range": {"start": {"line": 567, "character": 2}, "end": {"line": 567, "character": 103}},
+          "selection_range": {"start": {"line": 567, "character": 2}, "end": {"line": 567, "character": 15}}
         },
         {
           "name": "timespan",
@@ -5671,8 +5671,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "int(10) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 579, "character": 2}, "end": {"line": 579, "character": 83}},
-          "selection_range": {"start": {"line": 579, "character": 2}, "end": {"line": 579, "character": 12}}
+          "range": {"start": {"line": 568, "character": 2}, "end": {"line": 568, "character": 83}},
+          "selection_range": {"start": {"line": 568, "character": 2}, "end": {"line": 568, "character": 12}}
         },
         {
           "name": "mariadb_connections",
@@ -5692,8 +5692,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "int(10) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 580, "character": 2}, "end": {"line": 580, "character": 55}},
-          "selection_range": {"start": {"line": 580, "character": 2}, "end": {"line": 580, "character": 23}}
+          "range": {"start": {"line": 569, "character": 2}, "end": {"line": 569, "character": 55}},
+          "selection_range": {"start": {"line": 569, "character": 2}, "end": {"line": 569, "character": 23}}
         },
         {
           "name": "mariadb_queries",
@@ -5713,8 +5713,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "int(10) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 581, "character": 2}, "end": {"line": 581, "character": 51}},
-          "selection_range": {"start": {"line": 581, "character": 2}, "end": {"line": 581, "character": 19}}
+          "range": {"start": {"line": 570, "character": 2}, "end": {"line": 570, "character": 51}},
+          "selection_range": {"start": {"line": 570, "character": 2}, "end": {"line": 570, "character": 19}}
         },
         {
           "name": "http_requests_get",
@@ -5734,8 +5734,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "int(10) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 582, "character": 2}, "end": {"line": 582, "character": 53}},
-          "selection_range": {"start": {"line": 582, "character": 2}, "end": {"line": 582, "character": 21}}
+          "range": {"start": {"line": 571, "character": 2}, "end": {"line": 571, "character": 53}},
+          "selection_range": {"start": {"line": 571, "character": 2}, "end": {"line": 571, "character": 21}}
         },
         {
           "name": "http_requests_post",
@@ -5755,8 +5755,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "int(10) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 583, "character": 2}, "end": {"line": 583, "character": 54}},
-          "selection_range": {"start": {"line": 583, "character": 2}, "end": {"line": 583, "character": 22}}
+          "range": {"start": {"line": 572, "character": 2}, "end": {"line": 572, "character": 54}},
+          "selection_range": {"start": {"line": 572, "character": 2}, "end": {"line": 572, "character": 22}}
         },
         {
           "name": "http_requests_put",
@@ -5776,8 +5776,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "int(10) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 584, "character": 2}, "end": {"line": 584, "character": 53}},
-          "selection_range": {"start": {"line": 584, "character": 2}, "end": {"line": 584, "character": 21}}
+          "range": {"start": {"line": 573, "character": 2}, "end": {"line": 573, "character": 53}},
+          "selection_range": {"start": {"line": 573, "character": 2}, "end": {"line": 573, "character": 21}}
         },
         {
           "name": "http_requests_delete",
@@ -5797,8 +5797,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "int(10) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 585, "character": 2}, "end": {"line": 585, "character": 56}},
-          "selection_range": {"start": {"line": 585, "character": 2}, "end": {"line": 585, "character": 24}}
+          "range": {"start": {"line": 574, "character": 2}, "end": {"line": 574, "character": 56}},
+          "selection_range": {"start": {"line": 574, "character": 2}, "end": {"line": 574, "character": 24}}
         },
         {
           "name": "active_mariadb_connections",
@@ -5818,8 +5818,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "int(10) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 586, "character": 2}, "end": {"line": 586, "character": 62}},
-          "selection_range": {"start": {"line": 586, "character": 2}, "end": {"line": 586, "character": 30}}
+          "range": {"start": {"line": 575, "character": 2}, "end": {"line": 575, "character": 62}},
+          "selection_range": {"start": {"line": 575, "character": 2}, "end": {"line": 575, "character": 30}}
         },
         {
           "name": "details",
@@ -5839,8 +5839,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 587, "character": 2}, "end": {"line": 587, "character": 64}},
-          "selection_range": {"start": {"line": 587, "character": 2}, "end": {"line": 587, "character": 11}}
+          "range": {"start": {"line": 576, "character": 2}, "end": {"line": 576, "character": 64}},
+          "selection_range": {"start": {"line": 576, "character": 2}, "end": {"line": 576, "character": 11}}
         }
       ],
       "indexes": [
@@ -5855,8 +5855,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 588, "character": 2}, "end": {"line": 588, "character": 20}},
-          "selection_range": {"start": {"line": 588, "character": 2}, "end": {"line": 588, "character": 20}}
+          "range": {"start": {"line": 577, "character": 2}, "end": {"line": 577, "character": 20}},
+          "selection_range": {"start": {"line": 577, "character": 2}, "end": {"line": 577, "character": 20}}
         },
         {
           "name": "fk_rest_daemon_status_rest_daemon1_idx",
@@ -5869,8 +5869,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 589, "character": 2}, "end": {"line": 589, "character": 79}},
-          "selection_range": {"start": {"line": 589, "character": 8}, "end": {"line": 589, "character": 48}}
+          "range": {"start": {"line": 578, "character": 2}, "end": {"line": 578, "character": 79}},
+          "selection_range": {"start": {"line": 578, "character": 8}, "end": {"line": 578, "character": 48}}
         },
         {
           "name": "status_time",
@@ -5883,8 +5883,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 590, "character": 2}, "end": {"line": 590, "character": 49}},
-          "selection_range": {"start": {"line": 590, "character": 8}, "end": {"line": 590, "character": 21}}
+          "range": {"start": {"line": 579, "character": 2}, "end": {"line": 579, "character": 49}},
+          "selection_range": {"start": {"line": 579, "character": 8}, "end": {"line": 579, "character": 21}}
         }
       ],
       "foreign_keys": [
@@ -5897,8 +5897,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 591, "character": 2}, "end": {"line": 595, "character": 23}},
-          "selection_range": {"start": {"line": 591, "character": 2}, "end": {"line": 595, "character": 23}},
+          "range": {"start": {"line": 580, "character": 2}, "end": {"line": 584, "character": 23}},
+          "selection_range": {"start": {"line": 580, "character": 2}, "end": {"line": 584, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -5913,8 +5913,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "rest_daemon_session",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 603, "character": 0}, "end": {"line": 610, "character": 24}},
-      "selection_range": {"start": {"line": 603, "character": 27}, "end": {"line": 603, "character": 48}},
+      "range": {"start": {"line": 592, "character": 0}, "end": {"line": 599, "character": 24}},
+      "selection_range": {"start": {"line": 592, "character": 27}, "end": {"line": 592, "character": 48}},
       "options": {"engine": "InnoDB", "comment": "no_audit_log"},
       "columns": [
         {
@@ -5935,8 +5935,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "bigint(20) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 604, "character": 2}, "end": {"line": 604, "character": 46}},
-          "selection_range": {"start": {"line": 604, "character": 2}, "end": {"line": 604, "character": 6}}
+          "range": {"start": {"line": 593, "character": 2}, "end": {"line": 593, "character": 46}},
+          "selection_range": {"start": {"line": 593, "character": 2}, "end": {"line": 593, "character": 6}}
         },
         {
           "name": "user_id",
@@ -5956,8 +5956,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 605, "character": 2}, "end": {"line": 605, "character": 25}},
-          "selection_range": {"start": {"line": 605, "character": 2}, "end": {"line": 605, "character": 11}}
+          "range": {"start": {"line": 594, "character": 2}, "end": {"line": 594, "character": 25}},
+          "selection_range": {"start": {"line": 594, "character": 2}, "end": {"line": 594, "character": 11}}
         },
         {
           "name": "service_id",
@@ -5977,8 +5977,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 606, "character": 2}, "end": {"line": 606, "character": 28}},
-          "selection_range": {"start": {"line": 606, "character": 2}, "end": {"line": 606, "character": 14}}
+          "range": {"start": {"line": 595, "character": 2}, "end": {"line": 595, "character": 28}},
+          "selection_range": {"start": {"line": 595, "character": 2}, "end": {"line": 595, "character": 14}}
         },
         {
           "name": "expires",
@@ -5998,8 +5998,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "datetime",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 607, "character": 2}, "end": {"line": 607, "character": 29}},
-          "selection_range": {"start": {"line": 607, "character": 2}, "end": {"line": 607, "character": 11}}
+          "range": {"start": {"line": 596, "character": 2}, "end": {"line": 596, "character": 29}},
+          "selection_range": {"start": {"line": 596, "character": 2}, "end": {"line": 596, "character": 11}}
         }
       ],
       "indexes": [
@@ -6014,8 +6014,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 608, "character": 2}, "end": {"line": 608, "character": 20}},
-          "selection_range": {"start": {"line": 608, "character": 2}, "end": {"line": 608, "character": 20}}
+          "range": {"start": {"line": 597, "character": 2}, "end": {"line": 597, "character": 20}},
+          "selection_range": {"start": {"line": 597, "character": 2}, "end": {"line": 597, "character": 20}}
         }
       ],
       "foreign_keys": [],
@@ -6028,8 +6028,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "rest_daemon_general_log",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 616, "character": 0}, "end": {"line": 644, "character": 24}},
-      "selection_range": {"start": {"line": 616, "character": 27}, "end": {"line": 616, "character": 52}},
+      "range": {"start": {"line": 605, "character": 0}, "end": {"line": 633, "character": 24}},
+      "selection_range": {"start": {"line": 605, "character": 27}, "end": {"line": 605, "character": 52}},
       "options": {"engine": "InnoDB", "comment": "no_audit_log"},
       "columns": [
         {
@@ -6050,8 +6050,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "bigint(20) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 617, "character": 2}, "end": {"line": 617, "character": 46}},
-          "selection_range": {"start": {"line": 617, "character": 2}, "end": {"line": 617, "character": 6}}
+          "range": {"start": {"line": 606, "character": 2}, "end": {"line": 606, "character": 46}},
+          "selection_range": {"start": {"line": 606, "character": 2}, "end": {"line": 606, "character": 6}}
         },
         {
           "name": "rest_daemon_id",
@@ -6071,8 +6071,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 618, "character": 2}, "end": {"line": 618, "character": 32}},
-          "selection_range": {"start": {"line": 618, "character": 2}, "end": {"line": 618, "character": 18}}
+          "range": {"start": {"line": 607, "character": 2}, "end": {"line": 607, "character": 32}},
+          "selection_range": {"start": {"line": 607, "character": 2}, "end": {"line": 607, "character": 18}}
         },
         {
           "name": "rest_daemon_session_id",
@@ -6092,8 +6092,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "bigint(20) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 619, "character": 2}, "end": {"line": 619, "character": 47}},
-          "selection_range": {"start": {"line": 619, "character": 2}, "end": {"line": 619, "character": 26}}
+          "range": {"start": {"line": 608, "character": 2}, "end": {"line": 608, "character": 47}},
+          "selection_range": {"start": {"line": 608, "character": 2}, "end": {"line": 608, "character": 26}}
         },
         {
           "name": "log_time",
@@ -6113,8 +6113,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "timestamp(6)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 620, "character": 2}, "end": {"line": 620, "character": 63}},
-          "selection_range": {"start": {"line": 620, "character": 2}, "end": {"line": 620, "character": 12}}
+          "range": {"start": {"line": 609, "character": 2}, "end": {"line": 609, "character": 63}},
+          "selection_range": {"start": {"line": 609, "character": 2}, "end": {"line": 609, "character": 12}}
         },
         {
           "name": "log_type",
@@ -6134,8 +6134,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "enum(\'INFO\',\'WARNING\',\'DEBUG\',\'ERROR\',\'FATAL\',\'SYSTEM\',\'NOTE\')",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 621, "character": 2}, "end": {"line": 621, "character": 90}},
-          "selection_range": {"start": {"line": 621, "character": 2}, "end": {"line": 621, "character": 12}}
+          "range": {"start": {"line": 610, "character": 2}, "end": {"line": 610, "character": 90}},
+          "selection_range": {"start": {"line": 610, "character": 2}, "end": {"line": 610, "character": 12}}
         },
         {
           "name": "code",
@@ -6155,8 +6155,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "int(10) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 622, "character": 2}, "end": {"line": 622, "character": 26}},
-          "selection_range": {"start": {"line": 622, "character": 2}, "end": {"line": 622, "character": 8}}
+          "range": {"start": {"line": 611, "character": 2}, "end": {"line": 611, "character": 26}},
+          "selection_range": {"start": {"line": 611, "character": 2}, "end": {"line": 611, "character": 8}}
         },
         {
           "name": "domain",
@@ -6176,8 +6176,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 623, "character": 2}, "end": {"line": 623, "character": 28}},
-          "selection_range": {"start": {"line": 623, "character": 2}, "end": {"line": 623, "character": 10}}
+          "range": {"start": {"line": 612, "character": 2}, "end": {"line": 612, "character": 28}},
+          "selection_range": {"start": {"line": 612, "character": 2}, "end": {"line": 612, "character": 10}}
         },
         {
           "name": "message",
@@ -6197,8 +6197,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(4096)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 624, "character": 2}, "end": {"line": 624, "character": 30}},
-          "selection_range": {"start": {"line": 624, "character": 2}, "end": {"line": 624, "character": 11}}
+          "range": {"start": {"line": 613, "character": 2}, "end": {"line": 613, "character": 30}},
+          "selection_range": {"start": {"line": 613, "character": 2}, "end": {"line": 613, "character": 11}}
         },
         {
           "name": "thread_id",
@@ -6218,8 +6218,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "int(10) unsigned",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 625, "character": 2}, "end": {"line": 625, "character": 31}},
-          "selection_range": {"start": {"line": 625, "character": 2}, "end": {"line": 625, "character": 13}}
+          "range": {"start": {"line": 614, "character": 2}, "end": {"line": 614, "character": 31}},
+          "selection_range": {"start": {"line": 614, "character": 2}, "end": {"line": 614, "character": 13}}
         },
         {
           "name": "data",
@@ -6239,8 +6239,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 626, "character": 2}, "end": {"line": 626, "character": 18}},
-          "selection_range": {"start": {"line": 626, "character": 2}, "end": {"line": 626, "character": 8}}
+          "range": {"start": {"line": 615, "character": 2}, "end": {"line": 615, "character": 18}},
+          "selection_range": {"start": {"line": 615, "character": 2}, "end": {"line": 615, "character": 8}}
         }
       ],
       "indexes": [
@@ -6255,8 +6255,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 627, "character": 2}, "end": {"line": 627, "character": 20}},
-          "selection_range": {"start": {"line": 627, "character": 2}, "end": {"line": 627, "character": 20}}
+          "range": {"start": {"line": 616, "character": 2}, "end": {"line": 616, "character": 20}},
+          "selection_range": {"start": {"line": 616, "character": 2}, "end": {"line": 616, "character": 20}}
         },
         {
           "name": "fk_rest_daemon_general_log_rest_daemon1_idx",
@@ -6269,8 +6269,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 628, "character": 2}, "end": {"line": 628, "character": 84}},
-          "selection_range": {"start": {"line": 628, "character": 8}, "end": {"line": 628, "character": 53}}
+          "range": {"start": {"line": 617, "character": 2}, "end": {"line": 617, "character": 84}},
+          "selection_range": {"start": {"line": 617, "character": 8}, "end": {"line": 617, "character": 53}}
         },
         {
           "name": "log_time",
@@ -6283,8 +6283,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 629, "character": 2}, "end": {"line": 629, "character": 43}},
-          "selection_range": {"start": {"line": 629, "character": 8}, "end": {"line": 629, "character": 18}}
+          "range": {"start": {"line": 618, "character": 2}, "end": {"line": 618, "character": 43}},
+          "selection_range": {"start": {"line": 618, "character": 8}, "end": {"line": 618, "character": 18}}
         },
         {
           "name": "fk_rest_daemon_general_log_rest_daemon_session1_idx",
@@ -6297,8 +6297,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 630, "character": 2}, "end": {"line": 630, "character": 100}},
-          "selection_range": {"start": {"line": 630, "character": 8}, "end": {"line": 630, "character": 61}}
+          "range": {"start": {"line": 619, "character": 2}, "end": {"line": 619, "character": 100}},
+          "selection_range": {"start": {"line": 619, "character": 8}, "end": {"line": 619, "character": 61}}
         },
         {
           "name": "log_type",
@@ -6311,8 +6311,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 631, "character": 2}, "end": {"line": 631, "character": 43}},
-          "selection_range": {"start": {"line": 631, "character": 8}, "end": {"line": 631, "character": 18}}
+          "range": {"start": {"line": 620, "character": 2}, "end": {"line": 620, "character": 43}},
+          "selection_range": {"start": {"line": 620, "character": 8}, "end": {"line": 620, "character": 18}}
         },
         {
           "name": "log_thread_id",
@@ -6325,8 +6325,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 632, "character": 2}, "end": {"line": 632, "character": 49}},
-          "selection_range": {"start": {"line": 632, "character": 8}, "end": {"line": 632, "character": 23}}
+          "range": {"start": {"line": 621, "character": 2}, "end": {"line": 621, "character": 49}},
+          "selection_range": {"start": {"line": 621, "character": 8}, "end": {"line": 621, "character": 23}}
         }
       ],
       "foreign_keys": [
@@ -6339,8 +6339,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 633, "character": 2}, "end": {"line": 637, "character": 23}},
-          "selection_range": {"start": {"line": 633, "character": 2}, "end": {"line": 637, "character": 23}},
+          "range": {"start": {"line": 622, "character": 2}, "end": {"line": 626, "character": 23}},
+          "selection_range": {"start": {"line": 622, "character": 2}, "end": {"line": 626, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -6354,8 +6354,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 638, "character": 2}, "end": {"line": 642, "character": 23}},
-          "selection_range": {"start": {"line": 638, "character": 2}, "end": {"line": 642, "character": 23}},
+          "range": {"start": {"line": 627, "character": 2}, "end": {"line": 631, "character": 23}},
+          "selection_range": {"start": {"line": 627, "character": 2}, "end": {"line": 631, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": false
@@ -6370,8 +6370,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "data_mapping",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 650, "character": 0}, "end": {"line": 668, "character": 15}},
-      "selection_range": {"start": {"line": 650, "character": 27}, "end": {"line": 650, "character": 41}},
+      "range": {"start": {"line": 639, "character": 0}, "end": {"line": 657, "character": 15}},
+      "selection_range": {"start": {"line": 639, "character": 27}, "end": {"line": 639, "character": 41}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -6392,8 +6392,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 651, "character": 2}, "end": {"line": 651, "character": 38}},
-          "selection_range": {"start": {"line": 651, "character": 2}, "end": {"line": 651, "character": 6}}
+          "range": {"start": {"line": 640, "character": 2}, "end": {"line": 640, "character": 38}},
+          "selection_range": {"start": {"line": 640, "character": 2}, "end": {"line": 640, "character": 6}}
         },
         {
           "name": "rest_object_id",
@@ -6413,8 +6413,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 652, "character": 2}, "end": {"line": 652, "character": 32}},
-          "selection_range": {"start": {"line": 652, "character": 2}, "end": {"line": 652, "character": 18}}
+          "range": {"start": {"line": 641, "character": 2}, "end": {"line": 641, "character": 32}},
+          "selection_range": {"start": {"line": 641, "character": 2}, "end": {"line": 641, "character": 18}}
         },
         {
           "name": "name",
@@ -6434,8 +6434,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 653, "character": 2}, "end": {"line": 653, "character": 30}},
-          "selection_range": {"start": {"line": 653, "character": 2}, "end": {"line": 653, "character": 8}}
+          "range": {"start": {"line": 642, "character": 2}, "end": {"line": 642, "character": 30}},
+          "selection_range": {"start": {"line": 642, "character": 2}, "end": {"line": 642, "character": 8}}
         },
         {
           "name": "kind",
@@ -6455,8 +6455,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "enum(\'RESULT\',\'PARAMETERS\',\'INTERFACE\')",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 654, "character": 2}, "end": {"line": 654, "character": 76}},
-          "selection_range": {"start": {"line": 654, "character": 2}, "end": {"line": 654, "character": 8}}
+          "range": {"start": {"line": 643, "character": 2}, "end": {"line": 643, "character": 76}},
+          "selection_range": {"start": {"line": 643, "character": 2}, "end": {"line": 643, "character": 8}}
         },
         {
           "name": "position",
@@ -6476,8 +6476,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "int(11)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 655, "character": 2}, "end": {"line": 655, "character": 35}},
-          "selection_range": {"start": {"line": 655, "character": 2}, "end": {"line": 655, "character": 12}}
+          "range": {"start": {"line": 644, "character": 2}, "end": {"line": 644, "character": 35}},
+          "selection_range": {"start": {"line": 644, "character": 2}, "end": {"line": 644, "character": 12}}
         },
         {
           "name": "row_ownership_field_id",
@@ -6497,8 +6497,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 656, "character": 2}, "end": {"line": 656, "character": 36}},
-          "selection_range": {"start": {"line": 656, "character": 2}, "end": {"line": 656, "character": 26}}
+          "range": {"start": {"line": 645, "character": 2}, "end": {"line": 645, "character": 36}},
+          "selection_range": {"start": {"line": 645, "character": 2}, "end": {"line": 645, "character": 26}}
         },
         {
           "name": "options",
@@ -6518,8 +6518,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 657, "character": 2}, "end": {"line": 657, "character": 228}},
-          "selection_range": {"start": {"line": 657, "character": 2}, "end": {"line": 657, "character": 11}}
+          "range": {"start": {"line": 646, "character": 2}, "end": {"line": 646, "character": 228}},
+          "selection_range": {"start": {"line": 646, "character": 2}, "end": {"line": 646, "character": 11}}
         },
         {
           "name": "sdk_options",
@@ -6539,8 +6539,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 658, "character": 2}, "end": {"line": 658, "character": 25}},
-          "selection_range": {"start": {"line": 658, "character": 2}, "end": {"line": 658, "character": 15}}
+          "range": {"start": {"line": 647, "character": 2}, "end": {"line": 647, "character": 25}},
+          "selection_range": {"start": {"line": 647, "character": 2}, "end": {"line": 647, "character": 15}}
         },
         {
           "name": "comments",
@@ -6560,8 +6560,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 659, "character": 2}, "end": {"line": 659, "character": 30}},
-          "selection_range": {"start": {"line": 659, "character": 2}, "end": {"line": 659, "character": 12}}
+          "range": {"start": {"line": 648, "character": 2}, "end": {"line": 648, "character": 30}},
+          "selection_range": {"start": {"line": 648, "character": 2}, "end": {"line": 648, "character": 12}}
         }
       ],
       "indexes": [
@@ -6576,8 +6576,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 660, "character": 2}, "end": {"line": 660, "character": 20}},
-          "selection_range": {"start": {"line": 660, "character": 2}, "end": {"line": 660, "character": 20}}
+          "range": {"start": {"line": 649, "character": 2}, "end": {"line": 649, "character": 20}},
+          "selection_range": {"start": {"line": 649, "character": 2}, "end": {"line": 649, "character": 20}}
         },
         {
           "name": "fk_result_rest_object1_idx",
@@ -6590,8 +6590,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 661, "character": 2}, "end": {"line": 661, "character": 67}},
-          "selection_range": {"start": {"line": 661, "character": 8}, "end": {"line": 661, "character": 36}}
+          "range": {"start": {"line": 650, "character": 2}, "end": {"line": 650, "character": 67}},
+          "selection_range": {"start": {"line": 650, "character": 8}, "end": {"line": 650, "character": 36}}
         },
         {
           "name": "row_ownership_object_idx",
@@ -6604,8 +6604,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 662, "character": 2}, "end": {"line": 662, "character": 73}},
-          "selection_range": {"start": {"line": 662, "character": 8}, "end": {"line": 662, "character": 34}}
+          "range": {"start": {"line": 651, "character": 2}, "end": {"line": 651, "character": 73}},
+          "selection_range": {"start": {"line": 651, "character": 8}, "end": {"line": 651, "character": 34}}
         }
       ],
       "foreign_keys": [
@@ -6618,8 +6618,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 663, "character": 2}, "end": {"line": 667, "character": 23}},
-          "selection_range": {"start": {"line": 663, "character": 2}, "end": {"line": 667, "character": 23}},
+          "range": {"start": {"line": 652, "character": 2}, "end": {"line": 656, "character": 23}},
+          "selection_range": {"start": {"line": 652, "character": 2}, "end": {"line": 656, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -6634,8 +6634,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "data_mapping_reference",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 674, "character": 0}, "end": {"line": 686, "character": 15}},
-      "selection_range": {"start": {"line": 674, "character": 27}, "end": {"line": 674, "character": 51}},
+      "range": {"start": {"line": 663, "character": 0}, "end": {"line": 675, "character": 15}},
+      "selection_range": {"start": {"line": 663, "character": 27}, "end": {"line": 663, "character": 51}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -6656,8 +6656,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 675, "character": 2}, "end": {"line": 675, "character": 38}},
-          "selection_range": {"start": {"line": 675, "character": 2}, "end": {"line": 675, "character": 6}}
+          "range": {"start": {"line": 664, "character": 2}, "end": {"line": 664, "character": 38}},
+          "selection_range": {"start": {"line": 664, "character": 2}, "end": {"line": 664, "character": 6}}
         },
         {
           "name": "reduce_to_value_of_field_id",
@@ -6677,8 +6677,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 676, "character": 2}, "end": {"line": 676, "character": 324}},
-          "selection_range": {"start": {"line": 676, "character": 2}, "end": {"line": 676, "character": 31}}
+          "range": {"start": {"line": 665, "character": 2}, "end": {"line": 665, "character": 324}},
+          "selection_range": {"start": {"line": 665, "character": 2}, "end": {"line": 665, "character": 31}}
         },
         {
           "name": "row_ownership_field_id",
@@ -6698,8 +6698,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 677, "character": 2}, "end": {"line": 677, "character": 36}},
-          "selection_range": {"start": {"line": 677, "character": 2}, "end": {"line": 677, "character": 26}}
+          "range": {"start": {"line": 666, "character": 2}, "end": {"line": 666, "character": 36}},
+          "selection_range": {"start": {"line": 666, "character": 2}, "end": {"line": 666, "character": 26}}
         },
         {
           "name": "reference_mapping",
@@ -6719,8 +6719,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 678, "character": 2}, "end": {"line": 678, "character": 481}},
-          "selection_range": {"start": {"line": 678, "character": 2}, "end": {"line": 678, "character": 21}}
+          "range": {"start": {"line": 667, "character": 2}, "end": {"line": 667, "character": 481}},
+          "selection_range": {"start": {"line": 667, "character": 2}, "end": {"line": 667, "character": 21}}
         },
         {
           "name": "unnest",
@@ -6740,8 +6740,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "bit(1)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 679, "character": 2}, "end": {"line": 679, "character": 114}},
-          "selection_range": {"start": {"line": 679, "character": 2}, "end": {"line": 679, "character": 10}}
+          "range": {"start": {"line": 668, "character": 2}, "end": {"line": 668, "character": 114}},
+          "selection_range": {"start": {"line": 668, "character": 2}, "end": {"line": 668, "character": 10}}
         },
         {
           "name": "options",
@@ -6761,8 +6761,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 680, "character": 2}, "end": {"line": 680, "character": 228}},
-          "selection_range": {"start": {"line": 680, "character": 2}, "end": {"line": 680, "character": 11}}
+          "range": {"start": {"line": 669, "character": 2}, "end": {"line": 669, "character": 228}},
+          "selection_range": {"start": {"line": 669, "character": 2}, "end": {"line": 669, "character": 11}}
         },
         {
           "name": "sdk_options",
@@ -6782,8 +6782,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 681, "character": 2}, "end": {"line": 681, "character": 25}},
-          "selection_range": {"start": {"line": 681, "character": 2}, "end": {"line": 681, "character": 15}}
+          "range": {"start": {"line": 670, "character": 2}, "end": {"line": 670, "character": 25}},
+          "selection_range": {"start": {"line": 670, "character": 2}, "end": {"line": 670, "character": 15}}
         },
         {
           "name": "comments",
@@ -6803,8 +6803,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 682, "character": 2}, "end": {"line": 682, "character": 30}},
-          "selection_range": {"start": {"line": 682, "character": 2}, "end": {"line": 682, "character": 12}}
+          "range": {"start": {"line": 671, "character": 2}, "end": {"line": 671, "character": 30}},
+          "selection_range": {"start": {"line": 671, "character": 2}, "end": {"line": 671, "character": 12}}
         }
       ],
       "indexes": [
@@ -6819,8 +6819,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 683, "character": 2}, "end": {"line": 683, "character": 20}},
-          "selection_range": {"start": {"line": 683, "character": 2}, "end": {"line": 683, "character": 20}}
+          "range": {"start": {"line": 672, "character": 2}, "end": {"line": 672, "character": 20}},
+          "selection_range": {"start": {"line": 672, "character": 2}, "end": {"line": 672, "character": 20}}
         },
         {
           "name": "reduce_to_idx",
@@ -6833,8 +6833,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 684, "character": 2}, "end": {"line": 684, "character": 67}},
-          "selection_range": {"start": {"line": 684, "character": 8}, "end": {"line": 684, "character": 23}}
+          "range": {"start": {"line": 673, "character": 2}, "end": {"line": 673, "character": 67}},
+          "selection_range": {"start": {"line": 673, "character": 8}, "end": {"line": 673, "character": 23}}
         },
         {
           "name": "row_ownership_data_mapping_reference_idx",
@@ -6847,8 +6847,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 685, "character": 2}, "end": {"line": 685, "character": 89}},
-          "selection_range": {"start": {"line": 685, "character": 8}, "end": {"line": 685, "character": 50}}
+          "range": {"start": {"line": 674, "character": 2}, "end": {"line": 674, "character": 89}},
+          "selection_range": {"start": {"line": 674, "character": 8}, "end": {"line": 674, "character": 50}}
         }
       ],
       "foreign_keys": [],
@@ -6861,8 +6861,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "data_mapping_field",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 692, "character": 0}, "end": {"line": 728, "character": 15}},
-      "selection_range": {"start": {"line": 692, "character": 27}, "end": {"line": 692, "character": 47}},
+      "range": {"start": {"line": 681, "character": 0}, "end": {"line": 717, "character": 15}},
+      "selection_range": {"start": {"line": 681, "character": 27}, "end": {"line": 681, "character": 47}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -6883,8 +6883,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 693, "character": 2}, "end": {"line": 693, "character": 38}},
-          "selection_range": {"start": {"line": 693, "character": 2}, "end": {"line": 693, "character": 6}}
+          "range": {"start": {"line": 682, "character": 2}, "end": {"line": 682, "character": 38}},
+          "selection_range": {"start": {"line": 682, "character": 2}, "end": {"line": 682, "character": 6}}
         },
         {
           "name": "data_mapping_id",
@@ -6904,8 +6904,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 694, "character": 2}, "end": {"line": 694, "character": 33}},
-          "selection_range": {"start": {"line": 694, "character": 2}, "end": {"line": 694, "character": 19}}
+          "range": {"start": {"line": 683, "character": 2}, "end": {"line": 683, "character": 33}},
+          "selection_range": {"start": {"line": 683, "character": 2}, "end": {"line": 683, "character": 19}}
         },
         {
           "name": "parent_reference_id",
@@ -6925,8 +6925,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 695, "character": 2}, "end": {"line": 695, "character": 33}},
-          "selection_range": {"start": {"line": 695, "character": 2}, "end": {"line": 695, "character": 23}}
+          "range": {"start": {"line": 684, "character": 2}, "end": {"line": 684, "character": 33}},
+          "selection_range": {"start": {"line": 684, "character": 2}, "end": {"line": 684, "character": 23}}
         },
         {
           "name": "represents_reference_id",
@@ -6946,8 +6946,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 696, "character": 2}, "end": {"line": 696, "character": 37}},
-          "selection_range": {"start": {"line": 696, "character": 2}, "end": {"line": 696, "character": 27}}
+          "range": {"start": {"line": 685, "character": 2}, "end": {"line": 685, "character": 37}},
+          "selection_range": {"start": {"line": 685, "character": 2}, "end": {"line": 685, "character": 27}}
         },
         {
           "name": "name",
@@ -6967,8 +6967,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 697, "character": 2}, "end": {"line": 697, "character": 86}},
-          "selection_range": {"start": {"line": 697, "character": 2}, "end": {"line": 697, "character": 8}}
+          "range": {"start": {"line": 686, "character": 2}, "end": {"line": 686, "character": 86}},
+          "selection_range": {"start": {"line": 686, "character": 2}, "end": {"line": 686, "character": 8}}
         },
         {
           "name": "position",
@@ -6988,8 +6988,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "int(11)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 698, "character": 2}, "end": {"line": 698, "character": 25}},
-          "selection_range": {"start": {"line": 698, "character": 2}, "end": {"line": 698, "character": 12}}
+          "range": {"start": {"line": 687, "character": 2}, "end": {"line": 687, "character": 25}},
+          "selection_range": {"start": {"line": 687, "character": 2}, "end": {"line": 687, "character": 12}}
         },
         {
           "name": "db_column",
@@ -7009,8 +7009,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 699, "character": 2}, "end": {"line": 699, "character": 372}},
-          "selection_range": {"start": {"line": 699, "character": 2}, "end": {"line": 699, "character": 13}}
+          "range": {"start": {"line": 688, "character": 2}, "end": {"line": 688, "character": 372}},
+          "selection_range": {"start": {"line": 688, "character": 2}, "end": {"line": 688, "character": 13}}
         },
         {
           "name": "enabled",
@@ -7030,8 +7030,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "bit(1)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 700, "character": 2}, "end": {"line": 700, "character": 105}},
-          "selection_range": {"start": {"line": 700, "character": 2}, "end": {"line": 700, "character": 11}}
+          "range": {"start": {"line": 689, "character": 2}, "end": {"line": 689, "character": 105}},
+          "selection_range": {"start": {"line": 689, "character": 2}, "end": {"line": 689, "character": 11}}
         },
         {
           "name": "allow_filtering",
@@ -7051,8 +7051,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "bit(1)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 701, "character": 2}, "end": {"line": 701, "character": 117}},
-          "selection_range": {"start": {"line": 701, "character": 2}, "end": {"line": 701, "character": 19}}
+          "range": {"start": {"line": 690, "character": 2}, "end": {"line": 690, "character": 117}},
+          "selection_range": {"start": {"line": 690, "character": 2}, "end": {"line": 690, "character": 19}}
         },
         {
           "name": "allow_sorting",
@@ -7072,8 +7072,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "bit(1)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 702, "character": 2}, "end": {"line": 702, "character": 105}},
-          "selection_range": {"start": {"line": 702, "character": 2}, "end": {"line": 702, "character": 17}}
+          "range": {"start": {"line": 691, "character": 2}, "end": {"line": 691, "character": 105}},
+          "selection_range": {"start": {"line": 691, "character": 2}, "end": {"line": 691, "character": 17}}
         },
         {
           "name": "no_check",
@@ -7093,8 +7093,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "bit(1)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 703, "character": 2}, "end": {"line": 703, "character": 130}},
-          "selection_range": {"start": {"line": 703, "character": 2}, "end": {"line": 703, "character": 12}}
+          "range": {"start": {"line": 692, "character": 2}, "end": {"line": 692, "character": 130}},
+          "selection_range": {"start": {"line": 692, "character": 2}, "end": {"line": 692, "character": 12}}
         },
         {
           "name": "no_update",
@@ -7114,8 +7114,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "bit(1)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 704, "character": 2}, "end": {"line": 704, "character": 104}},
-          "selection_range": {"start": {"line": 704, "character": 2}, "end": {"line": 704, "character": 13}}
+          "range": {"start": {"line": 693, "character": 2}, "end": {"line": 693, "character": 104}},
+          "selection_range": {"start": {"line": 693, "character": 2}, "end": {"line": 693, "character": 13}}
         },
         {
           "name": "json_schema",
@@ -7135,8 +7135,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 705, "character": 2}, "end": {"line": 705, "character": 25}},
-          "selection_range": {"start": {"line": 705, "character": 2}, "end": {"line": 705, "character": 15}}
+          "range": {"start": {"line": 694, "character": 2}, "end": {"line": 694, "character": 25}},
+          "selection_range": {"start": {"line": 694, "character": 2}, "end": {"line": 694, "character": 15}}
         },
         {
           "name": "options",
@@ -7156,8 +7156,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 706, "character": 2}, "end": {"line": 706, "character": 21}},
-          "selection_range": {"start": {"line": 706, "character": 2}, "end": {"line": 706, "character": 11}}
+          "range": {"start": {"line": 695, "character": 2}, "end": {"line": 695, "character": 21}},
+          "selection_range": {"start": {"line": 695, "character": 2}, "end": {"line": 695, "character": 11}}
         },
         {
           "name": "sdk_options",
@@ -7177,8 +7177,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 707, "character": 2}, "end": {"line": 707, "character": 25}},
-          "selection_range": {"start": {"line": 707, "character": 2}, "end": {"line": 707, "character": 15}}
+          "range": {"start": {"line": 696, "character": 2}, "end": {"line": 696, "character": 25}},
+          "selection_range": {"start": {"line": 696, "character": 2}, "end": {"line": 696, "character": 15}}
         },
         {
           "name": "comments",
@@ -7198,8 +7198,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 708, "character": 2}, "end": {"line": 708, "character": 30}},
-          "selection_range": {"start": {"line": 708, "character": 2}, "end": {"line": 708, "character": 12}}
+          "range": {"start": {"line": 697, "character": 2}, "end": {"line": 697, "character": 30}},
+          "selection_range": {"start": {"line": 697, "character": 2}, "end": {"line": 697, "character": 12}}
         }
       ],
       "indexes": [
@@ -7214,8 +7214,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 709, "character": 2}, "end": {"line": 709, "character": 20}},
-          "selection_range": {"start": {"line": 709, "character": 2}, "end": {"line": 709, "character": 20}}
+          "range": {"start": {"line": 698, "character": 2}, "end": {"line": 698, "character": 20}},
+          "selection_range": {"start": {"line": 698, "character": 2}, "end": {"line": 698, "character": 20}}
         },
         {
           "name": "fk_properties_result1_idx",
@@ -7228,8 +7228,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 710, "character": 2}, "end": {"line": 710, "character": 67}},
-          "selection_range": {"start": {"line": 710, "character": 8}, "end": {"line": 710, "character": 35}}
+          "range": {"start": {"line": 699, "character": 2}, "end": {"line": 699, "character": 67}},
+          "selection_range": {"start": {"line": 699, "character": 8}, "end": {"line": 699, "character": 35}}
         },
         {
           "name": "fk_result_property_result_reference1_idx",
@@ -7242,8 +7242,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 711, "character": 2}, "end": {"line": 711, "character": 86}},
-          "selection_range": {"start": {"line": 711, "character": 8}, "end": {"line": 711, "character": 50}}
+          "range": {"start": {"line": 700, "character": 2}, "end": {"line": 700, "character": 86}},
+          "selection_range": {"start": {"line": 700, "character": 8}, "end": {"line": 700, "character": 50}}
         },
         {
           "name": "fk_result_property_result_reference2_idx",
@@ -7256,8 +7256,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 712, "character": 2}, "end": {"line": 712, "character": 90}},
-          "selection_range": {"start": {"line": 712, "character": 8}, "end": {"line": 712, "character": 50}}
+          "range": {"start": {"line": 701, "character": 2}, "end": {"line": 701, "character": 90}},
+          "selection_range": {"start": {"line": 701, "character": 8}, "end": {"line": 701, "character": 50}}
         }
       ],
       "foreign_keys": [
@@ -7270,8 +7270,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 713, "character": 2}, "end": {"line": 717, "character": 23}},
-          "selection_range": {"start": {"line": 713, "character": 2}, "end": {"line": 717, "character": 23}},
+          "range": {"start": {"line": 702, "character": 2}, "end": {"line": 706, "character": 23}},
+          "selection_range": {"start": {"line": 702, "character": 2}, "end": {"line": 706, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -7285,8 +7285,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 718, "character": 2}, "end": {"line": 722, "character": 23}},
-          "selection_range": {"start": {"line": 718, "character": 2}, "end": {"line": 722, "character": 23}},
+          "range": {"start": {"line": 707, "character": 2}, "end": {"line": 711, "character": 23}},
+          "selection_range": {"start": {"line": 707, "character": 2}, "end": {"line": 711, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": false
@@ -7300,8 +7300,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 723, "character": 2}, "end": {"line": 727, "character": 23}},
-          "selection_range": {"start": {"line": 723, "character": 2}, "end": {"line": 727, "character": 23}},
+          "range": {"start": {"line": 712, "character": 2}, "end": {"line": 716, "character": 23}},
+          "selection_range": {"start": {"line": 712, "character": 2}, "end": {"line": 716, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": false
@@ -7325,8 +7325,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "service_has_auth_app",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 734, "character": 0}, "end": {"line": 751, "character": 15}},
-      "selection_range": {"start": {"line": 734, "character": 27}, "end": {"line": 734, "character": 49}},
+      "range": {"start": {"line": 723, "character": 0}, "end": {"line": 740, "character": 15}},
+      "selection_range": {"start": {"line": 723, "character": 27}, "end": {"line": 723, "character": 49}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -7347,8 +7347,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 735, "character": 2}, "end": {"line": 735, "character": 28}},
-          "selection_range": {"start": {"line": 735, "character": 2}, "end": {"line": 735, "character": 14}}
+          "range": {"start": {"line": 724, "character": 2}, "end": {"line": 724, "character": 28}},
+          "selection_range": {"start": {"line": 724, "character": 2}, "end": {"line": 724, "character": 14}}
         },
         {
           "name": "auth_app_id",
@@ -7368,8 +7368,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 736, "character": 2}, "end": {"line": 736, "character": 29}},
-          "selection_range": {"start": {"line": 736, "character": 2}, "end": {"line": 736, "character": 15}}
+          "range": {"start": {"line": 725, "character": 2}, "end": {"line": 725, "character": 29}},
+          "selection_range": {"start": {"line": 725, "character": 2}, "end": {"line": 725, "character": 15}}
         },
         {
           "name": "options",
@@ -7389,8 +7389,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 737, "character": 2}, "end": {"line": 737, "character": 21}},
-          "selection_range": {"start": {"line": 737, "character": 2}, "end": {"line": 737, "character": 11}}
+          "range": {"start": {"line": 726, "character": 2}, "end": {"line": 726, "character": 21}},
+          "selection_range": {"start": {"line": 726, "character": 2}, "end": {"line": 726, "character": 11}}
         }
       ],
       "indexes": [
@@ -7408,8 +7408,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 738, "character": 2}, "end": {"line": 738, "character": 43}},
-          "selection_range": {"start": {"line": 738, "character": 2}, "end": {"line": 738, "character": 43}}
+          "range": {"start": {"line": 727, "character": 2}, "end": {"line": 727, "character": 43}},
+          "selection_range": {"start": {"line": 727, "character": 2}, "end": {"line": 727, "character": 43}}
         },
         {
           "name": "fk_service_has_auth_app_auth_app1_idx",
@@ -7422,8 +7422,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 739, "character": 2}, "end": {"line": 739, "character": 75}},
-          "selection_range": {"start": {"line": 739, "character": 8}, "end": {"line": 739, "character": 47}}
+          "range": {"start": {"line": 728, "character": 2}, "end": {"line": 728, "character": 75}},
+          "selection_range": {"start": {"line": 728, "character": 8}, "end": {"line": 728, "character": 47}}
         },
         {
           "name": "fk_service_has_auth_app_service1_idx",
@@ -7436,8 +7436,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 740, "character": 2}, "end": {"line": 740, "character": 73}},
-          "selection_range": {"start": {"line": 740, "character": 8}, "end": {"line": 740, "character": 46}}
+          "range": {"start": {"line": 729, "character": 2}, "end": {"line": 729, "character": 73}},
+          "selection_range": {"start": {"line": 729, "character": 8}, "end": {"line": 729, "character": 46}}
         }
       ],
       "foreign_keys": [
@@ -7450,8 +7450,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 741, "character": 2}, "end": {"line": 745, "character": 23}},
-          "selection_range": {"start": {"line": 741, "character": 2}, "end": {"line": 745, "character": 23}},
+          "range": {"start": {"line": 730, "character": 2}, "end": {"line": 734, "character": 23}},
+          "selection_range": {"start": {"line": 730, "character": 2}, "end": {"line": 734, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -7465,8 +7465,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 746, "character": 2}, "end": {"line": 750, "character": 23}},
-          "selection_range": {"start": {"line": 746, "character": 2}, "end": {"line": 750, "character": 23}},
+          "range": {"start": {"line": 735, "character": 2}, "end": {"line": 739, "character": 23}},
+          "selection_range": {"start": {"line": 735, "character": 2}, "end": {"line": 739, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -7481,8 +7481,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "content_set_has_rest_object",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 757, "character": 0}, "end": {"line": 782, "character": 15}},
-      "selection_range": {"start": {"line": 757, "character": 27}, "end": {"line": 757, "character": 56}},
+      "range": {"start": {"line": 746, "character": 0}, "end": {"line": 771, "character": 15}},
+      "selection_range": {"start": {"line": 746, "character": 27}, "end": {"line": 746, "character": 56}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -7503,8 +7503,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 758, "character": 2}, "end": {"line": 758, "character": 32}},
-          "selection_range": {"start": {"line": 758, "character": 2}, "end": {"line": 758, "character": 18}}
+          "range": {"start": {"line": 747, "character": 2}, "end": {"line": 747, "character": 32}},
+          "selection_range": {"start": {"line": 747, "character": 2}, "end": {"line": 747, "character": 18}}
         },
         {
           "name": "rest_object_id",
@@ -7524,8 +7524,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "uuid",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 759, "character": 2}, "end": {"line": 759, "character": 32}},
-          "selection_range": {"start": {"line": 759, "character": 2}, "end": {"line": 759, "character": 18}}
+          "range": {"start": {"line": 748, "character": 2}, "end": {"line": 748, "character": 32}},
+          "selection_range": {"start": {"line": 748, "character": 2}, "end": {"line": 748, "character": 18}}
         },
         {
           "name": "kind",
@@ -7545,8 +7545,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "enum(\'Script\',\'BeforeCreate\',\'BeforeRead\',\'BeforeUpdate\',\'BeforeDelete\',\'AfterCreate\',\'AfterRead\',\'AfterUpdate\',\'AfterDelete\')",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 760, "character": 2}, "end": {"line": 760, "character": 152}},
-          "selection_range": {"start": {"line": 760, "character": 2}, "end": {"line": 760, "character": 8}}
+          "range": {"start": {"line": 749, "character": 2}, "end": {"line": 749, "character": 152}},
+          "selection_range": {"start": {"line": 749, "character": 2}, "end": {"line": 749, "character": 8}}
         },
         {
           "name": "priority",
@@ -7566,8 +7566,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "int(11)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 761, "character": 2}, "end": {"line": 761, "character": 35}},
-          "selection_range": {"start": {"line": 761, "character": 2}, "end": {"line": 761, "character": 12}}
+          "range": {"start": {"line": 750, "character": 2}, "end": {"line": 750, "character": 35}},
+          "selection_range": {"start": {"line": 750, "character": 2}, "end": {"line": 750, "character": 12}}
         },
         {
           "name": "language",
@@ -7587,8 +7587,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(45)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 762, "character": 2}, "end": {"line": 762, "character": 33}},
-          "selection_range": {"start": {"line": 762, "character": 2}, "end": {"line": 762, "character": 12}}
+          "range": {"start": {"line": 751, "character": 2}, "end": {"line": 751, "character": 33}},
+          "selection_range": {"start": {"line": 751, "character": 2}, "end": {"line": 751, "character": 12}}
         },
         {
           "name": "name",
@@ -7608,8 +7608,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 763, "character": 2}, "end": {"line": 763, "character": 30}},
-          "selection_range": {"start": {"line": 763, "character": 2}, "end": {"line": 763, "character": 8}}
+          "range": {"start": {"line": 752, "character": 2}, "end": {"line": 752, "character": 30}},
+          "selection_range": {"start": {"line": 752, "character": 2}, "end": {"line": 752, "character": 8}}
         },
         {
           "name": "class_name",
@@ -7629,8 +7629,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(255)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 764, "character": 2}, "end": {"line": 764, "character": 32}},
-          "selection_range": {"start": {"line": 764, "character": 2}, "end": {"line": 764, "character": 14}}
+          "range": {"start": {"line": 753, "character": 2}, "end": {"line": 753, "character": 32}},
+          "selection_range": {"start": {"line": 753, "character": 2}, "end": {"line": 753, "character": 14}}
         },
         {
           "name": "comments",
@@ -7650,8 +7650,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "varchar(512)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 765, "character": 2}, "end": {"line": 765, "character": 30}},
-          "selection_range": {"start": {"line": 765, "character": 2}, "end": {"line": 765, "character": 12}}
+          "range": {"start": {"line": 754, "character": 2}, "end": {"line": 754, "character": 30}},
+          "selection_range": {"start": {"line": 754, "character": 2}, "end": {"line": 754, "character": 12}}
         },
         {
           "name": "options",
@@ -7671,8 +7671,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 766, "character": 2}, "end": {"line": 766, "character": 21}},
-          "selection_range": {"start": {"line": 766, "character": 2}, "end": {"line": 766, "character": 11}}
+          "range": {"start": {"line": 755, "character": 2}, "end": {"line": 755, "character": 21}},
+          "selection_range": {"start": {"line": 755, "character": 2}, "end": {"line": 755, "character": 11}}
         }
       ],
       "indexes": [
@@ -7687,8 +7687,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 767, "character": 2}, "end": {"line": 767, "character": 84}},
-          "selection_range": {"start": {"line": 767, "character": 8}, "end": {"line": 767, "character": 53}}
+          "range": {"start": {"line": 756, "character": 2}, "end": {"line": 756, "character": 84}},
+          "selection_range": {"start": {"line": 756, "character": 8}, "end": {"line": 756, "character": 53}}
         },
         {
           "name": "fk_content_set_has_obj_dev_content_set1_idx",
@@ -7701,8 +7701,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 768, "character": 2}, "end": {"line": 768, "character": 84}},
-          "selection_range": {"start": {"line": 768, "character": 8}, "end": {"line": 768, "character": 53}}
+          "range": {"start": {"line": 757, "character": 2}, "end": {"line": 757, "character": 84}},
+          "selection_range": {"start": {"line": 757, "character": 8}, "end": {"line": 757, "character": 53}}
         },
         {
           "name": "content_set_has_obj_dev_priority",
@@ -7715,8 +7715,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 769, "character": 2}, "end": {"line": 769, "character": 67}},
-          "selection_range": {"start": {"line": 769, "character": 8}, "end": {"line": 769, "character": 42}}
+          "range": {"start": {"line": 758, "character": 2}, "end": {"line": 758, "character": 67}},
+          "selection_range": {"start": {"line": 758, "character": 8}, "end": {"line": 758, "character": 42}}
         },
         {
           "name": null,
@@ -7734,8 +7734,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 770, "character": 2}, "end": {"line": 770, "character": 70}},
-          "selection_range": {"start": {"line": 770, "character": 2}, "end": {"line": 770, "character": 70}}
+          "range": {"start": {"line": 759, "character": 2}, "end": {"line": 759, "character": 70}},
+          "selection_range": {"start": {"line": 759, "character": 2}, "end": {"line": 759, "character": 70}}
         },
         {
           "name": "content_set_has_obj_dev_method_type",
@@ -7748,8 +7748,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 771, "character": 2}, "end": {"line": 771, "character": 66}},
-          "selection_range": {"start": {"line": 771, "character": 8}, "end": {"line": 771, "character": 45}}
+          "range": {"start": {"line": 760, "character": 2}, "end": {"line": 760, "character": 66}},
+          "selection_range": {"start": {"line": 760, "character": 8}, "end": {"line": 760, "character": 45}}
         }
       ],
       "foreign_keys": [
@@ -7762,8 +7762,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 772, "character": 2}, "end": {"line": 776, "character": 23}},
-          "selection_range": {"start": {"line": 772, "character": 2}, "end": {"line": 776, "character": 23}},
+          "range": {"start": {"line": 761, "character": 2}, "end": {"line": 765, "character": 23}},
+          "selection_range": {"start": {"line": 761, "character": 2}, "end": {"line": 765, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -7777,8 +7777,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "index_name": null,
           "match": null,
           "source": 0,
-          "range": {"start": {"line": 777, "character": 2}, "end": {"line": 781, "character": 23}},
-          "selection_range": {"start": {"line": 777, "character": 2}, "end": {"line": 781, "character": 23}},
+          "range": {"start": {"line": 766, "character": 2}, "end": {"line": 770, "character": 23}},
+          "selection_range": {"start": {"line": 766, "character": 2}, "end": {"line": 770, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -7793,8 +7793,8 @@ SELECT 'schema_definition', 'msm-schema/1',
       "name": "audit_log_status",
       "temporary": false,
       "source": 0,
-      "range": {"start": {"line": 788, "character": 0}, "end": {"line": 794, "character": 24}},
-      "selection_range": {"start": {"line": 788, "character": 27}, "end": {"line": 788, "character": 45}},
+      "range": {"start": {"line": 777, "character": 0}, "end": {"line": 783, "character": 24}},
+      "selection_range": {"start": {"line": 777, "character": 27}, "end": {"line": 777, "character": 45}},
       "options": {"engine": "InnoDB", "comment": "no_audit_log"},
       "columns": [
         {
@@ -7815,8 +7815,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "tinyint(4)",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 789, "character": 2}, "end": {"line": 789, "character": 23}},
-          "selection_range": {"start": {"line": 789, "character": 2}, "end": {"line": 789, "character": 6}}
+          "range": {"start": {"line": 778, "character": 2}, "end": {"line": 778, "character": 23}},
+          "selection_range": {"start": {"line": 778, "character": 2}, "end": {"line": 778, "character": 6}}
         },
         {
           "name": "last_dump_at",
@@ -7836,8 +7836,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "timestamp",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 790, "character": 2}, "end": {"line": 790, "character": 31}},
-          "selection_range": {"start": {"line": 790, "character": 2}, "end": {"line": 790, "character": 16}}
+          "range": {"start": {"line": 779, "character": 2}, "end": {"line": 779, "character": 31}},
+          "selection_range": {"start": {"line": 779, "character": 2}, "end": {"line": 779, "character": 16}}
         },
         {
           "name": "data",
@@ -7857,8 +7857,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "column_type": "longtext",
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 791, "character": 2}, "end": {"line": 791, "character": 18}},
-          "selection_range": {"start": {"line": 791, "character": 2}, "end": {"line": 791, "character": 8}}
+          "range": {"start": {"line": 780, "character": 2}, "end": {"line": 780, "character": 18}},
+          "selection_range": {"start": {"line": 780, "character": 2}, "end": {"line": 780, "character": 8}}
         }
       ],
       "indexes": [
@@ -7873,8 +7873,8 @@ SELECT 'schema_definition', 'msm-schema/1',
           "without_overlaps": null,
           "options": {},
           "source": 0,
-          "range": {"start": {"line": 792, "character": 2}, "end": {"line": 792, "character": 20}},
-          "selection_range": {"start": {"line": 792, "character": 2}, "end": {"line": 792, "character": 20}}
+          "range": {"start": {"line": 781, "character": 2}, "end": {"line": 781, "character": 20}},
+          "selection_range": {"start": {"line": 781, "character": 2}, "end": {"line": 781, "character": 20}}
         }
       ],
       "foreign_keys": [],

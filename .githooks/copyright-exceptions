@@ -22,8 +22,7 @@ docs-ref/content/.*\.md$
 unittest/data/mrs/
 
 # The MSM project of the MRS metadata schema: msm generates its release
-# scripts with their own copyright headers from the project settings, and
-# the Workbench files belong to the schema model.
+# scripts with their own copyright headers from the project settings.
 mysqlshdk/libs/mrs/db_schema/
 
 # vcpkg's own openssl port (MIT), kept as an overlay: see

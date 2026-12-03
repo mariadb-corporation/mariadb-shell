@@ -26,17 +26,13 @@ along with this program; if not, write to the Free Software Foundation, Inc.,
 
 The MariaDB REST Service metadata schema is managed by the MariaDB Schema Management (`msm`) plugin of MariaDB Shell. Please make sure to install the MariaDB Shell for VS Code extension before working with the MRS metadata schema.
 
-MySQL Workbench is used to design the MRS metadata schema and must be used to change the `./mariadb_rest_service.msm.project/development/wb/mariadb_rest_service.mwb` file and generate the core SQL CREATE script.
+The SQL in `./mariadb_rest_service.msm.project/development/` is the source of truth for the schema. Change tables, views, routines, triggers and events in that SQL, preferably through msm: the schema diagrams of the VS Code extension's MSM Projects view, or `msm.set.schema_statements()` with plain `CREATE` and `DROP` statements. msm then keeps the schema snapshot, the diagrams and the next update script in step. The EER diagrams `MRS` and `MRS Status` are MSM schema diagrams, kept in `./mariadb_rest_service.msm.project/development/sections/160_schema_diagrams.sql` (MSM Section 160). The MySQL Workbench model they came from is no longer used.
 
-Please ensure to closely follow the process documented below to avoid manual changes to the SQL files being overwritten by the MySQL Workbench forward engineering function.
+## Audit log triggers
 
-## Installing the Audit_Log_Triggers script in MySQL Workbench
+MRS relies on a dedicated audit log table that tracks all changes to the MRS metadata. The audit log is implemented via triggers on each table that holds relevant data, in `./mariadb_rest_service.msm.project/development/sections/150-40_audit_log_triggers.sql`.
 
-MRS relies on a dedicated audit log table that tracks all changes to the MRS metadata. The audit log is implemented via triggers on each table that holds relevant data.
-
-Instead of having to manually adjust the triggers for every change to the metadata schema, a MySQL Workbench script is used to generate the `Audit Log Triggers` SQL script instead.
-
-Install the `./mariadb_rest_service.msm.project/development/wb/Audit_Log_Triggers_grt.py` script in `~/Library/Application Support/MySQL/Workbench/modules/Audit_Log_Triggers_grt.py` on MacOS. Use the corresponding paths on Linux and Windows.
+The triggers used to be generated from the Workbench model by `./mariadb_rest_service.msm.project/development/wb/Audit_Log_Triggers_grt.py`, which is kept for reference until an msm extension generates them from the schema. Until then, when a column of a tracked table changes, update that table's `AFTER INSERT`, `AFTER UPDATE` and `AFTER DELETE` audit log triggers by hand.
 
 ## Generating the defaultStaticContent for config.data
 
@@ -58,16 +54,12 @@ $ brew link --force gettext
 
 ## Process to update the MRS Metadata Schema
 
-1. Open the `./mariadb_rest_service.msm.project/development/wb/mariadb_rest_service.mwb` file in MySQL Workbench, make the required changes to the model.
-2. If a new id column or foreign key to one was added, run the `UUID_Columns` plugin (`Utilities > Use the UUID type for all BINARY(16) id columns`, from `Audit_Log_Triggers_grt.py`). Workbench's table editor rejects the `UUID` type, so new id columns are modelled as `BINARY(16)` and the plugin switches them to the model's `UUID` user datatype; single-column primary keys get the default `UUID_v7()`.
-3. If there are changes to a table tracked in the audit log (check the existing `TRIGGER`s), select `Scripting > Run Script File > Audit_Log_Triggers_grt.py` to re-generate the embedded `Audit Log Triggers` SQL script.
-4. Save the model.
-5. Select `File > Export > Forward Engineer SQL CREATE Script...`, make sure only the two options "Omit Schema Qualifier in Object Names" and "Don't create view placeholder tables" are checked and store in `./mariadb_rest_service.msm.project/development/sections/140-10_tables.sql`.
-6. If the triggers have been updated, go to the MySQL Model tab sheet and open the `SQL Scripts` section. Double-click on the `Audit Log Triggers` script, select and copy the contents of that script. Open the `mariadb_rest_service.msm.project/development/sections/150-40_audit_log_triggers.sql` file and replace its content with the one from the clipboard.
-7. Update other files in the `./mariadb_rest_service.msm.project/development/sections/` directory as needed.
-8. In MariaDB Shell with the msm plugin, run `msm.prepare_release(schema_project_path="./mariadb_rest_service.msm.project", version=..., next_version=...)` (`msm.prepareRelease()` in JavaScript, `msm prepare-release` on the command line). This will create the release file and in the `./mariadb_rest_service.msm.project/releases/versions/` folder, as well as an update script in the `./mariadb_rest_service.msm.project/releases/updates/` folder.
-9. Update the content of the new update file in the `./mariadb_rest_service.msm.project/releases/updates/` folder.
-10. Run `msm.generate_deployment_script(schema_project_path="./mariadb_rest_service.msm.project", version=...)`. This will create the final deployment script file and in the `./mariadb_rest_service.msm.project/releases/deployment/` folder.
-11. The `k_schema_version` constant in `mysqlshdk/libs/mrs/metadata.h` needs to be updated to reflect the new version.
+1. Change the schema objects in the development SQL, preferably through msm (see above). New id columns and foreign keys to them use the `UUID` type; single-column primary keys get the default `UUID_v7()`.
+2. If a table tracked in the audit log changed, update its audit log triggers in `./mariadb_rest_service.msm.project/development/sections/150-40_audit_log_triggers.sql`.
+3. Update other files in the `./mariadb_rest_service.msm.project/development/sections/` directory as needed.
+4. In MariaDB Shell with the msm plugin, run `msm.prepare_release(schema_project_path="./mariadb_rest_service.msm.project", version=..., next_version=...)` (`msm.prepareRelease()` in JavaScript, `msm prepare-release` on the command line). This will create the release file and in the `./mariadb_rest_service.msm.project/releases/versions/` folder, as well as an update script in the `./mariadb_rest_service.msm.project/releases/updates/` folder.
+5. Update the content of the new update file in the `./mariadb_rest_service.msm.project/releases/updates/` folder.
+6. Run `msm.generate_deployment_script(schema_project_path="./mariadb_rest_service.msm.project", version=...)`. This will create the final deployment script file and in the `./mariadb_rest_service.msm.project/releases/deployment/` folder.
+7. The `k_schema_version` constant in `mysqlshdk/libs/mrs/metadata.h` needs to be updated to reflect the new version.
 
-The scripts are schema-agnostic: the schema is named only in `CREATE SCHEMA` and `USE`, and the schema and role names carry the `/*<msm:schema_prefix>*/` and `/*<msm:schema_postfix>*/` placeholders (see `msm.project.json`). Do not qualify object names with the schema anywhere else, including routine and trigger bodies. After a new forward engineering of `140-10_tables.sql`, make sure its header comment names `mariadb_rest_service` and check the character offsets of its `SOURCE` statement in `development/mariadb_rest_service_next.sql`.
+The scripts are schema-agnostic: the schema is named only in `CREATE SCHEMA` and `USE`, and the schema and role names carry the `/*<msm:schema_prefix>*/` and `/*<msm:schema_postfix>*/` placeholders (see `msm.project.json`). Do not qualify object names with the schema anywhere else, including routine and trigger bodies.
