@@ -458,6 +458,46 @@ TEST(Ssl_options, generic_set_mode) {
                   options.get_value(mysqlshdk::db::kSslMode));
 }
 
+#ifdef MARIADB_BUILD
+TEST(Ssl_options, normalize_tls_version) {
+  using mysqlshdk::db::normalize_tls_version;
+
+  // Connector/C matches these spellings only
+  EXPECT_EQ("TLSv1.2", normalize_tls_version("TLSv1.2"));
+  EXPECT_EQ("TLSv1.3", normalize_tls_version("tlsv1.3"));
+  EXPECT_EQ("TLSv1.2,TLSv1.3", normalize_tls_version("tlsV1.2, TLSV1.3"));
+  EXPECT_EQ("TLSv1.3,TLSv1.2", normalize_tls_version("TLSv1.3,TLSv1.2"));
+  EXPECT_EQ("TLSv1.2", normalize_tls_version("TLSv1.2,tlsv1.2"));
+
+  // older versions in a list are left out, and reported
+  std::vector<std::string> ignored;
+  EXPECT_EQ("TLSv1.2,TLSv1.3",
+            normalize_tls_version("TLSv1,TLSv1.0, tlsv1.1,TLSv1.2,TLSv1.3",
+                                  &ignored));
+  EXPECT_EQ((std::vector<std::string>{"TLSv1", "TLSv1.0", "tlsv1.1"}),
+            ignored);
+  ignored.clear();
+  EXPECT_EQ("TLSv1.3", normalize_tls_version("TLSv1.3", &ignored));
+  EXPECT_TRUE(ignored.empty());
+
+  // anything else would make Connector/C allow every version
+  for (const char *value :
+       {"", " ", "TLSv1.4", "TLSv1.1", "TLSv1.0", "TLSv1", "SSLv3", "1.2",
+        "TLSv1.0,TLSv1.1", "TLSv1.2,", "TLSv1.2,TLSv1.4", "TLSv1.2;TLSv1.3",
+        "TLSv1.25"}) {
+    SCOPED_TRACE(value);
+    MY_EXPECT_THROW(
+        std::invalid_argument,
+        shcore::str_format("Invalid value '%s' for 'tls-version'. Allowed "
+                           "values: TLSv1.2, TLSv1.3, or both, separated by a "
+                           "comma.",
+                           value)
+            .c_str(),
+        normalize_tls_version(value));
+  }
+}
+#endif
+
 }  // namespace testing
 
 namespace mysqlshdk {

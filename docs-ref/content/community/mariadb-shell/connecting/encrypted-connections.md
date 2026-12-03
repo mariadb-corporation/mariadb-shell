@@ -188,7 +188,7 @@ mariadb-shell 'mariadb://app@db1.example.com/shop?ssl-mode=VERIFY_IDENTITY' \
 
 | Option | Description |
 | --- | --- |
-| `tls-version` | A comma-separated list of the TLS versions to allow. The valid versions are `TLSv1.2` and `TLSv1.3`. |
+| `tls-version` | A comma-separated list of the TLS versions to allow. The valid versions are `TLSv1.2` and `TLSv1.3`, in any letter case. `TLSv1.0` and `TLSv1.1` in a list, as in an older server's `tls_version`, are ignored with a warning. Any other value makes the connection fail. |
 | `ssl-cipher` | A colon-separated list of the ciphers to allow, in OpenSSL syntax. With OpenSSL, the list also selects the TLS 1.3 cipher suites. |
 
 For example, to restrict a connection to TLS 1.2 with one cipher:

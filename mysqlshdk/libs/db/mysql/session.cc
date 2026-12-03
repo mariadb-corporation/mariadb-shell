@@ -888,9 +888,20 @@ std::optional<mysqlshdk::db::Ssl_mode> Session_impl::setup_ssl(
         mysql_options(_mysql, MYSQL_OPT_SSL_CIPHER,
                       (ssl_options.get_cipher().c_str()));
 
-      if (ssl_options.has_tls_version())
-        mysql_options(_mysql, MYSQL_OPT_TLS_VERSION,
-                      (ssl_options.get_tls_version().c_str()));
+      if (ssl_options.has_tls_version()) {
+#ifdef MARIADB_BUILD
+        std::vector<std::string> ignored;
+        const auto tls_version =
+            normalize_tls_version(ssl_options.get_tls_version(), &ignored);
+        if (!ignored.empty())
+          add_connection_warning(shcore::str_format(
+              "tls-version: ignoring %s, which this client does not support.",
+              shcore::str_join(ignored, ", ").c_str()));
+#else
+        const auto &tls_version = ssl_options.get_tls_version();
+#endif
+        mysql_options(_mysql, MYSQL_OPT_TLS_VERSION, tls_version.c_str());
+      }
 
 #ifdef MARIADB_BUILD
       if (ssl_options.has_fp())

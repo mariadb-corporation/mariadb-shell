@@ -26,7 +26,10 @@
 
 #include "mysqlshdk/libs/db/ssl_options.h"
 
+#include <algorithm>
+#include <iterator>
 #include <stdexcept>
+#include <vector>
 
 #include "mysqlshdk/libs/db/utils_connection.h"
 #include "mysqlshdk/libs/utils/utils_general.h"
@@ -216,6 +219,44 @@ void Ssl_options::validate() const {
         kSslCrl, kSslCrlPath));
   }
 }
+
+#ifdef MARIADB_BUILD
+std::string normalize_tls_version(const std::string &value,
+                                  std::vector<std::string> *ignored) {
+  static constexpr const char *k_versions[] = {"TLSv1.2", "TLSv1.3"};
+
+  const auto invalid = [&value]() {
+    return std::invalid_argument(shcore::str_format(
+        "Invalid value '%s' for '%s'. Allowed values: TLSv1.2, TLSv1.3, or "
+        "both, separated by a comma.",
+        value.c_str(), kSslTlsVersion));
+  };
+
+  std::vector<std::string> versions;
+  for (const auto &item : shcore::str_split(value, ",")) {
+    const auto version = shcore::str_strip(item);
+    const auto known = std::find_if(
+        std::begin(k_versions), std::end(k_versions),
+        [&version](const char *v) { return shcore::str_caseeq(version, v); });
+
+    if (known == std::end(k_versions)) {
+      // in older servers' @@tls_version, and so in lists copied from it
+      if (!shcore::str_caseeq(version, "TLSv1", "TLSv1.0", "TLSv1.1"))
+        throw invalid();
+      if (ignored) ignored->emplace_back(version);
+      continue;
+    }
+
+    if (std::find(versions.begin(), versions.end(), *known) == versions.end())
+      versions.emplace_back(*known);
+  }
+
+  // an empty value, or old versions only
+  if (versions.empty()) throw invalid();
+
+  return shcore::str_join(versions, ",");
+}
+#endif
 
 }  // namespace db
 }  // namespace mysqlshdk

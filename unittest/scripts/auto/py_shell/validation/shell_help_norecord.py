@@ -1848,8 +1848,15 @@ in MySQL Shell.
 ?{}
 TLS Version
 
+?{__mariadb_build}
+The tls-version option accepts TLSv1.2, TLSv1.3, or both, separated by a comma,
+in any letter case. TLSv1.0 and TLSv1.1 in a list are ignored with a warning;
+any other value makes the connection fail.
+?{}
+?{not __mariadb_build}
 The tls-version option accepts values in the following format: TLSv<version>,
 e.g. TLSv1.2, TLSv1.3.
+?{}
 
 Authentication method
 
@@ -2227,8 +2234,15 @@ in MySQL Shell.
 ?{}
 TLS Version
 
+?{__mariadb_build}
+The tls-version option accepts TLSv1.2, TLSv1.3, or both, separated by a comma,
+in any letter case. TLSv1.0 and TLSv1.1 in a list are ignored with a warning;
+any other value makes the connection fail.
+?{}
+?{not __mariadb_build}
 The tls-version option accepts values in the following format: TLSv<version>,
 e.g. TLSv1.2, TLSv1.3.
+?{}
 
 Authentication method
 

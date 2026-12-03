@@ -28,6 +28,7 @@
 #define MYSQLSHDK_LIBS_DB_SSL_OPTIONS_H_
 
 #include <string>
+#include <vector>
 
 #include "mysqlshdk/include/mysqlshdk_export.h"
 #include "mysqlshdk/libs/db/utils_connection.h"
@@ -143,6 +144,27 @@ struct SHCORE_PUBLIC Ssl_options : public mysqlshdk::utils::Nullable_options {
   const std::string &_get(const std::string &attribute) const;
   bool _get_bool(const std::string &attribute) const;
 };
+
+#ifdef MARIADB_BUILD
+/**
+ * Checks a tls-version value and returns it as Connector/C needs it: a
+ * comma-separated list of TLSv1.2 and TLSv1.3, in that spelling.
+ *
+ * Connector/C looks for those names case-sensitively and, when it finds none,
+ * allows every protocol version its TLS library does, so a misspelled value
+ * would silently remove the restriction it asks for.
+ *
+ * TLSv1, TLSv1.0 and TLSv1.1 are left out of the result and added to
+ * `ignored`, so that a list copied from an older server's @@tls_version still
+ * connects, as it does with the mariadb client.
+ *
+ * @throws std::invalid_argument for any other version, or when no TLSv1.2 or
+ * TLSv1.3 is left.
+ */
+SHCORE_PUBLIC std::string normalize_tls_version(
+    const std::string &value, std::vector<std::string> *ignored = nullptr);
+#endif
+
 }  // namespace db
 }  // namespace mysqlshdk
 #endif  // MYSQLSHDK_LIBS_DB_SSL_OPTIONS_H_

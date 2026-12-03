@@ -138,7 +138,7 @@ Without a mode option, the shell starts in the mode set by the `defaultMode` [co
 | `--ssl-fp=<fingerprint>` | Fingerprint of the server certificate, in hexadecimal. Requires TLS, and is checked instead of the certificate authority and the host name. |
 | `--ssl-fplist=<file>` | File with accepted server certificate fingerprints, one per line. Requires TLS, as `--ssl-fp` does. |
 | `--ssl-cipher=<list>` | Permitted ciphers. With OpenSSL, the list also selects the TLS 1.3 cipher suites. |
-| `--tls-version=<version>` | TLS version to use: `TLSv1.2` or `TLSv1.3`. |
+| `--tls-version=<version>` | TLS versions to allow: `TLSv1.2`, `TLSv1.3`, or both, separated by a comma. |
 
 See [Encrypted Connections](connecting/encrypted-connections.md).
 
