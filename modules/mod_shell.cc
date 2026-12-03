@@ -970,9 +970,17 @@ REGISTER_HELP(TOPIC_CONNECTION_OPTION_SSL_MODE7,
 #endif
 
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_TLS_VERSION, "<b>TLS Version</b>");
+#ifdef MARIADB_BUILD
+REGISTER_HELP(TOPIC_CONNECTION_OPTION_TLS_VERSION1,
+              "The tls-version option accepts TLSv1.2, TLSv1.3, or both, "
+              "separated by a comma, in any letter case. TLSv1.0 and TLSv1.1 "
+              "in a list are ignored with a warning; any other value makes "
+              "the connection fail.");
+#else
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_TLS_VERSION1,
               "The tls-version option accepts values in the following format: "
               "TLSv<version>, e.g. TLSv1.2, TLSv1.3.");
+#endif
 
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_AUTH_METHOD,
               "<b>Authentication method</b>");

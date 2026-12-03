@@ -190,6 +190,34 @@ testutil.call_mysqlsh([uri("", "native_user", "native_pwd", __mysql_sandbox_port
 EXPECT_STDOUT_CONTAINS(k_no_tls)
 WIPE_OUTPUT()
 
+#@<> tls-version: the restriction reaches the server, in any case, on both schemes {__mariadb_build}
+# Connector/C looks for the names case-sensitively and allows every version
+# when it finds none, so the shell normalizes the value and refuses the rest.
+def tls_version(opts):
+    s = shell.open_session(opts)
+    v = s.run_sql("SHOW SESSION STATUS LIKE 'Ssl_version'").fetch_one()[1]
+    s.close()
+    return v
+
+for scheme in ["mariadb", "mysql"]:
+    base = {"scheme": scheme, "user": "native_user", "password": "native_pwd", "host": "localhost", "port": __mysql_sandbox_port1}
+    EXPECT_EQ("TLSv1.3", tls_version(base), scheme)
+    # the spellings are the unit test's (Ssl_options.normalize_tls_version)
+    EXPECT_EQ("TLSv1.2", tls_version(dict(base, **{"tls-version": " tlsv1.2 "})), scheme)
+    EXPECT_EQ("TLSv1.3", tls_version(dict(base, **{"tls-version": "tlsv1.2,tlsv1.3"})), scheme)
+    # older versions in a list, as in an older server's @@tls_version, are ignored
+    EXPECT_EQ("TLSv1.2", tls_version(dict(base, **{"tls-version": "TLSv1.1,TLSv1.2"})), scheme)
+    for value in ["TLSv1.4", "TLSv1.1", ""]:
+        check_refused(dict(base, **{"tls-version": value}), f"Invalid value '{value}' for 'tls-version'. Allowed values: TLSv1.2, TLSv1.3, or both, separated by a comma.")
+# with a warning, printed once per server
+EXPECT_OUTPUT_CONTAINS("tls-version: ignoring TLSv1.1, which this client does not support.")
+WIPE_OUTPUT()
+
+#@<> tls-version on the command line {__mariadb_build}
+testutil.call_mysqlsh([uri("mariadb", "native_user", "native_pwd", __mysql_sandbox_port1), "--tls-version=tlsv1.2", "--sql", "-e", "SHOW SESSION STATUS LIKE 'Ssl_version'"], "", ["MARIADB_SHELL_TERM_COLOR_MODE=nocolor"])
+EXPECT_STDOUT_CONTAINS("Ssl_version\tTLSv1.2")
+WIPE_OUTPUT()
+
 #@<> cleanup
 testutil.destroy_sandbox(__mysql_sandbox_port1)
 testutil.destroy_sandbox(__mysql_sandbox_port2)
