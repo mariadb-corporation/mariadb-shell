@@ -27,6 +27,7 @@ directory ``<sandboxDir>/<port>``, suitable only for local testing.
 
 import contextlib
 import hashlib
+import glob
 import os
 import re
 import shlex
@@ -698,6 +699,49 @@ def _short_version(version):
         return version
     match = re.match(r"\d+(?:\.\d+){0,2}", version)
     return match.group(0) if match else version
+
+
+def _version_tuple(version):
+    """The numeric major.minor.patch of a version token, as a tuple of ints.
+
+    () when the token has no leading numeric version (e.g. 'unknown').
+    """
+    short = _short_version(version)
+    if not short or not re.match(r"\d", short):
+        return ()
+    return tuple(int(part) for part in short.split("."))
+
+
+def _on_windows():
+    """Whether this is Windows; a function so that the tests can pretend."""
+    return os.name == "nt"
+
+
+def _uses_wolfssl(mariadbd):
+    """Whether a MariaDB server binary is a Windows build with wolfSSL.
+
+    Stock MariaDB Windows builds bundle wolfSSL, whose server side cannot
+    complete a TLS handshake with anyone (MARIADB_PORT.md §11.5), and ship no
+    OpenSSL. The sandbox server packages this project publishes link OpenSSL
+    and ship its DLLs (libssl-3-<arch>.dll) next to the server, which is what
+    tells them apart. Builds for other platforms use OpenSSL.
+    """
+    if not _on_windows():
+        return False
+    server_dir = os.path.dirname(os.path.abspath(mariadbd))
+    return not glob.glob(os.path.join(server_dir, "libssl*.dll"))
+
+
+def _makes_own_certificate(vendor, version, mariadbd):
+    """Whether the server serves TLS with a certificate of its own making.
+
+    MySQL generates one while initializing its data directory; MariaDB 11.4 and
+    later generates a self-signed one at startup when TLS is on and none is
+    configured, except a wolfSSL build, which cannot serve TLS at all.
+    """
+    if vendor == _VENDOR_MYSQL:
+        return True
+    return _version_tuple(version) >= (11, 4) and not _uses_wolfssl(mariadbd)
 
 
 def _version_token(vendor, version):
@@ -1575,17 +1619,26 @@ def create_sandbox(port, options):
     vendor, version = _server_identity(mariadbd)
     label = _VENDOR_LABELS[vendor]
 
+    # TLS is always on, except where the server cannot serve it. 'ssl' only
+    # decides whose certificate it serves: one the sandbox generates (true, the
+    # default), with a CA a client can verify it against and client
+    # certificates, or the server's own self-signed one (false), which needs no
+    # openssl tool. A server that can't make its own (MariaDB before 11.4)
+    # then runs without TLS, and so does a wolfSSL Windows build, which cannot
+    # serve TLS at all: a client that asks for TLS fails against it. A
+    # mariadb:// connection requires TLS, so the note says how to connect.
     if ssl is None:
-        # TLS is on by default, except for MariaDB on Windows: its bundled
-        # wolfSSL cannot complete a handshake with the shell's client, so a TLS
-        # sandbox could not even be deployed (MARIADB_PORT.md §11.5). An explicit
-        # ssl:true is honored, for a MariaDB built against OpenSSL.
-        ssl = not (os.name == "nt" and vendor == _VENDOR_MARIADB)
+        ssl = not (vendor == _VENDOR_MARIADB and _uses_wolfssl(mariadbd))
         if not ssl:
-            print("Note: deploying without TLS. MariaDB's bundled wolfSSL on "
-                  "Windows cannot negotiate TLS with the shell's client; pass "
-                  "the 'ssl' option as true to force certificate generation "
-                  "(only useful with a MariaDB built against OpenSSL).")
+            print("Note: deploying without TLS. This MariaDB server is a "
+                  "Windows build with wolfSSL, which cannot negotiate TLS; "
+                  "pass the 'ssl' option as true to generate certificates "
+                  "anyway (only useful with a server built against OpenSSL).")
+    tls_off = not ssl and not _makes_own_certificate(vendor, version, mariadbd)
+    if tls_off and not _uses_wolfssl(mariadbd):
+        print("Note: deploying without TLS. This server can't generate a "
+              "certificate of its own (MariaDB 11.4 or later does); pass the "
+              "'ssl' option as true to generate certificates for it.")
 
     innodb_opts = _innodb_opts(mariadbd, vendor)
     # MariaDB is initialized with mariadb-install-db; MySQL 8.0+ dropped that
@@ -1684,7 +1737,7 @@ def create_sandbox(port, options):
         _cnf_path(sandbox_dir),
         _build_option_file(port, sandbox_dir, basedir, server_id, overrides,
                            innodb_opts, ssl_files,
-                           disable_ssl=(not ssl and vendor == _VENDOR_MARIADB),
+                           disable_ssl=tls_off,
                            no_sync=(vendor == _VENDOR_MARIADB
                                     and bool(os.environ.get(NO_SYNC_ENV))),
                            x_plugin=(vendor == _VENDOR_MYSQL)))
@@ -1714,8 +1767,18 @@ def create_sandbox(port, options):
     if ssl_files:
         print("SSL is enabled; the CA certificate is at '{0}'.".format(
             ssl_files["ca_cert"]))
-    print("Use shell.connect('root@localhost:{0}') to connect to it.".format(
-        port))
+    elif not tls_off:
+        print("SSL is enabled, with the server's own self-signed certificate.")
+    # A URI without a scheme is mariadb://, which requires TLS and verifies the
+    # certificate; root proves a MariaDB server's through its password, but
+    # nothing proves a MySQL server's, and a server without TLS is refused.
+    if vendor == _VENDOR_MYSQL:
+        uri = "mysql://root@localhost:{0}".format(port)
+    elif tls_off:
+        uri = "root@localhost:{0}?ssl-mode=DISABLED".format(port)
+    else:
+        uri = "root@localhost:{0}".format(port)
+    print("Use shell.connect('{0}') to connect to it.".format(uri))
 
 
 def start_sandbox(port, options):

@@ -430,9 +430,17 @@ self-signed CA is valid — the config-less path was implicitly relying on the s
 `openssl.cnf` for that, which also produced unverifiable CAs on any OpenSSL whose
 default config lacks it.
 
-### 11.5 Sandbox TLS is off by default for MariaDB on Windows (wolfSSL)
+### 11.5 Stock MariaDB Windows builds can't serve TLS (wolfSSL); the sandbox packages can
 
-MariaDB's Windows builds bundle **wolfSSL** (`WITH_SSL=bundled`). This wolfSSL's
+Stock MariaDB Windows builds bundle **wolfSSL** (`WITH_SSL=bundled`). The
+sandbox server packages this project publishes do not: `sandbox-server.yml` builds
+them with the default `WITH_SSL=yes` and `OPENSSL_ROOT_DIR` pinned to the shell's
+OpenSSL, so `server.dll` imports `libssl-3-<arch>.dll`, which the package ships in
+`bin/`. They serve TLS like any other platform (measured on Windows ARM64 with the
+11.8.10 and 13.1.1 packages: `version_ssl_library` OpenSSL, TLS with generated and
+with self-made certificates). The rest of this section is about stock builds.
+
+This wolfSSL's
 server-side TLS **cannot complete a handshake with the shell's OpenSSL connector
 nor with a Windows Schannel client**: every ClientHello is rejected regardless of
 TLS version or key-exchange group. **Both client stacks confirmed to fail
@@ -473,27 +481,23 @@ hardening for `REQUIRE X509`, unrelated to this wall.
 
 This is a MariaDB server-side wolfSSL TLS-interop limitation; with the server
 build fixed there is no cert-side, config-side, or client-group workaround.
-Therefore `sandbox.deploy()` defaults `ssl` to **false** when the resolved server
-is MariaDB **and** the host is Windows (prints a one-line note; `ssl:true` still
-honored, useful only for a MariaDB built against OpenSSL). MySQL-on-Windows
-(OpenSSL) and all POSIX deployments keep TLS on. See
-`_deploy`/`_build_option_file` in `python/plugins/sandbox/sandboxlib.py`.
+`sandbox.deploy()` recognizes such a build by the missing `libssl*.dll` next to
+the server (`_uses_wolfssl` in `python/plugins/sandbox/sandboxlib.py`) and then
+defaults `ssl` to **false**, runs the sandbox without TLS and prints a note
+(`ssl:true` still honored). Every other server keeps TLS on.
 
-**`ssl:false` must disable TLS explicitly, not just omit the certs.** MariaDB
-12.x brings up TLS **by default** and *aborts at startup* when it can't load a
-key — even with no `ssl_*` options in the option file:
-
-```
-SSL error: Unable to get private key
-[ERROR] Failed to setup SSL
-[ERROR] Aborting
-```
-
-So `_build_option_file` writes `skip_ssl` into `[mysqld]` whenever the sandbox is
-deployed without certificates on MariaDB (`disable_ssl` arg). Merely leaving out
-`ssl_ca`/`ssl_cert`/`ssl_key` is not enough — the server still tries to
-auto-enable TLS and dies. (Only done for MariaDB; MySQL auto-generates its own
-certs and starts regardless.)
+**Whose certificate, and when a sandbox runs without TLS.** `ssl` decides whose
+certificate the sandbox serves: generated ones (true, the default: a private CA,
+server and client certificates, which needs the openssl CLI), or the server's own
+self-signed one (false): MariaDB 11.4 and later makes one at startup when TLS is
+on and none is configured, and MySQL during `--initialize-insecure`.
+`_build_option_file` writes `skip_ssl` into `[mysqld]` (`disable_ssl` arg) only for
+a server that can do neither, `_makes_own_certificate()`: with `ssl:false`, a
+MariaDB older than 11.4, and a wolfSSL build. Merely leaving the `ssl_*` options
+out is not enough there: such a server tries to bring TLS up anyway and aborts
+(`SSL error: Unable to get private key`, `Failed to setup SSL`). A sandbox
+without TLS must be reached with `ssl-mode=DISABLED` or `mysql://`, since a
+`mariadb://` connection refuses a server without TLS; `deploy()` prints the URI.
 
 **`caching_sha2_password` RSA keypair (MariaDB-only).** MariaDB ships
 `caching_sha2_password` (for MySQL client compat) as a built-in plugin that
@@ -502,7 +506,7 @@ data directory. Unlike MySQL's `--initialize`, `mariadb-install-db` does not
 auto-generate them, so every start logs a spurious
 `[ERROR] caching_sha2_password: failed to read private_key.pem`. The sandbox
 creates root with `mysql_native_password`, so nothing depends on the keys and
-auth (including non-TLS, the Windows default) works regardless — the error is
+auth (including non-TLS) works regardless — the error is
 cosmetic. `_deploy` provisions the pair anyway for MariaDB
 (`_generate_caching_sha2_keypair`, `openssl genrsa` + `rsa -pubout` into the
 datadir): it silences the startup error and lets a user-created

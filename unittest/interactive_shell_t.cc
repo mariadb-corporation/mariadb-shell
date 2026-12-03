@@ -1863,15 +1863,9 @@ TEST_F(Interactive_shell_test, ssl_status) {
 
   execute("\\connect " + _mysql_uri + "?ssl-Mode=REQUIRED");
   execute("\\status");
-
-#if defined(MARIADB_BUILD) && defined(_WIN32)
-  // No SSL ssupport on windws sandboxes
-  EXPECT_EQ("", _interactive_shell->prompt_variables()->at("ssl"));
-#else
   MY_EXPECT_STDOUT_CONTAINS("Cipher in use: ");
   MY_EXPECT_STDOUT_CONTAINS("TLSv");
   EXPECT_EQ("SSL", _interactive_shell->prompt_variables()->at("ssl"));
-#endif
 }
 
 #ifdef HAVE_X_PROTOCOL

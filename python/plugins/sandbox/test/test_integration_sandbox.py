@@ -105,10 +105,17 @@ class _Driver:
             name, port, self._opts(extra)))
 
     def query(self, port, sql="select 1"):
+        # mysql:// for a MySQL sandbox: a URI without a scheme is mariadb://,
+        # which verifies the certificate, and nothing proves a MySQL one's.
+        scheme = "mysql://" if self.vendor(port) == "mysql" else ""
         return self.run(
-            "s = shell.open_session('root:rootpass@localhost:{0}'); "
-            "print('QUERY_OK', s.run_sql({1!r}).fetch_one()[0]); "
-            "s.close()".format(port, sql))
+            "s = shell.open_session('{0}root:rootpass@localhost:{1}'); "
+            "print('QUERY_OK', s.run_sql({2!r}).fetch_one()[0]); "
+            "s.close()".format(scheme, port, sql))
+
+    def vendor(self, port):
+        with open(os.path.join(self.sandbox_dir, str(port), "vendor")) as f:
+            return f.read().strip()
 
     def cleanup(self):
         for port in self._deployed:
@@ -242,22 +249,42 @@ def test_ssl_enabled_by_default(driver):
     # session's Ssl_cipher status variable (non-empty only for a TLS connection)
     # rather than the 'have_ssl' variable, which MySQL removed - and which only
     # said TLS was available, not that it was in use.
+    assert _encrypted(driver, port, vendor)
+
+
+def _encrypted(driver, port, vendor):
+    """Whether a connection to the sandbox is encrypted.
+
+    A URI without a scheme is mariadb://, which verifies the certificate: root
+    proves a MariaDB sandbox's through its password, nothing proves a MySQL
+    one's, so that one is reached through mysql://.
+    """
+    scheme = "mysql://" if vendor == "mysql" else ""
     out = driver.run(
-        "s = shell.open_session('root:rootpass@localhost:{0}'); "
+        "s = shell.open_session('{0}root:rootpass@localhost:{1}'); "
         "cipher = s.run_sql(\"SHOW STATUS LIKE 'Ssl_cipher'\").fetch_one()[1]; "
-        "print('ENCRYPTED', bool(cipher)); s.close()".format(port))
-    assert "ENCRYPTED True" in out, out
+        "print('ENCRYPTED', bool(cipher)); s.close()".format(scheme, port))
+    assert "ENCRYPTED" in out, out
+    return "ENCRYPTED True" in out
 
 
-def test_ssl_can_be_disabled(driver):
+def test_ssl_false_serves_the_servers_own_certificate(driver):
     port = _free_port()
-    assert "successfully deployed" in driver.deploy(port, ssl=False)
+    out = driver.deploy(port, ssl=False)
+    assert "successfully deployed" in out
 
+    # No certificates are generated, and TLS stays on: the server serves a
+    # self-signed certificate of its own (MariaDB 11.4+, MySQL).
     sbx = os.path.join(driver.sandbox_dir, str(port))
     assert not os.path.isfile(os.path.join(sbx, "ca-cert.pem"))
     with open(os.path.join(sbx, "my.cnf")) as f:
         contents = f.read()
     assert "ssl_ca" not in contents
+    assert "skip_ssl" not in contents
+    with open(os.path.join(sbx, "vendor")) as f:
+        vendor = f.read().strip()
+    assert "with the server's own self-signed certificate" in out, out
+    assert _encrypted(driver, port, vendor)
 
 
 def test_boilerplate_reused_across_deployments(driver):
