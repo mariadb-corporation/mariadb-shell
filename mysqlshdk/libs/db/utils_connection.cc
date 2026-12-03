@@ -58,6 +58,10 @@ const std::set<std::string> db_connection_attributes = {
     kSslCrlPath,
     kSslCipher,
     kSslTlsVersion,
+#ifdef MARIADB_BUILD
+    kSslFp,
+    kSslFpList,
+#endif
 #ifndef MARIADB_BUILD
     kSslTlsCiphersuites,
     kSslTlsKex,

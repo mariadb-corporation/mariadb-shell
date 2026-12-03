@@ -1615,6 +1615,14 @@ The following options are valid for use either in a URI or in a dictionary:
 - ssl-crl: The path to file that contains certificate revocation lists.
 - ssl-crlpath: The path of directory that contains certificate revocation list
   files.
+?{__mariadb_build}
+- ssl-fp: The server certificate's fingerprint, in hexadecimal (SHA-1 to
+  SHA-512). Requires TLS, and is checked instead of the certificate authority
+  and the host name.
+- ssl-fplist: The path to a file with the accepted server certificate
+  fingerprints, one per line. Requires TLS, and is checked instead of the
+  certificate authority and the host name.
+?{}
 ?{not __mariadb_build}
 - ssl-cipher: The list of permissible encryption ciphers for connections that
   use TLS protocols up through TLSv1.2.
@@ -1986,6 +1994,14 @@ The following options are valid for use either in a URI or in a dictionary:
 - ssl-crl: The path to file that contains certificate revocation lists.
 - ssl-crlpath: The path of directory that contains certificate revocation list
   files.
+?{__mariadb_build}
+- ssl-fp: The server certificate's fingerprint, in hexadecimal (SHA-1 to
+  SHA-512). Requires TLS, and is checked instead of the certificate authority
+  and the host name.
+- ssl-fplist: The path to a file with the accepted server certificate
+  fingerprints, one per line. Requires TLS, and is checked instead of the
+  certificate authority and the host name.
+?{}
 ?{not __mariadb_build}
 - ssl-cipher: The list of permissible encryption ciphers for connections that
   use TLS protocols up through TLSv1.2.
@@ -2455,6 +2471,14 @@ The following options are valid for use either in a URI or in a dictionary:
 - ssl-crl: The path to file that contains certificate revocation lists.
 - ssl-crlpath: The path of directory that contains certificate revocation list
   files.
+?{__mariadb_build}
+- ssl-fp: The server certificate's fingerprint, in hexadecimal (SHA-1 to
+  SHA-512). Requires TLS, and is checked instead of the certificate authority
+  and the host name.
+- ssl-fplist: The path to a file with the accepted server certificate
+  fingerprints, one per line. Requires TLS, and is checked instead of the
+  certificate authority and the host name.
+?{}
 ?{not __mariadb_build}
 - ssl-cipher: The list of permissible encryption ciphers for connections that
   use TLS protocols up through TLSv1.2.

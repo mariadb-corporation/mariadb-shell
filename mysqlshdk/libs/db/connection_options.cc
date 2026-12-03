@@ -211,6 +211,10 @@ void Connection_options::set_login_options_from(
   m_ssl_options.clear_crl();
   m_ssl_options.clear_crlpath();
   m_ssl_options.clear_tls_version();
+#ifdef MARIADB_BUILD
+  m_ssl_options.clear_fp();
+  m_ssl_options.clear_fplist();
+#endif
 #ifndef MARIADB_BUILD
   m_ssl_options.clear_tls_ciphersuites();
   m_ssl_options.clear_tls_kex();
@@ -227,6 +231,10 @@ void Connection_options::set_login_options_from(
   if (ssl.has_crlpath()) m_ssl_options.set_crlpath(ssl.get_crlpath());
   if (ssl.has_tls_version())
     m_ssl_options.set_tls_version(ssl.get_tls_version());
+#ifdef MARIADB_BUILD
+  if (ssl.has_fp()) m_ssl_options.set_fp(ssl.get_fp());
+  if (ssl.has_fplist()) m_ssl_options.set_fplist(ssl.get_fplist());
+#endif
 #ifndef MARIADB_BUILD
   if (ssl.has_tls_ciphersuites())
     m_ssl_options.set_tls_ciphersuites(ssl.get_tls_ciphersuites());

@@ -103,6 +103,14 @@ inline constexpr const char kSslCrlPath[] = "ssl-crlpath";
 inline constexpr const char kSslCipher[] = "ssl-cipher";
 inline constexpr const char kSslTlsVersion[] = "tls-version";
 inline constexpr const char kSslTlsVersions[] = "tls-versions";
+#ifdef MARIADB_BUILD
+// Certificate pinning, as in the mariadb client: the server certificate's
+// fingerprint, or a file of accepted ones. Connector/C then requires TLS and
+// checks the fingerprint instead of the CA chain and the host name.
+// libmysqlclient has no such setting.
+inline constexpr const char kSslFp[] = "ssl-fp";
+inline constexpr const char kSslFpList[] = "ssl-fplist";
+#endif
 #ifndef MARIADB_BUILD
 // MariaDB Connector/C has no setting for the TLS v1.3 cipher suites (with
 // OpenSSL, ssl-cipher sets them too) or for any of the post-quantum TLS
@@ -225,6 +233,10 @@ inline const std::set<std::string> uri_connection_attributes = {
     kSslCrlPath,
     kSslCipher,
     kSslTlsVersion,
+#ifdef MARIADB_BUILD
+    kSslFp,
+    kSslFpList,
+#endif
 #ifndef MARIADB_BUILD
     kSslTlsCiphersuites,
     kSslTlsKex,

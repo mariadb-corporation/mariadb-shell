@@ -40,6 +40,9 @@ constexpr const char *const option_str_list[] = {
     kSslCa,     kSslCaPath,     kSslCert,
     kSslKey,    kSslCrl,        kSslCrlPath,
     kSslCipher, kSslTlsVersion,
+#ifdef MARIADB_BUILD
+    kSslFp,     kSslFpList,
+#endif
 #ifndef MARIADB_BUILD
     kSslTlsCiphersuites, kSslTlsKex, kSslForcePqc, kSslUsePqcSign,
 #endif
@@ -119,6 +122,16 @@ void Ssl_options::set_cipher(const std::string &value) {
 void Ssl_options::set_tls_version(const std::string &value) {
   Nullable_options::set(kSslTlsVersion, value, Set_mode::CREATE_AND_UPDATE);
 }
+
+#ifdef MARIADB_BUILD
+void Ssl_options::set_fp(const std::string &value) {
+  Nullable_options::set(kSslFp, value, Set_mode::CREATE_AND_UPDATE);
+}
+
+void Ssl_options::set_fplist(const std::string &value) {
+  Nullable_options::set(kSslFpList, value, Set_mode::CREATE_AND_UPDATE);
+}
+#endif
 
 #ifndef MARIADB_BUILD
 void Ssl_options::set_tls_ciphersuites(const std::string &value) {

@@ -68,7 +68,7 @@ These connections follow the `mariadb` client. A connection without a scheme inc
 | `REQUIRED` | Not a mode of the `mariadb` client: the shell warns and uses TLS without a certificate check instead, like `mariadb --disable-ssl-verify-server-cert`. | Not checked | Fails with error 2026. |
 | `VERIFY_CA`, `VERIFY_IDENTITY` | Required | Verified | Fails with error 2026. |
 
-A login without a password, over TCP and without `ssl-ca`, can't prove a self-signed certificate. As the `mariadb` client does, the shell then doesn't verify the certificate and prints a warning.
+A login without a password, over TCP and without `ssl-ca` or `ssl-fp`, can't prove a self-signed certificate. As the `mariadb` client does, the shell then doesn't verify the certificate and prints a warning.
 
 ### `mysql://`
 
@@ -116,6 +116,8 @@ MySQL Error 2026 (HY000): TLS/SSL error: self-signed certificate in certificate 
 
 A MySQL server without TLS gets the same advice, with `ssl-mode=DISABLED` in place of `ssl-ca`.
 
+To trust a self-signed certificate without a CA, including a MySQL server's, pin it; see [Certificate Pinning](#certificate-pinning).
+
 Connector/C doesn't verify connections to `127.0.0.1` or `::1`, which it considers local, unless you give `ssl-ca` or `ssl-capath`: it then checks the certificate against that CA, but not the host name. On Linux and macOS it does verify TCP connections to the name `localhost`; on Windows it considers `localhost` local too.
 
 ### Rules for Combining Options
@@ -124,6 +126,39 @@ The certificate authority and revocation options only make sense when the server
 
 ```text
 Invalid ssl-mode, value should be either 'verify_ca' or 'verify_identity' when any of 'ssl-ca', 'ssl-capath', 'ssl-crl' or 'ssl-crlpath' are provided.
+```
+
+## Certificate Pinning
+
+As with the `mariadb` client, `ssl-fp` and `ssl-fplist` pin the server certificate by its fingerprint:
+
+| Option | Description |
+| --- | --- |
+| `ssl-fp` | The fingerprint of the server certificate, in hexadecimal, with or without colons. Its length gives the hash: SHA-1, SHA-224, SHA-256, SHA-384 or SHA-512. |
+| `ssl-fplist` | A file of accepted fingerprints, one per line. |
+
+With either one, on both schemes:
+
+* TLS is required. A server without TLS is refused, and a `mysql://` connection with `PREFERRED` doesn't fall back to an unencrypted one.
+* Connector/C checks the fingerprint instead of the certificate authority and the host name, so a self-signed certificate, or one that doesn't name the host you connect to, is accepted when its fingerprint matches. That's also true with `VERIFY_CA` or `VERIFY_IDENTITY`: the fingerprint replaces those checks.
+* A login without a password is verified too, without the warning described in [SSL Modes](#ssl-modes).
+* `ssl-mode=DISABLED` together with a fingerprint is refused.
+
+This is the practical way to trust a server's own self-signed certificate on a `mariadb://` connection: one that MariaDB Server generates for a login that can't prove it, or a MySQL server's. To get the SHA-256 fingerprint of a certificate file:
+
+```sh
+openssl x509 -in server-cert.pem -noout -fingerprint -sha256
+```
+
+```sh
+mariadb-shell 'mariadb://dba@db1.example.com/shop' \
+  --ssl-fp=3D:A1:7C:...:9F
+```
+
+When the fingerprint doesn't match, the connection fails:
+
+```text
+MySQL Error 2026 (HY000): TLS/SSL error: Fingerprint validation of peer certificate failed
 ```
 
 ## Certificate and Key Options
@@ -136,6 +171,7 @@ Invalid ssl-mode, value should be either 'verify_ca' or 'verify_identity' when a
 | `ssl-key` | The private key of the client certificate, in PEM format. |
 | `ssl-crl` | A file of certificate revocation lists, in PEM format. |
 | `ssl-crlpath` | A directory of certificate revocation list files. |
+| `ssl-fp`, `ssl-fplist` | The pinned fingerprint of the server certificate, or a file of them. See [Certificate Pinning](#certificate-pinning). |
 
 Each option exists with the same name on the command line, with two leading dashes, and in option files. In option files, you can also write the names with underscores, such as `ssl_ca`.
 

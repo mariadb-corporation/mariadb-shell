@@ -135,6 +135,8 @@ Without a mode option, the shell starts in the mode set by the `defaultMode` [co
 | `--ssl-key=<file>` | Private key of the client certificate in PEM format. |
 | `--ssl-crl=<file>` | File with certificate revocation lists in PEM format. |
 | `--ssl-crlpath=<dir>` | Directory with certificate revocation list files in PEM format. |
+| `--ssl-fp=<fingerprint>` | Fingerprint of the server certificate, in hexadecimal. Requires TLS, and is checked instead of the certificate authority and the host name. |
+| `--ssl-fplist=<file>` | File with accepted server certificate fingerprints, one per line. Requires TLS, as `--ssl-fp` does. |
 | `--ssl-cipher=<list>` | Permitted ciphers. With OpenSSL, the list also selects the TLS 1.3 cipher suites. |
 | `--tls-version=<version>` | TLS version to use: `TLSv1.2` or `TLSv1.3`. |
 

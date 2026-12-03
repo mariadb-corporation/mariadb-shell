@@ -644,6 +644,15 @@ REGISTER_HELP(TOPIC_CONNECTION_OPTION_ENABLE_CLEARTEXT_PLUGIN,
               "@li enable-cleartext-plugin: Allow mysql_clear_password, which "
               "sends the password unencrypted, on a mysql:// connection. "
               "Boolean option, default value \"false\".");
+REGISTER_HELP(TOPIC_CONNECTION_OPTION_SSL_FP,
+              "@li ssl-fp: The server certificate's fingerprint, in "
+              "hexadecimal (SHA-1 to SHA-512). Requires TLS, and is checked "
+              "instead of the certificate authority and the host name.");
+REGISTER_HELP(TOPIC_CONNECTION_OPTION_SSL_FPLIST,
+              "@li ssl-fplist: The path to a file with the accepted server "
+              "certificate fingerprints, one per line. Requires TLS, and is "
+              "checked instead of the certificate authority and the host "
+              "name.");
 #endif
 
 #ifndef MARIADB_BUILD
@@ -675,6 +684,8 @@ files in PEM format.
 @li ssl-key: The path to the SSL private key file in PEM format.
 @li ssl-crl: The path to file that contains certificate revocation lists.
 @li ssl-crlpath: The path of directory that contains certificate revocation list files.
+${TOPIC_CONNECTION_OPTION_SSL_FP}
+${TOPIC_CONNECTION_OPTION_SSL_FPLIST}
 ${TOPIC_CONNECTION_OPTION_SSL_CIPHER}
 @li tls-version: List of protocols permitted for secure connections.
 ${TOPIC_CONNECTION_OPTION_TLS_CIPHERSUITES}
