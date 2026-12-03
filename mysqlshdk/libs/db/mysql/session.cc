@@ -684,6 +684,31 @@ void Session_impl::connect(
                     "The server asked for the '%s' authentication plugin, "
                     "which this connection does not allow.",
                     plugin.c_str());
+    } else if (code == CR_SSL_CONNECTION_ERROR &&
+               !(_connection_options.has_scheme() &&
+                 _connection_options.get_scheme() ==
+                     mysqlshdk::db::kSchemeMySQL) &&
+               (_mysql->server_capabilities & CLIENT_MYSQL) &&
+               (m_certificate_proof ||
+                !(_mysql->server_capabilities & CLIENT_SSL))) {
+      // A MySQL server (MariaDB 10.2 and later clear CLIENT_MYSQL in their
+      // greeting, which a failed connect leaves in place) on mariadb://, the
+      // default: its certificate is self-signed and never proven through the
+      // password hash, and it may offer no TLS at all. mysql:// is how MySQL
+      // Shell connects to it.
+      while (!message.empty() && message.back() == '.') message.pop_back();
+      explained =
+          message +
+          (_mysql->server_capabilities & CLIENT_SSL
+               ? ". The server is MySQL: a mariadb:// connection, the default, "
+                 "verifies the server certificate, which a MySQL server's "
+                 "self-signed certificate cannot pass. Connect with a "
+                 "mysql:// URI, as MySQL Shell does, or, for a certificate "
+                 "signed by a CA that names the server's host, give ssl-ca."
+               : ". The server is MySQL: a mariadb:// connection, the default, "
+                 "requires TLS, which this server does not offer. Connect "
+                 "with a mysql:// URI, as MySQL Shell does, or use "
+                 "ssl-mode=DISABLED.");
     } else if (m_certificate_proof && code == CR_SSL_CONNECTION_ERROR) {
       // The certificate is unverified and the login cannot prove it: a server
       // switch to such a plugin, or --auth-method naming one.
