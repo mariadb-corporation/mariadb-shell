@@ -781,6 +781,7 @@ void Session_impl::connect(
 #endif
 }
 
+#ifdef MARIADB_BUILD
 void Session_impl::setup_auth_plugins(
     const std::optional<mysqlshdk::db::Ssl_mode> &used_ssl_mode) {
   using mysqlshdk::db::kAuthMethod;
@@ -840,6 +841,7 @@ void Session_impl::setup_auth_plugins(
                  shcore::str_join(allowed, ",").c_str());
   m_auth_plugins_restricted = true;
 }
+#endif
 
 void Session_impl::add_connection_warning(const std::string &message) {
   log_warning("%s: %s", _connection_options.uri_endpoint().c_str(),
