@@ -190,6 +190,57 @@ testutil.call_mysqlsh([uri("", "native_user", "native_pwd", __mysql_sandbox_port
 EXPECT_STDOUT_CONTAINS(k_no_tls)
 WIPE_OUTPUT()
 
+#@<> VERIFY_CA checks the chain only, VERIFY_IDENTITY the host name too {__mariadb_build and __os_type != "windows"}
+# A server certificate signed by our own CA that names another host. Over TCP
+# to "localhost", Connector/C checks the chain and the host name; the shell
+# drops the host name check for VERIFY_CA, as MySQL does. (On Windows
+# Connector/C, with Schannel, takes "localhost" for local and checks no host
+# name at all.) VERIFY_CA without ssl-ca or ssl-capath keeps the host name
+# check, since any CA the system trusts would do; a certificate from this CA
+# fails there on the chain first, so that case cannot be told apart here.
+ca = testutil.ssl_create_ca("verify_ca", "/CN=ShellTestCA")
+other_ca = testutil.ssl_create_ca("other_ca", "/CN=AnotherCA")
+cert = testutil.ssl_create_cert("verify_ca_server", "verify_ca", "/CN=not-this-host", 0)
+key = os.path.join(os.path.dirname(cert), "verify_ca_server-key.pem")
+# the server without TLS is not needed any more: it serves this certificate
+testutil.change_sandbox_conf(__mysql_sandbox_port2, "ssl", "1")
+for option, value in [("ssl-ca", ca), ("ssl-cert", cert), ("ssl-key", key)]:
+    testutil.change_sandbox_conf(__mysql_sandbox_port2, option, value)
+testutil.restart_sandbox(__mysql_sandbox_port2)
+
+def ca_options(scheme, ca_file, mode=None, option="ssl-ca"):
+    o = {"scheme": scheme, "user": "native_user", "password": "native_pwd", "host": "localhost", "port": __mysql_sandbox_port2, option: ca_file}
+    if mode:
+        o["ssl-mode"] = mode
+    return o
+
+# ssl-capath: a directory of CAs named by their subject hash
+import subprocess
+capath = os.path.join(os.path.dirname(ca), "capath")
+os.makedirs(capath, exist_ok=True)
+subject_hash = subprocess.run(["openssl", "x509", "-hash", "-noout", "-in", ca], capture_output=True, text=True, check=True).stdout.strip()
+testutil.cpfile(ca, os.path.join(capath, f"{subject_hash}.0"))
+
+k_wrong_host = "Hostname verification failed"
+
+for scheme in ["mariadb", "mysql"]:
+    check_login(ca_options(scheme, ca, "VERIFY_CA"), True)
+    check_refused(ca_options(scheme, ca, "VERIFY_IDENTITY"), k_wrong_host)
+    # the chain is still checked
+    check_refused(ca_options(scheme, other_ca, "VERIFY_CA"), "TLS/SSL error")
+
+# ssl-ca without ssl-mode: VERIFY_CA on mysql://, as in MySQL; on mariadb://
+# the mariadb client's check, the host name included
+check_login(ca_options("mysql", ca), True)
+check_refused(ca_options("mariadb", ca), k_wrong_host)
+
+# the same with ssl-capath
+for scheme in ["mariadb", "mysql"]:
+    check_login(ca_options(scheme, capath, "VERIFY_CA", "ssl-capath"), True)
+    check_refused(ca_options(scheme, capath, "VERIFY_IDENTITY", "ssl-capath"), k_wrong_host)
+check_login(ca_options("mysql", capath, option="ssl-capath"), True)
+check_refused(ca_options("mariadb", capath, option="ssl-capath"), k_wrong_host)
+
 #@<> tls-version: the restriction reaches the server, in any case, on both schemes {__mariadb_build}
 # Connector/C looks for the names case-sensitively and allows every version
 # when it finds none, so the shell normalizes the value and refuses the rest.

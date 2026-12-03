@@ -85,7 +85,7 @@ These connections follow MySQL Shell.
 
 ### Both Schemes
 
-If you set `ssl-ca` or `ssl-capath` without `ssl-mode`, the shell uses `VERIFY_CA`. A connection that requires TLS fails against a server without TLS before any credentials are sent:
+If you set `ssl-ca` or `ssl-capath` without `ssl-mode`, the connection requires TLS and verifies the server certificate against that CA: on `mysql://` as `VERIFY_CA`, as in MySQL Shell, and on `mariadb://` as the `mariadb` client does, with the host name check of `VERIFY_IDENTITY`. A connection that requires TLS fails against a server without TLS before any credentials are sent:
 
 ```text
 MySQL Error 2026 (HY000): TLS/SSL error: SSL is required, but the server does not support it
@@ -99,7 +99,7 @@ A mode that doesn't check the server certificate encrypts the connection but doe
 
 ### Certificate Verification
 
-With `VERIFY_CA` and `VERIFY_IDENTITY`, Connector/C checks the server certificate against your certificate authority (CA), and also checks that the host name or IP address you connect to matches the certificate. In this build, the two values therefore behave the same: both include the host name check. Connect with a name that appears in the server certificate's subject alternative names or common name, such as `db1.example.com`, not with an alias or an address that the certificate doesn't list.
+With `VERIFY_CA`, Connector/C checks the server certificate against your certificate authority (CA), given with `ssl-ca` or `ssl-capath`: the chain, the validity period and, with `ssl-crl`, revocation. `VERIFY_IDENTITY` also checks that the host name or IP address you connect to matches the certificate, so connect with a name that appears in the server certificate's subject alternative names or common name, such as `db1.example.com`, not with an alias or an address that the certificate doesn't list. Connector/C checks no host name for `127.0.0.1`, `::1` or a socket (on Windows also for `localhost`), so there the two modes behave the same. Without `ssl-ca` or `ssl-capath`, `VERIFY_CA` checks the host name too: the certificate is then checked against the certificate authorities your system trusts, which issue certificates for any host.
 
 You normally give the CA with `ssl-ca`. If you leave it out, which is the default for `mariadb://` connections, on either scheme Connector/C can still verify the self-signed certificate that MariaDB Server 11.4 and later generates automatically, provided that the login proves it: the server sends a value derived from the password and the certificate, and the client checks it. Only authentication plugins that work with a password hash can do that: `mysql_native_password`, `client_ed25519` and `parsec`. Logins through `caching_sha2_password`, `mysql_clear_password`, `dialog` (PAM) or `auth_gssapi_client`, logins without a password, and connections to MySQL servers, which don't send the value, need `ssl-ca` instead, or a `mysql://` URI. If verification isn't possible, the connection fails, for example:
 
