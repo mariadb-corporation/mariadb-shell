@@ -108,6 +108,14 @@ MySQL Error 2026 (HY000): TLS/SSL error: Failed to verify the server certificate
 MySQL Error 2026 (HY000): TLS/SSL error: Certificate verification failure: The certificate is NOT trusted.
 ```
 
+Against a MySQL server, the shell recognizes the server from its greeting and says so:
+
+```text
+MySQL Error 2026 (HY000): TLS/SSL error: self-signed certificate in certificate chain. The server is MySQL: a mariadb:// connection, the default, verifies the server certificate, which a MySQL server's self-signed certificate cannot pass. Connect with a mysql:// URI, as MySQL Shell does, or, for a certificate signed by a CA that names the server's host, give ssl-ca.
+```
+
+A MySQL server without TLS gets the same advice, with `ssl-mode=DISABLED` in place of `ssl-ca`.
+
 Connector/C doesn't verify connections to `127.0.0.1` or `::1`, which it considers local, unless you give `ssl-ca` or `ssl-capath`: it then checks the certificate against that CA, but not the host name. On Linux and macOS it does verify TCP connections to the name `localhost`; on Windows it considers `localhost` local too.
 
 ### Rules for Combining Options
