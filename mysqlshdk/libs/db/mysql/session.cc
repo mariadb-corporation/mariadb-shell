@@ -57,6 +57,15 @@
 typedef unsigned int uint;
 #endif
 
+#ifdef MARIADB_BUILD
+// Connector/C's own verification callback, as ma_tls.h declares it. That
+// header is not public (it includes ma_hash.h, which an install does not
+// ship), so the prototype is repeated here; the symbol is reachable because
+// the shell links Connector/C statically.
+extern "C" int ma_pvio_tls_verify_server_cert(struct st_ma_pvio_tls *ctls,
+                                              unsigned int flags);
+#endif
+
 namespace mysqlshdk {
 namespace db {
 namespace mysql {
@@ -134,6 +143,13 @@ int accept_any_server_cert(struct st_ma_pvio_tls * /* ctls */,
                            unsigned int /* flags */) {
   if (t_connecting) t_connecting->net.tls_verify_status = 0;
   return 0;
+}
+
+// TLS verification callback for ssl-mode VERIFY_CA: Connector/C's own check
+// without MARIADB_TLS_VERIFY_HOST.
+int verify_ca_only(struct st_ma_pvio_tls *ctls, unsigned int flags) {
+  return ma_pvio_tls_verify_server_cert(ctls,
+                                        flags & ~MARIADB_TLS_VERIFY_HOST);
 }
 
 // The authentication plugins that send the password unencrypted.
@@ -1034,6 +1050,18 @@ std::optional<mysqlshdk::db::Ssl_mode> Session_impl::setup_ssl(
                           !co.has_value(mysqlshdk::db::kSslCa) &&
                           !co.has_value(mysqlshdk::db::kSslCaPath);
 
+    // VERIFY_CA checks the chain, the validity period and the revocation
+    // lists, but not the host name, as in MySQL: asked for on either scheme,
+    // or, on mysql://, implied by ssl-ca without ssl-mode. On mariadb://
+    // ssl-ca alone verifies as the mariadb client does, the host name
+    // included. Only against a CA given with ssl-ca or ssl-capath: without
+    // one, Connector/C trusts the system's CAs, and any certificate they
+    // issued, for any host, would pass.
+    const bool ca_only =
+        !pinned && mode == Ssl_mode::VerifyCa &&
+        (ssl_options.has_ca() || ssl_options.has_capath()) &&
+        (mysql_client || ssl_options.has_mode());
+
     my_bool enforce = tls ? 1 : 0;
     my_bool verify_cert = verify ? 1 : 0;
     mysql_options(_mysql, MYSQL_OPT_SSL_ENFORCE, &enforce);
@@ -1041,6 +1069,9 @@ std::optional<mysqlshdk::db::Ssl_mode> Session_impl::setup_ssl(
     if (any_cert) {
       mysql_optionsv(_mysql, MARIADB_OPT_TLS_VERIFICATION_CALLBACK,
                      accept_any_server_cert);
+    } else if (ca_only) {
+      mysql_optionsv(_mysql, MARIADB_OPT_TLS_VERIFICATION_CALLBACK,
+                     verify_ca_only);
     }
   }
 #else
