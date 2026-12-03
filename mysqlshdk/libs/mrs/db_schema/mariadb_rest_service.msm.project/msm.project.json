@@ -1,4 +1,5 @@
 {
+    "formatVersion": 1,
     "copyrights": [
         {
             "holder": "Oracle and/or its affiliates.",
@@ -11,13 +12,11 @@
             "tracksUpdates": true
         }
     ],
-    "copyrightHolder": "Oracle and/or its affiliates.",
     "customLicense": "",
     "license": "GPL-2.0",
     "schemaDependencies": [],
     "schemaName": "/*<msm:schema_prefix>*/mariadb_rest_service/*<msm:schema_postfix>*/",
     "schemaFileName": "mariadb_rest_service",
-    "yearOfCreation": "2025",
     "substitutions": {
         "schema_prefix": {
             "default": "",
