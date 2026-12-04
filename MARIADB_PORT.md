@@ -292,7 +292,12 @@ growth instead of scanning for `----args-separator----`).
 
 ## 7. Verified working
 
-- `mysqlsh --version` → `Ver 9.7.0 … for MariaDB <version>-MariaDB` (exit 0)
+- `mariadb-shell --version` → `Ver <version> for macos26 on arm64 - for MariaDB
+  13.1.2-MariaDB (MariaDB Server)` (exit 0). The platform and the comment come
+  from the linked server build (`SYSTEM_TYPE`, `COMPILATION_COMMENT`), which
+  `cmake/bootstrap_mariadb.cmake` sets to `macos<major>` on macOS (the server's
+  own reads `osx10.21`) and `MariaDB Server`; a build against a server tree of
+  one's own keeps that tree's values
 - `mysqlsh --help`
 - Classic-protocol connect (e.g. to an unreachable host) → proper libmariadb
   error (`MySQL Error 2002: Can't connect to server`), no crash
