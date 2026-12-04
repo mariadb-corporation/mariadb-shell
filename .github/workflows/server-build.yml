@@ -1,5 +1,18 @@
 name: Weekly-Server-Update-CI
 
+# Builds a MariaDB server package on the self-hosted runner, for tests to run
+# against. Two uses:
+#
+# - Weekly (and by hand): the server in ~/.cache/ci/mariadb*, which the CI of
+#   other repos on this runner tests against (Shell Plugins CI, rest-daemon
+#   CI). It builds main unless told otherwise.
+#
+# - Called by MariaDB-Shell-CI with a ref: the server the shell's tests run
+#   against, in ~/.cache/ci/servers/<ref>, one per ref, so the pinned release
+#   (MARIADB_SERVER_REF) and the daily run against main never replace each
+#   other. It is built only when the ref has moved since the last build (a
+#   tag never does), so a pinned ref costs one build.
+
 on:
   # 1. Weekly Schedule: Runs every Monday at 02:00 UTC
   schedule:
@@ -13,9 +26,25 @@ on:
         required: false
         default: 'main'
 
+  # 3. MariaDB-Shell-CI: the test server for one ref.
+  workflow_call:
+    inputs:
+      ref:
+        description: 'MariaDB server ref (tag, branch or commit) to have built in ~/.cache/ci/servers/<ref>'
+        type: string
+        required: true
+    outputs:
+      commit:
+        description: 'The commit the ref named, which the server in ~/.cache/ci/servers/<ref> is built from'
+        value: ${{ jobs.build-mariadb.outputs.commit }}
+
 env:
-  # Use input if manually triggered, otherwise fallback to default 'main'
-  MARIADB_VERSION: ${{ github.event.inputs.mariadb_version || 'main' }}
+  # The ref asked for; the weekly run builds main.
+  MARIADB_VERSION: ${{ inputs.ref || github.event.inputs.mariadb_version || 'main' }}
+  # Where the package goes: per ref when called with one, else the shared
+  # location. (A called workflow sees its caller's event_name, so the input is
+  # what tells the two apart.)
+  PER_REF: ${{ inputs.ref != '' }}
   CCACHE_DIR: '~/.cache/ccache'
 
 jobs:
@@ -30,16 +59,51 @@ jobs:
     # Ensure this runs on your self-hosted runner
     runs-on: self-hosted
 
+    outputs:
+      commit: ${{ steps.cached.outputs.commit }}
+
     steps:
+      # A called run is skipped when ~/.cache/ci/servers/<ref> already holds
+      # the commit the ref names now. The commit is resolved before the
+      # checkout, which then checks out exactly that commit, so what is built
+      # and what is recorded agree even if the ref moves meanwhile.
+      - name: Check the Cached Server
+        id: cached
+        run: |
+          set -euo pipefail
+          REF="$MARIADB_VERSION"
+          COMMIT=$(git ls-remote https://github.com/MariaDB/server.git "refs/tags/$REF^{}" "refs/tags/$REF" "refs/heads/$REF" \
+            | awk -v t="refs/tags/$REF" '{ sha[$2] = $1 } END { k = t "^{}"; if (k in sha) print sha[k]; else if (t in sha) print sha[t]; else for (r in sha) print sha[r] }' \
+            | head -n 1)
+          # Not a tag or branch: take it for a commit.
+          COMMIT=${COMMIT:-$REF}
+          echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
+          if [ "$PER_REF" != "true" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          DEST=~/.cache/ci/servers/${REF//\//_}
+          echo "dest=$DEST" >> "$GITHUB_OUTPUT"
+          if [ -x "$DEST/bin/mariadbd" ] && [ "$(cat "$DEST/COMMIT" 2>/dev/null)" = "$COMMIT" ]; then
+            echo "The server for $REF ($COMMIT) is already built in $DEST."
+            touch "$DEST"
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Building the server for $REF ($COMMIT) into $DEST."
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout MariaDB Source
+        if: steps.cached.outputs.build == 'true'
         uses: actions/checkout@v7
         with:
           repository: 'MariaDB/server'
-          ref: ${{ env.MARIADB_VERSION }}
+          ref: ${{ steps.cached.outputs.commit }}
           path: server-src
           submodules: 'recursive'
 
       - name: Ensure Build Dependencies & ccache
+        if: steps.cached.outputs.build == 'true'
         run: |
           # Install ccache if not already installed on the host machine
           if ! command -v ccache &> /dev/null; then
@@ -48,6 +112,7 @@ jobs:
           fi
 
       - name: Setup Local ccache Engine
+        if: steps.cached.outputs.build == 'true'
         run: |
           mkdir -p $CCACHE_DIR
           # Set max cache size on disk to 15GB
@@ -57,7 +122,12 @@ jobs:
           ccache -s
 
       - name: Configure and Build MariaDB Server
+        if: steps.cached.outputs.build == 'true'
+        env:
+          DEST: ${{ steps.cached.outputs.dest }}
+          COMMIT: ${{ steps.cached.outputs.commit }}
         run: |
+          set -euo pipefail
           # Clean build directory to force fresh build check while keeping ccache
           rm -rf server-bld
           mkdir -p server-bld
@@ -77,12 +147,31 @@ jobs:
 
           cpack -T TGZ -X RelWithDebInfo
 
-          # Update the cached server for the shell CI builds
-          find ~/.cache/ci -maxdepth 1 -type d -name "mariadb*" -exec rm -rf {} +
-          tar -xvf mariadb*.tar.gz -C ~/.cache/ci
+          if [ "$PER_REF" != "true" ]; then
+            # Update the cached server for the CI builds of the other repos
+            find ~/.cache/ci -maxdepth 1 -type d -name "mariadb*" -exec rm -rf {} +
+            tar -xf mariadb*.tar.gz -C ~/.cache/ci
+            exit 0
+          fi
+
+          # Unpacked aside and moved into place, so a cancelled run never
+          # leaves a half-written server under a name the shell's tests trust.
+          TMP="$DEST.tmp.$GITHUB_RUN_ID"
+          rm -rf "$TMP"
+          mkdir -p "$TMP"
+          tar -xf mariadb*.tar.gz -C "$TMP" --strip-components=1
+          echo "$COMMIT" > "$TMP/COMMIT"
+          rm -rf "$DEST"
+          mv "$TMP" "$DEST"
+          echo "Installed the server for $MARIADB_VERSION ($COMMIT) in $DEST."
+
+          # A ref nobody has built for in two weeks (a release tag the
+          # repository variable has moved past) goes, and so do the leftovers
+          # of cancelled runs.
+          find ~/.cache/ci/servers -mindepth 1 -maxdepth 1 -type d -mtime +14 -exec rm -rf {} + || true
 
       - name: Display ccache Hits/Misses
-        if: always()
+        if: always() && steps.cached.outputs.build == 'true'
         run: |
           echo "=== Final ccache Statistics ==="
           ccache -s

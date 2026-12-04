@@ -5,8 +5,15 @@ name: MariaDB-Shell-CI
 # ~/.cache/ci serves to other workflows -- deciding when that one is replaced,
 # and replacing it, belongs to MariaDB-Shell-CI-Publish.
 
+# The MariaDB server it builds and tests against is the server_ref input, or,
+# without one, the MARIADB_SERVER_REF repository variable: the server release
+# the shell ships with, changed in the repository settings, not by a commit.
+# The daily run builds against the server's main branch instead, to catch a
+# server change that breaks the shell before it reaches a release.
 on:
   pull_request:
+  schedule:
+    - cron: '0 3 * * *'
   workflow_dispatch:
     inputs:
       test:
@@ -14,6 +21,11 @@ on:
         type: boolean
         required: false
         default: true
+      server_ref:
+        description: 'MariaDB server ref (tag, branch or commit) to build and test against; empty: the MARIADB_SERVER_REF repository variable'
+        type: string
+        required: false
+        default: ''
   workflow_call:
     inputs:
       test:
@@ -21,6 +33,11 @@ on:
         type: boolean
         required: false
         default: true
+      server_ref:
+        description: 'MariaDB server ref (tag, branch or commit) to build and test against; empty: the MARIADB_SERVER_REF repository variable'
+        type: string
+        required: false
+        default: ''
 
 jobs:
   ensure-runner:
@@ -29,11 +46,26 @@ jobs:
       if: ${{ !contains(github.event.pull_request.title, '[bypass-ci]') }}
       uses: ./.github/workflows/devtools-ci-start.yml
       secrets: inherit
-  
+
+  # The MariaDB server the tests run against, built for this run's server ref
+  # into ~/.cache/ci/servers/<ref> unless it is already there. Only where tests
+  # run on the self-hosted runner: a fork pull request builds on a hosted
+  # runner, and a [bypass-ci] one builds nothing.
+  test-server:
+    needs: ensure-runner
+    if: ${{ !contains(github.event.pull_request.title, '[bypass-ci]')
+      && !github.event.pull_request.head.repo.fork
+      && (github.event_name == 'pull_request' || github.event_name == 'schedule'
+          || inputs.test || github.ref == 'refs/heads/workflow-test') }}
+    uses: ./.github/workflows/server-build.yml
+    secrets: inherit
+    with:
+      ref: ${{ inputs.server_ref || (github.event_name == 'schedule' && 'main') || vars.MARIADB_SERVER_REF }}
+
   build:
     name: Shell-CI-Verification
 
-    needs: ensure-runner
+    needs: [ ensure-runner, test-server ]
 
     # ensure-runner is skipped on two legitimate paths -- a [bypass-ci] PR, and
     # a fork PR, which the reusable workflow declines because it has no access
@@ -42,7 +74,9 @@ jobs:
     # check reporting. Only a runner that actually failed to start should stop
     # us, since every step below would then be waiting on a runner that is not
     # coming.
-    if: ${{ always() && needs.ensure-runner.result != 'failure' && needs.ensure-runner.result != 'cancelled' }}
+    # test-server is skipped where no tests run here, and that is fine too.
+    if: ${{ always() && needs.ensure-runner.result != 'failure' && needs.ensure-runner.result != 'cancelled'
+      && needs.test-server.result != 'failure' && needs.test-server.result != 'cancelled' }}
 
     # Both paths that skip ensure-runner have to land on a hosted runner. A job
     # is assigned to a runner BEFORE its steps' `if:` conditions are evaluated,
@@ -55,6 +89,14 @@ jobs:
 
     env:
       MARIADB_SHELL_BUILD_DIR: bld
+      # The MariaDB server to build and test against (see the top of the file),
+      # and whether it is the one the shell ships with: only a package built
+      # against that one is cached for MariaDB-Shell-CI-Publish.
+      SERVER_REF: ${{ inputs.server_ref || (github.event_name == 'schedule' && 'main') || vars.MARIADB_SERVER_REF }}
+      SHIPPED_SERVER: ${{ (inputs.server_ref || (github.event_name == 'schedule' && 'main') || vars.MARIADB_SERVER_REF) == vars.MARIADB_SERVER_REF }}
+      # The commit test-server built the test server from: empty when it was
+      # skipped.
+      SERVER_COMMIT: ${{ needs.test-server.outputs.commit }}
       # Being invoked at all is the request to build and cache; [bypass-ci] is
       # the only thing that calls it off.
       RUN_BUILD: ${{ !contains(github.event.pull_request.title, '[bypass-ci]') }}
@@ -62,7 +104,8 @@ jobs:
       # fall back to the pull request policy of always testing. Manual and
       # called runs go by whatever they asked for.
       RUN_TESTS: ${{ !contains(github.event.pull_request.title, '[bypass-ci]')
-        && (github.event_name == 'pull_request' || inputs.test || github.ref == 'refs/heads/workflow-test') }}
+        && (github.event_name == 'pull_request' || github.event_name == 'schedule'
+            || inputs.test || github.ref == 'refs/heads/workflow-test') }}
 
     steps:
       # Echo a message if bypassing
@@ -127,11 +170,39 @@ jobs:
       - name: Configure MariaDB Shell
         if: env.RUN_BUILD == 'true'
         run: |
-          # Resolve the wildcard path to an absolute path
-          MARIADB_BIN=$(echo ~/.cache/ci/mariadb*/bin)
+          set -euo pipefail
+          if [ -z "$SERVER_REF" ]; then
+            echo "::error::No MariaDB server ref: set the MARIADB_SERVER_REF repository variable, or pass server_ref."
+            exit 1
+          fi
+          echo "MariaDB server: $SERVER_REF"
 
-          # Add to GitHub Actions global PATH for all subsequent steps
-          echo "$MARIADB_BIN" >> "$GITHUB_PATH"
+          # The test server test-server built for this ref, first on PATH for
+          # every later step. Absent where no tests run.
+          MARIADB_BIN=~/.cache/ci/servers/${SERVER_REF//\//_}/bin
+          if [ -d "$MARIADB_BIN" ]; then
+            echo "$MARIADB_BIN" >> "$GITHUB_PATH"
+          fi
+
+          # The client libraries come from a checkout of the same ref next to
+          # the workspace. Any ref but the shipped one gets a checkout of its
+          # own, so the daily run against main does not move the shipped one's
+          # checkout and force a full rebuild of it on the next pull request.
+          #
+          # Such a ref is a branch, as a rule, which can move between
+          # test-server resolving it and this configure fetching it: build
+          # against the very commit the test server was built from, so the
+          # client libraries and the server never differ by a commit that
+          # landed in between. (The shipped ref is a tag, which never moves,
+          # and is kept by name so INFO_SRC records the tag.)
+          SERVER_ARGS=(-DMARIADB_GIT_TAG="$SERVER_REF")
+          if [ "$SHIPPED_SERVER" != "true" ]; then
+            if [ -n "$SERVER_COMMIT" ]; then
+              echo "MariaDB server commit: $SERVER_COMMIT"
+              SERVER_ARGS=(-DMARIADB_GIT_TAG="$SERVER_COMMIT")
+            fi
+            SERVER_ARGS+=(-DMARIADB_BOOTSTRAP_DIR="$GITHUB_WORKSPACE/../mariadb-server-dev")
+          fi
 
           mkdir -p ${{ env.MARIADB_SHELL_BUILD_DIR }}
           cd ${{ env.MARIADB_SHELL_BUILD_DIR }}
@@ -148,7 +219,7 @@ jobs:
           # turning it off to chase path-independence we do not need would put
           # wrong paths in a published binary's debug info.
           cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_PYTHON_SOURCE=3.14.10 -DWITH_VCPKG_TRIPLET=x64-linux-dynamic \
-            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache "${SERVER_ARGS[@]}"
 
       # ============
       # 3. BUILD
@@ -231,7 +302,13 @@ jobs:
         # Skipped off the self-hosted runner because ~/.cache/ci is that
         # machine's shared cache; a fork pull request builds on a hosted runner
         # that is wiped, so caching there would write to nowhere.
-        if: env.RUN_BUILD == 'true' && runner.environment == 'self-hosted'
+        #
+        # Skipped too for a build against any server but the shipped one (the
+        # daily run against main): its package must never be published. The
+        # server ref is cached with the package, and the publish takes a
+        # package built against another ref (the variable has changed since)
+        # for a miss.
+        if: env.RUN_BUILD == 'true' && runner.environment == 'self-hosted' && env.SHIPPED_SERVER == 'true'
         run: |
           set -euo pipefail
 
@@ -259,6 +336,7 @@ jobs:
           rm -rf "$TMP"
           mkdir -p "$TMP"
           cp ${{ env.MARIADB_SHELL_BUILD_DIR }}/mariadb-shell*.tar.gz "$TMP/"
+          echo "$SERVER_REF" > "$TMP/server-ref"
 
           # The test-only plaintext secret-store helper, which the package
           # leaves out: lsp-server's CI drops it into the unpacked package's

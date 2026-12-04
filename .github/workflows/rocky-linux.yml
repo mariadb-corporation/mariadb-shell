@@ -4,7 +4,19 @@ on:
   # Called by shell-release.yml so the Rocky (Linux) packages are produced in the
   # same run as the macOS/Windows ones and land in one artifact scope.
   workflow_call:
+    inputs:
+      server_ref:
+        description: 'MariaDB server ref (tag, branch or commit) to build against; empty: the MARIADB_SERVER_REF repository variable'
+        type: string
+        required: false
+        default: ''
   workflow_dispatch: # Allows manual triggering from GitHub UI
+    inputs:
+      server_ref:
+        description: 'MariaDB server ref (tag, branch or commit) to build against; empty: the MARIADB_SERVER_REF repository variable'
+        type: string
+        required: false
+        default: ''
 
 jobs:
   ensure-runner:
@@ -54,6 +66,10 @@ jobs:
       CI_PLATFORM: rocky9-${{ matrix.arch }}
       # Must match what the build asks for: the cache dirs are named after it.
       PYTHON_VERSION: "3.14.10"
+      # The MariaDB server to build against (cmake/bootstrap_mariadb.cmake has
+      # no default). shell-release.yml passes the one it read once for the
+      # whole release, so every platform links the same server.
+      SERVER_REF: ${{ inputs.server_ref || vars.MARIADB_SERVER_REF }}
 
     # The cache tree is shared mutable state on the runner: two concurrent runs
     # would race on the same vcpkg checkout and server build dir. Queue instead.
@@ -289,8 +305,13 @@ jobs:
       # 4. Execute build inside the Docker container
       - name: Run Build inside Rocky Linux Container
         run: |
+          if [ -z "$SERVER_REF" ]; then
+            echo "::error::No MariaDB server ref: set the MARIADB_SERVER_REF repository variable, or pass server_ref."
+            exit 1
+          fi
           docker run --rm \
             --platform ${{ matrix.docker-platform }} \
+            -e MARIADB_GIT_TAG="$SERVER_REF" \
             -e WITH_VCPKG_TRIPLET=${{ matrix.vcpkg-triplet }} \
             -e WITH_LSP=ON \
             -e VCPKG_ROOT=/workspace/vcpkg \

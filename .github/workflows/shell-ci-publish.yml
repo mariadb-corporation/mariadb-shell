@@ -113,6 +113,8 @@ jobs:
       - uses: actions/checkout@v7
 
       - id: lookup
+        env:
+          SERVER_REF: ${{ vars.MARIADB_SERVER_REF }}
         run: |
           set -euo pipefail
 
@@ -124,10 +126,20 @@ jobs:
           # -d rather than letting find fail on a missing directory: an absent
           # entry is the ordinary miss, and under `set -o pipefail` find's
           # exit 1 would propagate out of the assignment and kill the job.
+          #
+          # A package built against another MariaDB server than the one the
+          # MARIADB_SERVER_REF repository variable names now (it changed after
+          # the pull request's build) is a miss too: the shell links the
+          # server's libraries, so it is not the package these sources make.
           CACHED=false
-          if [ -d ~/.cache/ci/staging/"$TREE" ] && \
-             [ -n "$(find ~/.cache/ci/staging/"$TREE" -maxdepth 1 -type f -name 'mariadb-shell*.tar.gz')" ]; then
-            CACHED=true
+          ENTRY=~/.cache/ci/staging/"$TREE"
+          if [ -d "$ENTRY" ] && \
+             [ -n "$(find "$ENTRY" -maxdepth 1 -type f -name 'mariadb-shell*.tar.gz')" ]; then
+            if [ "$(cat "$ENTRY/server-ref" 2>/dev/null)" = "$SERVER_REF" ]; then
+              CACHED=true
+            else
+              echo "The package cached for tree $TREE was built against MariaDB server '$(cat "$ENTRY/server-ref" 2>/dev/null)', not '$SERVER_REF'."
+            fi
           fi
 
           echo "cached=$CACHED" >> "$GITHUB_OUTPUT"

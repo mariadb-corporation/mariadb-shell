@@ -113,11 +113,15 @@ the platform where the MariaDB Shell is being built:
 * x64-linux-dynamic
 * arm64-linux-dynamic
 
+`<server ref>` is the MariaDB server to build against (see 4.2): the release
+tag the shell ships with, which `gh variable get MARIADB_SERVER_REF` prints
+(for example `mariadb-13.1.2`), or `main` for the server's development branch.
+
 
 **Linux/Macos**
 ```bash
 mkdir bld && cd bld
-cmake .. -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_PYTHON_SOURCE=3.14.10 -DWITH_VCPKG_TRIPLET=<triplet>
+cmake .. -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_PYTHON_SOURCE=3.14.10 -DWITH_VCPKG_TRIPLET=<triplet> -DMARIADB_GIT_TAG=<server ref>
 ```
 
 **Windows**
@@ -132,7 +136,7 @@ mkdir bld && cd bld
 
 rem Using Ninja is on  purpose, avoid conflicts resulting from the
 rem build paths resulting from the multi-configuration nature of MSBuild
-cmake .. -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_PYTHON_SOURCE=3.14.10 -DWITH_VCPKG_TRIPLET=<triplet>
+cmake .. -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_PYTHON_SOURCE=3.14.10 -DWITH_VCPKG_TRIPLET=<triplet> -DMARIADB_GIT_TAG=<server ref>
 ```
 
 ### 3.2 Build the MariaDB Shell
@@ -188,22 +192,29 @@ In windows, this package is identical to the portable one.
 
 ### 4.2. Configure the project
 
-The shell has some dependencies with the MariaDB server, at this point the MariaDB server will be cloned
-from github at and the required artifacts for the shell will be built, then the shell project will be
-configured.
+The shell links libraries of the MariaDB server. At this point the configure
+clones the MariaDB server at the ref given with `-DMARIADB_GIT_TAG` into
+`../mariadb-server`, builds what the shell needs from it, and then configures
+the shell. There is no default: name the server every time you configure a new
+build directory. CI and the release builds use the release tag in the
+repository variable `MARIADB_SERVER_REF` (`gh variable get MARIADB_SERVER_REF`
+prints it, for example `mariadb-13.1.2`, for anyone with access to the
+repository's settings), and a daily CI run builds against `main`, the server's
+development branch. Any branch, tag or commit of the
+server works.
 
 **Linux**
 
 ```bash
 $ cd mariadb-shell && mkdir bld && cd bld
-$ cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo
+$ cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo -DMARIADB_GIT_TAG=<server ref>
 ```
 
 **MacOS**
 
 ```bash
 $ cd mariadb-shell && mkdir bld && cd bld
-$ cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_PREFIX_PATH="$(brew --prefix openssl@3);$(brew --prefix curl)"
+$ cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo -DMARIADB_GIT_TAG=<server ref> -DCMAKE_PREFIX_PATH="$(brew --prefix openssl@3);$(brew --prefix curl)"
 ```
 
 ### 4.3. Build the project
@@ -302,7 +313,7 @@ triplet and the build will fetch vcpkg from github, run its bootstrap script,
 and derive the toolchain file and triplet for you:
 
 $ cd mariadb-shell && mkdir bld && cd bld
-$ cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_VCPKG_TRIPLET=<triplet>
+$ cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_VCPKG_TRIPLET=<triplet> -DMARIADB_GIT_TAG=<server ref>
 
 vcpkg is cloned to `../vcpkg` (next to the shell source) by default; set
 `-DVCPKG_ROOT=<path>` to clone/reuse it elsewhere (an existing checkout, or the

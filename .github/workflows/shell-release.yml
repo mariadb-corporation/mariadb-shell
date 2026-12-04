@@ -24,7 +24,30 @@ jobs:
   check-versions:
     runs-on: ubuntu-latest
     environment: release-build
+    outputs:
+      server_ref: ${{ steps.server.outputs.ref }}
     steps:
+      # The MariaDB server every platform builds against, read here once: a
+      # repository variable edited while the builds run must not leave two
+      # platforms linking different servers. A release links a released
+      # server, so it must be a tag of MariaDB/server.
+      - name: Resolve MariaDB Server Tag
+        id: server
+        env:
+          SERVER_REF: ${{ vars.MARIADB_SERVER_REF }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SERVER_REF" ]; then
+            echo "::error::The MARIADB_SERVER_REF repository variable is not set: set it to the MariaDB server release tag to build against (e.g. mariadb-13.1.2)."
+            exit 1
+          fi
+          if ! git ls-remote --exit-code --tags https://github.com/MariaDB/server.git "refs/tags/$SERVER_REF" >/dev/null; then
+            echo "::error::MARIADB_SERVER_REF is '$SERVER_REF', which is not a tag of MariaDB/server: a release builds against a server release tag."
+            exit 1
+          fi
+          echo "MariaDB server: $SERVER_REF"
+          echo "ref=$SERVER_REF" >> "$GITHUB_OUTPUT"
+
       - name: Checkout Shell Version
         uses: actions/checkout@v7
         with:
@@ -333,12 +356,14 @@ jobs:
           # The bundled Python is built from source on every platform, against
           # the same vcpkg libraries as the shell (on Windows with CPython's
           # Visual Studio projects: cmake/bootstrap_python_windows.cmake).
+          # The server tag comes from check-versions.
           cmake -B ${{ env.MARIADB_SHELL_BUILD_DIR }} -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DWITH_TESTS=0 \
             -DWITH_LSP=ON \
             -DWITH_VCPKG_TRIPLET=${{ matrix.vcpkg-triplet }} \
-            -DWITH_PYTHON_SOURCE=3.14.10
+            -DWITH_PYTHON_SOURCE=3.14.10 \
+            -DMARIADB_GIT_TAG="${{ needs.check-versions.outputs.server_ref }}"
         shell: bash
 
       # ========================================
@@ -388,6 +413,8 @@ jobs:
     needs: check-versions
     uses: ./.github/workflows/rocky-linux.yml
     secrets: inherit
+    with:
+      server_ref: ${{ needs.check-versions.outputs.server_ref }}
   # ==========================================================================
   # SIGN AND NOTARIZE THE MACOS PACKAGES (only when started with sign=true)
   #
