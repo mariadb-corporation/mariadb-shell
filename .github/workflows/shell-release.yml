@@ -30,7 +30,8 @@ jobs:
       # The MariaDB server every platform builds against, read here once: a
       # repository variable edited while the builds run must not leave two
       # platforms linking different servers. A release links a released
-      # server, so it must be a tag of MariaDB/server.
+      # server, so it must be a tag of MariaDB/server; INFO_SRC records it
+      # and its commit, and publish-release links that tag as the source.
       - name: Resolve MariaDB Server Tag
         id: server
         env:
@@ -356,14 +357,17 @@ jobs:
           # The bundled Python is built from source on every platform, against
           # the same vcpkg libraries as the shell (on Windows with CPython's
           # Visual Studio projects: cmake/bootstrap_python_windows.cmake).
-          # The server tag comes from check-versions.
+          # The server tag comes from check-versions. The plugins are bundled
+          # without their git data: name their commit for INFO_SRC, next to the
+          # server and mariadb-lsp commits.
           cmake -B ${{ env.MARIADB_SHELL_BUILD_DIR }} -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DWITH_TESTS=0 \
             -DWITH_LSP=ON \
             -DWITH_VCPKG_TRIPLET=${{ matrix.vcpkg-triplet }} \
             -DWITH_PYTHON_SOURCE=3.14.10 \
-            -DMARIADB_GIT_TAG="${{ needs.check-versions.outputs.server_ref }}"
+            -DMARIADB_GIT_TAG="${{ needs.check-versions.outputs.server_ref }}" \
+            -DSHELL_PLUGINS_REVISION="$(git -C _shell-plugins-src rev-parse HEAD)"
         shell: bash
 
       # ========================================

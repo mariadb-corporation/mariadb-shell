@@ -438,6 +438,82 @@ jobs:
           fi
 
       # ====================================================================
+      # 5c. SOURCE REFERENCES
+      #
+      # The release notes point at the corresponding source of the packages,
+      # for the GPL: the shell at this release's own tag, and, for what the
+      # packages bundle or link from other repos, a tag at the exact commit
+      # built. /release tags mariadb-shell-plugins and lsp-server
+      # (mariadb-shell-v<version>, release.py tag-sources) before it publishes;
+      # the MariaDB server is named by its own public tag. Every commit is read
+      # from the INFO_SRC of a package just collected, so the notes describe
+      # what was built, not what the branches point at now, and a tag that is
+      # missing or names another commit stops a real publish (a dry run only
+      # warns).
+      # ====================================================================
+      - name: Check Source References
+        id: source
+        env:
+          VERSION: ${{ steps.assets.outputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          pkgs=(dist/*-linux-glibc*-x86-64bit.tar.gz)
+          pkg=${pkgs[0]}
+          info=$(tar -xzf "$pkg" --wildcards --no-anchored -O 'INFO_SRC')
+          echo "==> INFO_SRC of $(basename "$pkg"):"
+          printf '%s\n' "$info"
+          field() { printf '%s\n' "$info" | sed -n "s/^$1: //p" | head -1; }
+          server=$(field 'MariaDB server')
+          server_tag=${server%% (commit *}
+          server_sha=$(printf '%s' "$server" | sed -n 's/.*(commit \([0-9a-f]*\)).*/\1/p')
+          lsp_sha=$(field 'mariadb-lsp' | sed 's/^commit //')
+          plugins_sha=$(field 'mariadb-shell-plugins' | sed 's/^commit //')
+          for v in server_tag server_sha lsp_sha plugins_sha; do
+            [ -n "${!v}" ] || { echo "INFO_SRC names no $v" >&2; exit 1; }
+          done
+
+          # The commit a tag names, peeled when it is an annotated tag; empty
+          # when there is no such tag.
+          tag_commit() {
+            git ls-remote --tags "$1" "refs/tags/$2" "refs/tags/$2^{}" \
+              | awk -v t="refs/tags/$2" '{ sha[$2] = $1 } END { k = t "^{}"; print (k in sha) ? sha[k] : sha[t] }'
+          }
+          tag="mariadb-shell-v$VERSION"
+          problems=0
+          check() {  # repo url, the commit built
+            local have
+            have=$(tag_commit "$1" "$tag")
+            if [ "$have" = "$2" ]; then
+              echo "==> $1 $tag -> $2"
+              return
+            fi
+            local why="has no tag $tag"
+            [ -z "$have" ] || why="has $tag at $have"
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "::warning::$1 $why, but the packages were built from $2. /release tags it before a real publish."
+            else
+              echo "::error::$1 $why, but the packages were built from $2. Tag it (release.py tag-sources) and publish again."
+              problems=1
+            fi
+          }
+          check https://github.com/mariadb-corporation/mariadb-shell-plugins.git "$plugins_sha"
+          check https://github.com/mariadb-corporation/lsp-server.git "$lsp_sha"
+          srv=$(tag_commit https://github.com/MariaDB/server.git "$server_tag")
+          if [ "$srv" != "$server_sha" ]; then
+            echo "::error::MariaDB/server tag $server_tag is at '${srv:-nothing}', but the packages were built from $server_sha."
+            problems=1
+          fi
+          [ "$problems" = 0 ] || exit 1
+          {
+            echo "tag=$tag"
+            echo "server_tag=$server_tag"
+            echo "server_sha=$server_sha"
+            echo "lsp_sha=$lsp_sha"
+            echo "plugins_sha=$plugins_sha"
+          } >> "$GITHUB_OUTPUT"
+
+      # ====================================================================
       # 6. PUBLISH
       #
       # The notes are built before the dry-run branch on purpose: rendering them
@@ -457,6 +533,11 @@ jobs:
           VERIFY_RUN_ID: ${{ steps.verified.outputs.verify_run_id }}
           DRY_RUN: ${{ inputs.dry_run }}
           INSTALLER_REF: ${{ github.event.repository.default_branch || 'main' }}
+          SOURCE_TAG: ${{ steps.source.outputs.tag }}
+          SERVER_TAG: ${{ steps.source.outputs.server_tag }}
+          SERVER_SHA: ${{ steps.source.outputs.server_sha }}
+          LSP_SHA: ${{ steps.source.outputs.lsp_sha }}
+          PLUGINS_SHA: ${{ steps.source.outputs.plugins_sha }}
         run: |
           set -euo pipefail
 
@@ -542,7 +623,18 @@ jobs:
           \`\`\`
 
           \`--ignore-missing\` is what lets the check pass with only the one
-          tarball you downloaded present, rather than all of them."
+          tarball you downloaded present, rather than all of them.
+
+          ## Source
+          The source these packages were built from:
+          - MariaDB Shell: this release's tag, \`v$VERSION\` (\`${SHA:0:7}\`).
+            Its \`src/lsp-server\` submodule is mariadb-lsp, below.
+          - mariadb-lsp: [\`$SOURCE_TAG\`](https://github.com/mariadb-corporation/lsp-server/tree/$SOURCE_TAG)
+            (\`${LSP_SHA:0:7}\`).
+          - The bundled plugins: [\`$SOURCE_TAG\`](https://github.com/mariadb-corporation/mariadb-shell-plugins/tree/$SOURCE_TAG)
+            of mariadb-shell-plugins (\`${PLUGINS_SHA:0:7}\`).
+          - The MariaDB server libraries they link: [\`$SERVER_TAG\`](https://github.com/MariaDB/server/tree/$SERVER_TAG)
+            (\`${SERVER_SHA:0:7}\`)."
 
           # Second table, appended only when at least one server_*_tag input
           # resolved to a run (5b writes one manifest row per package it

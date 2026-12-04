@@ -1,4 +1,5 @@
 # Copyright (c) 2011, 2024, Oracle and/or its affiliates.
+# Copyright (c) 2026, MariaDB plc.
 # 
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License, version 2.0,
@@ -39,6 +40,10 @@ SET(CMAKE_SOURCE_DIR "@CMAKE_SOURCE_DIR@")
 SET(CMAKE_BINARY_DIR "@CMAKE_BINARY_DIR@")
 SET(CMAKE_GENERATOR "@CMAKE_GENERATOR@")
 SET(GIT_EXECUTABLE "@GIT_EXECUTABLE@")
+SET(MARIADB_SOURCE_DIR "@MARIADB_SOURCE_DIR@")
+SET(LSP_SERVER_SOURCE_DIR "@LSP_SERVER_SOURCE_DIR@")
+SET(WITH_LSP "@WITH_LSP@")
+SET(SHELL_PLUGINS_REVISION "@SHELL_PLUGINS_REVISION@")
 SET(CMAKE_HOST_SYSTEM "@CMAKE_HOST_SYSTEM@")
 SET(CMAKE_HOST_SYSTEM_PROCESSOR "@CMAKE_HOST_SYSTEM_PROCESSOR@")
 SET(CWD_DEFINITIONS "@CWD_DEFINITIONS@")
@@ -65,6 +70,37 @@ SET(COMPILER_ID_AND_VERSION
 
 MACRO(STRING_APPEND STRING_VAR INPUT)
   SET(${STRING_VAR} "${${STRING_VAR}}${INPUT}")
+ENDMACRO()
+
+# "<label>: <ref> (commit <sha>)" for the git checkout in a directory, or
+# nothing when it isn't one. The ref is the tag the commit carries, else its
+# branch; a detached checkout gets the commit alone.
+MACRO(APPEND_CHECKOUT_INFO INFO_FILE LABEL DIR)
+  IF(GIT_EXECUTABLE AND NOT "${DIR}" STREQUAL "" AND EXISTS "${DIR}/.git")
+    EXECUTE_PROCESS(
+      COMMAND ${GIT_EXECUTABLE} rev-parse HEAD
+      WORKING_DIRECTORY "${DIR}"
+      OUTPUT_VARIABLE _checkout_sha OUTPUT_STRIP_TRAILING_WHITESPACE
+      ERROR_QUIET)
+    EXECUTE_PROCESS(
+      COMMAND ${GIT_EXECUTABLE} describe --tags --exact-match HEAD
+      WORKING_DIRECTORY "${DIR}"
+      OUTPUT_VARIABLE _checkout_ref OUTPUT_STRIP_TRAILING_WHITESPACE
+      ERROR_QUIET)
+    IF(NOT _checkout_ref)
+      EXECUTE_PROCESS(
+        COMMAND ${GIT_EXECUTABLE} rev-parse --abbrev-ref HEAD
+        WORKING_DIRECTORY "${DIR}"
+        OUTPUT_VARIABLE _checkout_ref OUTPUT_STRIP_TRAILING_WHITESPACE
+        ERROR_QUIET)
+    ENDIF()
+    IF(_checkout_sha AND (NOT _checkout_ref OR _checkout_ref STREQUAL "HEAD"))
+      # a detached checkout, such as a submodule: the commit says it all
+      FILE(APPEND ${INFO_FILE} "${LABEL}: commit ${_checkout_sha}\n")
+    ELSEIF(_checkout_sha)
+      FILE(APPEND ${INFO_FILE} "${LABEL}: ${_checkout_ref} (commit ${_checkout_sha})\n")
+    ENDIF()
+  ENDIF()
 ENDMACRO()
 
 # Create an "INFO_SRC" file with information about the source (only).
@@ -104,11 +140,23 @@ MACRO(CREATE_INFO_SRC target_dir)
     # to debug, add: FILE(APPEND ${INFO_SRC} "\nResult ${RESULT}\n")
     # For better readability ...
     FILE(APPEND ${INFO_SRC}
-      "MySQL Shell source ${MAJOR_VERSION}.${MINOR_VERSION}.${PATCH_VERSION}")
+      "MariaDB Shell source ${MAJOR_VERSION}.${MINOR_VERSION}.${PATCH_VERSION}")
     IF(DEFINED EXTRA_VERSION)
       FILE(APPEND ${INFO_SRC} "${EXTRA_VERSION}")
     ENDIF()
     FILE(APPEND ${INFO_SRC} "\n")
+
+    # What else the package is built from: the MariaDB server whose libraries
+    # are linked, mariadb-lsp and the bundled plugins, which the release
+    # workflow checks out without their git data and names here
+    APPEND_CHECKOUT_INFO(${INFO_SRC} "MariaDB server" "${MARIADB_SOURCE_DIR}")
+    IF(NOT WITH_LSP STREQUAL "OFF")
+      APPEND_CHECKOUT_INFO(${INFO_SRC} "mariadb-lsp" "${LSP_SERVER_SOURCE_DIR}")
+    ENDIF()
+    IF(SHELL_PLUGINS_REVISION)
+      FILE(APPEND ${INFO_SRC}
+        "mariadb-shell-plugins: commit ${SHELL_PLUGINS_REVISION}\n")
+    ENDIF()
 
   ELSEIF(EXISTS ${INFO_SRC})
     # Outside a git tree, there is no need to change an existing "INFO_SRC",
@@ -126,7 +174,7 @@ MACRO(CREATE_INFO_SRC target_dir)
     FILE(WRITE ${INFO_SRC} "${SOURCE_INFO}\n")
   ELSE()
     # This is a fall-back.
-    FILE(WRITE ${INFO_SRC} "\nMySQL Shell source ${VERSION}\n")
+    FILE(WRITE ${INFO_SRC} "\nMariaDB Shell source ${VERSION}\n")
   ENDIF()
 ENDMACRO(CREATE_INFO_SRC)
 

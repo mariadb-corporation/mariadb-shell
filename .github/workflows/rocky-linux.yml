@@ -312,6 +312,7 @@ jobs:
           docker run --rm \
             --platform ${{ matrix.docker-platform }} \
             -e MARIADB_GIT_TAG="$SERVER_REF" \
+            -e SHELL_PLUGINS_REVISION="$(git -C _shell-plugins-src rev-parse HEAD)" \
             -e WITH_VCPKG_TRIPLET=${{ matrix.vcpkg-triplet }} \
             -e WITH_LSP=ON \
             -e VCPKG_ROOT=/workspace/vcpkg \

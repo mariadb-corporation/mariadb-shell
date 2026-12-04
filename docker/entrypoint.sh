@@ -43,7 +43,9 @@ echo "==> Ninja Version: $(ninja --version)"
 echo "==> Using CPU Cores: $(nproc)"
 
 # 1. Generate Ninja build files. MARIADB_GIT_TAG names the MariaDB server to
-#    build against (cmake/bootstrap_mariadb.cmake has no default).
+#    build against (cmake/bootstrap_mariadb.cmake has no default), and
+#    SHELL_PLUGINS_REVISION the commit of the plugins staged into
+#    plugins/external, which arrive without their git data: both go to INFO_SRC.
 cmake -S "$SRC_DIR" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
   -DWITH_TESTS=0 \
@@ -51,7 +53,8 @@ cmake -S "$SRC_DIR" -B "$BUILD_DIR" -G Ninja \
   -DWITH_PYTHON_SOURCE="$PYTHON_VERSION" \
   -DPYTHON_INSTALL_ROOT="$PYTHON_ROOT" \
   -DWITH_VCPKG_TRIPLET="${WITH_VCPKG_TRIPLET}" \
-  -DMARIADB_GIT_TAG="${MARIADB_GIT_TAG:?MARIADB_GIT_TAG names the MariaDB server to build against}"
+  -DMARIADB_GIT_TAG="${MARIADB_GIT_TAG:?MARIADB_GIT_TAG names the MariaDB server to build against}" \
+  -DSHELL_PLUGINS_REVISION="${SHELL_PLUGINS_REVISION:-}"
 
 # 2. Build directly with Ninja (parallelized across all CPU cores)
 ninja -C "$BUILD_DIR" -j $(nproc)
