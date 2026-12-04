@@ -30,6 +30,9 @@
 #                        With --approve, also approves each release-build
 #                        review the run reaches (a signed build has a second
 #                        one, for signing, once the builds finish).
+#   tag-sources V        Tags, in mariadb-shell-plugins and lsp-server, the
+#                        commits a build bundled, as mariadb-shell-vV: the
+#                        release notes point at those tags for the source.
 #
 # Needs git and the GitHub CLI (gh), logged in with access to both repos.
 
@@ -44,6 +47,8 @@ import time
 
 SHELL_REPO = "mariadb-corporation/mariadb-shell"
 PLUGINS_REPO = "mariadb-corporation/mariadb-shell-plugins"
+LSP_REPO = "mariadb-corporation/lsp-server"
+LSP_SUBMODULE = "src/lsp-server"
 SERVER_SOURCE_REPO = "https://github.com/MariaDB/server"
 RC_BRANCH = "release/candidate"
 
@@ -911,6 +916,64 @@ def report_failures(args, failed):
                 print(f"    {line}", flush=True)
 
 
+# ---------------------------------------------------------------------------
+# tag-sources
+# ---------------------------------------------------------------------------
+
+def source_tag(version):
+    """The tag naming, in the plugins and lsp-server repos, the commit a shell
+    release bundles. publish-release.yml looks for the same name."""
+    return f"mariadb-shell-v{version}"
+
+
+def tag_commit(repo, tag):
+    """The commit a tag names (peeled, for an annotated tag), or None."""
+    ref = gh_lookup("api", f"repos/{repo}/git/ref/tags/{tag}", missing=GH_CONTENT_MISSING)
+    if ref is None:
+        return None
+    obj = json.loads(ref)["object"]
+    if obj["type"] == "tag":
+        obj = gh_json("api", f"repos/{repo}/git/tags/{obj['sha']}")["object"]
+    return obj["sha"]
+
+
+def cmd_tag_sources(args):
+    """Tags the plugins and mariadb-lsp commits a build bundled, so the release
+    notes can point at their source by a name that does not move. The shell
+    itself gets v<version> from publish-release, and the server is named by its
+    own tag. A tag that already exists is left alone when it names the same
+    commit, and is never moved when it names another: that is reported, for
+    the user to decide."""
+    if SHELL_VERSION_PATTERN.match(args.version) is None:
+        raise SystemExit(f"'{args.version}' is not yy.mm.p")
+    build = gh_json("run", "view", str(args.build), "-R", SHELL_REPO, "--json", "headSha,workflowName")
+    if build["workflowName"] != BUILD_WORKFLOW_NAME:
+        raise SystemExit(f"run {args.build} is {build['workflowName']}, not {BUILD_WORKFLOW_NAME}")
+    shell_sha = build["headSha"]
+    built = shell_version(shell_sha)
+    if built != args.version:
+        raise SystemExit(f"{BUILD_WORKFLOW_NAME} run {args.build} built {built}, not {args.version}")
+    if re.fullmatch(r"[0-9a-f]{40}", args.plugins_sha) is None:
+        raise SystemExit(f"--plugins-sha must be a full commit SHA, not '{args.plugins_sha}'")
+    # The submodule entry's sha is the commit it pins.
+    lsp_sha = gh("api", f"repos/{SHELL_REPO}/contents/{LSP_SUBMODULE}?ref={shell_sha}", "--jq", ".sha").strip()
+
+    tag = source_tag(args.version)
+    failed = False
+    for repo, sha in ((PLUGINS_REPO, args.plugins_sha), (LSP_REPO, lsp_sha)):
+        have = tag_commit(repo, tag)
+        if have == sha:
+            print(f"{repo} {tag} -> {sha}\t(already there)")
+        elif have is not None:
+            print(f"{repo} already has {tag} at {have}, but the build bundled {sha}. Not moving it.",
+                  file=sys.stderr)
+            failed = True
+        else:
+            gh("api", f"repos/{repo}/git/refs", "-f", f"ref=refs/tags/{tag}", "-f", f"sha={sha}")
+            print(f"{repo} {tag} -> {sha}\t(created)")
+    return 1 if failed else 0
+
+
 def main():
     parser = argparse.ArgumentParser(description="Release checks and run watching for /release.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -968,6 +1031,14 @@ def main():
                    help="Approve each release-build environment review the run waits for.")
     p.add_argument("--log-lines", type=int, default=40)
     p.set_defaults(func=cmd_watch)
+
+    p = sub.add_parser("tag-sources",
+                       help="Tag the plugins and lsp-server commits a build bundled as mariadb-shell-v<version>.")
+    p.add_argument("version", help="The version being released, yy.mm.p.")
+    p.add_argument("--build", type=int, required=True, help="The MariaDB-Shell-Release run being published.")
+    p.add_argument("--plugins-sha", required=True,
+                   help="The plugins commit the build bundled: the plugins release/candidate head it started from.")
+    p.set_defaults(func=cmd_tag_sources)
 
     args = parser.parse_args()
     return args.func(args)

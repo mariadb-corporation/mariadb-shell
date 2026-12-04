@@ -17,7 +17,7 @@ two repos:
 
 `scripts/release.py` does the checks and the waiting:
 `preflight`, `shell-bump-pr`, `push-rc`, `start-build`, `find-run`,
-`approve-build` and `watch`. Run it as
+`approve-build`, `watch` and `tag-sources`. Run it as
 `python3 scripts/release.py <subcommand>`. Run `--help` on a
 subcommand for its flags.
 
@@ -80,7 +80,9 @@ running /release again resumes where the last run stopped.
                 two release-build environment reviews (start, signing);
                 wait for MariaDB-Shell-Release and Verify Packages
   4 Publish     show a pre-publish summary and ask before a real publish;
-                run publish-release and report the release
+                tag the plugins and lsp-server commits the build bundled
+                (mariadb-shell-v<version>, the release notes' source
+                links); run publish-release and report the release
 
 It asks you before: a real publish, an index that disagrees with its
 release (rebuild or stop), a version that skips ahead, a release/candidate
@@ -90,9 +92,10 @@ has moved past.
 
 It changes: PRs on both repos (version bump, plugins version/index), both
 release/candidate branches (fast-forward only, never forced), workflow runs
-(including the environment approval of the build), and the release itself.
-It never force-pushes, never merges past a failing check, and leaves a
-failed run as it is for you to inspect.
+(including the environment approval of the build), the source tags in
+mariadb-shell-plugins and lsp-server (created, never moved), and the release
+itself. It never force-pushes, never merges past a failing check, and leaves
+a failed run as it is for you to inspect.
 
 Details: .claude/commands/release.md · helper: scripts/release.py --help
 ```
@@ -510,6 +513,8 @@ verification marker artifact.
      `prerelease`, `dry_run=false`, and each `server_NN_tag`, or "none";
    - the release it creates: tag `v<v>`, title `MariaDB Shell <v>`,
      pre-release or official, at the MariaDB-Shell-Release run's commit;
+   - the source tags it creates first (4.4): `mariadb-shell-v<v>` in
+     mariadb-shell-plugins and in lsp-server, each with the commit it names;
    - the MCP server image it then pushes to Docker Hub,
      `mariadb/mariadb-shell-mcp-server:<v>` (plus `X.Y` and `latest` when
      `v<v>` is the newest release);
@@ -536,7 +541,30 @@ verification marker artifact.
    With `--dry-run` there is no question, but a main that moved past the
    build is still reported, with its commits, in the step report and the
    final summary.
-4. Note the time and dispatch:
+4. **Tag the bundled sources** (real publish only). The release notes
+   point at the source of what the packages bundle from other repos by a tag
+   at the exact commit built, and publish-release refuses a real publish
+   while either tag is missing or names another commit. Tag them, with the
+   plugins commit the build bundled (from 2):
+
+   ```
+   python3 scripts/release.py tag-sources <v> --build <BUILD> --plugins-sha <plugins commit>
+   ```
+
+   It reads the lsp-server commit from the `src/lsp-server` submodule at the
+   build's commit, creates `mariadb-shell-v<v>` in mariadb-shell-plugins and
+   lsp-server, and reports each tag as `created` or `already there`.
+   Report both. If it exits 1 because a tag already names another commit,
+   stop and show it. That tag is left from an earlier `/release` of the same
+   version whose build was replaced: when `v<v>` was never published, ask
+   with AskUserQuestion whether to delete the stale tag
+   (`gh api -X DELETE repos/<repo>/git/refs/tags/mariadb-shell-v<v>`) and
+   tag again, or stop. When `v<v>` is published, never touch the tag: stop
+   and report it.
+
+   With `--dry-run`, skip this. publish-release only warns about the missing
+   tags, and the report says so.
+5. Note the time and dispatch:
 
    ```
    gh workflow run publish-release.yml -R mariadb-corporation/mariadb-shell --ref main \
@@ -549,7 +577,7 @@ verification marker artifact.
    exactly the ones the user confirmed. If anything changed since, for
    example main moved or a newer build appeared, show the pre-publish
    summary again and ask again.
-5. Find the run. Its title is `Publish (version from build) from run <BUILD>`,
+6. Find the run. Its title is `Publish (version from build) from run <BUILD>`,
    or `Dry run (version from build) from run <BUILD>` for a dry run:
 
    ```
@@ -558,7 +586,7 @@ verification marker artifact.
 
    Then watch it. Report every `::warning::` in its log, because a server line
    it could not resolve is only a warning there.
-6. Report the result:
+7. Report the result:
    - **Real publish:** `gh release view v<v> -R mariadb-corporation/mariadb-shell --json url,isPrerelease,assets`,
      giving the URL, the pre-release flag and the asset count. Then the
      run's `mcp-server-image` job: the Docker Hub tags from its summary
@@ -591,6 +619,7 @@ read on its own. Use one row per item, and `—` when a step had nothing to do:
 | release/candidate | shell and plugins: old → new SHA, or unchanged; the commits included, and those ignored by the user's choice in step 3 |
 | Build | MariaDB-Shell-Release run, link, whether it was reused or new, its two environment approvals (`/release`, by hand, or not needed), and the macOS signing marker with its Team ID |
 | Verification | Verify Packages run, link, marker artifact |
+| Source tags | `mariadb-shell-v<v>` in mariadb-shell-plugins and lsp-server, each with its commit and `created` or `already there`; "skipped (dry run)" |
 | Publish | Publish Release run, link, the inputs given (prerelease, dry_run, server tags); for a real publish, the user's confirmation |
 | Server tags shipped | the set from 2.3 and why, or none |
 | Result | release URL, pre-release flag and asset count, or "dry run, nothing published" with the assets artifact |

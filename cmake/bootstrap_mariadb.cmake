@@ -42,7 +42,8 @@
 # uses is a decision, not an accident of when it ran. CI and the release
 # builds take it from the repository variable MARIADB_SERVER_REF (a release
 # tag, such as mariadb-13.1.2; `gh variable get MARIADB_SERVER_REF` prints
-# it), and a daily CI run builds against the server's main branch.
+# it), and a daily CI run builds against the server's main branch. The ref
+# and the commit it resolved to are written to INFO_SRC.
 SET(MARIADB_GIT_REPOSITORY "https://github.com/MariaDB/server.git"
   CACHE STRING "Git URL of the MariaDB server to fetch when no source dir is given")
 SET(MARIADB_GIT_TAG ""

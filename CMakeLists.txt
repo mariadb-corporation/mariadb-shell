@@ -2086,6 +2086,11 @@ endif()
 # Will set GIT_EXECUTABLE and GIT_FOUND
 FIND_PACKAGE(Git)
 
+# The commit of mariadb-shell-plugins bundled from plugins/external, which the
+# release workflow copies without its git data; recorded in INFO_SRC.
+SET(SHELL_PLUGINS_REVISION "" CACHE STRING
+  "Commit of the bundled mariadb-shell-plugins, for INFO_SRC")
+
 CONFIGURE_FILE(
     ${CMAKE_SOURCE_DIR}/cmake/info_macros.cmake.in
     ${CMAKE_BINARY_DIR}/info_macros.cmake @ONLY)

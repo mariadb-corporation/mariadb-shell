@@ -199,9 +199,11 @@ the shell. There is no default: name the server every time you configure a new
 build directory. CI and the release builds use the release tag in the
 repository variable `MARIADB_SERVER_REF` (`gh variable get MARIADB_SERVER_REF`
 prints it, for example `mariadb-13.1.2`, for anyone with access to the
-repository's settings), and a daily CI run builds against `main`, the server's
+repository's settings; the latest release's notes name it too, in their
+"Source" section), and a daily CI run builds against `main`, the server's
 development branch. Any branch, tag or commit of the
-server works.
+server works. The server ref and commit, like those of mariadb-lsp and the
+bundled plugins, are recorded in the package's `INFO_SRC`.
 
 **Linux**
 
