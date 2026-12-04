@@ -36,14 +36,25 @@
 #
 ##############################################################################
 
-# The MariaDB server this port tracks. NOTE: the shell links the server's
-# INTERNAL static libraries (mysys/strings/dbug), which are not a stable ABI --
-# a mismatched ref will fail to build or link. Pin MARIADB_GIT_TAG to a ref
-# known to match this shell revision.
+# The MariaDB server ref to build against has no default here: every build
+# names it. The shell links the server's INTERNAL static libraries
+# (mysys/strings/dbug), which are not a stable ABI, so which server a build
+# uses is a decision, not an accident of when it ran. CI and the release
+# builds take it from the repository variable MARIADB_SERVER_REF (a release
+# tag, such as mariadb-13.1.2; `gh variable get MARIADB_SERVER_REF` prints
+# it), and a daily CI run builds against the server's main branch.
 SET(MARIADB_GIT_REPOSITORY "https://github.com/MariaDB/server.git"
   CACHE STRING "Git URL of the MariaDB server to fetch when no source dir is given")
-SET(MARIADB_GIT_TAG "main"
+SET(MARIADB_GIT_TAG ""
   CACHE STRING "Git ref (branch, tag, or commit) of the MariaDB server to fetch")
+IF(NOT MARIADB_GIT_TAG)
+  MESSAGE(FATAL_ERROR
+    "Name the MariaDB server to build against: -DMARIADB_GIT_TAG=<ref>, a "
+    "release tag (CI and releases use the one in the repository variable "
+    "MARIADB_SERVER_REF: `gh variable get MARIADB_SERVER_REF`), or main for "
+    "the server's development branch. Or point at a server tree of your own "
+    "with -DMARIADB_SOURCE_DIR and -DMARIADB_BUILD_DIR.")
+ENDIF()
 
 # Where the server is cloned and built. Kept OUTSIDE the shell build dir by
 # default so a clean shell rebuild does not force a full server re-clone/rebuild.
