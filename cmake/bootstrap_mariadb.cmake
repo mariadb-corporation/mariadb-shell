@@ -179,6 +179,10 @@ SET(_mdb_configure_args
   # whose compiler implements that warning (Clang >= 16, so current Apple
   # Clang). NO makes cmake/maintainer.cmake return before adding any of it.
   "-DMYSQL_MAINTAINER_MODE=NO"
+  # MYSQL_COMPILATION_COMMENT, which `mariadb-shell --version` and the dump
+  # headers show after the server version; the server's default is "Source
+  # distribution", which a build against a server tree of one's own keeps
+  "-DCOMPILATION_COMMENT=MariaDB Server"
   # Trim configure/build cost: we never build the server binary or engines.
   "-DPLUGIN_TOKUDB=NO"
   "-DPLUGIN_ROCKSDB=NO"
@@ -186,6 +190,19 @@ SET(_mdb_configure_args
   "-DPLUGIN_SPIDER=NO"
   "-DPLUGIN_COLUMNSTORE=NO"
   "-DWITHOUT_SERVER=1")
+
+# SYSTEM_TYPE, the platform `mariadb-shell --version` and the dump headers
+# name. On macOS the server derives "osx10.<Darwin major - 4>", meaningless
+# since macOS 11 ("osx10.21" on macOS 26): name it by its major version, as
+# the package name does (cmake/packaging.cmake). Elsewhere the server's own
+# ("Linux", "Win64") is right.
+IF(APPLE)
+  EXECUTE_PROCESS(COMMAND sw_vers -productVersion
+                  OUTPUT_VARIABLE _mdb_macos_ver
+                  OUTPUT_STRIP_TRAILING_WHITESPACE)
+  STRING(REGEX MATCH "^[0-9]+" _mdb_macos_major "${_mdb_macos_ver}")
+  LIST(APPEND _mdb_configure_args "-DSYSTEM_TYPE=macos${_mdb_macos_major}")
+ENDIF()
 
 # Propagate the OpenSSL location the caller chose for the shell, so the server
 # and the shell agree on OpenSSL (see MARIADB_PORT.md). When the shell is built
