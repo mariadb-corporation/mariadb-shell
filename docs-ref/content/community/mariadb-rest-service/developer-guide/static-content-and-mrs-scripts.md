@@ -7,6 +7,13 @@ description: >-
 
 # Static Content and MRS Scripts
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 Besides REST endpoints for database objects, a REST service of the MariaDB REST Service (MRS) can serve files, like the HTML, JavaScript, and image files of a web app, and run MRS scripts, TypeScript functions that the MariaDB REST Daemon executes. Both are stored in REST content sets. A content set has a request path on its REST service, and each of its files is served below that path.
 
 ## Uploading a Directory
@@ -100,3 +107,5 @@ ALTER REST CONTENT SET /scripts ON SERVICE /myService
 ```
 
 Binary files are sent base64 encoded with `BINARY CONTENT`. See [`CREATE REST CONTENT SET`](../rest-sql-reference/rest-content.md#create-rest-content-set), [`CREATE REST CONTENT FILE`](../rest-sql-reference/rest-content.md#create-rest-content-file), and [`ALTER REST CONTENT SET`](../rest-sql-reference/rest-content.md#alter-rest-content-set) in the REST SQL reference.
+
+<sub>_This page is licensed: GPLv2_</sub>

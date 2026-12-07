@@ -7,6 +7,13 @@ description: >-
 
 # Setting Up the MariaDB REST Service
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 To get started with the MariaDB REST Service (MRS), you need a MariaDB Server. This guide uses a local MariaDB Server installation. If you have an existing MariaDB Server, you can use it instead.
 
 ## Setting Up a Local MariaDB Server
@@ -158,3 +165,5 @@ To use extensions from the Microsoft Marketplace in [VSCodium](https://vscodium.
 {% hint style="info" %}
 To return to the default marketplace of VSCodium, delete the `product.json` file and restart VSCodium.
 {% endhint %}
+
+<sub>_This page is licensed: GPLv2_</sub>

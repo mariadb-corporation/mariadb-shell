@@ -7,6 +7,13 @@ description: >-
 
 # Working with REST Views
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 The MariaDB REST Service (MRS) client SDK exposes each REST view as an object with commands to create, read, update, and delete REST documents.
 
 ## Create a New Document
@@ -386,3 +393,5 @@ myService.sakila.actor.findFirst({ readOwnWrites: true })
 ```
 
 The option only has an effect when the application runs on a cluster of server instances where the GTID infrastructure is configured and enabled. Otherwise, it is ignored.
+
+<sub>_This page is licensed: GPLv2_</sub>

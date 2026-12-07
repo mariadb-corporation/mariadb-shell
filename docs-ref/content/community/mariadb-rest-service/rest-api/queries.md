@@ -7,6 +7,13 @@ description: >-
 
 # REST Queries
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 A REST service of the MariaDB REST Service (MRS) provides access to one or more schemas and their metadata, and to the database objects they contain, such as tables, views, and procedures, and their metadata. The MariaDB REST Daemon serves the requests shown on this page.
 
 ## Get Schema Metadata
@@ -445,3 +452,5 @@ Result:
     "itemsDeleted": 1
 }
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

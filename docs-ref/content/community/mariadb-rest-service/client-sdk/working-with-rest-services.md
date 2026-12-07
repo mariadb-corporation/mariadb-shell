@@ -7,6 +7,13 @@ description: >-
 
 # Working with REST Services
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 The initializer of a REST service in the MariaDB REST Service (MRS) client SDK returns an object that implements the interface described in the [TypeScript Client API Reference](typescript-client-api.md) and the [Python Client API Reference](python-client-api.md).
 
 ## Creating the Service Object
@@ -167,3 +174,5 @@ try {
     console.log(err.message) // No user is currently authenticated.
 }
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

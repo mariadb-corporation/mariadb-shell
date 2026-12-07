@@ -7,6 +7,13 @@ description: >-
 
 # REST Authentication Apps
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 A REST authentication app of the MariaDB REST Service (MRS) authenticates the users of the REST services it is linked to. Each app uses one authentication vendor. The users of an app are managed with the statements in [REST Users and Roles](rest-users-and-roles.md). For an overview, see [Authentication and Authorization](../developer-guide/authentication-and-authorization.md).
 
 In the statements, `AUTH APP` and `AUTHENTICATION APP` are synonyms.
@@ -290,3 +297,5 @@ The following example shows the DDL statement for the given REST auth app.
 ```sql
 SHOW CREATE REST AUTH APP "MRS";
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

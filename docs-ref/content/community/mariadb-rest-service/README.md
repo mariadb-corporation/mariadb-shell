@@ -8,6 +8,13 @@ icon: globe
 
 # MariaDB REST Service
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 The MariaDB REST Service (MRS) gives client applications fast and secure HTTPS access to the data stored in MariaDB Server. You define REST services and their endpoints for tables, views, procedures, functions, and static files, and the MariaDB REST Daemon serves them as RESTful web services that exchange JSON documents.
 
 You define and manage REST services with REST SQL, an extension of SQL that runs in MariaDB Shell, or with the graphical editors of MariaDB Shell for VS Code. MRS also generates type-safe client SDKs for your REST services.
@@ -183,3 +190,5 @@ The core REST APIs of MRS endpoints: authentication, queries, and the filter gra
 How to generate and use the TypeScript and Python client SDKs for your REST services.
 {% endcolumn %}
 {% endcolumns %}
+
+<sub>_This page is licensed: GPLv2_</sub>

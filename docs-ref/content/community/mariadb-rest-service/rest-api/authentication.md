@@ -7,6 +7,13 @@ description: >-
 
 # Authenticating REST Users
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 Before you execute CRUD operations on a REST object of the MariaDB REST Service (MRS) that requires authentication, you authenticate a REST user through one of the authentication apps linked to the REST service. The MariaDB REST Daemon handles the authentication requests. The workflow depends on the vendor of the authentication app. See [CREATE REST AUTH APP](../rest-sql-reference/rest-authentication.md#create-rest-auth-app) for how to create an authentication app.
 
 ## MariaDB Internal Authentication
@@ -175,3 +182,5 @@ When you request a bearer token, the JWT is sent in a JSON object in the respons
 $ jwt=$(curl -X POST -s -d \{\"username\":\"...\",\"password\":\"...\",\"authApp\":\"MariaDB\",\"sessionType\":\"bearer\"\} "https://localhost:8443/mrs/authentication/login" | jq -r .accessToken)
 $ curl -H "Authorization: Bearer $jwt" https://localhost:8443/mrs/sakila/actor
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

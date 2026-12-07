@@ -7,6 +7,13 @@ description: >-
 
 # Configuring MRS
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 To configure the MariaDB REST Service (MRS), follow these steps:
 
 1. Deploy a MariaDB Server.
@@ -205,3 +212,5 @@ CREATE USER 'mrs_data'@'<daemon_host>' IDENTIFIED BY '<password>';
 GRANT 'mariadb_rest_service_data_provider' TO 'mrs_data'@'<daemon_host>';
 SET DEFAULT ROLE mariadb_rest_service_data_provider FOR 'mrs_data'@'<daemon_host>';
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

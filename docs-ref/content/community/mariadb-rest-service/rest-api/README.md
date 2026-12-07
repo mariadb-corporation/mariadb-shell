@@ -8,6 +8,13 @@ icon: globe
 
 # Core REST API
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 The pages in this section show the low-level HTTP requests that you can send to the REST endpoints of the MariaDB REST Service (MRS): queries and other operations against tables and views after you have REST-enabled them, filtering, and the authentication of REST users. The MariaDB REST Daemon serves these endpoints.
 
 Use the examples to gain a deep understanding of how MRS works. To develop an application with MRS, use a higher-level MRS Software Development Kit (SDK) instead. See [Client SDK](../client-sdk/README.md) for the SDKs that are available for your programming language and platform.
@@ -94,3 +101,5 @@ The `-i` option tells cURL to display the HTTP headers returned by the server.
 {% content-ref url="authentication.md" %}
 [Authenticating REST Users](authentication.md)
 {% endcontent-ref %}
+
+<sub>_This page is licensed: GPLv2_</sub>

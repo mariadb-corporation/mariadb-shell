@@ -6,6 +6,13 @@ description: >-
 
 # Working with Data Types
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 MariaDB Server supports an extensive list of data types, many of which do not map directly to the native data types of a programming language. This page describes how the MariaDB REST Service (MRS) client SDK handles them. The conversion rules apply consistently across REST view fields, REST procedure input and output parameters, and REST function input parameters and results.
 
 ## Spatial Data Types
@@ -580,3 +587,5 @@ console.log(typeof doc.wide) // number
 console.log(doc.narrow) // 1.23456789012345678
 console.log(typeof doc.narrow) // string
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>
