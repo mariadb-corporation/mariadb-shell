@@ -6,6 +6,13 @@ description: >-
 
 # Architecture
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 ## Building Blocks
 
 The MariaDB REST Service (MRS) consists of the following components:
@@ -53,3 +60,5 @@ In a production environment, run several MariaDB REST Daemon instances against t
 {% hint style="info" %}
 The installation and bootstrap of the MariaDB REST Daemon are documented with its release.
 {% endhint %}
+
+<sub>_This page is licensed: GPLv2_</sub>

@@ -6,6 +6,13 @@ description: >-
 
 # TypeScript Client API Reference
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 This page describes the Client API of the TypeScript SDK that the MariaDB REST Service (MRS) generates for a REST service. The examples use a REST service `/myService`. For the Python SDK, see the [Python Client API Reference](python-client-api.md).
 
 The MRS TypeScript SDK requires TypeScript 5.3.3 or later.
@@ -704,3 +711,5 @@ await myService.mrsNotes.noteUpdate.call({ noteId: note.id, title: "hello world"
 ## Procedure.call
 
 `call` is used to execute a REST routine (`FUNCTION` or `PROCEDURE`). See [Function.call](#function.call) for more details.
+
+<sub>_This page is licensed: GPLv2_</sub>

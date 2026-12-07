@@ -6,6 +6,13 @@ description: >-
 
 # REST Schemas
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 A REST schema of the MariaDB REST Service (MRS) maps a database schema into a REST service. It is the parent of the [REST views](rest-views.md) and [REST procedures and functions](rest-routines.md) that expose the objects of the database schema.
 
 ## CREATE REST SCHEMA
@@ -241,3 +248,5 @@ The following example shows the DDL statement for the given REST schema.
 ```sql
 SHOW CREATE REST SCHEMA /sakila FROM /myService;
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

@@ -8,6 +8,13 @@ icon: code
 
 # REST SQL Reference
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 A goal of the MariaDB REST Service (MRS) is a management interface that feels familiar to MariaDB developers and DBAs and fits into their existing processes.
 
 For this purpose, MariaDB Shell extends the SQL it accepts with REST SQL: DDL (Data Definition Language) statements that manage the MariaDB REST Service. The statements are handled by the built-in `mrs` module of MariaDB Shell. You run them in SQL mode, or with `session.run_sql()` in Python mode, and any client that sends its SQL through MariaDB Shell, such as MariaDB Shell for VS Code, can use them as well.
@@ -125,3 +132,5 @@ Each statement is described with its grammar rules, written in ANTLR notation, f
 {% content-ref url="rest-daemons.md" %}
 [MariaDB REST Daemons](rest-daemons.md)
 {% endcontent-ref %}
+
+<sub>_This page is licensed: GPLv2_</sub>

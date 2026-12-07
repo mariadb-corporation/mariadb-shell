@@ -7,6 +7,13 @@ description: >-
 
 # Accessing REST Endpoints
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 The MariaDB REST Service (MRS) serves REST endpoints through a MariaDB REST Daemon. While you develop a REST service, make sure that a [MariaDB REST Daemon runs in development mode](setting-up.md#starting-a-mariadb-rest-daemon-for-development).
 
 ## Web Browser Access
@@ -250,3 +257,5 @@ A web browser opens the URL `https://localhost:8443/myService/openApiUi/` and sh
 {% hint style="info" %}
 To upload a directory of static files such as your own web app as a content set, use the `rest.load.content_set()` function of MariaDB Shell. See [Static Content and MRS Scripts](../developer-guide/static-content-and-mrs-scripts.md).
 {% endhint %}
+
+<sub>_This page is licensed: GPLv2_</sub>

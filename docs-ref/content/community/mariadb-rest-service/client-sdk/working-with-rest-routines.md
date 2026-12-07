@@ -6,6 +6,13 @@ description: >-
 
 # Working with REST Routines
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 In the MariaDB REST Service (MRS) client SDK, you run a REST function or procedure with the `call()` command. The command takes the set of `IN` and `INOUT` parameters, with their values, that the database routine accepts.
 
 The examples assume the sakila sample database, with its schema, tables, and routines available under a REST service called `myService`.
@@ -148,3 +155,5 @@ my_service.my_db.my_proc.call(x=3, y=2) # IMrsProcedureResponse(result_sets=[Mrs
 ```
 {% endtab %}
 {% endtabs %}
+
+<sub>_This page is licensed: GPLv2_</sub>

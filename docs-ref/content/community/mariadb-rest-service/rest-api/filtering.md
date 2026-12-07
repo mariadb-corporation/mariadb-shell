@@ -7,6 +7,13 @@ description: >-
 
 # Filtering in REST Queries
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 This page describes filtering in queries against REST-enabled tables and views of the MariaDB REST Service (MRS). [FilterObject Examples](filter-examples.md) shows each operator in practice.
 
 Filtering limits a collection resource with a dynamic filter definition per request, across multiple page resources. Each page contains a subset of the items of the complete collection. Filtering enables efficient traversal of large collections.
@@ -226,3 +233,5 @@ e
 ```
 
 Encode the FilterObject in the URL according to [Section 2.1 of RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986#section-2.1).
+
+<sub>_This page is licensed: GPLv2_</sub>

@@ -7,6 +7,13 @@ description: >-
 
 # REST Content Sets and Files
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 A REST content set of the MariaDB REST Service (MRS) serves static content, such as a web app, from a REST service. Its files are stored in the REST metadata. A content set can also hold MRS scripts, which are registered as REST endpoints. See [Static Content and MRS Scripts](../developer-guide/static-content-and-mrs-scripts.md) for a guide.
 
 {% hint style="info" %}
@@ -377,3 +384,5 @@ For `formatClause`, see [SHOW CREATE ... FORMAT=JSON](rest-metadata.md).
 ```sql
 SHOW CREATE REST CONTENT FILE `/index.html` ON SERVICE /myService CONTENT SET /web;
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

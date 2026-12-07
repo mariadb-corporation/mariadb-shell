@@ -6,6 +6,13 @@ description: >-
 
 # Adding REST Services and Database Objects
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 The MariaDB REST Service (MRS) supports any number of REST services. Each REST service has its own URL path, authentication options, and other settings, and exposes a selected list of REST schemas and REST objects, which map to database schemas and database objects.
 
 Set up a separate REST service for each application that consumes a set of REST endpoints.
@@ -200,3 +207,5 @@ AUTHENTICATION REQUIRED;
 3. Click **OK** to add the database object.
 
 ![The REST object dialog for a database object](../../../.gitbook/assets/mariadb-rest-service/vsc-mrs-add-db-object.png)
+
+<sub>_This page is licensed: GPLv2_</sub>

@@ -7,6 +7,13 @@ description: >-
 
 # Authentication and Authorization
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 ## Overview
 
 As an HTTP REST service, the MariaDB REST Service (MRS) performs its own authentication and authorization checks, separately from the MariaDB Server.
@@ -215,3 +222,5 @@ To create a role that can be used in any service, add the `ON ANY SERVICE` claus
 ```sql
 CREATE REST ROLE "globalRole" ON ANY SERVICE;
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>
