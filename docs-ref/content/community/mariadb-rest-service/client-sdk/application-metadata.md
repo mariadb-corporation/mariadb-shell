@@ -7,6 +7,13 @@ description: >-
 
 # Application Metadata
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 You can attach application-specific metadata to any resource of the MariaDB REST Service (MRS): a REST service, a REST schema, or a REST object. A client application reads it with the [`getMetadata`](typescript-client-api.md#getmetadata) command of the client SDK ([`get_metadata`](python-client-api.md#get_metadata) in Python).
 
 ## REST Services
@@ -229,3 +236,5 @@ try {
     console.log(err) // Not authenticated. Please authenticate first before accessing the path /myService/myDb/myTable/_metadata.
 }
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

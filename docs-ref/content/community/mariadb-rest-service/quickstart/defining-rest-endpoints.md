@@ -6,6 +6,13 @@ description: >-
 
 # Defining REST Endpoints
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 After you configure a MariaDB Server for MariaDB REST Service (MRS) support, you can define REST services and their endpoints. You can do this in the graphical user interface of the MariaDB Shell for VS Code extension, or with the REST SQL extension of MariaDB Shell.
 
 ## Deploying the Sakila Schema
@@ -93,3 +100,5 @@ CREATE OR REPLACE REST VIEW /city ON SERVICE /myService SCHEMA /sakila
     AS `sakila`.`city` @INSERT @UPDATE @DELETE
     AUTHENTICATION NOT REQUIRED;
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

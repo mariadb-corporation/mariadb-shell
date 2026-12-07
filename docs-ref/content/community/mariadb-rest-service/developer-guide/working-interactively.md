@@ -7,6 +7,13 @@ description: >-
 
 # Working Interactively with REST Services
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 MariaDB Shell for VS Code features a live, interactive workflow for designing REST services of the MariaDB REST Service (MRS). You test new or changed REST data mapping views and REST procedures right away, with the MRS TypeScript client API in a DB Notebook.
 
 {% hint style="info" %}
@@ -125,3 +132,5 @@ To edit a REST object in the [REST object dialog](vs-code-dialog-reference.md#mr
 ```typescript
 ts> myService.sakila.city.edit()
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

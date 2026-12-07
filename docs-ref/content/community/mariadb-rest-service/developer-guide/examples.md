@@ -6,6 +6,13 @@ description: >-
 
 # Examples
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 The rest plugin of MariaDB Shell comes with example projects that show what you can build with the MariaDB REST Service (MRS). You find them in the [examples folder](https://github.com/mariadb-corporation/mariadb-shell-plugins/tree/main/rest_plugin/examples) of the repository.
 
 - **MRS Notes** implements a simple [progressive web app (PWA)](https://en.wikipedia.org/wiki/Progressive_web_app) that shows the features of MRS.
@@ -116,3 +123,5 @@ Instead of MariaDB Shell for VS Code, you can upload the built project with the 
 ```sh
 mariadb-shell dba@localhost --py -e 'rest.load.content_set(directory="~/path_to_project_folder/mrs_scripts", content_set_path="/mrsScriptsContent", service_path="/myService", replace=True)'
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

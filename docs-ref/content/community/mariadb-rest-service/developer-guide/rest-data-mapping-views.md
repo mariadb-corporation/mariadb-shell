@@ -7,6 +7,13 @@ description: >-
 
 # REST Data Mapping Views
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 ## Introduction to REST Data Mapping Views
 
 REST data mapping views combine the advantages of relational schemas with the ease of use of document databases. Your data is organized both relationally and hierarchically. You can base different REST data mapping views on the same tables, providing different JSON hierarchies over the same, shared data. Applications can access (create, query, modify) the same data as a collection of JSON documents or as a set of related tables and columns, and use both approaches at the same time.
@@ -313,3 +320,5 @@ AS `sakila`.`my_table` @UPDATE {
     name: name
 };
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

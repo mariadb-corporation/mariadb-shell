@@ -7,6 +7,13 @@ description: >-
 
 # REST Users and Roles
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 The REST users of the MariaDB REST Service (MRS) belong to a [REST authentication app](rest-authentication.md) and are written as `name@app`. REST roles hold the CREATE, READ, UPDATE, and DELETE privileges on REST services, schemas, and objects, and are granted to REST users. For an overview of the authorization models, see [Authorization Management](../developer-guide/authentication-and-authorization.md#authorization-management).
 
 ## CREATE REST USER
@@ -521,3 +528,5 @@ The following example shows the DDL statement for the given REST role.
 ```sql
 SHOW CREATE REST ROLE `myrole` ON SERVICE /myTestService;
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

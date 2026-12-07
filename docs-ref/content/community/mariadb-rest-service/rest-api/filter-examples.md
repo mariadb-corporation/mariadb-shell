@@ -7,6 +7,13 @@ description: >-
 
 # FilterObject Examples
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 The following examples show a FilterObject for each property and operator of the [FilterObject grammar](filtering.md#filterobject-grammar) of the MariaDB REST Service (MRS). Pass the FilterObject in the `q` parameter of a query, as described in [Filtering in REST Queries](filtering.md).
 
 ## Order By Property ($orderby)
@@ -333,3 +340,5 @@ The following example matches a name that starts with S or a salary greater than
   "$or": [{"SALARY":{"$gt": 1000}},{"ENAME": {"$like":"S%"}}]
 }
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

@@ -8,6 +8,13 @@ icon: code
 
 # Client SDK
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 The MariaDB REST Service (MRS) offers a Software Development Kit (SDK) that makes it easier to write client applications that interact with a REST service.
 
 The SDK features a Client API that is generated for each REST service, so it fits the REST schemas, views, functions, and procedures of that service exactly.
@@ -166,3 +173,5 @@ Request paths that start with a digit are valid, but the resulting identifiers w
 {% content-ref url="python-client-api.md" %}
 [python-client-api.md](python-client-api.md)
 {% endcontent-ref %}
+
+<sub>_This page is licensed: GPLv2_</sub>

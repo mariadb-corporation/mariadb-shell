@@ -7,6 +7,13 @@ description: >-
 
 # REST Procedures and Functions
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 REST procedures and REST functions of the MariaDB REST Service (MRS) add REST endpoints for the stored procedures and stored functions of a database schema. They belong to a [REST schema](rest-schemas.md), and use the same [extended GraphQL syntax](rest-views.md#defining-the-graphql-definition-for-a-rest-view) as REST data mapping views to describe their parameters and results.
 
 ## CREATE REST PROCEDURE
@@ -324,3 +331,5 @@ The following example shows the DDL statement for the given REST function.
 ```sql
 SHOW CREATE REST FUNCTION /inventoryInStock ON SERVICE /myService SCHEMA /sakila;
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

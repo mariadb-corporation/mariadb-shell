@@ -8,6 +8,13 @@ icon: rocket
 
 # Quickstart
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 The MariaDB REST Service (MRS) provides a fast and powerful way to serve JSON documents to client applications through an HTTPS REST interface. This quickstart shows how to set up MRS and how to define and access REST endpoints for MariaDB database objects.
 
 The quickstart uses VS Code with the MariaDB Shell for VS Code extension, which gives you graphical editors for REST services and starts a local MariaDB REST Daemon for development. For each step done in the GUI, it also shows the [REST SQL](../rest-sql-reference/README.md) statements that do the same, which you can run in MariaDB Shell.
@@ -33,3 +40,5 @@ To learn more about MRS, see the [Developer Guide](../developer-guide/README.md)
 {% content-ref url="accessing-rest-endpoints.md" %}
 [accessing-rest-endpoints.md](accessing-rest-endpoints.md)
 {% endcontent-ref %}
+
+<sub>_This page is licensed: GPLv2_</sub>

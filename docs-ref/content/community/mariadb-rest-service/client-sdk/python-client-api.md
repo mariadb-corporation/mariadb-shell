@@ -7,6 +7,13 @@ description: >-
 
 # Python Client API Reference
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 This page describes the Client API of the Python SDK that the MariaDB REST Service (MRS) generates for a REST service. For the TypeScript SDK, see the [TypeScript Client API Reference](typescript-client-api.md).
 
 The MRS Python SDK requires Python 3.12 or later.
@@ -1270,3 +1277,5 @@ procedure_result = await my_service.mrs_tests.sample_proc.call(arg2=None)
 #     ),
 # ],
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>
