@@ -49,7 +49,7 @@ The following global objects are available in Python mode:
 | Global | Purpose |
 |---|---|
 | `shell` | Connections and sessions, `shell.options`, credential store, reports, SQL handlers, extension objects, prompts, pager |
-| `session` / `db` | The current session and its default schema |
+| `session` | The current session |
 | `mysql` | Classic sessions, SQL parsing/tokenizing helpers, identifier and account quoting |
 | `util` | The dump, load and copy utilities, `importTable` / `exportTable`, `changePassword`, and the `util.debug` diagnostics collectors |
 | `sandbox` | Deploy and manage local server sandboxes (see below) |
