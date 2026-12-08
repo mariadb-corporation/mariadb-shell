@@ -792,8 +792,8 @@ following are the accepted values:
 ${TOPIC_CONNECTION_AUTO_SCHEMES}
 
 In general, the Shell connects to the server using TCP connections, unless the
-connection data contains the options required to create any of the connections
-described below.
+connection data contains the options required to create a Unix-domain socket,
+Windows named pipe, or Windows shared memory connection.
 
 <b>Unix-domain Socket Connections</b>
 

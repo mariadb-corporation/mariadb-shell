@@ -20,7 +20,8 @@ Runs `mariadb-shell --export-help`, which writes the help of the Python API
 as JSON, and turns it into GitBook pages under
 content/community/mariadb-shell/api-reference/. The subtree of that folder in
 content/SUMMARY.md is regenerated too. Everything in the folder is generated:
-edit the help text in the sources, never the pages.
+edit the help text in the sources, never the pages. Help topics that a guide
+page places between <!-- help: ... --> markers are written there instead.
 
 The shell runs with a temporary user configuration folder that holds only the
 plugins to document, so the pages do not depend on what is installed on the
@@ -167,13 +168,100 @@ class Generator:
 
         self.pages = [self.object_page(t) for t in sorted(api, key=order)]
 
+        self.topics = {t["name"].lower(): t for t in topics}
+        self.regions, self.skipped, self.homes = find_regions()
         for topic in topics:
+            home = self.homes.get(topic["name"].lower())
+            if home and not any(r.topic.lower() == topic["name"].lower()
+                                for r in self.regions):
+                # Skipped whole: the guide page that covers it stands in
+                self.links[topic["name"].lower()] = (home, topic["name"])
+                continue
+            region = self.link_region(topic)
+            if region:
+                # Placed in the guides: \? <topic> links there instead of to
+                # a page of its own; to the top of the page when all of the
+                # topic is on that page
+                files = {r.file for r in self.regions
+                         if r.topic.lower() == topic["name"].lower()}
+                home = self.homes.get(topic["name"].lower())
+                if home:
+                    target = home
+                elif len(files) == 1 and region.section:
+                    target = region.page_path
+                else:
+                    target = region.page_path + "#" + region.anchor
+                self.links[topic["name"].lower()] = (target, topic["name"])
+                continue
             page = Page(posixpath.join(TOPICS_DIR, self.slug(topic["name"]) +
                                        ".md"), topic["name"], topic)
             self.topic_pages.append(page)
             self.links[topic["name"].lower()] = (page.path, topic["name"])
 
         self.links["shellapi"] = ("README.md", "API Reference")
+
+    def link_region(self, topic):
+        """Where \\? <topic> links to when the topic is placed in the guides:
+        its whole-topic region, or else the region of its first section."""
+        name = topic["name"].lower()
+        regions = [r for r in self.regions if r.topic.lower() == name]
+        if not regions:
+            return None
+        whole = [r for r in regions if not r.section]
+        if whole:
+            return whole[0]
+        order = [INTRODUCTION] + [h.lower() for _, h in
+                                  self.sections(topic)]
+        return min(regions, key=lambda r: order.index(r.section.lower())
+                   if r.section.lower() in order else len(order))
+
+    def topic_blocks(self, topic, page, level):
+        return self.blocks(topic.get("detail", topic.get("brief", [])) +
+                           topic.get("closing", []), page, level)
+
+    def sections(self, topic):
+        """The (level, heading) of the sections of a topic."""
+        out = []
+        for block in self.topic_blocks(topic, Page("", ""), 2):
+            m = re.match(r"(#+) (.*)", block)
+            if m:
+                out.append((len(m.group(1)), m.group(2)))
+        return out
+
+    def check_coverage(self):
+        """Fails when a topic placed in the guides has a section that no
+        guide places or marks as skipped: it would be lost with the page."""
+        placed = set()
+        for region in self.regions:
+            if region.section and region.last:
+                topic = self.topics.get(region.topic.lower())
+                names = [h.lower() for _, h in self.sections(topic)] \
+                    if topic else []
+                if region.section.lower() in names:
+                    first = names.index(region.section.lower())
+                    rest = names[first:]
+                    if region.last.lower() in rest:
+                        placed.update(rest[:rest.index(region.last.lower()) + 1])
+            elif region.section:
+                placed.add(region.section.lower())
+            else:
+                topic = self.topics.get(region.topic.lower())
+                placed.add(region.topic.lower())
+                if topic:
+                    placed.update(h.lower() for _, h in self.sections(topic))
+        placed.update(s.lower() for s in self.skipped)
+        missing = []
+        for name, topic in self.topics.items():
+            if not any(r.topic.lower() == name for r in self.regions):
+                continue
+            for _, heading in self.sections(topic):
+                if heading.lower() not in placed and \
+                        heading.lower() != name:
+                    missing.append(f"{topic['name']} > {heading}")
+        if missing:
+            raise Error("help topics placed in the guides have sections that "
+                        "no guide places or marks <!-- help-skipped: ... -->: "
+                        + ", ".join(missing))
 
     def object_page(self, topic):
         page = Page(self.slug(topic["path"]) + ".md", topic["path"], topic)
@@ -202,8 +290,7 @@ class Generator:
                 if (rest.lower().startswith(key) and
                         not re.match(r"\w|\.\w", rest[len(key):len(key) + 2])):
                     target, _ = self.links[key]
-                    href = posixpath.relpath(
-                        target.split("#")[0], posixpath.dirname(page.path))
+                    href = relative(target.split("#")[0], page.path)
                     if "#" in target:
                         href += "#" + target.split("#")[1]
                     out.append(escape(text[pos:m.start()]))
@@ -294,7 +381,9 @@ class Generator:
                     out.append(f'{{% hint style="{style}" %}}\n' +
                                self.inline(note.group(2), page) +
                                "\n{% endhint %}")
-                elif heading and not is_code(replace_markup(heading.group(1))):
+                elif heading and not is_code(re.sub(
+                        r" \([A-Za-z][\w -]*\)", "",
+                        replace_markup(heading.group(1)))):
                     out.append("#" * level + " " + escape(
                         replace_markup(heading.group(1)).rstrip(": ")))
                 else:
@@ -320,7 +409,7 @@ class Generator:
                 "\n{% endhint %}"]
 
     def link(self, page, target):
-        return posixpath.relpath(target.path, posixpath.dirname(page.path))
+        return relative(target.path, page.path)
 
     def render_object(self, page):
         topic = page.topic
@@ -433,24 +522,20 @@ class Generator:
             "into the shell, which you can also read in the shell itself: run "
             "`\\? <name>`, for example `\\? util.dump_instance`, or call the "
             "`help()` method of an object, for example "
-            "`util.help(\"dump_instance\")`.",
+            "`util.help(\"dump_instance\")`. For an introduction to these "
+            "objects, with examples and links to the guides that use them, "
+            "see [Global Objects](../getting-started/global-objects.md).",
             "Names follow the Python convention: functions and properties use "
             "snake\\_case. Keys of option dictionaries keep their camelCase "
             "names, for example `{\"threads\": 8}`."]
 
-        def walk(pages):
-            for p in pages:
-                yield p
-                yield from walk(p.children)
-
-        # Classes are listed wherever the help nests them, such as
-        # mysql.ClassicSession, under their full names.
-        groups = [("Global Objects", ("global_object", "object"), self.pages),
-                  ("Modules", ("module",), self.pages),
-                  ("Classes", ("class",), list(walk(self.pages)))]
+        # Only top-level entries: a class nested in a module or object, such
+        # as mysql.ClassicSession, is listed on that module's page.
+        groups = [("Global Objects", ("global_object", "object")),
+                  ("Modules", ("module",)), ("Classes", ("class",))]
         session = self.session_row()
-        for title, types, pages in groups:
-            members = [p for p in pages if p.topic["type"] in types]
+        for title, types in groups:
+            members = [p for p in self.pages if p.topic["type"] in types]
             if members:
                 parts.append("## " + title)
                 rows = ["| Name | Description |", "| --- | --- |"]
@@ -463,11 +548,12 @@ class Generator:
                         rows.append(session)
                 parts.append("\n".join(rows))
 
-        parts.append("## Help Topics")
-        parts.append("General topics that the reference refers to, such as "
-                     "the connection data accepted by the functions that open "
-                     "sessions. See [Help Topics](" + TOPICS_DIR +
-                     "/README.md).")
+        if self.topic_pages:
+            parts.append("## Help Topics")
+            parts.append("General topics that the reference refers to, such "
+                         "as the connection data accepted by the functions "
+                         "that open sessions. See [Help Topics](" +
+                         TOPICS_DIR + "/README.md).")
         return "\n\n".join(parts) + "\n"
 
     def session_row(self):
@@ -476,9 +562,9 @@ class Generator:
         target = self.links.get("mysql.classicsession")
         if not target:
             return None
-        return (f"| `session` | The global session, a "
-                f"[`mysql.ClassicSession`]({target[0]}), or `None` when the "
-                f"shell is not connected. |")
+        return (f"| [`session`]({target[0]}) | The global session, a "
+                f"`mysql.ClassicSession`, or `None` when the shell is not "
+                f"connected. |")
 
     def render_topic_index(self):
         page = Page(posixpath.join(TOPICS_DIR, "README.md"), "Help Topics")
@@ -507,16 +593,77 @@ class Generator:
         lines = []
         for page in self.pages:
             lines += entry(page, 3)
-        lines.append(f"      * [Help Topics]({OUT_REL}/{TOPICS_DIR}/README.md)")
+        # Topics not placed in a guide page yet
+        if self.topic_pages:
+            lines.append(
+                f"      * [Help Topics]({OUT_REL}/{TOPICS_DIR}/README.md)")
         for page in self.topic_pages:
             lines += entry(page, 4)
         return lines
 
+    def render_region(self, region):
+        """The Markdown of a help topic, or of one of its sections, placed in
+        a guide page."""
+        topic = self.topics.get(region.topic.lower())
+        if not topic:
+            raise Error(f"{region.name}: no help topic {region.topic!r}")
+        page = Page(region.page_path, region.topic)
+        blocks = self.topic_blocks(topic, page, region.level)
+
+        def heading(block):
+            m = re.match(r"(#+) (.*)", block)
+            return (len(m.group(1)), m.group(2)) if m else None
+
+        if region.section and region.section.lower() == INTRODUCTION:
+            end = next((i for i, b in enumerate(blocks) if heading(b)),
+                       len(blocks))
+            blocks = blocks[:end]
+        elif region.section:
+            def find(name, after):
+                i = next((i for i in range(after, len(blocks))
+                          if heading(blocks[i]) and
+                          heading(blocks[i])[1].lower() == name.lower()), None)
+                if i is None:
+                    raise Error(f"{region.name}: help topic {region.topic!r} "
+                                f"has no section {name!r}" +
+                                (" after the first one" if after else ""))
+                return i
+
+            start = find(region.section, 0)
+            last = find(region.last, start) if region.last else start
+            level = heading(blocks[start])[0]
+            end = next((i for i in range(last + 1, len(blocks))
+                        if heading(blocks[i]) and
+                        heading(blocks[i])[0] <= level), len(blocks))
+            # The first heading is the guide's own; the others are nested,
+            # except a bare "Description", which under the guide's heading
+            # only labels the text that follows a list of options
+            blocks = [b for b in blocks[start + 1:end]
+                      if not (heading(b) and heading(b)[1] == "Description")]
+        elif blocks and heading(blocks[0]) and \
+                heading(blocks[0])[1].lower() == region.topic.lower():
+            # A topic that starts with its own name as a heading
+            blocks = blocks[1:]
+        if "examples" in topic and not region.section:
+            blocks += self.render_examples(topic, page)
+        return "\n\n".join(blocks)
+
+    def render_guides(self):
+        """{guide file: its text with every help region regenerated}."""
+        guides = {}
+        for region in self.regions:
+            text = guides.get(region.file) or read(region.file)
+            guides[region.file] = text.replace(
+                region.block, region.opening + "\n\n" +
+                self.render_region(region) + "\n\n" + REGION_END, 1)
+        return guides
+
     def render(self):
         """Returns {path relative to OUT: content} and the new SUMMARY.md."""
-        files = {"README.md": self.render_index(),
-                 posixpath.join(TOPICS_DIR, "README.md"):
-                     self.render_topic_index()}
+        files = {"README.md": self.render_index()}
+        if self.topic_pages:
+            files[posixpath.join(TOPICS_DIR, "README.md")] = \
+                self.render_topic_index()
 
         def collect(page):
             files[page.path] = self.render_object(page)
@@ -527,16 +674,99 @@ class Generator:
             collect(page)
         for page in self.topic_pages:
             files[page.path] = self.render_topic(page)
+        guides = self.render_guides()
+        self.check_coverage()
 
         if self.unknown_markup:
             raise Error("help text with markup this script does not convert:\n" +
                         "\n".join(f"  {p}: {t[:120]!r}"
                                   for p, t in self.unknown_markup))
 
-        return files, summary_text(self.summary())
+        return files, summary_text(self.summary()), guides
 
 
 SUMMARY = os.path.join(CONTENT, "SUMMARY.md")
+
+# The MariaDB Shell docs, the root of the guide pages that help topics are
+# placed in
+SHELL_DOCS = os.path.dirname(OUT)
+API_FOLDER = os.path.basename(OUT)
+
+# A guide places a help topic, or one section of it, between these markers:
+#   <!-- help: Connection Compression -->
+#   <!-- help: Connection > SSL Mode -->
+#   ...
+#   <!-- /help -->
+# Everything between them is generated; the rest of the page is not.
+REGION = re.compile(r"(<!-- help: (.+?) -->)\n.*?<!-- /help -->", re.S)
+REGION_END = "<!-- /help -->"
+# A section a guide deliberately leaves out, such as one about X Protocol:
+#   <!-- help-skipped: Connection > Authentication method -->
+SKIPPED = re.compile(r"<!-- help-skipped: .+? > (.+?) -->")
+# A whole topic that a guide page covers on its own; that page is then the
+# topic's home:
+#   <!-- help-skipped: Command Line -->
+SKIPPED_TOPIC = re.compile(r"<!-- help-skipped: ([^>]+?) -->")
+# The page that a topic spread over several guide pages links to:
+#   <!-- help-home: Remote Storage -->
+HOME = re.compile(r"<!-- help-home: (.+?) -->")
+# The section name for the text of a topic before its first heading
+INTRODUCTION = "(introduction)"
+
+
+def relative(target, source):
+    """The link from source to target, both relative to the API Reference
+    folder, as page paths are: guide pages are outside it ("../x/y.md")."""
+    target = posixpath.normpath(posixpath.join(API_FOLDER, target))
+    source = posixpath.normpath(posixpath.join(API_FOLDER, source))
+    return posixpath.relpath(target, posixpath.dirname(source))
+
+
+def anchor(heading):
+    """The anchor GitBook gives a heading."""
+    return re.sub(r"[^a-z0-9 -]", "", heading.lower()).strip().replace(" ", "-")
+
+
+class Region:
+    def __init__(self, file, match, text):
+        self.file = file
+        self.name = os.path.relpath(file, REPO).replace(os.sep, "/")
+        self.block = match.group(0)
+        self.opening = match.group(1)
+        spec = [p.strip() for p in match.group(2).split(">", 1)]
+        self.topic = spec[0]
+        self.section = spec[1] if len(spec) > 1 else None
+        self.last = None
+        if self.section and " .. " in self.section:
+            self.section, self.last = [
+                p.strip() for p in self.section.split(" .. ", 1)]
+        rel = os.path.relpath(file, SHELL_DOCS).replace(os.sep, "/")
+        self.page_path = posixpath.join("..", rel)
+        # Nested under the guide heading it sits in
+        headings = re.findall(r"^(#+) (.+)$", text[:match.start()], re.M)
+        if not headings:
+            raise Error(f"{self.name}: a help region needs a heading above it")
+        self.level = len(headings[-1][0]) + 1
+        self.anchor = anchor(headings[-1][1])
+
+
+def find_regions():
+    regions, skipped, homes = [], [], {}
+    for folder, dirs, names in os.walk(SHELL_DOCS):
+        dirs[:] = sorted(d for d in dirs
+                         if os.path.join(folder, d) != OUT)
+        for name in sorted(names):
+            if not name.endswith(".md"):
+                continue
+            file = os.path.join(folder, name)
+            text = read(file)
+            for match in REGION.finditer(text):
+                regions.append(Region(file, match, text))
+            skipped += SKIPPED.findall(text)
+            for name in HOME.findall(text) + SKIPPED_TOPIC.findall(text):
+                rel = os.path.relpath(file, SHELL_DOCS).replace(os.sep, "/")
+                homes[name.lower()] = posixpath.join("..", rel)
+    return regions, skipped, homes
 
 
 def read(path):
@@ -569,7 +799,11 @@ def summary_text(subtree):
     return "\n".join(lines)
 
 
-def write(files, summary):
+def write(files, summary, guides):
+    for file, text in guides.items():
+        with open(file, "w", encoding="utf-8") as f:
+            f.write(text)
+
     shutil.rmtree(OUT, ignore_errors=True)
     for path, text in files.items():
         full = os.path.join(OUT, path)
@@ -581,7 +815,7 @@ def write(files, summary):
         f.write(summary)
 
 
-def check(files, summary):
+def check(files, summary, guides):
     """Lists what differs from the committed pages, without writing."""
     existing = set()
     for folder, _, names in os.walk(OUT):
@@ -595,7 +829,24 @@ def check(files, summary):
     stale = [posixpath.join(OUT_REL, p) for p in stale]
     if read(SUMMARY) != summary:
         stale.append("SUMMARY.md")
+    stale += sorted(os.path.relpath(file, CONTENT).replace(os.sep, "/")
+                    for file, text in guides.items() if read(file) != text)
     return stale
+
+
+GUIDE = os.path.join(CONTENT, "community", "mariadb-shell", "getting-started",
+                     "global-objects.md")
+
+
+def missing_from_guide(generator):
+    """The global objects and modules of the reference that the table of the
+    Global Objects guide page does not list: a new plugin global has to be
+    introduced there too."""
+    table = read(GUIDE).split("\n## ", 1)[0]
+    listed = set(re.findall(r"^\| \[?`([\w.]+)`", table, re.M))
+    names = [p.title for p in generator.pages
+             if p.topic["type"] in ("global_object", "object", "module")]
+    return [name for name in names if name not in listed]
 
 
 # Folders the release leaves out of the plugins it bundles (shell-release.yml)
@@ -705,19 +956,30 @@ def main():
 
         generator = Generator(roots)
         generator.build()
-        files, summary = generator.render()
+        files, summary, guides = generator.render()
+
+        missing = missing_from_guide(generator)
+        guide_error = (
+            "the Global Objects table of docs-ref/content/" +
+            os.path.relpath(GUIDE, CONTENT).replace(os.sep, "/") +
+            " does not list: " + ", ".join(missing) +
+            ". Add a row for each, saying what it is for.") if missing else ""
 
         if args.check:
-            stale = check(files, summary)
+            stale = check(files, summary, guides)
             if stale:
                 sys.exit("api_reference.py: the API Reference is out of date "
                          "with the help in the sources. Differences in:\n" +
                          "".join(f"  docs-ref/content/{p}\n" for p in stale) +
                          "Run `npm run api` in docs-ref/ and commit the result.")
+            if guide_error:
+                raise Error(guide_error)
             print("The API Reference is up to date.")
         else:
-            write(files, summary)
+            write(files, summary, guides)
             print(f"Wrote {len(files)} pages to {os.path.relpath(OUT, REPO)}")
+            if guide_error:
+                raise Error(guide_error)
     except Error as e:
         sys.exit(f"api_reference.py: {e}")
 

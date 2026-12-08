@@ -76,6 +76,66 @@ commit the pages. A change on `release/candidate` that touches the help of a
 plugin also makes this check fail, on the next pull request of this
 repository, until someone regenerates the pages.
 
+The script, with or without `--check`, also fails when a global object or
+module of the reference is missing from the table of the hand-written
+[Global Objects](content/community/mariadb-shell/getting-started/global-objects.md)
+page, so a newly bundled plugin global gets an introduction there too. That
+page describes what each object is for and links to the guides; leave the
+lists of functions to the reference.
+
+### Help topics in the guides
+
+The general topics of the shell's help, such as `\? connection compression`,
+are placed in the guide pages that cover the same ground, not in the API
+Reference. A guide marks where a topic goes, or one section of a topic, and the
+script fills in the text between the markers:
+
+```markdown
+<!-- help: Connection Compression -->
+<!-- /help -->
+
+<!-- help: Connection > SSL Mode -->
+<!-- /help -->
+```
+
+Never edit between the markers; `--check` fails when a region differs from the
+help. Write what the guide adds to the topic, such as examples and
+MariaDB-specific notes, before or after the region. The topic's headings
+are nested under the guide heading the region sits in. The section name
+`(introduction)` selects the text before a topic's first heading, and
+`First .. Last` a run of sections; the run is how to reach a section whose
+name the topic repeats, such as the "Description" after each provider's
+options in Remote Storage. A nested heading named just "Description" is left
+out, since the guide's heading already says what the text is about.
+
+A topic placed in the guides links to the top of the guide page when all of its
+regions are on that page. A topic spread over several pages names the page its
+links go to, usually their parent, with `<!-- help-home: Remote Storage -->`.
+
+A topic placed in the guides, whole or by sections, gets no page of its own:
+`\? <topic>` in the API Reference points to its whole-topic region, or else to
+the region of its first section. So that nothing is lost with the page, the
+script fails when such a topic has a section that no guide places. A section
+that is wrong or irrelevant for MariaDB Shell is marked where it would have
+gone, and the guide's own text stands in for it:
+
+```markdown
+<!-- help-skipped: Connection > Authentication method -->
+```
+
+When a guide page already covers a whole topic better than the help does, it
+names the topic without a section. The topic then gets no page, and its links
+point to that guide page:
+
+```markdown
+<!-- help-skipped: Command Line -->
+```
+
+Every topic of the help is placed or skipped in a guide. A topic added to the
+help later, and not placed yet, becomes a page under `api-reference/help-topics/`
+until a guide takes it in; the folder and its entries exist only while there is
+such a topic.
+
 The script stops when the help contains markup it cannot convert. The
 conversion mirrors the console formatting in `mysqlshdk/libs/textui/textui.cc`
 (`format_markup_text()`); extend both when the help gains new markup.

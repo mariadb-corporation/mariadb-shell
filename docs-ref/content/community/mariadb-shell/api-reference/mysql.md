@@ -72,7 +72,7 @@ A basic URI string has the following format:
 
 \[scheme://\]\[user\[:password\]@\]&lt;host\[:port\]\|socket&gt;\[/schema\]\[?option=value&option=value...\]
 
-For additional information on connection data use [`\? connection`](help-topics/connection.md).
+For additional information on connection data use [`\? connection`](../connecting/connection-uris-and-options.md#uri-syntax).
 
 ## get_session()
 
@@ -102,7 +102,7 @@ A basic URI string has the following format:
 
 \[scheme://\]\[user\[:password\]@\]&lt;host\[:port\]\|socket&gt;\[/schema\]\[?option=value&option=value...\]
 
-For additional information on connection data use [`\? connection`](help-topics/connection.md).
+For additional information on connection data use [`\? connection`](../connecting/connection-uris-and-options.md#uri-syntax).
 
 ## make_account()
 

@@ -1768,8 +1768,8 @@ try to connect using the MySQL protocol.
 ?{}
 
 In general, the Shell connects to the server using TCP connections, unless the
-connection data contains the options required to create any of the connections
-described below.
+connection data contains the options required to create a Unix-domain socket,
+Windows named pipe, or Windows shared memory connection.
 
 Unix-domain Socket Connections
 
@@ -2154,8 +2154,8 @@ try to connect using the MySQL protocol.
 ?{}
 
 In general, the Shell connects to the server using TCP connections, unless the
-connection data contains the options required to create any of the connections
-described below.
+connection data contains the options required to create a Unix-domain socket,
+Windows named pipe, or Windows shared memory connection.
 
 Unix-domain Socket Connections
 
@@ -2638,8 +2638,8 @@ try to connect using the MySQL protocol.
 ?{}
 
 In general, the Shell connects to the server using TCP connections, unless the
-connection data contains the options required to create any of the connections
-described below.
+connection data contains the options required to create a Unix-domain socket,
+Windows named pipe, or Windows shared memory connection.
 
 Unix-domain Socket Connections
 
