@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2023, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -55,8 +56,11 @@ class Copy_options {
             .template ignore<common::Storage_options>()
             .template ignore<import_table::Dialect>()
             .ignore({"backgroundThreads", "characterSet", "compression",
-                     "convertInnoDbVectorStore", "createInvisiblePKs",
-                     "disableBulkLoad", "heatwaveLoad", "lakehouseSource",
+#ifdef HAVE_HEATWAVE
+                     "convertInnoDbVectorStore", "heatwaveLoad",
+                     "lakehouseSource",
+#endif  // HAVE_HEATWAVE
+                     "createInvisiblePKs", "disableBulkLoad",
                      "lakehouseTarget", "loadData", "loadDdl", "loadUsers",
                      "ocimds", "skipUpgradeChecks", "progressFile",
                      "resetProgress", "showMetadata", "targetVersion",

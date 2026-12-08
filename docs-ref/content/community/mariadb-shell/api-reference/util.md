@@ -70,8 +70,6 @@ util.copy_instance(connectionData[, options])
 
 Runs simultaneous dump and load operations, while storing the dump artifacts in memory.
 
-If target is a MySQL HeatWave Service DB System instance, automatically checks for compatibility with it.
-
 ### Connection Data
 
 The connection data may be specified in the following formats:
@@ -116,7 +114,7 @@ For additional information on connection data use [`\? connection`](../connectin
 * `ddlOnly`: bool (default: false) - Only copy Data Definition Language (DDL) from the database.
 * `dataOnly`: bool (default: false) - Only copy data from the database.
 * `checksum`: bool (default: false) - Compute checksums of the data and verify tables in the target instance against these checksums.
-* `dryRun`: bool (default: false) - Simulates a copy and prints everything that would be performed, without actually doing so. If target is MySQL HeatWave Service, also checks for compatibility issues.
+* `dryRun`: bool (default: false) - Simulates a copy and prints everything that would be performed, without actually doing so.
 * `chunking`: bool (default: true) - Enable chunking of the tables.
 * `bytesPerChunk`: string (default: "64M") - Sets average estimated number of bytes to be copied in each chunk, enables `chunking`.
 * `threads`: int (default: 4) - Use N threads to read the data from the source server and additional N threads to write the data to the target server.
@@ -154,8 +152,6 @@ util.copy_schemas(schemas, connectionData[, options])
 | `options` | Dictionary with the copy options. |
 
 Runs simultaneous dump and load operations, while storing the dump artifacts in memory.
-
-If target is a MySQL HeatWave Service DB System instance, automatically checks for compatibility with it.
 
 ### Connection Data
 
@@ -195,7 +191,7 @@ For additional information on connection data use [`\? connection`](../connectin
 * `ddlOnly`: bool (default: false) - Only copy Data Definition Language (DDL) from the database.
 * `dataOnly`: bool (default: false) - Only copy data from the database.
 * `checksum`: bool (default: false) - Compute checksums of the data and verify tables in the target instance against these checksums.
-* `dryRun`: bool (default: false) - Simulates a copy and prints everything that would be performed, without actually doing so. If target is MySQL HeatWave Service, also checks for compatibility issues.
+* `dryRun`: bool (default: false) - Simulates a copy and prints everything that would be performed, without actually doing so.
 * `chunking`: bool (default: true) - Enable chunking of the tables.
 * `bytesPerChunk`: string (default: "64M") - Sets average estimated number of bytes to be copied in each chunk, enables `chunking`.
 * `threads`: int (default: 4) - Use N threads to read the data from the source server and additional N threads to write the data to the target server.
@@ -235,8 +231,6 @@ util.copy_tables(schema, tables, connectionData[, options])
 
 Runs simultaneous dump and load operations, while storing the dump artifacts in memory.
 
-If target is a MySQL HeatWave Service DB System instance, automatically checks for compatibility with it.
-
 ### Connection Data
 
 The connection data may be specified in the following formats:
@@ -265,7 +259,7 @@ For additional information on connection data use [`\? connection`](../connectin
 * `ddlOnly`: bool (default: false) - Only copy Data Definition Language (DDL) from the database.
 * `dataOnly`: bool (default: false) - Only copy data from the database.
 * `checksum`: bool (default: false) - Compute checksums of the data and verify tables in the target instance against these checksums.
-* `dryRun`: bool (default: false) - Simulates a copy and prints everything that would be performed, without actually doing so. If target is MySQL HeatWave Service, also checks for compatibility issues.
+* `dryRun`: bool (default: false) - Simulates a copy and prints everything that would be performed, without actually doing so.
 * `chunking`: bool (default: true) - Enable chunking of the tables.
 * `bytesPerChunk`: string (default: "64M") - Sets average estimated number of bytes to be copied in each chunk, enables `chunking`.
 * `threads`: int (default: 4) - Use N threads to read the data from the source server and additional N threads to write the data to the target server.
