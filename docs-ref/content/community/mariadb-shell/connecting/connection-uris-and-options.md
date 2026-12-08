@@ -70,7 +70,7 @@ The scheme option defines the protocol to be used on the connection, the followi
 
 Either scheme takes the +ssh extension, as in mariadb+ssh://user@host, to connect through an SSH tunnel to that host. The ssh-\* options of the URI then configure the tunnel.
 
-In general, the Shell connects to the server using TCP connections, unless the connection data contains the options required to create a Unix-domain socket, Windows named pipe, or Windows shared memory connection.
+In general, the Shell connects to the server using TCP connections, unless the connection data contains the options required to create a Unix-domain socket or Windows named pipe connection.
 
 <!-- /help -->
 
@@ -162,7 +162,7 @@ The following options are valid for use either in a URI or in a dictionary:
 * tls-version: List of protocols permitted for secure connections.
 * auth-method: Authentication method.
 * enable-cleartext-plugin: Allow mysql\_clear\_password, which sends the password unencrypted, on a mysql:// connection. Boolean option, default value "false".
-* server-public-key-path: The path name to a file containing a client-side copy of the public key required by the server for RSA key pair-based password exchange. Use when connecting to MySQL 8.0 servers with classic MySQL sessions with SSL mode DISABLED.
+* server-public-key-path: The path name to a file containing a client-side copy of the public key required by the server for RSA key pair-based password exchange. Used by the sha256\_password and caching\_sha2\_password authentication plugins on a connection without TLS.
 * connect-timeout: The connection timeout in milliseconds. If not provided a default timeout of 10 seconds will be used. Specifying a value of 0 disables the connection timeout.
 * compression: Enable compression in client/server protocol.
 * connection-attributes: List of connection attributes to be registered at the PERFORMANCE\_SCHEMA connection attributes tables.
@@ -179,7 +179,7 @@ The following options are also valid when a dictionary is used:
 
 * uri: a URI string.
 * scheme: the protocol to be used on the connection.
-* user: the MySQL user name to be used on the connection.
+* user: the user name to be used on the connection.
 * password: the password. If omitted or set to `null`, a stored password is used if available; otherwise, it is prompted for.
 * no-password: if `true`, sets an empty password and prevents prompting for it.
 * password1: alias for password. Takes precedence over password.
@@ -278,7 +278,11 @@ With local loading turned off, the statement fails with error 4166, `The used co
 
 ### Authentication Plugins
 
-<!-- help-skipped: Connection > Authentication method -->
+<!-- help: Connection > Authentication method -->
+
+The name of the authentication plugin the login starts with, for example client\_ed25519. The server can switch the login to another plugin.
+
+<!-- /help -->
 
 MariaDB Shell logs in with whichever authentication plugin the account uses; you only give the password. `mysql_native_password` is built in. The other client plugins are loaded from `lib/mariadb/plugins` in the installation directory, or from the directory set by `--mysql-plugin-dir` or the `mysqlPluginDir` shell option.
 

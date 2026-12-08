@@ -23,7 +23,7 @@ Cache backed up.
 //@<OUT> WL13119-TSFR3_1: check the mysql module
 NAME
       mysql - Encloses the functions and classes available to interact with a
-              MariaDB server using the traditional MySQL Protocol.
+              MariaDB server.
 
 //@ WL13119-TSFR3_1: get the mysqlx module
 ||

@@ -52,7 +52,7 @@ description: >-
 | [`status()`](#status) | Shows connection status info for the shell. |
 | [`store_credential()`](#store_credential) | Stores given credential using the configured helper. |
 | [`store_secret()`](#store_secret) | Stores given secret using the configured helper. |
-| [`unparse_uri()`](#unparse_uri) | Formats the given connection options to a URI string suitable for mysqlsh. |
+| [`unparse_uri()`](#unparse_uri) | Formats the given connection options to a URI string suitable for MariaDB Shell. |
 
 ## add_extension_object_member()
 
@@ -801,7 +801,7 @@ The name parameter must comply with the following restrictions:
 * It can not be the name of a built in global object.
 * It can not be the name of a previously registered object.
 
-The name used to register an object will be exactly the name under which the object will be available for both Python and JavaScript modes, this is, no naming convention is enforced on global objects.
+The object is available under exactly the name used to register it: no naming convention is applied to global objects.
 
 The definition parameter is a dictionary with help information about the object being registered, it allows the following properties:
 
@@ -1028,7 +1028,7 @@ Groups keep the secrets of different applications or users apart, they do not pr
 
 ## unparse_uri()
 
-Formats the given connection options to a URI string suitable for mysqlsh.
+Formats the given connection options to a URI string suitable for MariaDB Shell.
 
 ```python
 shell.unparse_uri(options)
@@ -1040,4 +1040,4 @@ shell.unparse_uri(options)
 
 **Returns:** A URI string
 
-This function assembles a MySQL connection string which can be used in the shell or X DevAPI connectors.
+This function assembles a connection string that can be used in the shell.

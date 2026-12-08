@@ -1,7 +1,6 @@
 //@<OUT> ClassicSession help
 NAME
-      ClassicSession - Enables interaction with a MariaDB server using the
-                       MySQL Protocol.
+      ClassicSession - Enables interaction with a MariaDB server.
 
 DESCRIPTION
       Provides facilities to execute queries.

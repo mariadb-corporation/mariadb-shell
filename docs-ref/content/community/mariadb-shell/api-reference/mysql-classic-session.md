@@ -1,6 +1,6 @@
 ---
 description: >-
-  Enables interaction with a MariaDB server using the MySQL Protocol.
+  Enables interaction with a MariaDB server.
 ---
 
 # mysql.ClassicSession

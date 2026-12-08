@@ -82,11 +82,9 @@ std::shared_ptr<ClassicSession> connect_session(
 // Documentation for ClassicSession class
 REGISTER_HELP_CLASS(ClassicSession, mysql);
 REGISTER_HELP(CLASSICSESSION_GLOBAL_BRIEF,
-              "Represents the currently "
-              "open MySQL session.");
+              "Represents the currently open session.");
 REGISTER_HELP(CLASSICSESSION_BRIEF,
-              "Enables interaction with a MariaDB server "
-              "using the MySQL Protocol.");
+              "Enables interaction with a MariaDB server.");
 REGISTER_HELP(CLASSICSESSION_DETAIL, "Provides facilities to execute queries.");
 ClassicSession::ClassicSession() { init(); }
 

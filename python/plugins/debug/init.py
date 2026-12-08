@@ -57,11 +57,10 @@ def reconnect_to_classic_session():
 
 @plugin_function("util.debug.collectDiagnostics", cli=True)
 def collect_diagnostics(path: str, **options):
-    """Collects server diagnostics information for standalone and managed
-    topologies
+    """Collects server diagnostics information
 
     A zip file containing diagnostics information collected from the server
-    connected to and other members of the same topology.
+    connected to.
 
     The following information is collected
 
@@ -78,30 +77,28 @@ def collect_diagnostics(path: str, **options):
     from the host is collected using various diagnostic utilities. In Linux
     and macos, sudo is used to execute some of them.
 
-    Replication/InnoDB Cluster
-    @li mysql_innodb_cluster_metadata schema and contents
+    Replication
     @li Replication related tables in performance_schema
     @li Replication status information
-    @li InnoDB Cluster accounts and their grants
-    @li InnoDB Cluster metadata schema
-    @li Output of ping for 5s
-    @li NDB Thread Blocks
 
     Schema Statistics
     @li Number of schema objects (sys.schema_table_overview)
     @li Top 20 biggest tables with index, blobs and partitioning information
 
-    All members of a managed topology (e.g. InnoDB Cluster) will be scanned by
-    default. If the `allMembers` option is set to False, then only the member
-    the Shell is connected to is scanned.
+    Connected to a member of a MySQL InnoDB Cluster, it also collects the
+    cluster metadata schema and its contents, the cluster accounts and their
+    grants, and the cluster status. With the `allMembers` option, it collects
+    the same information from the other members of the cluster too, plus the
+    output of ping for 5s to each of them.
 
     Args:
         path (str): path to write the zip file with diagnostics information
         **options (dict): Optional arguments
 
     Keyword Args:
-        allMembers (bool): If true, collects information of all members of the
-            topology, plus ping stats. Default false.
+        allMembers (bool): If true and connected to a member of a MySQL
+            InnoDB Cluster, also collects information from the other members,
+            plus ping stats. Default false.
         innodbMutex (bool): If true, also collects output of
             SHOW ENGINE INNODB MUTEX. Disabled by default, as this command can
             have some impact on production performance.

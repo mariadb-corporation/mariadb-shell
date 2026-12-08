@@ -101,8 +101,7 @@ bool Command_help::execute(const std::vector<std::string> &args) {
     if (is_sql_search &&
         (!_shell->get_dev_session() || !_shell->get_dev_session()->is_open())) {
       console->println(
-          "SQL help requires the Shell to be connected to a "
-          "MySQL server.\n");
+          "SQL help requires the Shell to be connected to a server.\n");
     } else {
       // On an SQL seach, avoids looking at the shell help
       if (!is_sql_search) topics = help->search_topics(pattern);

@@ -187,13 +187,12 @@ static shcore::Value g_error_code;
 
 REGISTER_HELP_MODULE(mysql, shellapi);
 REGISTER_HELP(MYSQL_GLOBAL_BRIEF,
-              "Support for connecting to MariaDB servers using the classic MySQL "
-              "protocol.");
+              "Support for connecting to MariaDB servers.");
 REGISTER_HELP(MYSQL_BRIEF,
               "Encloses the functions and classes available to interact with a "
-              "MariaDB server using the traditional "
-              "MySQL Protocol.");
+              "MariaDB server.");
 
+#ifdef HAVE_X_PROTOCOL
 REGISTER_HELP(MYSQL_DETAIL,
               "Use this module to create a session using the traditional MySQL "
               "Protocol, for example for MySQL Servers where "
@@ -205,6 +204,17 @@ REGISTER_HELP(MYSQL_DETAIL1,
 REGISTER_HELP(MYSQL_DETAIL2,
               "The purpose of this module is to allow SQL Execution on MySQL "
               "Servers where the X Protocol is not enabled.");
+#else
+REGISTER_HELP(MYSQL_DETAIL,
+              "Use this module to open sessions to a MariaDB server and run "
+              "SQL on them.");
+REGISTER_HELP(MYSQL_DETAIL1,
+              "A session runs SQL statements and returns their results; there "
+              "are no schema or table objects.");
+REGISTER_HELP(MYSQL_DETAIL2,
+              "Its other functions parse, tokenize and split SQL text, and "
+              "quote identifiers and string literals, without a session.");
+#endif
 REGISTER_HELP(MYSQL_DETAIL3,
               "To use the properties and functions available on this module "
               "you first need to import it.");
@@ -277,15 +287,14 @@ shcore::Value Mysql::get_member(const std::string &prop) const {
 
 REGISTER_HELP_FUNCTION(getClassicSession, mysql);
 REGISTER_HELP_FUNCTION_TEXT(MYSQL_GETCLASSICSESSION, R"*(
-Opens a classic MySQL protocol session to a MariaDB server.
+Opens a session to a MariaDB server.
 
 @param connectionData The connection data for the session
 @param password Optional password for the session
 
 @returns A ClassicSession
 
-A ClassicSession object uses the traditional MySQL Protocol to allow executing
-operations on the connected MariaDB server.
+A ClassicSession object runs operations on the connected MariaDB server.
 
 ${TOPIC_CONNECTION_DATA}
 )*");
@@ -306,15 +315,14 @@ ClassicSession get_classic_session(ConnectionData connectionData,
 
 REGISTER_HELP_FUNCTION(getSession, mysql);
 REGISTER_HELP_FUNCTION_TEXT(MYSQL_GETSESSION, R"*(
-Opens a classic MySQL protocol session to a MariaDB server.
+Opens a session to a MariaDB server.
 
 @param connectionData The connection data for the session
 @param password Optional password for the session
 
 @returns A ClassicSession
 
-A ClassicSession object uses the traditional MySQL Protocol to allow executing
-operations on the connected MariaDB server.
+A ClassicSession object runs operations on the connected MariaDB server.
 
 ${TOPIC_CONNECTION_DATA}
 )*");
@@ -650,7 +658,7 @@ shcore::Value Mysql::tokenize_statement(
 
 REGISTER_HELP_FUNCTION(quoteIdentifier, mysql);
 REGISTER_HELP_FUNCTION_TEXT(MYSQL_QUOTEIDENTIFIER, R"*(
-Quote a string as a MySQL identifier, escaping characters when needed.
+Quote a string as an SQL identifier, escaping characters when needed.
 
 @param s the identifier name to be quoted
 
@@ -674,7 +682,7 @@ std::string Mysql::quote_identifier(const std::string &s) const {
 
 REGISTER_HELP_FUNCTION(quoteString, mysql);
 REGISTER_HELP_FUNCTION_TEXT(MYSQL_QUOTESTRING, R"*(
-Quote a string as a MySQL string literal, escaping characters when needed.
+Quote a string as an SQL string literal, escaping characters when needed.
 
 @param s the string value to be quoted
 
@@ -698,7 +706,7 @@ std::string Mysql::quote_string(const std::string &s) const {
 
 REGISTER_HELP_FUNCTION(unquoteIdentifier, mysql);
 REGISTER_HELP_FUNCTION_TEXT(MYSQL_UNQUOTEIDENTIFIER, R"*(
-Unquote a MySQL identifier.
+Unquote an SQL identifier.
 
 @param s String to unquote
 
@@ -724,7 +732,7 @@ std::string Mysql::unquote_identifier(const std::string &s) const {
 
 REGISTER_HELP_FUNCTION(unquoteString, mysql);
 REGISTER_HELP_FUNCTION_TEXT(MYSQL_UNQUOTESTRING, R"*(
-Unquote a MySQL string literal.
+Unquote an SQL string literal.
 
 @param s String to unquote
 

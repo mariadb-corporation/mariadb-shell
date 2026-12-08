@@ -9,13 +9,13 @@ description: >-
 
 | Function | Description |
 | --- | --- |
-| [`collect_diagnostics()`](#collect_diagnostics) | Collects server diagnostics information for standalone and managed topologies |
+| [`collect_diagnostics()`](#collect_diagnostics) | Collects server diagnostics information |
 | [`collect_high_load_diagnostics()`](#collect_high_load_diagnostics) | Collects server high load diagnostics information |
 | [`collect_slow_query_diagnostics()`](#collect_slow_query_diagnostics) | Collects server diagnostics and profiling information for a slow query |
 
 ## collect_diagnostics()
 
-Collects server diagnostics information for standalone and managed topologies
+Collects server diagnostics information
 
 ```python
 util.debug.collect_diagnostics(path[, options])
@@ -26,7 +26,7 @@ util.debug.collect_diagnostics(path[, options])
 | `path` | String - path to write the zip file with diagnostics information. |
 | `options` | Dictionary - Optional arguments. |
 
-A zip file containing diagnostics information collected from the server connected to and other members of the same topology.
+A zip file containing diagnostics information collected from the server connected to.
 
 The following information is collected
 
@@ -34,15 +34,15 @@ General - Error logs from performance\_schema (if available) - Shell logs, confi
 
 When the \`hostInfo\` option is enabled, various other OS level information from the host is collected using various diagnostic utilities. In Linux and macos, sudo is used to execute some of them.
 
-Replication/InnoDB Cluster - mysql\_innodb\_cluster\_metadata schema and contents - Replication related tables in performance\_schema - Replication status information - InnoDB Cluster accounts and their grants - InnoDB Cluster metadata schema - Output of ping for 5s - NDB Thread Blocks
+Replication - Replication related tables in performance\_schema - Replication status information
 
 Schema Statistics - Number of schema objects (sys.schema\_table\_overview) - Top 20 biggest tables with index, blobs and partitioning information
 
-All members of a managed topology (e.g. InnoDB Cluster) will be scanned by default. If the \`allMembers\` option is set to False, then only the member the Shell is connected to is scanned.
+Connected to a member of a MySQL InnoDB Cluster, it also collects the cluster metadata schema and its contents, the cluster accounts and their grants, and the cluster status. With the \`allMembers\` option, it collects the same information from the other members of the cluster too, plus the output of ping for 5s to each of them.
 
 The options parameter accepts the following options:
 
-* allMembers: Bool - If true, collects information of all members of the topology, plus ping stats. Default false.
+* allMembers: Bool - If true and connected to a member of a MySQL InnoDB Cluster, also collects information from the other members, plus ping stats. Default false.
 * innodbMutex: Bool - If true, also collects output of SHOW ENGINE INNODB MUTEX. Disabled by default, as this command can have some impact on production performance.
 * schemaStats: Bool - If true, collects schema size statistics. Default false.
 * slowQueries: Bool - If true, collects slow query information. Requires slow\_log to be enabled and configured for TABLE output. Default false.
