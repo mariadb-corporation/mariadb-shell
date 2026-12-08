@@ -68,6 +68,12 @@ IF(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   SET_SOURCE_FILES_PROPERTIES(${CMAKE_SOURCE_DIR}/ext/linenoise-ng/src/ConvertUTF.cpp PROPERTIES COMPILE_FLAGS "-Wno-keyword-macro")
 ENDIF()
 
+# \query_attributes: query attributes need mysql_bind_param, which Connector/C
+# does not have
+IF(MARIADB_BUILD)
+  LIST(REMOVE_ITEM mysh_SRC mysqlsh/commands/command_query_attributes.cc)
+ENDIF()
+
 ADD_CONVENIENCE_LIBRARY(shellfe ${mysh_SRC})
 ADD_STAN_TARGET(shellfe ${mysh_SRC})
 target_link_libraries(shellfe ssh mrs_core)

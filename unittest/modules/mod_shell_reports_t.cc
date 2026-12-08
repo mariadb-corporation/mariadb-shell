@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2015, 2024, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -63,10 +64,15 @@ class Mock_shell_base_session : public ShellBaseSession {
   MOCK_METHOD1(create_schema, void(const std::string &));
   MOCK_METHOD1(drop_schema, void(const std::string &));
   MOCK_METHOD1(set_current_schema, void(const std::string &));
+#ifndef MARIADB_BUILD
   MOCK_METHOD3(do_execute_sql,
                std::shared_ptr<mysqlshdk::db::IResult>(
                    std::string_view, const shcore::Array_t &,
                    const std::vector<mysqlshdk::db::Query_attribute> &));
+#else
+  MOCK_METHOD2(do_execute_sql, std::shared_ptr<mysqlshdk::db::IResult>(
+                                   std::string_view, const shcore::Array_t &));
+#endif
   MOCK_CONST_METHOD0(session_type, SessionType());
   MOCK_CONST_METHOD0(get_ssl_cipher, std::string());
   MOCK_METHOD2(query_one_string, std::string(const std::string &, int));

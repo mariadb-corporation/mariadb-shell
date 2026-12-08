@@ -85,6 +85,8 @@ namespace mysql {
  * the Session that generated them.
  */
 
+// Query attributes need mysql_bind_param, which Connector/C does not have
+#ifndef MARIADB_BUILD
 struct Classic_query_attribute : public IQuery_attribute_value {
  public:
   Classic_query_attribute() noexcept;
@@ -123,6 +125,7 @@ struct Classic_query_attribute : public IQuery_attribute_value {
   bool is_null = true;
   int flags = 0;
 };
+#endif
 
 class Session_impl : public std::enable_shared_from_this<Session_impl> {
   friend class Session;  // The Session class instantiates this class
@@ -141,6 +144,7 @@ class Session_impl : public std::enable_shared_from_this<Session_impl> {
   Session_impl();
   void connect(const mysqlshdk::db::Connection_options &connection_info);
 
+#ifndef MARIADB_BUILD
   std::shared_ptr<IResult> query(
       std::string_view sql, bool buffered,
       const std::vector<Query_attribute> &query_attributes = {}) {
@@ -150,6 +154,13 @@ class Session_impl : public std::enable_shared_from_this<Session_impl> {
   std::shared_ptr<IResult> query(
       const char *sql, size_t len, bool buffered,
       const std::vector<Query_attribute> &query_attributes = {});
+#else
+  std::shared_ptr<IResult> query(std::string_view sql, bool buffered) {
+    return query(sql.data(), sql.length(), buffered);
+  }
+
+  std::shared_ptr<IResult> query(const char *sql, size_t len, bool buffered);
+#endif
   std::shared_ptr<IResult> query_udf(std::string_view sql, bool buffered);
   void execute(const char *sql, size_t len);
 
@@ -274,8 +285,12 @@ class Session_impl : public std::enable_shared_from_this<Session_impl> {
   }
 
   std::shared_ptr<IResult> run_sql(
-      const char *sql, size_t len, bool lazy_fetch, bool is_udf,
-      const std::vector<Query_attribute> &query_attributes = {});
+      const char *sql, size_t len, bool lazy_fetch, bool is_udf
+#ifndef MARIADB_BUILD
+      ,
+      const std::vector<Query_attribute> &query_attributes = {}
+#endif
+  );
   // Will return the SSL mode set in the connection, if any
   std::optional<mysqlshdk::db::Ssl_mode> setup_ssl(
       const mysqlshdk::db::Ssl_options &ssl_options);
@@ -380,6 +395,7 @@ class SHCORE_PUBLIC Session : public ISession,
     return _impl->get_connection_options();
   }
 
+#ifndef MARIADB_BUILD
   std::shared_ptr<IResult> querys(
       const char *sql, size_t len, bool buffered = false,
       const std::vector<Query_attribute> &query_attributes = {}) override {
@@ -387,6 +403,14 @@ class SHCORE_PUBLIC Session : public ISession,
     refresh_sql_mode_tracked();
     return res;
   }
+#else
+  std::shared_ptr<IResult> querys(const char *sql, size_t len,
+                                  bool buffered = false) override {
+    auto res = _impl->query(sql, len, buffered);
+    refresh_sql_mode_tracked();
+    return res;
+  }
+#endif
 
   std::shared_ptr<IResult> query_udf(std::string_view sql,
                                      bool buffered = false) override {

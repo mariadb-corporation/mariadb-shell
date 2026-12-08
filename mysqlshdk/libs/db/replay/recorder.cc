@@ -86,8 +86,12 @@ void Recorder_mysql::do_connect(const mysqlshdk::db::Connection_options &data) {
 }
 
 std::shared_ptr<IResult> Recorder_mysql::querys(
-    const char *sql, size_t length, bool,
-    const std::vector<Query_attribute> &query_attributes) {
+    const char *sql, size_t length, bool
+#ifndef MARIADB_BUILD
+    ,
+    const std::vector<Query_attribute> &query_attributes
+#endif
+) {
   // todo - add synchronization points for error.log on every query
   // assuming that error log contents change when a query is executed
   // if (set_log_save_point) set_log_save_point(_port);
@@ -99,8 +103,12 @@ std::shared_ptr<IResult> Recorder_mysql::querys(
 
   try {
     // Always buffer to make row serialization easier
+#ifndef MARIADB_BUILD
     std::shared_ptr<IResult> result(
         super::querys(sql, length, true, query_attributes));
+#else
+    std::shared_ptr<IResult> result(super::querys(sql, length, true));
+#endif
     _trace->serialize_result(result, on_recorder_result_value_replace_hook);
     std::dynamic_pointer_cast<mysql::Result>(result)->rewind();
     return result;

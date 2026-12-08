@@ -151,7 +151,9 @@ class SHCORE_PUBLIC ClassicSession
   std::shared_ptr<ClassicResult> _commit();
   std::shared_ptr<ClassicResult> _rollback();
 
+#ifndef MARIADB_BUILD
   std::vector<mysqlshdk::db::Query_attribute> query_attributes() const override;
+#endif
 
   std::shared_ptr<ClassicResult> run_sql(const std::string &query,
                                          const shcore::Array_t &args = {});
@@ -192,9 +194,12 @@ class SHCORE_PUBLIC ClassicSession
  private:
   void init();
   std::shared_ptr<mysqlshdk::db::IResult> do_execute_sql(
-      std::string_view query, const shcore::Array_t &args = {},
-      const std::vector<mysqlshdk::db::Query_attribute> &query_attributes = {})
-      override;
+      std::string_view query, const shcore::Array_t &args = {}
+#ifndef MARIADB_BUILD
+      ,
+      const std::vector<mysqlshdk::db::Query_attribute> &query_attributes = {}
+#endif
+      ) override;
 
   std::shared_ptr<ShellBaseSession> get_shared_this() override {
     return shared_from_this();

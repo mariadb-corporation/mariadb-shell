@@ -207,8 +207,12 @@ void Replayer_mysql::do_connect(
 }
 
 std::shared_ptr<IResult> Replayer_mysql::querys(
-    const char *sql_, size_t length, bool,
-    [[maybe_unused]] const std::vector<Query_attribute> &query_attributes) {
+    const char *sql_, size_t length, bool
+#ifndef MARIADB_BUILD
+    ,
+    [[maybe_unused]] const std::vector<Query_attribute> &query_attributes
+#endif
+) {
   std::string sql = _impl->do_query(std::string(sql_, length));
 
   auto log_sql_handler = shcore::current_log_sql();

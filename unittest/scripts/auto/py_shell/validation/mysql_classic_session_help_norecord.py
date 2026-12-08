@@ -80,10 +80,12 @@ FUNCTIONS
             tracker.
 
 ?{}
+?{not __mariadb_build}
       set_query_attributes()
             Defines query attributes that apply to the next statement sent to
             the server for execution.
 
+?{}
       start_transaction()
             Starts a transaction context on the server.
 
