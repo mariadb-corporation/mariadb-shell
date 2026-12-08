@@ -63,7 +63,9 @@
 #include "mysqlshdk/libs/db/utils_error.h"
 #include "mysqlshdk/libs/utils/atomic_flag.h"
 #include "mysqlshdk/libs/utils/fault_injection.h"
+#ifndef MARIADB_BUILD
 #include "mysqlshdk/libs/utils/option_tracker.h"
+#endif
 #include "mysqlshdk/libs/utils/strformat.h"
 #include "mysqlshdk/libs/utils/utils_lexing.h"
 #include "mysqlshdk/libs/utils/version.h"
@@ -1579,7 +1581,9 @@ std::shared_ptr<mysqlsh::ShellBaseSession> Mysql_shell::connect(
     bool shell_global_session,
     std::function<void(std::shared_ptr<mysqlshdk::db::ISession>)> extra_init,
     bool enable_stored_passwords) {
+#ifndef MARIADB_BUILD
   using shcore::option_tracker::Shell_feature;
+#endif
 
   FI_SUPPRESS(mysql);
   FI_SUPPRESS(mysqlx);
@@ -1623,9 +1627,14 @@ std::shared_ptr<mysqlsh::ShellBaseSession> Mysql_shell::connect(
     shcore::Scoped_callback go_back_print_mode([this] { toggle_print(); });
 
     toggle_print();
+#ifndef MARIADB_BUILD
     isession =
         establish_session(connection_options, options().wizards, false,
                           enable_stored_passwords, Shell_feature::SHELL_USE);
+#else
+    isession = establish_session(connection_options, options().wizards, false,
+                                 enable_stored_passwords);
+#endif
 
     if (extra_init) {
       extra_init(isession);
@@ -3230,7 +3239,9 @@ void Mysql_shell::add_devapi_completions() {
                                   {"runSql", "ClassicResult", true},
                                   {"startTransaction", "ClassicResult", true},
                                   {"setClientData", "", true},
+#ifndef MARIADB_BUILD
                                   {"setOptionTrackerFeatureId", "", true},
+#endif
                                   {"setQueryAttributes", "", true},
                                   {"trackSystemVariable", "", true},
                                   {"connectionId", "", false},

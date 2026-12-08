@@ -177,9 +177,11 @@ class Dump_options : public mysqlsh::common::Common_options {
     return m_handle_innodb_vector_store_tables;
   }
 
+#ifndef MARIADB_BUILD
   bool report_dump_option() const { return m_report_dump_option; }
 
   void set_report_dump_option(bool value) { m_report_dump_option = value; }
+#endif
 
   virtual bool split() const = 0;
 
@@ -319,7 +321,9 @@ class Dump_options : public mysqlsh::common::Common_options {
 
   bool m_handle_innodb_vector_store_tables = true;
 
+#ifndef MARIADB_BUILD
   bool m_report_dump_option = true;
+#endif
 
   // schema -> table -> condition
   std::unordered_map<std::string, std::unordered_map<std::string, std::string>>

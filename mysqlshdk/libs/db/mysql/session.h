@@ -69,7 +69,9 @@
 #include "mysqlshdk/libs/db/connection_options.h"
 #include "mysqlshdk/libs/db/mysql/result.h"
 #include "mysqlshdk/libs/db/session.h"
+#ifndef MARIADB_BUILD
 #include "mysqlshdk/libs/utils/option_tracker.h"
+#endif
 
 namespace mysqlshdk {
 namespace db {
@@ -307,10 +309,12 @@ class Session_impl : public std::enable_shared_from_this<Session_impl> {
 
   void check_session_track_system_variables() const;
 
+#ifndef MARIADB_BUILD
   void set_option_tracker_feature_id(const std::string &feature_id);
 
   void set_option_tracker_feature_id(
       shcore::option_tracker::Shell_feature feature_id);
+#endif
 
   std::string _uri;
   MYSQL *_mysql = nullptr;
@@ -318,7 +322,9 @@ class Session_impl : public std::enable_shared_from_this<Session_impl> {
   mysqlshdk::db::Connection_options _connection_options;
   uint64_t m_thread_id = 0;
   std::unique_ptr<Error> m_last_error;
+#ifndef MARIADB_BUILD
   std::string m_option_tracker_feature_id;
+#endif
   std::optional<mysqlshdk::db::ServerVendor> m_server_vendor;
 
   struct Session_tracker_info {
@@ -525,6 +531,7 @@ class SHCORE_PUBLIC Session : public ISession,
 
   bool is_mysql_native_password() const override;
 
+#ifndef MARIADB_BUILD
   void set_option_tracker_feature_id(const std::string &feature_id) override {
     _impl->set_option_tracker_feature_id(feature_id);
   }
@@ -533,6 +540,7 @@ class SHCORE_PUBLIC Session : public ISession,
       shcore::option_tracker::Shell_feature feature_id) override {
     _impl->set_option_tracker_feature_id(feature_id);
   }
+#endif
 
  protected:
   Session() { _impl.reset(new Session_impl()); }

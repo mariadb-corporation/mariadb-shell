@@ -47,7 +47,9 @@
 #include "mysqlshdk/libs/utils/fault_injection.h"
 #include "mysqlshdk/libs/utils/log_sql.h"
 #include "mysqlshdk/libs/utils/logger.h"
+#ifndef MARIADB_BUILD
 #include "mysqlshdk/libs/utils/option_tracker.h"
+#endif
 #include "mysqlshdk/libs/utils/profiling.h"
 #include "mysqlshdk/libs/utils/shell_naming.h"
 #include "mysqlshdk/libs/utils/utils_general.h"
@@ -1116,8 +1118,10 @@ void Session_impl::execute(const char *sql, size_t len) {
 std::shared_ptr<IResult> Session_impl::run_sql(
     const char *sql, size_t len, bool buffered, bool is_udf,
     const std::vector<Query_attribute> &query_attributes) {
+#ifndef MARIADB_BUILD
   static uint64_t k_tracking_value = 1;
   static Classic_query_attribute k_tracking_attribute(k_tracking_value);
+#endif
 
   if (_mysql == nullptr) throw std::runtime_error("Not connected");
   mysqlshdk::utils::Profile_timer timer;
@@ -1201,14 +1205,13 @@ std::shared_ptr<IResult> Session_impl::run_sql(
   };
 
 #ifdef MARIADB_BUILD
-  // libmariadb does not implement query attributes (no mysql_bind_param). Drop
-  // any attributes and the option-usage tracking attribute.
+  // libmariadb does not implement query attributes (no mysql_bind_param):
+  // drop any attributes
   if (!query_attributes.empty()) {
     log_warning(
         "Query attributes are not supported by the MariaDB client library and "
         "will be ignored.");
   }
-  m_option_tracker_feature_id.clear();
 #else
   // Attribute references need to be alive while the query is executed
   const char *attribute_names[K_MAX_QUERY_ATTRIBUTES];
@@ -1395,6 +1398,7 @@ void Session_impl::check_session_track_system_variables() const {
   }
 }
 
+#ifndef MARIADB_BUILD
 void Session_impl::set_option_tracker_feature_id(
     const std::string &feature_id) {
   m_option_tracker_feature_id =
@@ -1406,6 +1410,7 @@ void Session_impl::set_option_tracker_feature_id(
   m_option_tracker_feature_id =
       shcore::option_tracker::get_option_tracker_feature_id(feature_id);
 }
+#endif  // !MARIADB_BUILD
 
 const std::optional<std::string> &Session_impl::get_last_statement_id() const {
   return m_session_tracker_info.statement_id;
