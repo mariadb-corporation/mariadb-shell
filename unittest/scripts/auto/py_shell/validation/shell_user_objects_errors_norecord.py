@@ -313,8 +313,10 @@ The name 'mysqlx' is reserved.
 ?{}
 A global named 'session' already exists.
 
+?{__have_x_protocol}
 A global named 'db' already exists.
 
+?{}
 A global named 'sys' already exists.
 
 A global named 'os' already exists.

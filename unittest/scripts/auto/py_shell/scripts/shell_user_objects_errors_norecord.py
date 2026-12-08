@@ -647,8 +647,8 @@ shell.connect(__mysql_uri + "/mysql")
 other = shell.create_extension_object()
 # upstream's order, with the globals a build may lack left out
 global_names = (["shell"] + (["dba"] if __have_admin_api else []) + ["util", "mysql"] +
-                (["mysqlx"] if __have_x_protocol else []) +
-                ["session", "db", "sys", "os", "goodName"])
+                (["mysqlx"] if __have_x_protocol else []) + ["session"] +
+                (["db"] if __have_x_protocol else []) + ["sys", "os", "goodName"])
 
 for name in global_names:
   try:

@@ -542,10 +542,12 @@ REGISTER_HELP(CMD_USE_DETAIL,
 REGISTER_HELP(CMD_USE_DETAIL1, "When this command is used:");
 REGISTER_HELP(CMD_USE_DETAIL2,
               "@li The active schema in SQL mode will be updated.");
+#ifdef HAVE_X_PROTOCOL
 REGISTER_HELP(
     CMD_USE_DETAIL3,
     "@li The <b>db</b> global variable available on the scripting modes "
     "will be updated.");
+#endif
 REGISTER_HELP(CMD_USE_EXAMPLE, "<b>\\use</b> mysql");
 REGISTER_HELP(CMD_USE_EXAMPLE1, "<b>\\u</b> mysql");
 
@@ -2329,12 +2331,16 @@ bool Mysql_shell::cmd_use(const std::vector<std::string> &args) {
         auto session = _shell->get_dev_session();
 
         if (session) {
+#ifdef HAVE_X_PROTOCOL
           if (session->class_name() == "ClassicSession" ||
               interactive_mode() == shcore::IShell_core::Mode::SQL)
             println("Default schema set to `" + real_param + "`.");
           else
             println("Default schema `" + real_param +
                     "` accessible through db.");
+#else
+          println("Default schema set to `" + real_param + "`.");
+#endif
 
           request_prompt_variables_update();
           refresh_completion();

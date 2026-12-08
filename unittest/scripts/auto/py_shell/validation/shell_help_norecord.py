@@ -1417,8 +1417,14 @@ WHERE
       name: The name of the schema to be set as active.
 
 DESCRIPTION
+?{__have_x_protocol}
       Once the schema is set as active, it will be available through the db
       global object.
+?{}
+?{not __have_x_protocol}
+      The active schema is the default schema of the statements run on the
+      global session, as after \use.
+?{}
 
 #@<OUT> shell.set_session
 NAME

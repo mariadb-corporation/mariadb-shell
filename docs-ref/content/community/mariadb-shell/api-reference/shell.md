@@ -942,7 +942,7 @@ shell.set_current_schema(name)
 | --- | --- |
 | `name` | The name of the schema to be set as active. |
 
-Once the schema is set as active, it will be available through the `db` global object.
+The active schema is the default schema of the statements run on the global session, as after `\use`.
 
 ## set_session()
 

@@ -26,7 +26,7 @@ The following MySQL Shell features depend on MySQL-only server functionality or 
 | Feature | Reason |
 | --- | --- |
 | JavaScript mode (`--js`, `\js`) and the GraalVM runtime | The JavaScript engine is not shipped. Python is the only scripting language. |
-| X Protocol and X DevAPI: `mysqlx://` URIs, the `mysqlx` module, X sessions, collections and the document store, port 33060, and the `--mx`, `--mysqlx`, and `--sqlx` options | MariaDB Server does not implement the X Protocol. All sessions use the classic protocol. |
+| X Protocol and X DevAPI: `mysqlx://` URIs, the `mysqlx` module, X sessions, collections and the document store, the `db` global variable that holds the current schema of an X session, port 33060, and the `--mx`, `--mysqlx`, and `--sqlx` options | MariaDB Server does not implement the X Protocol. All sessions use the classic protocol. |
 | `util.importJson` | Relies on the X DevAPI document store. |
 | AdminAPI: the `dba` global object, InnoDB Cluster, ClusterSet, ReplicaSet, read replicas, routing guidelines, MySQL Router integration, and AdminAPI sandbox functions such as `dba.deploySandboxInstance` | Built on MySQL Group Replication and the MySQL metadata schema. For local test servers, use the [`sandbox`](../sandbox-instances.md) global object instead. |
 | Upgrade Checker (`util.checkForServerUpgrade`), and with it the dump option `skipUpgradeChecks` and the upgrade checks of a dump with `ocimds` | Encodes MySQL Server upgrade rules. |

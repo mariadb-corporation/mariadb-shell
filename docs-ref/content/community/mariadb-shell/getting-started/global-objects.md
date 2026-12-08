@@ -1,7 +1,7 @@
 ---
 description: >-
   The objects that MariaDB Shell makes available in Python mode: shell,
-  session, db, mysql, util, sandbox, plugins, task, msm, mcp, dba, and rest.
+  session, mysql, util, sandbox, plugins, task, msm, mcp, dba, and rest.
 ---
 
 # Global Objects
@@ -19,7 +19,6 @@ When the shell starts in Python mode, or when you switch to it with `\py`, a set
 | --- | --- |
 | [`shell`](#shell) | General shell functions: connections, configuration options, credentials, reports, output, and extensions. |
 | [`session`](#session) | The global session, a `ClassicSession`, or `None` when the shell is not connected. |
-| [`db`](#db) | Defined for compatibility with scripts written for MySQL Shell. Its value is always `None`. |
 | [`mysql`](#mysql) | Functions for opening classic sessions and for parsing SQL and quoting identifiers. |
 | [`util`](#util) | The dump, load, copy, export, import, password change, and diagnostics utilities. |
 | [`sandbox`](#sandbox) | Deploys and manages local MariaDB and MySQL test servers. |
@@ -58,14 +57,6 @@ MariaDB localhost:3306 ssl  Py > session.run_sql("SELECT name, population FROM w
 The variable changes when you connect, reconnect, call `shell.set_session()`, or disconnect.
 
 For every property and method, see [`mysql.ClassicSession`](../api-reference/mysql-classic-session.md) in the API Reference.
-
-## db
-
-MariaDB Shell defines the `db` variable but never assigns a schema object to it, so its value is always `None`, even after `\use`. To read the default schema of the global session, query the server, or check the `Current schema` line of `\status`:
-
-```python
-session.run_sql("SELECT DATABASE()").fetch_one()[0]
-```
 
 ## mysql
 

@@ -1162,9 +1162,15 @@ REGISTER_HELP(SHELL_SETCURRENTSCHEMA_BRIEF,
               "Sets the active schema on the global session.");
 REGISTER_HELP(SHELL_SETCURRENTSCHEMA_PARAM,
               "@param name The name of the schema to be set as active.");
+#ifdef HAVE_X_PROTOCOL
 REGISTER_HELP(SHELL_SETCURRENTSCHEMA_DETAIL,
               "Once the schema is set as active, it will be available through "
               "the <b>db</b> global object.");
+#else
+REGISTER_HELP(SHELL_SETCURRENTSCHEMA_DETAIL,
+              "The active schema is the default schema of the statements run "
+              "on the global session, as after <b>\\use</b>.");
+#endif
 /**
  * $(SHELL_SETCURRENTSCHEMA_BRIEF)
  *
@@ -1185,20 +1191,23 @@ void Shell::set_current_schema(const std::string &name) {
         "An open session is required to perform this operation.");
   }
 
+#ifdef HAVE_X_PROTOCOL
   shcore::Value new_schema = shcore::Value::Null();
 
   if (!name.empty()) {
     session->set_current_schema(name);
 
-#ifdef HAVE_X_PROTOCOL
     auto x_session =
         std::dynamic_pointer_cast<mysqlsh::mysqlx::Session>(session);
     if (x_session) new_schema = shcore::Value(x_session->get_schema(name));
-#endif
   }
 
   _shell_core->set_global("db", new_schema,
                           shcore::IShell_core::all_scripting_modes());
+#else
+  // Without X Protocol there is no schema object, so there is no db global.
+  if (!name.empty()) session->set_current_schema(name);
+#endif
 }
 
 /*
@@ -1215,20 +1224,22 @@ std::shared_ptr<mysqlsh::ShellBaseSession> Shell::set_session_global(
         "session",
         shcore::Value(std::static_pointer_cast<Object_bridge>(session)));
 
+#ifdef HAVE_X_PROTOCOL
     std::string currentSchema = session->get_default_schema();
     shcore::Value schema = shcore::Value::Null();
 
-#ifdef HAVE_X_PROTOCOL
     auto x_session =
         std::dynamic_pointer_cast<mysqlsh::mysqlx::Session>(session);
     if (x_session && !currentSchema.empty())
       schema = shcore::Value(x_session->get_schema(currentSchema));
-#endif
 
     _shell_core->set_global("db", schema);
+#endif
   } else {
     _shell_core->set_global("session", shcore::Value::Null());
+#ifdef HAVE_X_PROTOCOL
     _shell_core->set_global("db", shcore::Value::Null());
+#endif
   }
 
   return session;
