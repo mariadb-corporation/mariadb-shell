@@ -36,7 +36,6 @@ MariaDB Shell (`mariadb-shell`, alias `msh`) is a fork of MySQL Shell. It is bui
 
 ## Open Items
 
-- **API Reference not in `main`:** the hidden `--export-help` option (`471e72e9d`), `docs-ref/scripts/api_reference.py` and its 30 pages (`e4d29055d`), the docs link and CI `--check` (`f6005e443`), MariaDB naming in the built-in help (`e525a8264`), and `plugins/external-plugins.txt` (`8ba556850`). They sit on top of the pre-squash docs commits, so rebase only these five onto `main`. Re-check `8ba556850`'s choice to stop bundling mrs now that the REST Service is built in, and `e525a8264` against the help text the REST Service added.
 - **Docs:** porting to mariadb-docs (`docs-ref/README.md` § Porting); the placement decision (Enterprise Tools?); whether to keep the object-storage warning. See [context/docs-ref.md](context/docs-ref.md).
 - **mariadb-lsp once lsp-server is public:** fetch the submodule with `submodules: true`, and ship `mariadb-lsp` in the native `.deb`/`.rpm` packages (they build with `WITH_LSP=OFF` until then). See [context/lsp-server.md](context/lsp-server.md).
 - **Product bugs and help-text leftovers:** [context/product-issues.md](context/product-issues.md).
