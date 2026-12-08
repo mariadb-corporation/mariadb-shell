@@ -1260,6 +1260,46 @@ std::shared_ptr<shcore::Log_sql> log_sql_for_dump_and_load() {
 }  // namespace
 
 REGISTER_HELP_FUNCTION(loadDump, util);
+// The loadDump options of MySQL HeatWave Service, left out of MariaDB builds
+// (HAVE_HEATWAVE unset). Adjacent string literals, not raw strings: see the
+// note at UTIL_DUMP_SKIP_UPGRADE_CHECKS_HELP.
+#ifdef HAVE_HEATWAVE
+#define UTIL_LOADDUMP_CONVERT_VECTOR_STORE_HELP \
+  "@li <b>convertInnoDbVectorStore</b>: \"keep\", \"convert\", \"skip\", \"auto\" (default:\n" \
+  "auto) - Specifies how to handle the InnoDB based vector store tables when\n" \
+  "loading a dump, \"keep\": tables are kept as is, \"convert\": tables are converted\n" \
+  "to Lakehouse, error is reported if this is not possible, \"skip\": tables are\n" \
+  "excluded from the load, \"auto\": tables are converted to Lakehouse if possible,\n" \
+  "otherwise they are kept as is.\n"
+#define UTIL_LOADDUMP_CREATE_INVISIBLE_PKS_DEFAULT \
+  "By\n" \
+  "default, set to true if dump was created with <b>create_invisible_pks</b>\n" \
+  "compatibility option, false otherwise."
+#define UTIL_LOADDUMP_HEATWAVE_LOAD_HELP \
+  "@li <b>heatwaveLoad</b>: \"vector_store\", \"none\" (default vector_store) -\n" \
+  "Specifies which tables are going to be loaded into the HeatWave engine,\n" \
+  "\"vector_store\": the InnoDB based vector store tables which were converted to\n" \
+  "Lakehouse tables are loaded (see <b>convertInnoDbVectorStore</b> option). This\n" \
+  "option is ignored if the target instance is not a MySQL HeatWave instance, or\n" \
+  "when the <b>heatwaveLoad</b> option is set to \"none\".\n"
+#define UTIL_LOADDUMP_LAKEHOUSE_SOURCE_HELP \
+  "@li <b>lakehouseSource</b>: dictionary (default not set) - Specifies where the\n" \
+  "data of InnoDB based vector store tables is located. The following string\n" \
+  "sub-options are supported: <b>par</b>, <b>bucket</b>, <b>namespace</b>,\n" \
+  "<b>region</b>, <b>prefix</b>. Either <b>par</b> sub-option or <b>bucket</b>,\n" \
+  "<b>namespace</b>, <b>region</b> sub-options are required. If the\n" \
+  "<b>lakehouseSource</b> option is not set, the location of InnoDB based vector\n" \
+  "store table data is read from dump's metadata.\n"
+#else
+#define UTIL_LOADDUMP_CONVERT_VECTOR_STORE_HELP ""
+#define UTIL_LOADDUMP_CREATE_INVISIBLE_PKS_DEFAULT \
+  "By\n" \
+  "default, set to true if the dump requests invisible primary keys, false\n" \
+  "otherwise."
+#define UTIL_LOADDUMP_HEATWAVE_LOAD_HELP ""
+#define UTIL_LOADDUMP_LAKEHOUSE_SOURCE_HELP ""
+#endif  // HAVE_HEATWAVE
+
 REGISTER_HELP_FUNCTION_TEXT(UTIL_LOADDUMP, R"*(
 Loads database dumps created by MariaDB %Shell.
 
@@ -1338,16 +1378,8 @@ the character set to be used for loading dump data. By default, the same
 character set used for dumping will be used (utf8mb4 if not set on dump).
 @li <b>checksum</b>: bool (default: false) - Verify tables against checksums
 that were computed during dump.
-@li <b>convertInnoDbVectorStore</b>: "keep", "convert", "skip", "auto" (default:
-auto) - Specifies how to handle the InnoDB based vector store tables when
-loading a dump, "keep": tables are kept as is, "convert": tables are converted
-to Lakehouse, error is reported if this is not possible, "skip": tables are
-excluded from the load, "auto": tables are converted to Lakehouse if possible,
-otherwise they are kept as is.
-@li <b>createInvisiblePKs</b>: bool (default taken from dump) - Automatically
-create an invisible Primary Key for each table which does not have one. By
-default, set to true if dump was created with <b>create_invisible_pks</b>
-compatibility option, false otherwise. Requires MySQL 8.0.24+ or MariaDB
+)*" UTIL_LOADDUMP_CONVERT_VECTOR_STORE_HELP R"*(@li <b>createInvisiblePKs</b>: bool (default taken from dump) - Automatically
+create an invisible Primary Key for each table which does not have one. )*" UTIL_LOADDUMP_CREATE_INVISIBLE_PKS_DEFAULT R"*( Requires MySQL 8.0.24+ or MariaDB
 10.3+.
 @li <b>deferTableIndexes</b>: "off", "fulltext", "all" (default: fulltext) -
 If "all", creation of "all" indexes except PRIMARY is deferred until after
@@ -1390,13 +1422,7 @@ given user name are excluded.
 statements, "abort": throws an error and aborts the load, "drop_account":
 deletes the problematic account and continues, "ignore": ignores the error and
 continues loading the account.
-@li <b>heatwaveLoad</b>: "vector_store", "none" (default vector_store) -
-Specifies which tables are going to be loaded into the HeatWave engine,
-"vector_store": the InnoDB based vector store tables which were converted to
-Lakehouse tables are loaded (see <b>convertInnoDbVectorStore</b> option). This
-option is ignored if the target instance is not a MySQL HeatWave instance, or
-when the <b>heatwaveLoad</b> option is set to "none".
-@li <b>ignoreExistingObjects</b>: bool (default false) - Load the dump even if
+)*" UTIL_LOADDUMP_HEATWAVE_LOAD_HELP R"*(@li <b>ignoreExistingObjects</b>: bool (default false) - Load the dump even if
 it contains user accounts or DDL objects that already exist in the target
 database. If this option is set to false, any existing object results in an
 error. Setting it to true ignores existing objects, but the CREATE statements
@@ -1432,14 +1458,7 @@ default, all triggers are included.
 specified users from the dump. Each user is in the format of
 'user_name'[@'host']. If the host is not specified, all the accounts with the
 given user name are included. By default, all users are included.
-@li <b>lakehouseSource</b>: dictionary (default not set) - Specifies where the
-data of InnoDB based vector store tables is located. The following string
-sub-options are supported: <b>par</b>, <b>bucket</b>, <b>namespace</b>,
-<b>region</b>, <b>prefix</b>. Either <b>par</b> sub-option or <b>bucket</b>,
-<b>namespace</b>, <b>region</b> sub-options are required. If the
-<b>lakehouseSource</b> option is not set, the location of InnoDB based vector
-store table data is read from dump's metadata.
-@li <b>loadData</b>: bool (default: true) - Loads table data from the dump.
+)*" UTIL_LOADDUMP_LAKEHOUSE_SOURCE_HELP R"*(@li <b>loadData</b>: bool (default: true) - Loads table data from the dump.
 @li <b>loadDdl</b>: bool (default: true) - Executes DDL/SQL scripts in the
 dump.
 @li <b>loadIndexes</b>: bool (default: true) - use together with
@@ -1541,6 +1560,11 @@ util.<<<loadDump>>>(uri, { 'progressFile': 'load_progress.txt' })
 In both of the above cases the load is done using pure HTTP GET requests and the
 <b>progressFile</b> option is mandatory.
 )*");
+
+#undef UTIL_LOADDUMP_CONVERT_VECTOR_STORE_HELP
+#undef UTIL_LOADDUMP_CREATE_INVISIBLE_PKS_DEFAULT
+#undef UTIL_LOADDUMP_HEATWAVE_LOAD_HELP
+#undef UTIL_LOADDUMP_LAKEHOUSE_SOURCE_HELP
 /**
  * \ingroup util
  *

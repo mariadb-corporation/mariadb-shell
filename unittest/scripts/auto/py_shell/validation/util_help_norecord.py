@@ -2805,17 +2805,25 @@ DESCRIPTION
         dump).
       - checksum: bool (default: false) - Verify tables against checksums that
         were computed during dump.
+?{__have_heatwave}
       - convertInnoDbVectorStore: "keep", "convert", "skip", "auto" (default:
         auto) - Specifies how to handle the InnoDB based vector store tables
         when loading a dump, "keep": tables are kept as is, "convert": tables
         are converted to Lakehouse, error is reported if this is not possible,
         "skip": tables are excluded from the load, "auto": tables are converted
         to Lakehouse if possible, otherwise they are kept as is.
+?{}
       - createInvisiblePKs: bool (default taken from dump) - Automatically
         create an invisible Primary Key for each table which does not have one.
+?{__have_heatwave}
         By default, set to true if dump was created with create_invisible_pks
         compatibility option, false otherwise. Requires MySQL 8.0.24+ or
         MariaDB 10.3+.
+?{}
+?{not __have_heatwave}
+        By default, set to true if the dump requests invisible primary keys,
+        false otherwise. Requires MySQL 8.0.24+ or MariaDB 10.3+.
+?{}
       - deferTableIndexes: "off", "fulltext", "all" (default: fulltext) - If
         "all", creation of "all" indexes except PRIMARY is deferred until after
         table data is loaded, which in many cases can reduce load times. If
@@ -2857,12 +2865,14 @@ DESCRIPTION
         GRANT/REVOKE statements, "abort": throws an error and aborts the load,
         "drop_account": deletes the problematic account and continues,
         "ignore": ignores the error and continues loading the account.
+?{__have_heatwave}
       - heatwaveLoad: "vector_store", "none" (default vector_store) - Specifies
         which tables are going to be loaded into the HeatWave engine,
         "vector_store": the InnoDB based vector store tables which were
         converted to Lakehouse tables are loaded (see convertInnoDbVectorStore
         option). This option is ignored if the target instance is not a MySQL
         HeatWave instance, or when the heatwaveLoad option is set to "none".
+?{}
       - ignoreExistingObjects: bool (default false) - Load the dump even if it
         contains user accounts or DDL objects that already exist in the target
         database. If this option is set to false, any existing object results
@@ -2900,12 +2910,14 @@ DESCRIPTION
         'user_name'[@'host']. If the host is not specified, all the accounts
         with the given user name are included. By default, all users are
         included.
+?{__have_heatwave}
       - lakehouseSource: dictionary (default not set) - Specifies where the
         data of InnoDB based vector store tables is located. The following
         string sub-options are supported: par, bucket, namespace, region,
         prefix. Either par sub-option or bucket, namespace, region sub-options
         are required. If the lakehouseSource option is not set, the location of
         InnoDB based vector store table data is read from dump's metadata.
+?{}
       - loadData: bool (default: true) - Loads table data from the dump.
       - loadDdl: bool (default: true) - Executes DDL/SQL scripts in the dump.
       - loadIndexes: bool (default: true) - use together with deferTableIndexes

@@ -984,6 +984,7 @@ TEST_F(Load_dump_mocked, bug_39783888) {
   }
 }
 
+#ifdef HAVE_HEATWAVE
 static constexpr const char *k_mds_administrator_restrictions =
     R"*([{"Database": "sys", "Privileges": ["CREATE", "DROP", "REFERENCES", "INDEX", "ALTER", "CREATE TEMPORARY TABLES", "LOCK TABLES", "CREATE VIEW", "CREATE ROUTINE", "ALTER ROUTINE", "EVENT", "TRIGGER"]}, {"Database": "mysql", "Privileges": ["INSERT", "UPDATE", "DELETE", "CREATE", "DROP", "REFERENCES", "INDEX", "ALTER", "CREATE TEMPORARY TABLES", "LOCK TABLES", "EXECUTE", "CREATE VIEW", "CREATE ROUTINE", "ALTER ROUTINE", "EVENT", "TRIGGER"]}])*";
 
@@ -1090,6 +1091,7 @@ TEST_F(Load_dump_mocked, filter_user_script_for_mds) {
         return true;
       });
 }
+#endif  // HAVE_HEATWAVE
 
 TEST_F(Load_dump_mocked, sql_generate_invisible_primary_key) {
   // WL14506-TSFR_4.6_1

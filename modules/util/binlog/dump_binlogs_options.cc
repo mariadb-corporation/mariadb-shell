@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2024, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -404,7 +405,11 @@ void Dump_binlogs_options::read_dump_instance(
     }
   }
 
-  if (dump_info.mds_compatibility || !dump_info.compatibility_options.empty()) {
+  if (
+#ifdef HAVE_HEATWAVE
+      dump_info.mds_compatibility ||
+#endif  // HAVE_HEATWAVE
+      !dump_info.compatibility_options.empty()) {
     constexpr auto k_modified_ddl =
         "The 'since' option is set to a directory which contains a dump with "
         "modified DDL.";

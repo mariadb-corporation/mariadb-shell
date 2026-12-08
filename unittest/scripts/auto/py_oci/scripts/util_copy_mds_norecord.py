@@ -1,4 +1,4 @@
-#@ {has_oci_environment('MDS')}
+#@ {__have_heatwave and has_oci_environment('MDS')}
 
 #@<> INCLUDE dump_utils.inc
 #@<> INCLUDE copy_utils.inc

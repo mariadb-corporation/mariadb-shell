@@ -140,6 +140,13 @@ IF(NOT MARIADB_BUILD)
   # dump/load, which is built for both vendors.
   SET(HAVE_BINLOG_UTILS 1)
   ADD_DEFINITIONS(-DHAVE_BINLOG_UTILS)
+
+  # Migration to MySQL HeatWave Service: the dump options ocimds,
+  # compatibility and lakehouseTarget, the HeatWave handling of load and copy
+  # (target detection, heatwaveLoad, Lakehouse, vector store conversion) and
+  # their checks. MariaDB builds leave the whole path out.
+  SET(HAVE_HEATWAVE 1)
+  ADD_DEFINITIONS(-DHAVE_HEATWAVE)
 ENDIF()
 
 
