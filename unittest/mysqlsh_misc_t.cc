@@ -205,6 +205,23 @@ TEST_F(Mysqlsh_misc, export_help) {
             std::string_view((*function)["detail"][0].GetString())
                 .find("<b>outputUrl</b>"));
 
+  // Last, the objects and operations of command line integration, nested
+  // objects named by their path
+  const auto &cli = json[json.Size() - 1];
+  ASSERT_STREQ("cli", cli["type"].GetString());
+  const auto has_operation = [&cli](std::string_view name,
+                                    std::string_view operation) {
+    for (const auto &object : cli["objects"].GetArray()) {
+      if (name != object["name"].GetString()) continue;
+      for (const auto &op : object["operations"].GetArray()) {
+        if (operation == op.GetString()) return true;
+      }
+    }
+    return false;
+  };
+  EXPECT_TRUE(has_operation("util", "dump-instance"));
+  EXPECT_TRUE(has_operation("shell options", "set-persist"));
+
   // A hidden option
   execute({_mysqlsh, "--help", nullptr});
   MY_EXPECT_CMD_OUTPUT_NOT_CONTAINS("--export-help");

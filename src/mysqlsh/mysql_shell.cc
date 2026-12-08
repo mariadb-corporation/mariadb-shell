@@ -946,79 +946,83 @@ void Mysql_shell::finish_init() {
 
     auto shell_cli_operation = m_shell_options.get()->get_shell_cli_operation();
     if (shell_cli_operation) {
-      auto providers = shell_cli_operation->get_provider();
+      register_cli_providers(shell_cli_operation->get_provider());
+    }
+  }
+}
 
+// The objects and operations that command line integration exposes, under
+// root: the built-in ones and the CLI enabled objects of plugins.
+void Mysql_shell::register_cli_providers(shcore::cli::Provider *providers) {
 #ifdef HAVE_ADMIN_API
-      providers->register_provider("dba", _global_dba);
-      providers->register_provider("cluster", [this](bool for_help) {
-        return create_default_cluster_object(for_help);
-      });
-      providers->register_provider("rs", [this](bool for_help) {
-        return create_default_replicaset_object(for_help);
-      });
-      providers->register_provider("clusterset", [this](bool for_help) {
-        return create_default_clusterset_object(for_help);
-      });
+  providers->register_provider("dba", _global_dba);
+  providers->register_provider("cluster", [this](bool for_help) {
+    return create_default_cluster_object(for_help);
+  });
+  providers->register_provider("rs", [this](bool for_help) {
+    return create_default_replicaset_object(for_help);
+  });
+  providers->register_provider("clusterset", [this](bool for_help) {
+    return create_default_clusterset_object(for_help);
+  });
 #endif
 
-      auto shell_provider =
-          providers->register_provider("shell", _global_shell);
-      shell_provider->register_provider("options",
-                                        _global_shell->get_shell_options());
+  auto shell_provider =
+      providers->register_provider("shell", _global_shell);
+  shell_provider->register_provider("options",
+                                    _global_shell->get_shell_options());
 
-      providers->register_provider("util", _global_util);
+  providers->register_provider("util", _global_util);
 
-      // Gets provider corresponding to the given object from the parent
-      // provider. Registers it if there's no such provider.
-      const auto get_provider =
-          [](shcore::cli::Provider *parent,
-             const std::shared_ptr<Extensible_object> &object) {
-            const auto name = object->get_name();
+  // Gets provider corresponding to the given object from the parent
+  // provider. Registers it if there's no such provider.
+  const auto get_provider =
+      [](shcore::cli::Provider *parent,
+         const std::shared_ptr<Extensible_object> &object) {
+        const auto name = object->get_name();
 
-            if (auto provider = parent->get_provider(name)) {
-              return provider;
-            }
-
-            return parent->register_provider(name, object);
-          };
-
-      // Callback to recursively register CLI enabled plugin objects
-      std::function<void(shcore::cli::Provider * parent,
-                         const std::shared_ptr<Extensible_object> &)>
-          register_providers;
-
-      register_providers =
-          [&register_providers, &get_provider](
-              shcore::cli::Provider *parent,
-              const std::shared_ptr<Extensible_object> &object) {
-            if (!object->cli_enabled()) {
-              return;
-            }
-
-            // If the object is CLI enabled, registers it as a provider
-            const auto sub_provider = get_provider(parent, object);
-
-            // Iterates over the object children to register CLI enabled objects
-            // recursively
-            for (const auto &name : object->get_members()) {
-              if (const auto child = object->get_member(name);
-                  child.get_type() == shcore::Value_type::Object) {
-                if (const auto child_object =
-                        child.as_object<Extensible_object>()) {
-                  register_providers(sub_provider.get(), child_object);
-                }
-              }
-            }
-          };
-
-      // Iterates over the global extensible objects to register anything that
-      // is CLI enabled as a provider
-      for (const auto &name : _shell->get_all_globals()) {
-        if (const auto extension_object =
-                _shell->get_global(name).as_object<Extensible_object>()) {
-          register_providers(providers, extension_object);
+        if (auto provider = parent->get_provider(name)) {
+          return provider;
         }
-      }
+
+        return parent->register_provider(name, object);
+      };
+
+  // Callback to recursively register CLI enabled plugin objects
+  std::function<void(shcore::cli::Provider * parent,
+                     const std::shared_ptr<Extensible_object> &)>
+      register_providers;
+
+  register_providers =
+      [&register_providers, &get_provider](
+          shcore::cli::Provider *parent,
+          const std::shared_ptr<Extensible_object> &object) {
+        if (!object->cli_enabled()) {
+          return;
+        }
+
+        // If the object is CLI enabled, registers it as a provider
+        const auto sub_provider = get_provider(parent, object);
+
+        // Iterates over the object children to register CLI enabled objects
+        // recursively
+        for (const auto &name : object->get_members()) {
+          if (const auto child = object->get_member(name);
+              child.get_type() == shcore::Value_type::Object) {
+            if (const auto child_object =
+                    child.as_object<Extensible_object>()) {
+              register_providers(sub_provider.get(), child_object);
+            }
+          }
+        }
+      };
+
+  // Iterates over the global extensible objects to register anything that
+  // is CLI enabled as a provider
+  for (const auto &name : _shell->get_all_globals()) {
+    if (const auto extension_object =
+            _shell->get_global(name).as_object<Extensible_object>()) {
+      register_providers(providers, extension_object);
     }
   }
 }

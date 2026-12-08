@@ -83,6 +83,13 @@ page, so a newly bundled plugin global gets an introduction there too. That
 page describes what each object is for and links to the guides; leave the
 lists of functions to the reference.
 
+It fails as well when the table of objects and operations in
+[Command Line Integration](content/community/mariadb-shell/using-mariadb-shell/command-line-integration.md)
+differs from what command line integration exposes: an object or operation
+missing from the table, or listed but not available. The shell's
+`--export-help` writes that list too, built the same way as the objects of a
+`mariadb-shell -- <object> <operation>` call, bundled plugins included.
+
 ### Help topics in the guides
 
 The general topics of the shell's help, such as `\? connection compression`,
