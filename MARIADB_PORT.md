@@ -1488,6 +1488,13 @@ connection topics, the Command Line and Extension Objects topics,
 [repositories.py](python/packages/mysqlsh/plugin_manager/repositories.py)).
 The protocol keeps its name: "the classic MySQL protocol".
 
+Without X Protocol (`HAVE_X_PROTOCOL` undefined), the `Row` and `Column` classes
+are listed under the `mysql` module instead of the ShellAPI category
+([base_resultset.cc](modules/devapi/base_resultset.cc)): upstream puts them at
+the top because X DevAPI results share them, and here only `mysql` results
+return them. `\? Row` still finds them; the API Reference calls them
+`mysql.Row` and `mysql.Column`.
+
 Left as upstream wrote it, to keep the diff small:
 
 - Text about features this build does not have — the upgrade checker in the

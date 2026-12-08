@@ -74,6 +74,10 @@ CLASSES
                   Protocol.
  - ClassicSession Enables interaction with a MariaDB server using the MySQL
                   Protocol.
+?{not __have_x_protocol}
+ - Column         Represents the metadata for a column in a result.
+ - Row            Represents a Row in a Result.
+?{}
  - ShellResult    Encapsulates custom query result and metadata.
 
 #@<OUT> mysql.get_classic_session

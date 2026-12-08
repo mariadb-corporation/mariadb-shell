@@ -45,7 +45,12 @@
 using namespace mysqlsh;
 using namespace shcore;
 
+#ifdef HAVE_X_PROTOCOL
 REGISTER_HELP_CLASS(Column, shellapi);
+#else
+// Without X DevAPI only the mysql module's results return it.
+REGISTER_HELP_CLASS(Column, mysql);
+#endif
 REGISTER_HELP(COLUMN_BRIEF,
               "Represents the metadata for a column in a result.");
 
@@ -242,7 +247,12 @@ shcore::Value Column::get_member(const std::string &prop) const {
   return shcore::Cpp_object_bridge::get_member(prop);
 }
 
+#ifdef HAVE_X_PROTOCOL
 REGISTER_HELP_CLASS(Row, shellapi);
+#else
+// Without X DevAPI only the mysql module's results return it.
+REGISTER_HELP_CLASS(Row, mysql);
+#endif
 REGISTER_HELP_CLASS_TEXT(ROW, R"*(
 Represents a Row in a Result.
 
