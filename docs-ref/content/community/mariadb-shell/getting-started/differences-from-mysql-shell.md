@@ -30,6 +30,7 @@ The following MySQL Shell features depend on MySQL-only server functionality or 
 | `util.importJson` | Relies on the X DevAPI document store. |
 | AdminAPI: the `dba` global object, InnoDB Cluster, ClusterSet, ReplicaSet, read replicas, routing guidelines, MySQL Router integration, and AdminAPI sandbox functions such as `dba.deploySandboxInstance` | Built on MySQL Group Replication and the MySQL metadata schema. For local test servers, use the [`sandbox`](../sandbox-instances.md) global object instead. |
 | Upgrade Checker (`util.checkForServerUpgrade`), and with it the dump option `skipUpgradeChecks` and the upgrade checks of a dump with `ocimds` | Encodes MySQL Server upgrade rules. |
+| Migration to MySQL HeatWave Service: the load options `heatwaveLoad`, `convertInnoDbVectorStore`, and `lakehouseSource`, and the handling of a HeatWave target, such as excluding its system accounts and schemas | HeatWave is a MySQL cloud service. A dump that MySQL Shell made for HeatWave with InnoDB vector store tables, or redirected to another location, is refused. |
 | Binary log utilities (`util.dumpBinlogs`, `util.loadBinlogs`) | Built on the MySQL binary log client API and event library. |
 | `util.upgradeAuthMethod` | Migrates accounts away from `mysql_native_password`, which remains the default and is not deprecated in MariaDB Server. |
 | The `random`, `dual`, and `discardOld` options of `util.change_password` | Use MySQL 8.0 account statements that MariaDB Server does not have. See [Password Change Utility](../utilities/password-change-utility.md). |

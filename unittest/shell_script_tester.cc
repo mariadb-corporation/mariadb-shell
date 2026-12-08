@@ -2031,6 +2031,12 @@ void Shell_script_tester::set_defaults() {
   def_bool_var("__have_upgrade_checker", false);
 #endif
 
+#ifdef HAVE_HEATWAVE
+  def_bool_var("__have_heatwave", true);
+#else
+  def_bool_var("__have_heatwave", false);
+#endif
+
 #ifdef HAVE_BINLOG_UTILS
   def_bool_var("__have_binlog_utils", true);
 #else

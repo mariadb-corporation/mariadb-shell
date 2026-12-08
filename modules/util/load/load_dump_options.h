@@ -45,9 +45,11 @@
 #include "modules/util/common/common_options.h"
 #include "modules/util/common/dump/server_info.h"
 #include "modules/util/import_table/helpers.h"
+#ifdef HAVE_HEATWAVE
 #include "modules/util/load/convert_vector_store.h"
 #include "modules/util/load/heatwave_load.h"
 #include "modules/util/load/lakehouse_source_option.h"
+#endif  // HAVE_HEATWAVE
 
 namespace mysqlsh {
 
@@ -206,10 +208,12 @@ class Load_dump_options : public common::Common_options {
     return m_target_server.is_maria_db;
   }
 
+#ifdef HAVE_HEATWAVE
   bool is_mds() const { return m_is_mds; }
 
   bool is_lakehouse_enabled() const { return m_is_lakehouse_enabled; }
 
+#endif  // HAVE_HEATWAVE
   bool show_metadata() const { return m_show_metadata; }
 
   void set_show_metadata(bool show) { m_show_metadata = show; }
@@ -307,6 +311,7 @@ class Load_dump_options : public common::Common_options {
     return m_is_ddm_component_installed;
   }
 
+#ifdef HAVE_HEATWAVE
   inline bool has_lakehouse_source_option() const {
     return !m_lakehouse_source.par().empty() ||
            !m_lakehouse_source.resource_principals().empty();
@@ -342,6 +347,7 @@ class Load_dump_options : public common::Common_options {
     return load_data() ? m_heatwave_load : load::Heatwave_load::NONE;
   }
 
+#endif  // HAVE_HEATWAVE
   using Storage_options::set_storage_config;
 
   using Common_options::session;
@@ -370,9 +376,11 @@ class Load_dump_options : public common::Common_options {
 
   void configure_bulk_load();
 
+#ifdef HAVE_HEATWAVE
   void set_convert_vector_store_option(const std::string &value);
 
   void set_heatwave_load_option(const std::string &value);
+#endif  // HAVE_HEATWAVE
 
   uint64_t m_threads_count = 4;
   std::optional<uint64_t> m_background_threads_count;
@@ -405,8 +413,10 @@ class Load_dump_options : public common::Common_options {
   // vendor is detected at run time, so a Shell built against either vendor can
   // load into either. See MARIADB_DUMP_LOAD.md section 2.1.
   dump::common::Server_version m_target_server;
+#ifdef HAVE_HEATWAVE
   bool m_is_mds = false;
   bool m_is_lakehouse_enabled = false;
+#endif  // HAVE_HEATWAVE
   bool m_show_metadata = false;
   std::optional<bool> m_create_invisible_pks;
   bool m_sql_generate_invisible_primary_key = false;
@@ -445,6 +455,7 @@ class Load_dump_options : public common::Common_options {
   bool m_is_ddm_ddl_supported = false;
 
   bool m_is_ddm_component_installed = false;
+#ifdef HAVE_HEATWAVE
 
   load::Lakehouse_source_option m_lakehouse_source;
 
@@ -453,6 +464,7 @@ class Load_dump_options : public common::Common_options {
   // WL16802-FR2.3.2: heatwaveLoad is set to 'vector_store' by default
   load::Heatwave_load m_heatwave_load = load::Heatwave_load::VECTOR_STORE;
   bool m_has_heatwave_load_option = false;
+#endif  // HAVE_HEATWAVE
 };
 
 }  // namespace mysqlsh

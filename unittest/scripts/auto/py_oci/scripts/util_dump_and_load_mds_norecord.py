@@ -1,4 +1,4 @@
-#@ {has_oci_environment('MDS')}
+#@ {__have_heatwave and has_oci_environment('MDS')}
 # Test dump and load into/from OCI ObjectStorage
 
 #@<> INCLUDE dump_utils.inc

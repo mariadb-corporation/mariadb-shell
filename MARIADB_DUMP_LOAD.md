@@ -43,8 +43,15 @@ or MariaDB accounts: its predicates see a 5.6 server (§9.6).
 
 MySQL-only features keep their code and tests and are switched off for a MariaDB
 server by the predicates in §2.2: invisible primary key generation, JavaScript
-libraries, PKE-as-PK, dynamic data masking, vector store conversion, `BULK LOAD`,
+libraries, PKE-as-PK, dynamic data masking, `BULK LOAD`,
 `restrict_fk_on_non_standard_key`, `sql_require_primary_key`, histograms.
+
+Migration to MySQL HeatWave Service is not compiled into a MariaDB build
+(`HAVE_HEATWAVE`). Loading has no `heatwaveLoad`, `convertInnoDbVectorStore` or
+`lakehouseSource` option, never treats the target as HeatWave, and refuses a dump
+that MySQL Shell made for HeatWave with InnoDB vector store tables or redirected
+to another directory (the `innodb_vector_store` and `dump_dir_redirection`
+capabilities).
 
 Two options are refused outright for a MariaDB source, in
 `Dump_options::on_validate()`, because they only make sense for MySQL HeatWave
@@ -970,7 +977,8 @@ snapshotted by name and grants, no components, no libraries.
 - The dump, load, copy, import and export suites run on both vendors, with
   MySQL-only sections gated, not deleted. HeatWave (`ocimds`) sections and the
   `Schema_dumper_test` cases `opt_mysqlaas` and `compat_ddl` are skipped for a
-  MariaDB server.
+  MariaDB server. Sections for MySQL HeatWave Service run only where
+  `__have_heatwave` is set, which a MariaDB build never does.
 - The binlog suites are not registered without `HAVE_BINLOG_UTILS`
   (`find_py_tests()` skips scripts whose names contain `binlogs`).
 - The JavaScript suites (`util_load_dump_norecord.js`, `cli_dump_*`) need `HAVE_JS`,

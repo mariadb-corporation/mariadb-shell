@@ -157,12 +157,14 @@ const shcore::Option_pack_def<Load_dump_options> &Load_dump_options::options() {
                     &Load_dump_options::set_handle_grant_errors)
           .optional("checksum", &Load_dump_options::m_checksum)
           .optional("disableBulkLoad", &Load_dump_options::m_disable_bulk_load)
+#ifdef HAVE_HEATWAVE
           .optional(load::Lakehouse_source_option::option_name(),
                     &Load_dump_options::m_lakehouse_source)
           .optional("convertInnoDbVectorStore",
                     &Load_dump_options::set_convert_vector_store_option)
           .optional("heatwaveLoad",
                     &Load_dump_options::set_heatwave_load_option)
+#endif  // HAVE_HEATWAVE
           .on_done(&Load_dump_options::on_unpacked_options);
 
   return opts;
@@ -221,9 +223,11 @@ void Load_dump_options::on_set_session(
   DBUG_EXECUTE_IF("dump_loader_ddm_unsupported_version",
                   { m_target_server.number = Version(9, 6, 0); });
 
+#ifdef HAVE_HEATWAVE
   // is_mds() keys off a 'cloud' version suffix, which is vendor-blind
   m_is_mds = !target_is_maria_db() && m_target_server.number.is_mds();
   DBUG_EXECUTE_IF("dump_loader_force_mds", { m_is_mds = true; });
+#endif  // HAVE_HEATWAVE
 
   if (is_gipk_supported()) {
     m_sql_generate_invisible_primary_key =
@@ -280,9 +284,11 @@ void Load_dump_options::on_set_session(
       filters().users().exclude(dump::common::k_maria_db_excluded_users);
     }
 
+#ifdef HAVE_HEATWAVE
     if (is_mds()) {
       filters().users().exclude(dump::common::k_mhs_excluded_users);
     }
+#endif  // HAVE_HEATWAVE
 
     shcore::Account account;
 
@@ -291,9 +297,11 @@ void Load_dump_options::on_set_session(
     filters().users().exclude(std::move(account));
   }
 
+#ifdef HAVE_HEATWAVE
   if (is_mds()) {
     filters().schemas().exclude(dump::common::k_mhs_excluded_schemas);
   }
+#endif  // HAVE_HEATWAVE
 
   if (dump::common::supports_parallel_index_creation(m_target_server)) {
     // adding indexes in parallel was added in 8.0.27,
@@ -337,6 +345,7 @@ void Load_dump_options::on_set_session(
         common::Data_masking{session}.is_component_installed();
   }
 
+#ifdef HAVE_HEATWAVE
   if (is_mds()) {
     const auto result =
         session->query("SHOW STATUS LIKE 'rapid_lakehouse_health'");
@@ -345,6 +354,7 @@ void Load_dump_options::on_set_session(
       m_is_lakehouse_enabled = shcore::str_caseeq(row->get_string(1), "ONLINE");
     }
   }
+#endif  // HAVE_HEATWAVE
 }
 
 void Load_dump_options::on_set_url(
@@ -399,10 +409,12 @@ void Load_dump_options::on_configure() {
 
   configure_bulk_load();
 
+#ifdef HAVE_HEATWAVE
   // WL16802-FR2.3.3: if instance is not MHS, ignore this option
   if (!is_mds()) {
     set_heatwave_load(load::Heatwave_load::NONE);
   }
+#endif  // HAVE_HEATWAVE
 }
 
 std::string Load_dump_options::target_import_info(
@@ -713,6 +725,7 @@ void Load_dump_options::configure_bulk_load() {
   m_bulk_load_info.monitoring = true;
 }
 
+#ifdef HAVE_HEATWAVE
 void Load_dump_options::set_convert_vector_store_option(
     const std::string &value) {
   try {
@@ -735,5 +748,6 @@ void Load_dump_options::set_heatwave_load_option(const std::string &value) {
         e.what()));
   }
 }
+#endif  // HAVE_HEATWAVE
 
 }  // namespace mysqlsh

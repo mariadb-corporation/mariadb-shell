@@ -361,6 +361,7 @@ size_t iterate_users(const IInstance &instance, const std::string &user_filter,
   return num_users;
 }
 
+#ifdef HAVE_HEATWAVE
 Privilege_list get_global_grants(const IInstance &instance,
                                  const std::string &user,
                                  const std::string &host) {
@@ -431,6 +432,7 @@ std::vector<std::pair<std::string, Privilege_list>> get_user_restrictions(
 
   return restrictions;
 }
+#endif  // HAVE_HEATWAVE
 
 void drop_all_accounts_for_user(const IInstance &instance,
                                 const std::string &user) {
