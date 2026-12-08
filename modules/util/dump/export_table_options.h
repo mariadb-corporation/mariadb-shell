@@ -74,7 +74,9 @@ class Export_table_options : public Dump_options {
 
   bool skip_consistency_checks() const override { return true; }
 
+#ifdef HAVE_UPGRADE_CHECKER
   bool skip_upgrade_checks() const override { return true; }
+#endif
 
   bool dump_events() const override { return false; }
 

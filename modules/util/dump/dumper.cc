@@ -99,10 +99,12 @@
 #include "modules/util/dump/indexes.h"
 #include "modules/util/dump/schema_dumper.h"
 #include "modules/util/dump/text_dump_writer.h"
+#ifdef HAVE_UPGRADE_CHECKER
 #include "modules/util/upgrade_check.h"
 #include "modules/util/upgrade_checker/common.h"
 #include "modules/util/upgrade_checker/upgrade_check_config.h"
 #include "modules/util/upgrade_checker/upgrade_check_options.h"
+#endif
 
 namespace mysqlsh {
 namespace dump {
@@ -4009,8 +4011,14 @@ void Dumper::validate_mds() {
                         " detected, please consider upgrading to 8.0 first.");
   }
 
+#ifdef HAVE_UPGRADE_CHECKER
   console->print_info("Checking for potential upgrade issues.");
   status.set(check_for_upgrade_errors());
+#else
+  console->print_note(
+      "The Upgrade Checker is not available in this build, potential upgrade "
+      "issues are not checked.");
+#endif
 
   {
     // setup progress reporting
@@ -6979,7 +6987,7 @@ void Dumper::fetch_server_information() {
 
 // The Upgrade Checker is MySQL-server specific and is not built for MariaDB.
 // This is only reached from validate_mds(), i.e. the MySQL HeatWave Service
-// compatibility path, which does not apply to MariaDB either.
+// compatibility path.
 #ifdef HAVE_UPGRADE_CHECKER
 issues::Status_set Dumper::check_for_upgrade_errors() const {
   if (!m_options.mds_compatibility()) {
@@ -7074,8 +7082,6 @@ issues::Status_set Dumper::check_for_upgrade_errors() const {
 
   return status;
 }
-#else
-issues::Status_set Dumper::check_for_upgrade_errors() const { return {}; }
 #endif  // HAVE_UPGRADE_CHECKER
 
 void Dumper::throw_if_cannot_dump_users() const {

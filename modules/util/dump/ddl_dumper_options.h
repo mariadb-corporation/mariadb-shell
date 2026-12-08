@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2020, 2026, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -69,7 +70,9 @@ class Ddl_dumper_options : public Dump_options {
     return m_skip_consistency_checks;
   }
 
+#ifdef HAVE_UPGRADE_CHECKER
   bool skip_upgrade_checks() const override { return m_skip_upgrade_checks; }
+#endif
 
   bool dump_triggers() const override { return m_dump_triggers; }
 
@@ -124,7 +127,9 @@ class Ddl_dumper_options : public Dump_options {
   bool m_data_only = false;
   bool m_consistent_dump = true;
   bool m_skip_consistency_checks = false;
+#ifdef HAVE_UPGRADE_CHECKER
   bool m_skip_upgrade_checks = false;
+#endif
   bool m_checksum = false;
 };
 
