@@ -220,9 +220,11 @@ DESCRIPTION
       Runs simultaneous dump and load operations, while storing the dump
       artifacts in memory.
 
+?{__have_heatwave}
       If target is a MySQL HeatWave Service DB System instance, automatically
       checks for compatibility with it.
 
+?{}
       Connection Data
 
       The connection data may be specified in the following formats:
@@ -312,8 +314,13 @@ DESCRIPTION
       - checksum: bool (default: false) - Compute checksums of the data and
         verify tables in the target instance against these checksums.
       - dryRun: bool (default: false) - Simulates a copy and prints everything
+?{__have_heatwave}
         that would be performed, without actually doing so. If target is MySQL
         HeatWave Service, also checks for compatibility issues.
+?{}
+?{not __have_heatwave}
+        that would be performed, without actually doing so.
+?{}
       - chunking: bool (default: true) - Enable chunking of the tables.
       - bytesPerChunk: string (default: "64M") - Sets average estimated number
         of bytes to be copied in each chunk, enables chunking.
@@ -395,9 +402,11 @@ DESCRIPTION
       Runs simultaneous dump and load operations, while storing the dump
       artifacts in memory.
 
+?{__have_heatwave}
       If target is a MySQL HeatWave Service DB System instance, automatically
       checks for compatibility with it.
 
+?{}
       Connection Data
 
       The connection data may be specified in the following formats:
@@ -471,8 +480,13 @@ DESCRIPTION
       - checksum: bool (default: false) - Compute checksums of the data and
         verify tables in the target instance against these checksums.
       - dryRun: bool (default: false) - Simulates a copy and prints everything
+?{__have_heatwave}
         that would be performed, without actually doing so. If target is MySQL
         HeatWave Service, also checks for compatibility issues.
+?{}
+?{not __have_heatwave}
+        that would be performed, without actually doing so.
+?{}
       - chunking: bool (default: true) - Enable chunking of the tables.
       - bytesPerChunk: string (default: "64M") - Sets average estimated number
         of bytes to be copied in each chunk, enables chunking.
@@ -556,9 +570,11 @@ DESCRIPTION
       Runs simultaneous dump and load operations, while storing the dump
       artifacts in memory.
 
+?{__have_heatwave}
       If target is a MySQL HeatWave Service DB System instance, automatically
       checks for compatibility with it.
 
+?{}
       Connection Data
 
       The connection data may be specified in the following formats:
@@ -613,8 +629,13 @@ DESCRIPTION
       - checksum: bool (default: false) - Compute checksums of the data and
         verify tables in the target instance against these checksums.
       - dryRun: bool (default: false) - Simulates a copy and prints everything
+?{__have_heatwave}
         that would be performed, without actually doing so. If target is MySQL
         HeatWave Service, also checks for compatibility issues.
+?{}
+?{not __have_heatwave}
+        that would be performed, without actually doing so.
+?{}
       - chunking: bool (default: true) - Enable chunking of the tables.
       - bytesPerChunk: string (default: "64M") - Sets average estimated number
         of bytes to be copied in each chunk, enables chunking.

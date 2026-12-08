@@ -51,7 +51,8 @@ Migration to MySQL HeatWave Service is not compiled into a MariaDB build
 `lakehouseSource` option, never treats the target as HeatWave, and refuses a dump
 that MySQL Shell made for HeatWave with InnoDB vector store tables or redirected
 to another directory (the `innodb_vector_store` and `dump_dir_redirection`
-capabilities).
+capabilities). Copying does not detect a HeatWave target either: it is checked
+like any other target, with a version mismatch reported as a warning.
 
 Two options are refused outright for a MariaDB source, in
 `Dump_options::on_validate()`, because they only make sense for MySQL HeatWave

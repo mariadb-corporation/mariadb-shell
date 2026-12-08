@@ -2429,14 +2429,28 @@ void Util::dump_instance(const std::string &directory,
   dumper.run();
 }
 
+// The copy utilities check a MySQL HeatWave Service target automatically, which
+// MariaDB builds leave out (HAVE_HEATWAVE unset). Adjacent string literals, not
+// raw strings: see the note at UTIL_DUMP_SKIP_UPGRADE_CHECKS_HELP.
+#ifdef HAVE_HEATWAVE
+#define UTIL_COPY_HEATWAVE_DESCRIPTION                                         \
+  "If target is a MySQL HeatWave Service DB System instance, automatically " \
+  "checks\n"                                                                  \
+  "for compatibility with it.\n"                                              \
+  "\n"
+#define UTIL_COPY_HEATWAVE_DRY_RUN \
+  " If target is\n"                \
+  "MySQL HeatWave Service, also checks for compatibility issues."
+#else
+#define UTIL_COPY_HEATWAVE_DESCRIPTION ""
+#define UTIL_COPY_HEATWAVE_DRY_RUN ""
+#endif  // HAVE_HEATWAVE
+
 REGISTER_HELP_DETAIL_TEXT(TOPIC_UTIL_COPY_COMMON_DESCRIPTION, R"*(
 Runs simultaneous dump and load operations, while storing the dump artifacts in
 memory.
 
-If target is a MySQL HeatWave Service DB System instance, automatically checks
-for compatibility with it.
-
-${TOPIC_CONNECTION_DATA}
+)*" UTIL_COPY_HEATWAVE_DESCRIPTION R"*(${TOPIC_CONNECTION_DATA}
 )*");
 
 REGISTER_HELP_DETAIL_TEXT(TOPIC_UTIL_COPY_SCHEMAS_COMMON_OPTIONS, R"*(
@@ -2509,8 +2523,7 @@ backup lock cannot not be acquired.
 @li <b>checksum</b>: bool (default: false) - Compute checksums of the data and
 verify tables in the target instance against these checksums.
 @li <b>dryRun</b>: bool (default: false) - Simulates a copy and prints
-everything that would be performed, without actually doing so. If target is
-MySQL HeatWave Service, also checks for compatibility issues.
+everything that would be performed, without actually doing so.)*" UTIL_COPY_HEATWAVE_DRY_RUN R"*(
 
 @li <b>chunking</b>: bool (default: true) - Enable chunking of the tables.
 @li <b>bytesPerChunk</b>: string (default: "64M") - Sets average estimated
@@ -2574,6 +2587,9 @@ or appending to it the gtid set present in the copy. On MariaDB the gtid
 position is written to gtid_slave_pos instead, which the server only allows
 while it is not replicating.
 )*");
+
+#undef UTIL_COPY_HEATWAVE_DESCRIPTION
+#undef UTIL_COPY_HEATWAVE_DRY_RUN
 
 REGISTER_HELP_FUNCTION(copyInstance, util);
 REGISTER_HELP_FUNCTION_TEXT(UTIL_COPYINSTANCE, R"*(
