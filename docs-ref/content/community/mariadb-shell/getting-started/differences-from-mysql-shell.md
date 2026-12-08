@@ -51,7 +51,7 @@ The dump utilities refuse the `ocimds` and `compatibility` options when the sour
 MariaDB Connector/C replaces the MySQL client library, and some MySQL 8.0 client features have no equivalent:
 
 * A `mariadb://` connection, or one without a scheme, behaves like the `mariadb` client: it requires TLS and verifies the server certificate, and treats `ssl-mode=PREFERRED` and `REQUIRED` as fallbacks, with a warning. A `mysql://` connection keeps MySQL Shell's TLS behavior. See [Encrypted Connections](../connecting/encrypted-connections.md).
-* Query attributes are not supported. If you set them, the shell ignores them and prints a warning.
+* Query attributes are not supported: there is no `\query_attributes` command and no `session.set_query_attributes()`.
 
 ## New in MariaDB Shell
 

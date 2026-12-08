@@ -46,6 +46,8 @@ namespace mysqlsh {
 //! Abstraction layer with core elements for all the session types
 #endif
 
+// Query attributes need mysql_bind_param, which Connector/C does not have
+#ifndef MARIADB_BUILD
 /**
  * @brief Cache for query attributes to be associated to the next user SQL
  * executed.
@@ -83,6 +85,7 @@ class Query_attribute_store {
   std::vector<std::string> m_invalid_value_length;
   std::vector<std::string> m_unsupported_type;
 };
+#endif
 
 class SHCORE_PUBLIC ShellBaseSession : public shcore::Cpp_object_bridge {
  public:
@@ -113,7 +116,9 @@ class SHCORE_PUBLIC ShellBaseSession : public shcore::Cpp_object_bridge {
 
   std::shared_ptr<mysqlshdk::db::IResult> execute_sql(
       std::string_view query, const shcore::Array_t &args = {},
+#ifndef MARIADB_BUILD
       const std::vector<mysqlshdk::db::Query_attribute> &query_attributes = {},
+#endif
       bool use_sql_handlers = false);
 
   std::string uri(mysqlshdk::db::uri::Tokens_mask format =
@@ -159,6 +164,7 @@ class SHCORE_PUBLIC ShellBaseSession : public shcore::Cpp_object_bridge {
 
   virtual std::shared_ptr<mysqlshdk::db::ISession> get_core_session() const = 0;
 
+#ifndef MARIADB_BUILD
   virtual std::vector<mysqlshdk::db::Query_attribute> query_attributes() const {
     return {};
   }
@@ -168,6 +174,7 @@ class SHCORE_PUBLIC ShellBaseSession : public shcore::Cpp_object_bridge {
   }
 
   void set_query_attributes(const shcore::Dictionary_t &attributes);
+#endif
 
   std::function<void(const std::string &, bool exists)> update_schema_cache;
 
@@ -188,7 +195,9 @@ class SHCORE_PUBLIC ShellBaseSession : public shcore::Cpp_object_bridge {
 
   int _tx_deep;
 
+#ifndef MARIADB_BUILD
   Query_attribute_store m_query_attributes;
+#endif
 
   Client_data m_client_data;
   bool m_tracking_sql_mode{false};
@@ -199,9 +208,12 @@ class SHCORE_PUBLIC ShellBaseSession : public shcore::Cpp_object_bridge {
   virtual std::shared_ptr<ShellBaseSession> get_shared_this() = 0;
 
   virtual std::shared_ptr<mysqlshdk::db::IResult> do_execute_sql(
-      std::string_view query, const shcore::Array_t &args = {},
-      const std::vector<mysqlshdk::db::Query_attribute> &query_attributes =
-          {}) = 0;
+      std::string_view query, const shcore::Array_t &args = {}
+#ifndef MARIADB_BUILD
+      ,
+      const std::vector<mysqlshdk::db::Query_attribute> &query_attributes = {}
+#endif
+      ) = 0;
 
 #ifdef FRIEND_TEST
   FRIEND_TEST(Interrupt_mysql, sql_classic);

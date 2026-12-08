@@ -48,9 +48,13 @@ class Mock_mysql_session : public mysqlshdk::db::mysql::Session,
 
   // Execution
   std::shared_ptr<mysqlshdk::db::IResult> querys(
-      const char *sql, size_t len, bool buffered,
+      const char *sql, size_t len, bool buffered
+#ifndef MARIADB_BUILD
+      ,
       [[maybe_unused]] const std::vector<mysqlshdk::db::Query_attribute>
-          &query_attributes = {}) override {
+          &query_attributes = {}
+#endif
+      ) override {
     return Mock_session_common::do_querys(sql, len, buffered);
   }
 

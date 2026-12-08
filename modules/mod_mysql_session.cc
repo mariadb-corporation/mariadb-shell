@@ -124,8 +124,11 @@ void ClassicSession::init() {
   expose("startTransaction", &ClassicSession::_start_transaction);
   expose("commit", &ClassicSession::_commit);
   expose("rollback", &ClassicSession::_rollback);
+#ifndef MARIADB_BUILD
+  // query attributes need mysql_bind_param, which Connector/C does not have
   expose("setQueryAttributes", &ClassicSession::set_query_attributes,
          "attributes");
+#endif
   expose("setClientData", &ClassicSession::set_client_data, "key", "data");
   expose("getClientData", &ClassicSession::get_client_data, "key");
   expose("getSqlMode", &ClassicSession::get_sql_mode);
@@ -191,6 +194,7 @@ void ClassicSession::close() {
   if (_session) _session->close();
 }
 
+#ifndef MARIADB_BUILD
 REGISTER_HELP_FUNCTION(setQueryAttributes, ClassicSession);
 REGISTER_HELP_FUNCTION_TEXT(CLASSICSESSION_SETQUERYATTRIBUTES, R"*(
 Defines query attributes that apply to the next statement sent to the server
@@ -282,6 +286,7 @@ std::vector<mysqlshdk::db::Query_attribute> ClassicSession::query_attributes()
         return {};
       });
 }
+#endif  // !MARIADB_BUILD
 
 REGISTER_HELP_FUNCTION(runSql, ClassicSession);
 REGISTER_HELP_FUNCTION_TEXT(CLASSICSESSION_RUNSQL, R"*(
@@ -315,11 +320,15 @@ std::shared_ptr<ClassicResult> ClassicSession::run_sql(
   if (!_session || !_session->is_open()) {
     throw Exception::logic_error("Not connected.");
   } else {
+#ifndef MARIADB_BUILD
     shcore::Scoped_callback finally(
         [this]() { query_attribute_store().clear(); });
 
     ret_val = std::make_shared<ClassicResult>(
         execute_sql(query, args, query_attributes(), true));
+#else
+    ret_val = std::make_shared<ClassicResult>(execute_sql(query, args, true));
+#endif
   }
 
   return ret_val;
@@ -391,8 +400,12 @@ bool ClassicSession::in_transaction() const {
 }
 
 std::shared_ptr<mysqlshdk::db::IResult> ClassicSession::do_execute_sql(
-    std::string_view query, const shcore::Array_t &args,
-    const std::vector<mysqlshdk::db::Query_attribute> &query_attributes) {
+    std::string_view query, const shcore::Array_t &args
+#ifndef MARIADB_BUILD
+    ,
+    const std::vector<mysqlshdk::db::Query_attribute> &query_attributes
+#endif
+) {
   std::shared_ptr<mysqlshdk::db::IResult> result;
   if (!_session || !_session->is_open()) {
     throw Exception::logic_error("Not connected.");
@@ -407,8 +420,12 @@ std::shared_ptr<mysqlshdk::db::IResult> ClassicSession::do_execute_sql(
           });
 
       try {
+#ifndef MARIADB_BUILD
         result = _session->query(sub_query_placeholders(query, args), false,
                                  query_attributes);
+#else
+        result = _session->query(sub_query_placeholders(query, args), false);
+#endif
       } catch (const mysqlshdk::db::Error &error) {
         throw shcore::Exception::mysql_error_with_code_and_state(
             error.what(), error.code(), error.sqlstate());

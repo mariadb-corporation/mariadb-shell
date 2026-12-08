@@ -46,6 +46,7 @@ using namespace shcore;
 
 DEBUG_OBJ_ENABLE(ShellBaseSession);
 
+#ifndef MARIADB_BUILD
 bool Query_attribute_store::set(const std::string &name,
                                 const shcore::Value &value) {
   constexpr size_t MAX_QUERY_ATTRIBUTES = 32;
@@ -176,6 +177,7 @@ Query_attribute_store::get_query_attributes(
 
   return attributes;
 }
+#endif
 
 ShellBaseSession::ShellBaseSession() : _tx_deep(0) {
   DEBUG_OBJ_ALLOC(ShellBaseSession);
@@ -249,7 +251,9 @@ bool ShellBaseSession::operator==(const Object_bridge &other) const {
  */
 std::shared_ptr<mysqlshdk::db::IResult> ShellBaseSession::execute_sql(
     std::string_view query, const shcore::Array_t &args,
+#ifndef MARIADB_BUILD
     const std::vector<mysqlshdk::db::Query_attribute> &query_attributes,
+#endif
     bool use_sql_handlers) {
   std::shared_ptr<mysqlshdk::db::IResult> ret_val;
 
@@ -313,7 +317,11 @@ std::shared_ptr<mysqlshdk::db::IResult> ShellBaseSession::execute_sql(
   if (!ret_val) {
     // The statement will be executed on this session ONLY if it was not already
     // executed by a handler
+#ifndef MARIADB_BUILD
     ret_val = do_execute_sql(query, {}, query_attributes);
+#else
+    ret_val = do_execute_sql(query, {});
+#endif
   }
 
   return ret_val;
@@ -441,11 +449,13 @@ std::string ShellBaseSession::sub_query_placeholders(
   throw std::logic_error{"ShellBaseSession::sub_query_placeholders()"};
 }
 
+#ifndef MARIADB_BUILD
 void ShellBaseSession::set_query_attributes(const shcore::Dictionary_t &args) {
   if (!m_query_attributes.set(args)) {
     m_query_attributes.handle_errors(true);
   }
 }
+#endif
 
 void ShellBaseSession::set_client_data(const std::string &key,
                                        const shcore::Value &value) {

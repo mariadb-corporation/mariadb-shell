@@ -73,7 +73,9 @@
 #include "mysqlshdk/shellcore/shell_console.h"
 #include "shellcore/interrupt_handler.h"
 #include "shellcore/shell_resultset_dumper.h"
+#ifndef MARIADB_BUILD
 #include "src/mysqlsh/commands/command_query_attributes.h"
+#endif
 #include "src/mysqlsh/commands/command_show.h"
 #include "src/mysqlsh/commands/command_watch.h"
 #include "utils/debug.h"
@@ -713,6 +715,8 @@ REGISTER_HELP(CMD_WATCH_EXAMPLE2_DESC,
               "As above, but screen is not cleared, results are displayed one "
               "after another.");
 
+// query attributes need mysql_bind_param, which Connector/C does not have
+#ifndef MARIADB_BUILD
 REGISTER_HELP_COMMAND_TEXT(CMD_QUERY_ATTRIBUTES, R"*(
 Defines query attributes that apply to the next statement sent to the server
 for execution.
@@ -754,6 +758,7 @@ SQL statement.
 
 Retrieves the value of the query attribute named "my attribute".
 )*");
+#endif
 
 Mysql_shell::Mysql_shell(const std::shared_ptr<Shell_options> &cmdline_options,
                          shcore::Interpreter_delegate *custom_delegate)
@@ -898,6 +903,7 @@ Mysql_shell::Mysql_shell(const std::shared_ptr<Shell_options> &cmdline_options,
   SET_SHELL_COMMAND("\\show", "CMD_SHOW", Mysql_shell::cmd_show);
   SET_SHELL_COMMAND("\\watch", "CMD_WATCH", Mysql_shell::cmd_watch);
 
+#ifndef MARIADB_BUILD
   SET_CUSTOM_SHELL_COMMAND(
       "\\query_attributes", "CMD_QUERY_ATTRIBUTES",
       [this](const std::vector<std::string> &args) {
@@ -905,6 +911,7 @@ Mysql_shell::Mysql_shell(const std::shared_ptr<Shell_options> &cmdline_options,
       },
       true, shcore::IShell_core::Mode_mask(shcore::IShell_core::Mode::SQL),
       true, "\"'`");
+#endif
   shcore::Credential_manager::get().initialize();
 }
 
@@ -3241,8 +3248,8 @@ void Mysql_shell::add_devapi_completions() {
                                   {"setClientData", "", true},
 #ifndef MARIADB_BUILD
                                   {"setOptionTrackerFeatureId", "", true},
-#endif
                                   {"setQueryAttributes", "", true},
+#endif
                                   {"trackSystemVariable", "", true},
                                   {"connectionId", "", false},
                                   {"serverVendor", "", false},
