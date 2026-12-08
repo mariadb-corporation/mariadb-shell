@@ -1390,6 +1390,11 @@ with `ONLY_CMAKE_FIND_ROOT_PATH`, which there means inside the SDK, so the
 bootstrap passes `-DKRB5_CONFIG` itself. The plugin links the system Kerberos
 on purpose (Kerberos.framework on macOS, `libgssapi_krb5.so.2` on Linux): it
 must read the system's `krb5.conf` and the credential cache `kinit` writes.
+It never uses the password, so `can_prompt_password()` (`mod_utils.cc`) does not
+prompt when `auth-method` names it. MySQL Shell's own client plugins (Kerberos,
+LDAP SASL, OCI, OpenID Connect) are not bundled: `auth-method` naming one is
+refused when the option is set (`Connection_options::set()`), not left to fail
+as "could not be loaded" after skipping the default user and the prompt.
 That makes it the one binary scripts/verify_package.sh lets depend on Linux
 libraries outside its baseline; the same script fails a package that lacks any
 of the plugins. The list is

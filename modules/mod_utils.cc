@@ -794,12 +794,21 @@ void prepare_password_retry(Connection_options *options) {
 }
 
 bool can_prompt_password(const Connection_options &options) {
+#ifdef MARIADB_BUILD
+  // The MySQL-only plugins that need no password are refused when set
+  // (Connection_options), MariaDB's Kerberos plugin needs none either
+  if (!options.has_user() ||
+      options.is_auth_method(mysqlshdk::db::kAuthMethodGssapi)) {
+    return false;
+  }
+#else
   if (!options.has_user() ||
       options.is_auth_method(mysqlshdk::db::kAuthMethodKerberos) ||
       options.is_auth_method(mysqlshdk::db::kAuthMethodOci) ||
       options.is_auth_method(mysqlshdk::db::kAuthMethodOpenIdConnect)) {
     return false;
   }
+#endif
 
   for (int factor = 0; factor < mysqlshdk::db::k_max_auth_factors; ++factor) {
     if (options.should_prompt_password(factor)) return true;

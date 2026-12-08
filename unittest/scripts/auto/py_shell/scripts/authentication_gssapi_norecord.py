@@ -125,6 +125,14 @@ EXPECT_STDOUT_CONTAINS(f"logged in as {__user}@%")
 EXPECT_STDOUT_NOT_CONTAINS("could not be loaded")
 WIPE_OUTPUT()
 
+#@<> naming the plugin, no password: no prompt {__have_gssapi}
+# auth_gssapi_client uses the ticket and never the password, so naming it in
+# auth-method keeps the shell from asking for one
+testutil.call_mysqlsh([f"{__user}@localhost:{__mysql_sandbox_port1}?auth-method=auth_gssapi_client", "--sql", "-e", "SELECT concat('logged in as ', current_user())"], "", ["MARIADB_SHELL_TERM_COLOR_MODE=nocolor"])
+EXPECT_STDOUT_CONTAINS(f"logged in as {__user}@%")
+EXPECT_STDOUT_NOT_CONTAINS("Please provide the password")
+WIPE_OUTPUT()
+
 #@<> login without a ticket {__have_gssapi}
 # In a separate process only: libkrb5 may keep the credential cache it already
 # opened in this one.
