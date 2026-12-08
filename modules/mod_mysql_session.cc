@@ -37,7 +37,9 @@
 #include "mysqlshdk/include/shellcore/scoped_contexts.h"
 #include "mysqlshdk/libs/db/utils/utils.h"
 #include "mysqlshdk/libs/ssh/ssh_manager.h"
+#ifndef MARIADB_BUILD
 #include "mysqlshdk/libs/utils/option_tracker.h"
+#endif
 #include "mysqlshdk/libs/utils/strformat.h"
 #include "shellcore/shell_notifications.h"
 #include "shellcore/utils_help.h"
@@ -129,17 +131,19 @@ void ClassicSession::init() {
   expose("getSqlMode", &ClassicSession::get_sql_mode);
   expose("trackSystemVariable", &ClassicSession::track_system_variable,
          "variable");
+#ifndef MARIADB_BUILD
+  // Option tracking is reported in a query attribute, which Connector/C cannot
+  // send (no mysql_bind_param)
   expose<void, const std::string &>(
       "setOptionTrackerFeatureId",
       &ClassicSession::set_option_tracker_feature_id, "feature_id");
+#endif
 
   expose("_getSocketFd", &ClassicSession::_get_socket_fd);
 }
 
 void ClassicSession::connect(
     const mysqlshdk::db::Connection_options &connection_options) {
-  using shcore::option_tracker::Shell_feature;
-
   // a copy is required: the given options may be owned by the session which is
   // about to be replaced (i.e. when reconnecting)
   const auto options = connection_options;
@@ -149,7 +153,10 @@ void ClassicSession::connect(
 
     connect_classic_session(_session, options);
 
-    _session->set_option_tracker_feature_id(Shell_feature::SHELL_USE);
+#ifndef MARIADB_BUILD
+    _session->set_option_tracker_feature_id(
+        shcore::option_tracker::Shell_feature::SHELL_USE);
+#endif
   }
   CATCH_AND_TRANSLATE();
 }
@@ -932,6 +939,7 @@ std::string ClassicSession::track_system_variable(const std::string &variable) {
   return ShellBaseSession::track_system_variable(variable);
 }
 
+#ifndef MARIADB_BUILD
 REGISTER_HELP_FUNCTION(setOptionTrackerFeatureId, ClassicSession);
 REGISTER_HELP_FUNCTION_TEXT(CLASSICSESSION_SETOPTIONTRACKERFEATUREID, R"*(
 Defines the id of an option to be reported as used by the option tracker.
@@ -958,3 +966,4 @@ void ClassicSession::set_option_tracker_feature_id(
     shcore::option_tracker::Shell_feature feature_id) {
   _session->set_option_tracker_feature_id(feature_id);
 }
+#endif  // !MARIADB_BUILD

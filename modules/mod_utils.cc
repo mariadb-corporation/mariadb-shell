@@ -727,8 +727,12 @@ void connect_classic_session(
 namespace {
 
 std::shared_ptr<mysqlshdk::db::ISession> create_session(
-    const Connection_options &connection_options,
-    Shell_feature feature_id = Shell_feature::NONE) {
+    const Connection_options &connection_options
+#ifndef MARIADB_BUILD
+    ,
+    Shell_feature feature_id = Shell_feature::NONE
+#endif
+) {
   // allow SIGINT to interrupt the connect()
   shcore::atomic_flag cancelled;
   shcore::Interrupt_handler intr([&cancelled]() {
@@ -742,7 +746,9 @@ std::shared_ptr<mysqlshdk::db::ISession> create_session(
 
   if (cancelled.test()) throw shcore::cancelled("Cancelled");
 
+#ifndef MARIADB_BUILD
   session->set_option_tracker_feature_id(feature_id);
+#endif
 
   return session;
 }
@@ -835,8 +841,12 @@ bool can_prompt_password(const Connection_options &options) {
 
 std::shared_ptr<mysqlshdk::db::ISession> establish_session(
     const Connection_options &options, bool prompt_for_password,
-    bool prompt_in_loop, bool enable_stored_passwords,
-    Shell_feature feature_id) {
+    bool prompt_in_loop, bool enable_stored_passwords
+#ifndef MARIADB_BUILD
+    ,
+    Shell_feature feature_id
+#endif
+) {
   FI_SUPPRESS(mysql);
   FI_SUPPRESS(mysqlx);
 
@@ -888,7 +898,11 @@ std::shared_ptr<mysqlshdk::db::ISession> establish_session(
           std::any_of(cached_passwords.begin(), cached_passwords.end(),
                       [](bool cached) { return cached; })) {
         try {
+#ifndef MARIADB_BUILD
           return create_session(copy, feature_id);
+#else
+          return create_session(copy);
+#endif
         } catch (const mysqlshdk::db::Error &e) {
           if (e.code() != ER_ACCESS_DENIED_ERROR) {
             throw;
@@ -921,7 +935,11 @@ std::shared_ptr<mysqlshdk::db::ISession> establish_session(
         }
 
         try {
+#ifndef MARIADB_BUILD
           auto session = create_session(copy, feature_id);
+#else
+          auto session = create_session(copy);
+#endif
 
           if (prompted_for_password &&
               (!mysqlsh::current_shell_options()->get().passwords_from_stdin ||
@@ -959,7 +977,11 @@ std::shared_ptr<mysqlshdk::db::ISession> establish_session(
     }
 
     try {
+#ifndef MARIADB_BUILD
       return create_session(copy, feature_id);
+#else
+      return create_session(copy);
+#endif
     } catch (const mysqlshdk::db::Error &e) {
       if (e.code() == ER_ACCESS_DENIED_ERROR) {
         shcore::Credential_manager::get().remove_mfa_passwords(

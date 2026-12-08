@@ -1,4 +1,4 @@
-#@ {supports_option_tracker(shell.open_session(__mysqluripwd))}
+#@ {not __mariadb_build and supports_option_tracker(shell.open_session(__mysqluripwd))}
 #@<> Setup
 import os
 import shutil

@@ -434,7 +434,9 @@ class Testutils : public mysqlsh::Extensible_object {
 
   std::string yaml(const shcore::Value &v) const;
 
+#ifndef MARIADB_BUILD
   void set_execution_context(const std::string &context);
+#endif
 
   int test_script_timeout() const;
 

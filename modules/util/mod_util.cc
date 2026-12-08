@@ -63,14 +63,18 @@
 #include "mysqlshdk/libs/utils/atomic_flag.h"
 #include "mysqlshdk/libs/utils/document_parser.h"
 #include "mysqlshdk/libs/utils/log_sql.h"
+#ifndef MARIADB_BUILD
 #include "mysqlshdk/libs/utils/option_tracker.h"
+#endif
 #include "mysqlshdk/libs/utils/profiling.h"
 #include "mysqlshdk/libs/utils/strformat.h"  // format_bytes (was via json_importer.h)
 #include "mysqlshdk/libs/utils/utils_general.h"
 #include "mysqlshdk/libs/utils/utils_string.h"
 
 namespace mysqlsh {
+#ifndef MARIADB_BUILD
 using shcore::option_tracker::Shell_feature;
+#endif
 
 REGISTER_HELP_GLOBAL_OBJECT(util, shellapi);
 #ifdef HAVE_UPGRADE_CHECKER
@@ -1555,7 +1559,9 @@ void Util::load_dump(const std::string &url, Load_dump_options &&options) {
   shcore::Log_sql_guard log_sql_context{"util.loadDump()"};
 
   options.set_url(url);
+#ifndef MARIADB_BUILD
   session->set_option_tracker_feature_id(Shell_feature::UTIL_LOAD_DUMP);
+#endif
   options.set_session(session);
   options.validate_and_configure();
 
@@ -2598,10 +2604,14 @@ void Util::copy_instance(
     const mysqlshdk::db::Connection_options &connection_options,
     copy::Copy_instance_options &&options) {
   const auto session = global_session();
+#ifndef MARIADB_BUILD
   session->set_option_tracker_feature_id(Shell_feature::UTIL_COPY);
+#endif
   Scoped_log_sql log_sql{log_sql_for_dump_and_load()};
   shcore::Log_sql_guard log_sql_context{"util.copyInstance()"};
+#ifndef MARIADB_BUILD
   options.dump_options()->set_report_dump_option(false);
+#endif
   options.dump_options()->set_session(session);
 
   copy::copy<mysqlsh::dump::Dump_instance>(connection_options, &options);
@@ -2647,10 +2657,14 @@ void Util::copy_schemas(
     const mysqlshdk::db::Connection_options &connection_options,
     copy::Copy_schemas_options &&options) {
   const auto session = global_session();
+#ifndef MARIADB_BUILD
   session->set_option_tracker_feature_id(Shell_feature::UTIL_COPY);
+#endif
   Scoped_log_sql log_sql{log_sql_for_dump_and_load()};
   shcore::Log_sql_guard log_sql_context{"util.copySchemas()"};
+#ifndef MARIADB_BUILD
   options.dump_options()->set_report_dump_option(false);
+#endif
   options.dump_options()->set_schemas(schemas);
   options.dump_options()->set_session(session);
 
@@ -2699,11 +2713,15 @@ void Util::copy_tables(
     const mysqlshdk::db::Connection_options &connection_options,
     copy::Copy_tables_options &&options) {
   const auto session = global_session();
+#ifndef MARIADB_BUILD
   session->set_option_tracker_feature_id(Shell_feature::UTIL_COPY);
+#endif
   Scoped_log_sql log_sql{log_sql_for_dump_and_load()};
   shcore::Log_sql_guard log_sql_context{"util.copyTables()"};
 
+#ifndef MARIADB_BUILD
   options.dump_options()->set_report_dump_option(false);
+#endif
   options.dump_options()->set_schema(schema);
   options.dump_options()->set_tables(tables);
   options.dump_options()->set_session(session);

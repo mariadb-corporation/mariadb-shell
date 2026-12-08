@@ -25,11 +25,12 @@ validate_members(classicSession, [
   'set_client_data',
   'set_query_attributes',
   'track_system_variable',
-  'set_option_tracker_feature_id',
   'connection_id',
   'uri',
   'ssh_uri',
-  '_get_socket_fd'])
+  '_get_socket_fd'] +
+  # option tracking needs query attributes, which Connector/C cannot send
+  ([] if __mariadb_build else ['set_option_tracker_feature_id']))
 
 #@ ClassicSession: accessing Schemas
 schemas = classicSession.get_schemas()
