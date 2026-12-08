@@ -522,8 +522,10 @@ class Dumper {
 
   void fetch_server_information();
 
+#ifdef HAVE_UPGRADE_CHECKER
   // returns true in case of errors
   issues::Status_set check_for_upgrade_errors() const;
+#endif
 
   void throw_if_cannot_dump_users() const;
 

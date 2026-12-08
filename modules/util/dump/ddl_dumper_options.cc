@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2020, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -81,8 +82,10 @@ const shcore::Option_pack_def<Ddl_dumper_options>
                     &Ddl_dumper_options::set_compatibility_options)
           .optional("targetVersion",
                     &Ddl_dumper_options::set_target_version_str)
+#ifdef HAVE_UPGRADE_CHECKER
           .optional("skipUpgradeChecks",
                     &Ddl_dumper_options::m_skip_upgrade_checks)
+#endif
           .include(&Ddl_dumper_options::m_filtering_options,
                    &mysqlshdk::db::Filtering_options::triggers)
           .optional("where", &Ddl_dumper_options::set_where_clause)

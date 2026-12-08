@@ -203,7 +203,9 @@ class Dump_options : public mysqlsh::common::Common_options {
 
   virtual bool skip_consistency_checks() const = 0;
 
+#ifdef HAVE_UPGRADE_CHECKER
   virtual bool skip_upgrade_checks() const = 0;
+#endif
 
   virtual bool dump_events() const = 0;
 

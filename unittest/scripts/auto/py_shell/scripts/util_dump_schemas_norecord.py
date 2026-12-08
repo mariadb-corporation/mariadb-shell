@@ -1416,7 +1416,7 @@ EXPECT_STDOUT_CONTAINS(f"Checking for compatibility with MySQL HeatWave Service 
 
 if __version_num < 80000:
     EXPECT_STDOUT_CONTAINS("NOTE: MySQL Server 5.7 detected, please consider upgrading to 8.0 first.")
-    EXPECT_STDOUT_CONTAINS("Checking for potential upgrade issues.")
+    EXPECT_STDOUT_CONTAINS("Checking for potential upgrade issues." if __have_upgrade_checker else "NOTE: The Upgrade Checker is not available in this build, potential upgrade issues are not checked.")
 
 EXPECT_STDOUT_CONTAINS(comment_data_index_directory(incompatible_schema, incompatible_table_data_directory).fixed())
 
