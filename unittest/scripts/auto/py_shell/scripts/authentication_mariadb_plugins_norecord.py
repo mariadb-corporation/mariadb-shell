@@ -96,6 +96,20 @@ check_login("sha2_user", "sha2_pwd")
 #@<> caching_sha2_password, wrong password {__have_sha2}
 check_wrong_password("sha2_user")
 
+#@<> MySQL-only client plugins are refused {__mariadb_build}
+# Connector/C has none of them: naming one used to skip the default user and
+# the password prompt, and then fail with "plugin could not be loaded".
+for plugin in ["authentication_kerberos_client", "authentication_ldap_sasl_client",
+               "authentication_oci_client", "authentication_openid_connect_client"]:
+    msg = f"The authentication method '{plugin}' is a MySQL client plugin, which MariaDB Shell does not include."
+    EXPECT_THROWS(lambda: mysql.get_classic_session(f"root:root@localhost:{__mysql_sandbox_port1}?auth-method={plugin}"), msg)
+    testutil.call_mysqlsh([f"root:root@localhost:{__mysql_sandbox_port1}", f"--auth-method={plugin}", "--sql", "-e", "SELECT 1"], "", ["MARIADB_SHELL_TERM_COLOR_MODE=nocolor"])
+    EXPECT_STDOUT_CONTAINS(msg)
+    EXPECT_STDOUT_NOT_CONTAINS("could not be loaded")
+    WIPE_OUTPUT()
+
+EXPECT_THROWS(lambda: mysql.get_classic_session(f"root:root@localhost:{__mysql_sandbox_port1}?auth-method=authentication_kerberos_client"), "For Kerberos with MariaDB Server, use auth_gssapi_client.")
+
 #@<> cleanup
 session.close()
 testutil.destroy_sandbox(__mysql_sandbox_port1)

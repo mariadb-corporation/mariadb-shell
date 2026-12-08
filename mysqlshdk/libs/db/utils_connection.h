@@ -199,6 +199,8 @@ inline constexpr const char kCompressionDisabled[] = "DISABLED";
 inline constexpr char kAuthMethodClearPassword[] = "mysql_clear_password";
 #ifdef MARIADB_BUILD
 inline constexpr char kAuthMethodDialog[] = "dialog";
+// MariaDB's Kerberos plugin: it uses the cached ticket, never a password
+inline constexpr char kAuthMethodGssapi[] = "auth_gssapi_client";
 #endif
 inline constexpr char kAuthMethodLdapSasl[] = "authentication_ldap_sasl_client";
 inline constexpr char kAuthMethodKerberos[] = "authentication_kerberos_client";

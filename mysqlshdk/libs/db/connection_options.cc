@@ -74,6 +74,26 @@ const std::set<std::string> uri_extra_options = {
 #endif
 };
 
+#ifdef MARIADB_BUILD
+// The client authentication plugins MySQL Shell bundles and MariaDB Connector/C
+// does not have: naming one could only fail once connected, as "plugin could
+// not be loaded".
+void throw_if_mysql_only_auth_method(const std::string &method) {
+  for (const char *mysql_only : {kAuthMethodKerberos, kAuthMethodLdapSasl,
+                                 kAuthMethodOci, kAuthMethodOpenIdConnect}) {
+    if (method == mysql_only) {
+      throw std::invalid_argument(shcore::str_format(
+          "The authentication method '%s' is a MySQL client plugin, which "
+          "MariaDB Shell does not include.%s",
+          method.c_str(),
+          method == kAuthMethodKerberos
+              ? " For Kerberos with MariaDB Server, use auth_gssapi_client."
+              : ""));
+    }
+  }
+}
+#endif
+
 int lexical_cast_timeout(const std::string &name, const std::string &value) {
   try {
     auto result = shcore::lexical_cast<int>(value);
@@ -738,7 +758,9 @@ void Connection_options::set(const std::string &name,
         compare(name, kLocalInfile) == 0) {
       lexical_cast_bool(name, value);
     }
-#ifndef MARIADB_BUILD
+#ifdef MARIADB_BUILD
+    if (compare(name, kAuthMethod) == 0) throw_if_mysql_only_auth_method(value);
+#else
     if (name == kOpenIdConnectAuthenticationClientTokenFile &&
         !has_value(kAuthMethod)) {
       set(kAuthMethod, kAuthMethodOpenIdConnect);
@@ -1127,11 +1149,17 @@ mysqlsh::SessionType Connection_options::get_session_type() const {
 
 void Connection_options::set_default_data() {
   // Default values
+#ifdef MARIADB_BUILD
+  if (!has_user()) {
+    set_user(shcore::get_system_user());
+  }
+#else
   if (!has_user() && !is_auth_method(mysqlshdk::db::kAuthMethodKerberos)) {
     // The system user is not used with kerberos to trigger the client lib
     // functionality of using cashed TGT
     set_user(shcore::get_system_user());
   }
+#endif
 
   const auto local_transport = uses_local_transport();
 
@@ -1183,12 +1211,16 @@ bool Connection_options::is_auth_method(const std::string &method_id) const {
 
   if (has_value(mysqlshdk::db::kAuthMethod)) {
     auto auth_method = get(mysqlshdk::db::kAuthMethod);
+#ifndef MARIADB_BUILD
     if (method_id == mysqlshdk::db::kAuthMethodKerberos) {
       ret_val = auth_method == mysqlshdk::db::kAuthMethodKerberos ||
                 auth_method == mysqlshdk::db::kAuthMethodLdapSasl;
     } else {
       ret_val = auth_method == method_id;
     }
+#else
+    ret_val = auth_method == method_id;
+#endif
   }
 
   return ret_val;
