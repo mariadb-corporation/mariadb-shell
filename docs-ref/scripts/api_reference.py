@@ -136,7 +136,9 @@ class Page:
 
 class Generator:
     def __init__(self, roots):
-        self.roots = roots
+        # The command line objects are an entry of their own
+        self.cli = next((r for r in roots if r.get("type") == "cli"), None)
+        self.roots = [r for r in roots if r.get("type") != "cli"]
         self.pages = []  # top-level pages, in navigation order
         self.topic_pages = []
         self.links = {}  # lower-cased \? argument -> (target, label)
@@ -849,6 +851,38 @@ def missing_from_guide(generator):
     return [name for name in names if name not in listed]
 
 
+CLI_GUIDE = os.path.join(CONTENT, "community", "mariadb-shell",
+                         "using-mariadb-shell", "command-line-integration.md")
+
+
+def cli_differences(generator):
+    """How the table of objects and operations of the Command Line
+    Integration guide differs from what command line integration exposes."""
+    if not generator.cli:
+        raise Error("the help export has no command line objects; rebuild "
+                    "the shell")
+    text = read(CLI_GUIDE)
+    section = text.split("## Available Objects and Operations", 1)[-1]
+    section = section.split("\n## ", 1)[0]
+    listed = {}
+    for row in re.findall(r"^\| `([\w ]+)` \| (.+) \|$", section, re.M):
+        listed[row[0]] = set(re.findall(r"`([\w-]+)`", row[1]))
+    exposed = {o["name"]: set(o["operations"])
+               for o in generator.cli["objects"]}
+
+    problems = []
+    for name in sorted(exposed.keys() - listed.keys()):
+        problems.append(f"`{name}` is missing")
+    for name in sorted(listed.keys() - exposed.keys()):
+        problems.append(f"`{name}` is not available on the command line")
+    for name in sorted(exposed.keys() & listed.keys()):
+        for op in sorted(exposed[name] - listed[name]):
+            problems.append(f"`{name}` lacks `{op}`")
+        for op in sorted(listed[name] - exposed[name]):
+            problems.append(f"`{name}` lists `{op}`, which it does not have")
+    return problems
+
+
 # Folders the release leaves out of the plugins it bundles (shell-release.yml)
 IGNORED = shutil.ignore_patterns("internal", ".*", "__pycache__")
 
@@ -958,6 +992,13 @@ def main():
         generator.build()
         files, summary, guides = generator.render()
 
+        cli_problems = cli_differences(generator)
+        cli_error = (
+            "the table of objects and operations in docs-ref/content/" +
+            os.path.relpath(CLI_GUIDE, CONTENT).replace(os.sep, "/") +
+            " differs from what command line integration exposes: " +
+            "; ".join(cli_problems)) if cli_problems else ""
+
         missing = missing_from_guide(generator)
         guide_error = (
             "the Global Objects table of docs-ref/content/" +
@@ -972,14 +1013,14 @@ def main():
                          "with the help in the sources. Differences in:\n" +
                          "".join(f"  docs-ref/content/{p}\n" for p in stale) +
                          "Run `npm run api` in docs-ref/ and commit the result.")
-            if guide_error:
-                raise Error(guide_error)
+            if guide_error or cli_error:
+                raise Error("\n".join(e for e in (guide_error, cli_error) if e))
             print("The API Reference is up to date.")
         else:
             write(files, summary, guides)
             print(f"Wrote {len(files)} pages to {os.path.relpath(OUT, REPO)}")
-            if guide_error:
-                raise Error(guide_error)
+            if guide_error or cli_error:
+                raise Error("\n".join(e for e in (guide_error, cli_error) if e))
     except Error as e:
         sys.exit(f"api_reference.py: {e}")
 

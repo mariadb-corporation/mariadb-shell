@@ -114,6 +114,9 @@ class Mysql_shell : public mysqlsh::Base_shell {
    */
   void load_plugins(const File_list &plugins);
 
+  // Registers what command line integration exposes under the given root.
+  void register_cli_providers(shcore::cli::Provider *root);
+
   /**
    * Checks whether the object with the given fully qualified name (e.g.
    * "util.debug") exists in the global object tree.
