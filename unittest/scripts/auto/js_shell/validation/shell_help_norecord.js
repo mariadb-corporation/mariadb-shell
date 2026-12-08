@@ -129,7 +129,7 @@ FUNCTIONS
 
       unparseUri(options)
             Formats the given connection options to a URI string suitable for
-            mysqlsh.
+            MariaDB Shell.
 
 //@<OUT> Help on Options
 NAME
@@ -1558,8 +1558,8 @@ The following options are valid for use either in a URI or in a dictionary:
   with classic MySQL sessions with SSL mode DISABLED.
 - server-public-key-path: The path name to a file containing a client-side copy
   of the public key required by the server for RSA key pair-based password
-  exchange. Use when connecting to MySQL 8.0 servers with classic MySQL
-  sessions with SSL mode DISABLED.
+  exchange. Used by the sha256_password and caching_sha2_password
+  authentication plugins on a connection without TLS.
 - connect-timeout: The connection timeout in milliseconds. If not provided a
   default timeout of 10 seconds will be used. Specifying a value of 0 disables
   the connection timeout.
@@ -1596,7 +1596,7 @@ Base Connection Options
 
 - uri: a URI string.
 - scheme: the protocol to be used on the connection.
-- user: the MySQL user name to be used on the connection.
+- user: the user name to be used on the connection.
 - password: the password for the first authentication factor. If omitted or set
   to null, a stored first-factor password is used if available; otherwise, it
   is prompted for.
@@ -1878,8 +1878,8 @@ The following options are valid for use either in a URI or in a dictionary:
   with classic MySQL sessions with SSL mode DISABLED.
 - server-public-key-path: The path name to a file containing a client-side copy
   of the public key required by the server for RSA key pair-based password
-  exchange. Use when connecting to MySQL 8.0 servers with classic MySQL
-  sessions with SSL mode DISABLED.
+  exchange. Used by the sha256_password and caching_sha2_password
+  authentication plugins on a connection without TLS.
 - connect-timeout: The connection timeout in milliseconds. If not provided a
   default timeout of 10 seconds will be used. Specifying a value of 0 disables
   the connection timeout.
@@ -1916,7 +1916,7 @@ Base Connection Options
 
 - uri: a URI string.
 - scheme: the protocol to be used on the connection.
-- user: the MySQL user name to be used on the connection.
+- user: the user name to be used on the connection.
 - password: the password for the first authentication factor. If omitted or set
   to null, a stored first-factor password is used if available; otherwise, it
   is prompted for.
@@ -2276,8 +2276,8 @@ The following options are valid for use either in a URI or in a dictionary:
   with classic MySQL sessions with SSL mode DISABLED.
 - server-public-key-path: The path name to a file containing a client-side copy
   of the public key required by the server for RSA key pair-based password
-  exchange. Use when connecting to MySQL 8.0 servers with classic MySQL
-  sessions with SSL mode DISABLED.
+  exchange. Used by the sha256_password and caching_sha2_password
+  authentication plugins on a connection without TLS.
 - connect-timeout: The connection timeout in milliseconds. If not provided a
   default timeout of 10 seconds will be used. Specifying a value of 0 disables
   the connection timeout.
@@ -2314,7 +2314,7 @@ Base Connection Options
 
 - uri: a URI string.
 - scheme: the protocol to be used on the connection.
-- user: the MySQL user name to be used on the connection.
+- user: the user name to be used on the connection.
 - password: the password for the first authentication factor. If omitted or set
   to null, a stored first-factor password is used if available; otherwise, it
   is prompted for.
@@ -2531,7 +2531,7 @@ right away when the MariaDB Shell starts.
 //@<OUT> Help on unparseUri
 NAME
       unparseUri - Formats the given connection options to a URI string
-                   suitable for mysqlsh.
+                   suitable for MariaDB Shell.
 
 SYNTAX
       shell.unparseUri(options)

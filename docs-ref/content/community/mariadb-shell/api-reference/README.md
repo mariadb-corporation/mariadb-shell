@@ -28,4 +28,4 @@ Names follow the Python convention: functions and properties use snake\_case. Ke
 
 | Name | Description |
 | --- | --- |
-| [`mysql`](mysql.md) | Encloses the functions and classes available to interact with a MariaDB server using the traditional MySQL Protocol. |
+| [`mysql`](mysql.md) | Encloses the functions and classes available to interact with a MariaDB server. |

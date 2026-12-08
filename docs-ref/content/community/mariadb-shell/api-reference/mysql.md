@@ -1,15 +1,15 @@
 ---
 description: >-
-  Encloses the functions and classes available to interact with a MariaDB server using the traditional MySQL Protocol.
+  Encloses the functions and classes available to interact with a MariaDB server.
 ---
 
 # mysql
 
-Use this module to create a session using the traditional MySQL Protocol, for example for MySQL Servers where the X Protocol is not available.
+Use this module to open sessions to a MariaDB server and run SQL on them.
 
-Note that the API interface on this module is very limited, even you can load schemas, tables and views as objects there are no operations available on them.
+A session runs SQL statements and returns their results; there are no schema or table objects.
 
-The purpose of this module is to allow SQL Execution on MySQL Servers where the X Protocol is not enabled.
+Its other functions parse, tokenize and split SQL text, and quote identifiers and string literals, without a session.
 
 To use the properties and functions available on this module you first need to import it.
 
@@ -19,8 +19,8 @@ When running the shell in interactive mode, this module is automatically importe
 
 | Name | Description |
 | --- | --- |
-| [`mysql.ClassicResult`](mysql-classic-result.md) | Allows browsing through the result information after performing an operation on the database through the MySQL Protocol. |
-| [`mysql.ClassicSession`](mysql-classic-session.md) | Enables interaction with a MariaDB server using the MySQL Protocol. |
+| [`mysql.ClassicResult`](mysql-classic-result.md) | Allows browsing through the result information after performing an operation on the database. |
+| [`mysql.ClassicSession`](mysql-classic-session.md) | Enables interaction with a MariaDB server. |
 | [`mysql.Column`](mysql-column.md) | Represents the metadata for a column in a result. |
 | [`mysql.ErrorCode`](mysql-error-code.md) | MariaDB server error codes. |
 | [`mysql.Row`](mysql-row.md) | Represents a Row in a Result. |
@@ -30,23 +30,23 @@ When running the shell in interactive mode, this module is automatically importe
 
 | Function | Description |
 | --- | --- |
-| [`get_classic_session()`](#get_classic_session) | Opens a classic MySQL protocol session to a MariaDB server. |
-| [`get_session()`](#get_session) | Opens a classic MySQL protocol session to a MariaDB server. |
+| [`get_classic_session()`](#get_classic_session) | Opens a session to a MariaDB server. |
+| [`get_session()`](#get_session) | Opens a session to a MariaDB server. |
 | [`make_account()`](#make_account) | Joins user and host into an quoted account string. |
 | [`parse_data_type()`](#parse_data_type) | Parse a MySQL data type definition. |
 | [`parse_ddl_script()`](#parse_ddl_script) | Parse DDL statements and return the detected object changes. |
 | [`parse_statement_ast()`](#parse_statement_ast) | Parse MySQL statements and return its AST representation. |
-| [`quote_identifier()`](#quote_identifier) | Quote a string as a MySQL identifier, escaping characters when needed. |
-| [`quote_string()`](#quote_string) | Quote a string as a MySQL string literal, escaping characters when needed. |
+| [`quote_identifier()`](#quote_identifier) | Quote a string as an SQL identifier, escaping characters when needed. |
+| [`quote_string()`](#quote_string) | Quote a string as an SQL string literal, escaping characters when needed. |
 | [`split_account()`](#split_account) | Splits account string into user and host. |
 | [`split_script()`](#split_script) | Split a SQL script into individual statements. |
 | [`tokenize_statement()`](#tokenize_statement) | Lexes a MySQL statement into a list of tokens. |
-| [`unquote_identifier()`](#unquote_identifier) | Unquote a MySQL identifier. |
-| [`unquote_string()`](#unquote_string) | Unquote a MySQL string literal. |
+| [`unquote_identifier()`](#unquote_identifier) | Unquote an SQL identifier. |
+| [`unquote_string()`](#unquote_string) | Unquote an SQL string literal. |
 
 ## get_classic_session()
 
-Opens a classic MySQL protocol session to a MariaDB server.
+Opens a session to a MariaDB server.
 
 ```python
 mysql.get_classic_session(connectionData[, password])
@@ -59,7 +59,7 @@ mysql.get_classic_session(connectionData[, password])
 
 **Returns:** A ClassicSession
 
-A ClassicSession object uses the traditional MySQL Protocol to allow executing operations on the connected MariaDB server.
+A ClassicSession object runs operations on the connected MariaDB server.
 
 ### Connection Data
 
@@ -76,7 +76,7 @@ For additional information on connection data use [`\? connection`](../connectin
 
 ## get_session()
 
-Opens a classic MySQL protocol session to a MariaDB server.
+Opens a session to a MariaDB server.
 
 ```python
 mysql.get_session(connectionData[, password])
@@ -89,7 +89,7 @@ mysql.get_session(connectionData[, password])
 
 **Returns:** A ClassicSession
 
-A ClassicSession object uses the traditional MySQL Protocol to allow executing operations on the connected MariaDB server.
+A ClassicSession object runs operations on the connected MariaDB server.
 
 ### Connection Data
 
@@ -178,7 +178,7 @@ Supported options are:
 
 ## quote_identifier()
 
-Quote a string as a MySQL identifier, escaping characters when needed.
+Quote a string as an SQL identifier, escaping characters when needed.
 
 ```python
 mysql.quote_identifier(s)
@@ -192,7 +192,7 @@ mysql.quote_identifier(s)
 
 ## quote_string()
 
-Quote a string as a MySQL string literal, escaping characters when needed.
+Quote a string as an SQL string literal, escaping characters when needed.
 
 ```python
 mysql.quote_string(s)
@@ -262,7 +262,7 @@ Supported options are:
 
 ## unquote_identifier()
 
-Unquote a MySQL identifier.
+Unquote an SQL identifier.
 
 ```python
 mysql.unquote_identifier(s)
@@ -278,7 +278,7 @@ An exception is thrown if the input string is not quoted with backticks.
 
 ## unquote_string()
 
-Unquote a MySQL string literal.
+Unquote an SQL string literal.
 
 ```python
 mysql.unquote_string(s)

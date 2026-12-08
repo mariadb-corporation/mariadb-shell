@@ -1,11 +1,9 @@
 ---
 description: >-
-  Allows browsing through the result information after performing an operation on the database through the MySQL Protocol.
+  Allows browsing through the result information after performing an operation on the database.
 ---
 
 # mysql.ClassicResult
-
-This class allows access to the result set from the classic MySQL data model to be retrieved from Dev API queries.
 
 ## Properties
 
@@ -196,7 +194,7 @@ The number of warnings produced by the last statement execution.
 
 **Returns:** the number of warnings.
 
-This is the same value than C API mysql\_warning\_count, see https://dev.mysql.com/doc/c-api/en/mysql-warning-count.html
+This is the value of the C API function mysql\_warning\_count().
 
 See get\_warnings() for more details.
 

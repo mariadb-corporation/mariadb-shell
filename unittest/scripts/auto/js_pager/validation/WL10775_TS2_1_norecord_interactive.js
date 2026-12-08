@@ -11,7 +11,7 @@ Running with arguments: <<<__pager.cmd>>>
 
 NAME
       mysql - Encloses the functions and classes available to interact with a
-              MariaDB server using the traditional MySQL Protocol.
+              MariaDB server.
 
 DESCRIPTION
       Use this module to create a session using the traditional MySQL Protocol,
@@ -35,10 +35,10 @@ CONSTANTS
 
 FUNCTIONS
       getClassicSession(connectionData[, password])
-            Opens a classic MySQL protocol session to a MariaDB server.
+            Opens a session to a MariaDB server.
 
       getSession(connectionData[, password])
-            Opens a classic MySQL protocol session to a MariaDB server.
+            Opens a session to a MariaDB server.
 
       help([member])
             Provides help about this module and its members
@@ -56,11 +56,11 @@ FUNCTIONS
             Parse MySQL statements and return its AST representation.
 
       quoteIdentifier(s)
-            Quote a string as a MySQL identifier, escaping characters when
+            Quote a string as an SQL identifier, escaping characters when
             needed.
 
       quoteString(s)
-            Quote a string as a MySQL string literal, escaping characters when
+            Quote a string as an SQL string literal, escaping characters when
             needed.
 
       splitAccount(account)
@@ -73,17 +73,15 @@ FUNCTIONS
             Lexes a MySQL statement into a list of tokens.
 
       unquoteIdentifier(s)
-            Unquote a MySQL identifier.
+            Unquote an SQL identifier.
 
       unquoteString(s)
-            Unquote a MySQL string literal.
+            Unquote an SQL string literal.
 
 CLASSES
  - ClassicResult  Allows browsing through the result information after
-                  performing an operation on the database through the MySQL
-                  Protocol.
- - ClassicSession Enables interaction with a MariaDB server using the MySQL
-                  Protocol.
+                  performing an operation on the database.
+ - ClassicSession Enables interaction with a MariaDB server.
  - ShellResult    Encapsulates custom query result and metadata.
 
 //@ invoke \help ClassicSession, there should be no output here
@@ -93,8 +91,7 @@ CLASSES
 Running with arguments: <<<__pager.cmd>>>
 
 NAME
-      ClassicSession - Enables interaction with a MariaDB server using the
-                       MySQL Protocol.
+      ClassicSession - Enables interaction with a MariaDB server.
 
 DESCRIPTION
       Provides facilities to execute queries.

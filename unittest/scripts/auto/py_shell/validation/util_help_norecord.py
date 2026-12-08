@@ -3032,8 +3032,7 @@ DESCRIPTION
 
 #@<OUT> util debug collect_diagnostics (full path)
 NAME
-      collect_diagnostics - Collects server diagnostics information for
-                            standalone and managed topologies
+      collect_diagnostics - Collects server diagnostics information
 
 SYNTAX
       util.debug.collect_diagnostics(path[, options])
@@ -3044,7 +3043,7 @@ WHERE
 
 DESCRIPTION
       A zip file containing diagnostics information collected from the server
-      connected to and other members of the same topology.
+      connected to.
 
       The following information is collected
 
@@ -3058,22 +3057,23 @@ DESCRIPTION
       from the host is collected using various diagnostic utilities. In Linux
       and macos, sudo is used to execute some of them.
 
-      Replication/InnoDB Cluster - mysql_innodb_cluster_metadata schema and
-      contents - Replication related tables in performance_schema - Replication
-      status information - InnoDB Cluster accounts and their grants - InnoDB
-      Cluster metadata schema - Output of ping for 5s - NDB Thread Blocks
+      Replication - Replication related tables in performance_schema -
+      Replication status information
 
       Schema Statistics - Number of schema objects (sys.schema_table_overview)
       - Top 20 biggest tables with index, blobs and partitioning information
 
-      All members of a managed topology (e.g. InnoDB Cluster) will be scanned
-      by default. If the `allMembers` option is set to False, then only the
-      member the Shell is connected to is scanned.
+      Connected to a member of a MySQL InnoDB Cluster, it also collects the
+      cluster metadata schema and its contents, the cluster accounts and their
+      grants, and the cluster status. With the `allMembers` option, it collects
+      the same information from the other members of the cluster too, plus the
+      output of ping for 5s to each of them.
 
       The options parameter accepts the following options:
 
-      - allMembers: Bool - If true, collects information of all members of the
-        topology, plus ping stats. Default false.
+      - allMembers: Bool - If true and connected to a member of a MySQL InnoDB
+        Cluster, also collects information from the other members, plus ping
+        stats. Default false.
       - innodbMutex: Bool - If true, also collects output of SHOW ENGINE INNODB
         MUTEX. Disabled by default, as this command can have some impact on
         production performance.
@@ -3090,8 +3090,7 @@ DESCRIPTION
 
 #@<OUT> util debug collect_diagnostics with util.debug.help (partial path)
 NAME
-      collect_diagnostics - Collects server diagnostics information for
-                            standalone and managed topologies
+      collect_diagnostics - Collects server diagnostics information
 
 SYNTAX
       util.debug.collect_diagnostics(path[, options])
@@ -3102,7 +3101,7 @@ WHERE
 
 DESCRIPTION
       A zip file containing diagnostics information collected from the server
-      connected to and other members of the same topology.
+      connected to.
 
       The following information is collected
 
@@ -3116,22 +3115,23 @@ DESCRIPTION
       from the host is collected using various diagnostic utilities. In Linux
       and macos, sudo is used to execute some of them.
 
-      Replication/InnoDB Cluster - mysql_innodb_cluster_metadata schema and
-      contents - Replication related tables in performance_schema - Replication
-      status information - InnoDB Cluster accounts and their grants - InnoDB
-      Cluster metadata schema - Output of ping for 5s - NDB Thread Blocks
+      Replication - Replication related tables in performance_schema -
+      Replication status information
 
       Schema Statistics - Number of schema objects (sys.schema_table_overview)
       - Top 20 biggest tables with index, blobs and partitioning information
 
-      All members of a managed topology (e.g. InnoDB Cluster) will be scanned
-      by default. If the `allMembers` option is set to False, then only the
-      member the Shell is connected to is scanned.
+      Connected to a member of a MySQL InnoDB Cluster, it also collects the
+      cluster metadata schema and its contents, the cluster accounts and their
+      grants, and the cluster status. With the `allMembers` option, it collects
+      the same information from the other members of the cluster too, plus the
+      output of ping for 5s to each of them.
 
       The options parameter accepts the following options:
 
-      - allMembers: Bool - If true, collects information of all members of the
-        topology, plus ping stats. Default false.
+      - allMembers: Bool - If true and connected to a member of a MySQL InnoDB
+        Cluster, also collects information from the other members, plus ping
+        stats. Default false.
       - innodbMutex: Bool - If true, also collects output of SHOW ENGINE INNODB
         MUTEX. Disabled by default, as this command can have some impact on
         production performance.

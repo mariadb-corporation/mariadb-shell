@@ -79,8 +79,7 @@ GLOBAL OBJECTS
 The following modules and objects are ready for use when the shell starts:
 
  - dba    Used for InnoDB Cluster, ReplicaSet, and ClusterSet administration.
- - mysql  Support for connecting to MariaDB servers using the classic MySQL
-          protocol.
+ - mysql  Support for connecting to MariaDB servers.
  - mysqlx Used to work with X Protocol sessions using the MySQL X DevAPI.
  - os     Gives access to functions which allow to interact with the operating
           system.
@@ -402,7 +401,7 @@ CLASSES
 
 MODULES
  - mysql Encloses the functions and classes available to interact with a
-         MariaDB server using the traditional MySQL Protocol.
+         MariaDB server.
 
 //@<OUT> Help on dir
 NAME
@@ -608,7 +607,7 @@ e.g.: \? mysqlx.Table.select
 |e.g.: \? |
 
 //@<OUT> Help for SQL Syntax, no connection
-SQL help requires the Shell to be connected to a MySQL server.
+SQL help requires the Shell to be connected to a server.
 
 //@<OUT> Help for API Command Line Integration
 The MariaDB Shell functionality is generally available as API calls, this is

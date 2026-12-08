@@ -90,16 +90,14 @@ The following modules and objects are ready for use when the shell starts:
 
 ?{__have_admin_api and __have_x_protocol}
  - dba    Used for InnoDB Cluster, ReplicaSet, and ClusterSet administration.
- - mysql  Support for connecting to MariaDB servers using the classic MySQL
-          protocol.
+ - mysql  Support for connecting to MariaDB servers.
  - mysqlx Used to work with X Protocol sessions using the MySQL X DevAPI.
  - shell  Gives access to general purpose functions and properties.
  - util   Global object that groups miscellaneous tools like upgrade checker
           and JSON import.
 ?{}
 ?{not __have_admin_api and not __have_x_protocol}
- - mysql Support for connecting to MariaDB servers using the classic MySQL
-         protocol.
+ - mysql Support for connecting to MariaDB servers.
  - shell Gives access to general purpose functions and properties.
 ?{}
 ?{not __have_admin_api and not __have_x_protocol and __have_upgrade_checker}
@@ -477,7 +475,7 @@ CLASSES
 ?{}
 MODULES
  - mysql Encloses the functions and classes available to interact with a
-         MariaDB server using the traditional MySQL Protocol.
+         MariaDB server.
 
 #@<OUT> Help on X DevAPI Category
 The X DevAPI allows working with MySQL databases through a modern and fluent
@@ -643,7 +641,7 @@ e.g.: \? sandbox.delete
 |e.g.: \? |
 
 #@<OUT> Help for SQL Syntax, no connection
-SQL help requires the Shell to be connected to a MySQL server.
+SQL help requires the Shell to be connected to a server.
 
 
 #@<OUT> Help for API Command Line Integration

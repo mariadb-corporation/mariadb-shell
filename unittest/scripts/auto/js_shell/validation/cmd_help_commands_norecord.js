@@ -18,8 +18,8 @@ DESCRIPTION
       TYPE is an optional parameter to specify the session type. Accepts the
       following values:
 
-      - --mc, --mysql: create a classic MySQL protocol session (default port
-        3306)
+      - --mc, --mysql: create a session with the MariaDB client/server protocol
+        (default port 3306)
       - --mx, --mysqlx: create an X protocol session (default port 33060)
       - --ssh <SSHURI>: create an SSH tunnel to use as a gateway for db
         connection. This requires that db port is specified in advance.

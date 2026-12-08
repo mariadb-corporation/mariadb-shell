@@ -135,7 +135,7 @@ FUNCTIONS
 
       unparse_uri(options)
             Formats the given connection options to a URI string suitable for
-            mysqlsh.
+            MariaDB Shell.
 
 CLASSES
  - ShellContextWrapper Holds shell context which is used by a thread, gives
@@ -1181,9 +1181,8 @@ DESCRIPTION
       - It can not be the name of a built in global object.
       - It can not be the name of a previously registered object.
 
-      The name used to register an object will be exactly the name under which
-      the object will be available for both Python and JavaScript modes, this
-      is, no naming convention is enforced on global objects.
+      The object is available under exactly the name used to register it: no
+      naming convention is applied to global objects.
 
       The definition parameter is a dictionary with help information about the
       object being registered, it allows the following properties:
@@ -1660,8 +1659,8 @@ The following options are valid for use either in a URI or in a dictionary:
 ?{}
 - server-public-key-path: The path name to a file containing a client-side copy
   of the public key required by the server for RSA key pair-based password
-  exchange. Use when connecting to MySQL 8.0 servers with classic MySQL
-  sessions with SSL mode DISABLED.
+  exchange. Used by the sha256_password and caching_sha2_password
+  authentication plugins on a connection without TLS.
 - connect-timeout: The connection timeout in milliseconds. If not provided a
   default timeout of 10 seconds will be used. Specifying a value of 0 disables
   the connection timeout.
@@ -1702,7 +1701,7 @@ Base Connection Options
 
 - uri: a URI string.
 - scheme: the protocol to be used on the connection.
-- user: the MySQL user name to be used on the connection.
+- user: the user name to be used on the connection.
 ?{not __mariadb_build}
 - password: the password for the first authentication factor. If omitted or set
   to null, a stored first-factor password is used if available; otherwise, it
@@ -1774,8 +1773,14 @@ try to connect using the MySQL protocol.
 ?{}
 
 In general, the Shell connects to the server using TCP connections, unless the
+?{not __mariadb_build}
 connection data contains the options required to create a Unix-domain socket,
 Windows named pipe, or Windows shared memory connection.
+?{}
+?{__mariadb_build}
+connection data contains the options required to create a Unix-domain socket or
+Windows named pipe connection.
+?{}
 
 Unix-domain Socket Connections
 
@@ -1783,8 +1788,14 @@ To connect to a local MariaDB server using a Unix-domain socket, the host must
 be set to 'localhost', no port number should be provided and the socket path
 should be provided.
 
+?{__have_x_protocol}
 When using the MySQL protocol, the socket path might not be provided, in such
 case a default path for the socket file will be used.
+?{}
+?{not __have_x_protocol}
+With a mariadb:// or mysql:// URI for localhost and no port, the socket path
+can be left out; the default socket file is then used.
+?{}
 
 When using a connection dictionary, the socket path is set as the value for the
 socket option.
@@ -1819,6 +1830,7 @@ parenthesis:
 - user@\\.\named.pipe
 - user@(\\.\named.pipe)
 
+?{__have_x_protocol}
 Named pipe connections are only supported on the MySQL protocol.
 
 Windows Shared Memory Connections
@@ -1833,6 +1845,14 @@ If the server does not have shared memory connections enabled using the default
 base name, the connection will be done using TCP.
 
 Shared memory connections are only supported on the MySQL protocol.
+?{}
+?{not __have_x_protocol}
+Windows Shared Memory Connections
+
+MariaDB Shell doesn't make shared memory connections: a local connection
+without a socket or a named pipe uses TCP, even when the server has shared
+memory connections enabled.
+?{}
 
 SSL Mode
 
@@ -1866,6 +1886,7 @@ e.g. TLSv1.2, TLSv1.3.
 
 Authentication method
 
+?{__have_x_protocol}
 In case of classic session, this is the name of the authentication plugin to
 use, i.e. caching_sha2_password.
 
@@ -1877,6 +1898,11 @@ In case of X protocol session, it should be one of:
 - MYSQL41,
 - PLAIN,
 - SHA256_MEMORY.
+?{}
+?{not __have_x_protocol}
+The name of the authentication plugin the login starts with, for example
+client_ed25519. The server can switch the login to another plugin.
+?{}
 
 Connection Compression
 
@@ -2046,8 +2072,8 @@ The following options are valid for use either in a URI or in a dictionary:
 ?{}
 - server-public-key-path: The path name to a file containing a client-side copy
   of the public key required by the server for RSA key pair-based password
-  exchange. Use when connecting to MySQL 8.0 servers with classic MySQL
-  sessions with SSL mode DISABLED.
+  exchange. Used by the sha256_password and caching_sha2_password
+  authentication plugins on a connection without TLS.
 - connect-timeout: The connection timeout in milliseconds. If not provided a
   default timeout of 10 seconds will be used. Specifying a value of 0 disables
   the connection timeout.
@@ -2088,7 +2114,7 @@ Base Connection Options
 
 - uri: a URI string.
 - scheme: the protocol to be used on the connection.
-- user: the MySQL user name to be used on the connection.
+- user: the user name to be used on the connection.
 ?{not __mariadb_build}
 - password: the password for the first authentication factor. If omitted or set
   to null, a stored first-factor password is used if available; otherwise, it
@@ -2160,8 +2186,14 @@ try to connect using the MySQL protocol.
 ?{}
 
 In general, the Shell connects to the server using TCP connections, unless the
+?{not __mariadb_build}
 connection data contains the options required to create a Unix-domain socket,
 Windows named pipe, or Windows shared memory connection.
+?{}
+?{__mariadb_build}
+connection data contains the options required to create a Unix-domain socket or
+Windows named pipe connection.
+?{}
 
 Unix-domain Socket Connections
 
@@ -2169,8 +2201,14 @@ To connect to a local MariaDB server using a Unix-domain socket, the host must
 be set to 'localhost', no port number should be provided and the socket path
 should be provided.
 
+?{__have_x_protocol}
 When using the MySQL protocol, the socket path might not be provided, in such
 case a default path for the socket file will be used.
+?{}
+?{not __have_x_protocol}
+With a mariadb:// or mysql:// URI for localhost and no port, the socket path
+can be left out; the default socket file is then used.
+?{}
 
 When using a connection dictionary, the socket path is set as the value for the
 socket option.
@@ -2205,6 +2243,7 @@ parenthesis:
 - user@\\.\named.pipe
 - user@(\\.\named.pipe)
 
+?{__have_x_protocol}
 Named pipe connections are only supported on the MySQL protocol.
 
 Windows Shared Memory Connections
@@ -2219,6 +2258,14 @@ If the server does not have shared memory connections enabled using the default
 base name, the connection will be done using TCP.
 
 Shared memory connections are only supported on the MySQL protocol.
+?{}
+?{not __have_x_protocol}
+Windows Shared Memory Connections
+
+MariaDB Shell doesn't make shared memory connections: a local connection
+without a socket or a named pipe uses TCP, even when the server has shared
+memory connections enabled.
+?{}
 
 SSL Mode
 
@@ -2252,6 +2299,7 @@ e.g. TLSv1.2, TLSv1.3.
 
 Authentication method
 
+?{__have_x_protocol}
 In case of classic session, this is the name of the authentication plugin to
 use, i.e. caching_sha2_password.
 
@@ -2263,6 +2311,11 @@ In case of X protocol session, it should be one of:
 - MYSQL41,
 - PLAIN,
 - SHA256_MEMORY.
+?{}
+?{not __have_x_protocol}
+The name of the authentication plugin the login starts with, for example
+client_ed25519. The server can switch the login to another plugin.
+?{}
 
 Connection Compression
 
@@ -2530,8 +2583,8 @@ The following options are valid for use either in a URI or in a dictionary:
 ?{}
 - server-public-key-path: The path name to a file containing a client-side copy
   of the public key required by the server for RSA key pair-based password
-  exchange. Use when connecting to MySQL 8.0 servers with classic MySQL
-  sessions with SSL mode DISABLED.
+  exchange. Used by the sha256_password and caching_sha2_password
+  authentication plugins on a connection without TLS.
 - connect-timeout: The connection timeout in milliseconds. If not provided a
   default timeout of 10 seconds will be used. Specifying a value of 0 disables
   the connection timeout.
@@ -2572,7 +2625,7 @@ Base Connection Options
 
 - uri: a URI string.
 - scheme: the protocol to be used on the connection.
-- user: the MySQL user name to be used on the connection.
+- user: the user name to be used on the connection.
 ?{not __mariadb_build}
 - password: the password for the first authentication factor. If omitted or set
   to null, a stored first-factor password is used if available; otherwise, it
@@ -2644,8 +2697,14 @@ try to connect using the MySQL protocol.
 ?{}
 
 In general, the Shell connects to the server using TCP connections, unless the
+?{not __mariadb_build}
 connection data contains the options required to create a Unix-domain socket,
 Windows named pipe, or Windows shared memory connection.
+?{}
+?{__mariadb_build}
+connection data contains the options required to create a Unix-domain socket or
+Windows named pipe connection.
+?{}
 
 Unix-domain Socket Connections
 
@@ -2653,8 +2712,14 @@ To connect to a local MariaDB server using a Unix-domain socket, the host must
 be set to 'localhost', no port number should be provided and the socket path
 should be provided.
 
+?{__have_x_protocol}
 When using the MySQL protocol, the socket path might not be provided, in such
 case a default path for the socket file will be used.
+?{}
+?{not __have_x_protocol}
+With a mariadb:// or mysql:// URI for localhost and no port, the socket path
+can be left out; the default socket file is then used.
+?{}
 
 When using a connection dictionary, the socket path is set as the value for the
 socket option.
@@ -2689,6 +2754,7 @@ parenthesis:
 - user@\\.\named.pipe
 - user@(\\.\named.pipe)
 
+?{__have_x_protocol}
 Named pipe connections are only supported on the MySQL protocol.
 
 Windows Shared Memory Connections
@@ -2703,6 +2769,14 @@ If the server does not have shared memory connections enabled using the default
 base name, the connection will be done using TCP.
 
 Shared memory connections are only supported on the MySQL protocol.
+?{}
+?{not __have_x_protocol}
+Windows Shared Memory Connections
+
+MariaDB Shell doesn't make shared memory connections: a local connection
+without a socket or a named pipe uses TCP, even when the server has shared
+memory connections enabled.
+?{}
 
 #@<OUT> Help on extension objects
 The MariaDB Shell allows for an extension of its base functionality by using
@@ -2746,23 +2820,13 @@ You can get more details on these functions by executing:
 
 Naming Convention
 
-The core MariaDB Shell APIs follow a specific naming convention for object
-members. Extension objects should follow the same naming convention for
-consistency reasons.
+Give member names in camelCaseNaming, as the 'name' parameter of the
+shell.add_extension_object_member function. The MariaDB Shell exposes them in
+snake_case_naming in Python mode, as it does for the members of its own
+objects.
 
-- JavaScript members use camelCaseNaming
-- Python members use snake_case_naming
-
-To simplify this across languages, it is important to use camelCaseNaming when
-specifying the 'name' parameter of the shell.add_extension_object_member
-function.
-
-The MariaDB Shell will then automatically handle the snake_case_naming for that
-member when it is switched to Python mode.
-
-NOTE: the naming convention is only applicable for extension object members.
-However, when a global object is registered, the name used to register that
-object will be exactly the same in both JavaScript and Python modes.
+NOTE: the naming convention is only applicable for extension object members. A
+global object is available under exactly the name used to register it.
 
 Example:
 
@@ -2781,19 +2845,11 @@ some_python_function)
 # The extension object is registered
 shell.register_global("myCustomObject", obj)
 
-Calling in JavaScript:
-
-// Member is available using camelCaseNaming
-mysql-js> myCustomObject.mySampleFunction()
-Hello World!
-mysql-js>
-
 Calling in Python:
 
 # Member is available using snake_case_naming
-mysql-py> myCustomObject.my_sample_function()
+MariaDB localhost:3306 ssl  Py > myCustomObject.my_sample_function()
 Hello World!
-mysql-py>
 
 Automatic Loading of Extension Objects
 
@@ -2803,8 +2859,8 @@ paths:
 - Windows: %AppData%/MariaDB/mariadb-shell/init.d
 - Others ~/.mariadb-shell/init.d
 
-An extension script is either a JavaScript (*.js) or Python (*.py) file which
-will be automatically processed when the MariaDB Shell starts.
+An extension script is a Python (*.py) file which will be automatically
+processed when the MariaDB Shell starts.
 
 These scripts can be used to define extension objects so there are available
 right away when the MariaDB Shell starts.
@@ -2812,7 +2868,7 @@ right away when the MariaDB Shell starts.
 #@<OUT> unparse_uri
 NAME
       unparse_uri - Formats the given connection options to a URI string
-                    suitable for mysqlsh.
+                    suitable for MariaDB Shell.
 
 SYNTAX
       shell.unparse_uri(options)
@@ -2824,8 +2880,14 @@ RETURNS
       A URI string
 
 DESCRIPTION
+?{__have_x_protocol}
       This function assembles a MySQL connection string which can be used in
       the shell or X DevAPI connectors.
+?{}
+?{not __have_x_protocol}
+      This function assembles a connection string that can be used in the
+      shell.
+?{}
 
 #@<OUT> dump_rows
 NAME

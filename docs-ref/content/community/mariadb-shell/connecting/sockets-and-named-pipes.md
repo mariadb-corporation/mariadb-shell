@@ -21,7 +21,7 @@ A server on the same machine can be reached without the network stack. On Linux 
 
 To connect to a local MariaDB server using a Unix-domain socket, the host must be set to 'localhost', no port number should be provided and the socket path should be provided.
 
-When using the MySQL protocol, the socket path might not be provided, in such case a default path for the socket file will be used.
+With a mariadb:// or mysql:// URI for localhost and no port, the socket path can be left out; the default socket file is then used.
 
 When using a connection dictionary, the socket path is set as the value for the socket option.
 
@@ -116,8 +116,6 @@ When using a URI, if the named pipe has invalid characters for a URL, they must 
 * user@\\\\.\\named.pipe
 * user@(\\\\.\\named.pipe)
 
-Named pipe connections are only supported on the MySQL protocol.
-
 <!-- /help -->
 
 To give a different pipe name, use one of the following forms:
@@ -153,9 +151,11 @@ Sandbox instances on Windows don't enable named pipes, so you connect to them ov
 
 ## Shared Memory
 
-<!-- help-skipped: Connection Types > Windows Shared Memory Connections -->
+<!-- help: Connection Types > Windows Shared Memory Connections -->
 
-MariaDB Shell doesn't support shared-memory connections on Windows. It never requests the shared-memory transport from Connector/C, so a local connection without a pipe uses TCP, even if the server has `shared_memory` enabled.
+MariaDB Shell doesn't make shared memory connections: a local connection without a socket or a named pipe uses TCP, even when the server has shared memory connections enabled.
+
+<!-- /help -->
 
 <sub>_This page is licensed: GPLv2_</sub>
 

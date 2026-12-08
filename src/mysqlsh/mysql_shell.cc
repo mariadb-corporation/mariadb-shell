@@ -438,8 +438,8 @@ REGISTER_HELP(CMD_CONNECT_DETAIL,
               "Accepts the following values:");
 REGISTER_HELP(
     CMD_CONNECT_DETAIL1,
-    "@li <b>--mc</b>, <b>--mysql</b>: create a classic MySQL protocol session "
-    "(default port 3306)");
+    "@li <b>--mc</b>, <b>--mysql</b>: create a session with the MariaDB "
+    "client/server protocol (default port 3306)");
 #ifdef HAVE_X_PROTOCOL
 REGISTER_HELP(CMD_CONNECT_DETAIL_X,
               "@li <b>--mx</b>, <b>--mysqlx</b>: create an X protocol session "
@@ -527,8 +527,8 @@ REGISTER_HELP(CMD_SOURCE_DETAIL3,
 #endif
 #ifdef _WIN32
 REGISTER_HELP(CMD_SOURCE_EXAMPLE,
-              "<b>\\source</b> C:\\Users\\MySQL\\sakila.sql");
-REGISTER_HELP(CMD_SOURCE_EXAMPLE1, "<b>\\.</b> C:\\Users\\MySQL\\sakila.sql");
+              "<b>\\source</b> C:\\Users\\me\\sakila.sql");
+REGISTER_HELP(CMD_SOURCE_EXAMPLE1, "<b>\\.</b> C:\\Users\\me\\sakila.sql");
 #else
 REGISTER_HELP(CMD_SOURCE_EXAMPLE, "<b>\\source</b> /home/me/sakila.sql");
 REGISTER_HELP(CMD_SOURCE_EXAMPLE1, "<b>\\.</b> --sql /home/me/sakila.sql");

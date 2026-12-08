@@ -1486,7 +1486,8 @@ connection topics, the Command Line and Extension Objects topics,
 `\quit` and `\history` commands, and the `plugins` plugin
 ([init.py](python/plugins/plugins_plugin/init.py),
 [repositories.py](python/packages/mysqlsh/plugin_manager/repositories.py)).
-The protocol keeps its name: "the classic MySQL protocol".
+The protocol is named only where it is the point, as "the MariaDB client/server
+protocol" (`\connect --mc`); elsewhere a session is simply "to a MariaDB server".
 
 Without X Protocol (`HAVE_X_PROTOCOL` undefined), the `Row` and `Column` classes
 are listed under the `mysql` module instead of the ShellAPI category
@@ -1495,12 +1496,23 @@ the top because X DevAPI results share them, and here only `mysql` results
 return them. `\? Row` still finds them; the API Reference calls them
 `mysql.Row` and `mysql.Column`.
 
+Help that this build shows but that only holds with X Protocol or JavaScript
+is gated on `HAVE_X_PROTOCOL` / `HAVE_JS`, with text for this build in the
+`#else`: the `mysql` module's details, the X DevAPI sentence of
+`shell.unparse_uri()`, the socket and named-pipe remarks and the
+authentication method of the connection topics, the naming note of
+`shell.register_global()`, and the JavaScript parts of the Extension Objects
+topic. The MySQL build, which has X Protocol, keeps upstream's text; neither
+build has JavaScript. Shared memory connections, which MariaDB Connector/C never
+makes, are described per client library (`MARIADB_BUILD`) in the Connection
+Types topic. A long help text embeds the per-build paragraphs as
+`REGISTER_HELP_DETAIL_TEXT` blocks through `${TOKEN}`; a token that is not
+registered expands to nothing.
+
 Left as upstream wrote it, to keep the diff small:
 
-- Text about features this build does not have — the upgrade checker in the
-  `util` description, X Protocol and X DevAPI sentences (including the `mysql`
-  module's "where the X Protocol is not available"), JavaScript and
-  `mysql-js>` examples, the `mysqlsh` command name in the Command Line topic,
+- Other text about features this build does not have — the upgrade checker in
+  the `util` description, the `mysqlsh` command name in the Command Line topic,
   and AdminAPI options in `shell.options`.
 - The help of code excluded from MariaDB builds (`mysqlx`, AdminAPI).
 - MySQL-only options that a MariaDB build still lists (`ocimds`,
@@ -1509,7 +1521,10 @@ Left as upstream wrote it, to keep the diff small:
   file, an on-disk format identifier.
 
 The JS, X DevAPI and AdminAPI test expectations were updated along with the
-Python ones, so the tests of a MySQL build agree with the same strings.
+Python ones, so the tests of a MySQL build agree with the same strings. Text
+gated per build is matched with `?{__have_x_protocol}` / `?{__mariadb_build}`
+blocks in the shared Python expectations; the JS expectations keep the
+JavaScript-enabled text.
 
 ### 14.9 Deliberately not renamed
 
