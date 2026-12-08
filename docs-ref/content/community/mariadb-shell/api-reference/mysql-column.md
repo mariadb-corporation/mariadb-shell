@@ -3,7 +3,7 @@ description: >-
   Represents the metadata for a column in a result.
 ---
 
-# Column
+# mysql.Column
 
 ## Properties
 

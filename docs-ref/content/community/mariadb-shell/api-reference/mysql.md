@@ -21,7 +21,9 @@ When running the shell in interactive mode, this module is automatically importe
 | --- | --- |
 | [`mysql.ClassicResult`](mysql-classic-result.md) | Allows browsing through the result information after performing an operation on the database through the MySQL Protocol. |
 | [`mysql.ClassicSession`](mysql-classic-session.md) | Enables interaction with a MariaDB server using the MySQL Protocol. |
+| [`mysql.Column`](mysql-column.md) | Represents the metadata for a column in a result. |
 | [`mysql.ErrorCode`](mysql-error-code.md) | MariaDB server error codes. |
+| [`mysql.Row`](mysql-row.md) | Represents a Row in a Result. |
 | [`mysql.ShellResult`](mysql-shell-result.md) | Encapsulates custom query result and metadata. |
 
 ## Functions

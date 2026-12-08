@@ -3,7 +3,7 @@ description: >-
   Represents a Row in a Result.
 ---
 
-# Row
+# mysql.Row
 
 When a row object is created, its fields are exposed as properties of the Row object if two conditions are met:
 

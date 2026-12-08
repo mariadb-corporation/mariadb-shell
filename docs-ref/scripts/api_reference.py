@@ -438,10 +438,19 @@ class Generator:
             "snake\\_case. Keys of option dictionaries keep their camelCase "
             "names, for example `{\"threads\": 8}`."]
 
-        groups = [("Global Objects", ("global_object", "object")),
-                  ("Modules", ("module",)), ("Classes", ("class",))]
-        for title, types in groups:
-            members = [p for p in self.pages if p.topic["type"] in types]
+        def walk(pages):
+            for p in pages:
+                yield p
+                yield from walk(p.children)
+
+        # Classes are listed wherever the help nests them, such as
+        # mysql.ClassicSession, under their full names.
+        groups = [("Global Objects", ("global_object", "object"), self.pages),
+                  ("Modules", ("module",), self.pages),
+                  ("Classes", ("class",), list(walk(self.pages)))]
+        session = self.session_row()
+        for title, types, pages in groups:
+            members = [p for p in pages if p.topic["type"] in types]
             if members:
                 parts.append("## " + title)
                 rows = ["| Name | Description |", "| --- | --- |"]
@@ -449,6 +458,9 @@ class Generator:
                     rows.append(
                         f"| [{code_span(member.title, True)}]({member.path}) | "
                         f"{self.cell(member.topic.get('brief', []), page)} |")
+                    if session and title == "Global Objects" and \
+                            member.title == "shell":
+                        rows.append(session)
                 parts.append("\n".join(rows))
 
         parts.append("## Help Topics")
@@ -457,6 +469,16 @@ class Generator:
                      "sessions. See [Help Topics](" + TOPICS_DIR +
                      "/README.md).")
         return "\n\n".join(parts) + "\n"
+
+    def session_row(self):
+        """The global session variable, which has no help topic of its own:
+        its value is a mysql.ClassicSession."""
+        target = self.links.get("mysql.classicsession")
+        if not target:
+            return None
+        return (f"| `session` | The global session, a "
+                f"[`mysql.ClassicSession`]({target[0]}), or `None` when the "
+                f"shell is not connected. |")
 
     def render_topic_index(self):
         page = Page(posixpath.join(TOPICS_DIR, "README.md"), "Help Topics")

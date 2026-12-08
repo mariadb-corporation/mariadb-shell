@@ -469,10 +469,12 @@ OBJECTS
          and table import and export.
 ?{}
 
+?{__have_x_protocol}
 CLASSES
  - Column Represents the metadata for a column in a result.
  - Row    Represents a Row in a Result.
 
+?{}
 MODULES
  - mysql Encloses the functions and classes available to interact with a
          MariaDB server using the traditional MySQL Protocol.
