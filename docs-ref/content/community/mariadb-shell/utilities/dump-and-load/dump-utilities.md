@@ -113,7 +113,7 @@ If the account lacks `LOCK TABLES` as well, the dump stops with error 52002 (`Un
 | `container/path` with `azureContainerName` | Azure Blob Storage. |
 | An OCI pre-authenticated request (PAR) URL | OCI Object Storage, through the PAR. |
 
-Remote storage options are described in [Object Storage](object-storage.md).
+Remote storage options are described in [Object Storage](object-storage/README.md).
 
 For a local directory:
 
@@ -253,7 +253,7 @@ ValueError: Target MariaDB version '99.0.0' is newer than the MariaDB version th
 | `osBucketName` | string | not set | OCI Object Storage bucket. Related options: `osNamespace`, `ociConfigFile`, `ociProfile`, `ociAuth`. |
 | `azureContainerName` | string | not set | Azure Blob Storage container. Related options: `azureConfigFile`, `azureStorageAccount`, `azureStorageSasToken`. |
 
-The bucket or container must already exist. Individual files are limited to 1.2 TiB. For every storage option, see [Object Storage](object-storage.md).
+The bucket or container must already exist. Individual files are limited to 1.2 TiB. For every storage option, see [Object Storage](object-storage/README.md).
 
 ## Examples
 

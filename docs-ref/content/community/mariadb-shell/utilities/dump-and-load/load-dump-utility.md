@@ -41,7 +41,7 @@ Option names are accepted in camelCase (`--includeSchemas`) or kebab-case (`--in
 
 | Argument | Description |
 | --- | --- |
-| `url` | The dump location: a local directory (`/path` or `file:///path`), a `bucket/path` or `container/path` together with a bucket or container option, or an OCI pre-authenticated request. See [Object Storage](object-storage.md). Compressed files are decompressed transparently, and remote files are streamed. |
+| `url` | The dump location: a local directory (`/path` or `file:///path`), a `bucket/path` or `container/path` together with a bucket or container option, or an OCI pre-authenticated request. See [Object Storage](object-storage/README.md). Compressed files are decompressed transparently, and remote files are streamed. |
 | `options` | A dictionary of options, for example `{"threads": 8, "schema": "shop_restored"}`. |
 
 Load sessions inherit the connection options of the global session, such as TLS and compression.
@@ -218,7 +218,7 @@ On a Galera node, `updateGtidSet` sets the position on that node only. Start the
 | `osBucketName` | string | not set | OCI Object Storage bucket. Related options: `osNamespace`, `ociConfigFile`, `ociProfile`, `ociAuth`. |
 | `azureContainerName` | string | not set | Azure Blob Storage container. Related options: `azureConfigFile`, `azureStorageAccount`, `azureStorageSasToken`. |
 
-See [Object Storage](object-storage.md).
+See [Object Storage](object-storage/README.md).
 
 ## Resuming an Interrupted Load
 

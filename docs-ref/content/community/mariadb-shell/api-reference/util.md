@@ -83,7 +83,7 @@ A basic URI string has the following format:
 
 \[scheme://\]\[user\[:password\]@\]&lt;host\[:port\]\|socket&gt;\[/schema\]\[?option=value&option=value...\]
 
-For additional information on connection data use [`\? connection`](help-topics/connection.md).
+For additional information on connection data use [`\? connection`](../connecting/connection-uris-and-options.md#uri-syntax).
 
 ### The following options are supported
 
@@ -168,7 +168,7 @@ A basic URI string has the following format:
 
 \[scheme://\]\[user\[:password\]@\]&lt;host\[:port\]\|socket&gt;\[/schema\]\[?option=value&option=value...\]
 
-For additional information on connection data use [`\? connection`](help-topics/connection.md).
+For additional information on connection data use [`\? connection`](../connecting/connection-uris-and-options.md#uri-syntax).
 
 ### The following options are supported
 
@@ -248,7 +248,7 @@ A basic URI string has the following format:
 
 \[scheme://\]\[user\[:password\]@\]&lt;host\[:port\]\|socket&gt;\[/schema\]\[?option=value&option=value...\]
 
-For additional information on connection data use [`\? connection`](help-topics/connection.md).
+For additional information on connection data use [`\? connection`](../connecting/connection-uris-and-options.md#uri-syntax).
 
 ### The following options are supported
 
@@ -309,7 +309,7 @@ The `outputUrl` specifies URL to a directory where the dump is going to be store
 * `azure/container/path` - Azure Blob Storage, when the `azureContainerName` option is given
 * **OCI Pre-Authenticated Request to a bucket or a prefix** - dumps to the OCI Object Storage using a PAR
 
-For additional information on remote storage support use [`\? remote storage`](help-topics/remote-storage.md).
+For additional information on remote storage support use [`\? remote storage`](../utilities/dump-and-load/object-storage/README.md).
 
 ### The following options are supported
 
@@ -552,7 +552,7 @@ The `outputUrl` specifies URL to a directory where the dump is going to be store
 * `azure/container/path` - Azure Blob Storage, when the `azureContainerName` option is given
 * **OCI Pre-Authenticated Request to a bucket or a prefix** - dumps to the OCI Object Storage using a PAR
 
-For additional information on remote storage support use [`\? remote storage`](help-topics/remote-storage.md).
+For additional information on remote storage support use [`\? remote storage`](../utilities/dump-and-load/object-storage/README.md).
 
 ### The following options are supported
 
@@ -780,7 +780,7 @@ The `outputUrl` specifies URL to a directory where the dump is going to be store
 * `azure/container/path` - Azure Blob Storage, when the `azureContainerName` option is given
 * **OCI Pre-Authenticated Request to a bucket or a prefix** - dumps to the OCI Object Storage using a PAR
 
-For additional information on remote storage support use [`\? remote storage`](help-topics/remote-storage.md).
+For additional information on remote storage support use [`\? remote storage`](../utilities/dump-and-load/object-storage/README.md).
 
 ### The following options are supported
 
@@ -993,7 +993,7 @@ The `outputUrl` specifies URL to a file where the exported data is going to be s
 * `azure/container/path` - Azure Blob Storage, when the `azureContainerName` option is given
 * **OCI Pre-Authenticated Request to an object** - exports to a specific file
 
-For additional information on remote storage support use [`\? remote storage`](help-topics/remote-storage.md).
+For additional information on remote storage support use [`\? remote storage`](../utilities/dump-and-load/object-storage/README.md).
 
 ### The following options are supported
 
@@ -1078,7 +1078,7 @@ The `urls` parameter is a string or list of strings which specifies the files to
 * **OCI Pre-Authenticated Request to an object** - imports a specific file
 * **OCI Pre-Authenticated Request to a bucket or a prefix** - imports files matching the glob pattern
 
-For additional information on remote storage support use [`\? remote storage`](help-topics/remote-storage.md).
+For additional information on remote storage support use [`\? remote storage`](../utilities/dump-and-load/object-storage/README.md).
 
 Options dictionary:
 
@@ -1166,7 +1166,7 @@ The `url` parameter identifies the location of the dump to be loaded. Allowed va
 * `azure/container/path` - Azure Blob Storage, when the `azureContainerName` option is given
 * **OCI Pre-Authenticated Request to a bucket or a prefix** - loads a dump from OCI Object Storage using a single PAR
 
-For additional information on remote storage support use [`\? remote storage`](help-topics/remote-storage.md).
+For additional information on remote storage support use [`\? remote storage`](../utilities/dump-and-load/object-storage/README.md).
 
 load\_dump() will load a dump from the specified path. It transparently handles compressed files and directly streams data when loading from remote storage. If the 'waitDumpTimeout' option is set, it will load a dump on-the-fly, loading table data chunks as the dumper produces them.
 
@@ -1263,7 +1263,7 @@ util.load_dump('mysql/sales', {
 })
 ```
 
-`Loading a dump using Pre-authenticated Requests (PAR)`
+### Loading a dump using Pre-authenticated Requests (PAR)
 
 When a dump is created in OCI Object Storage, it is possible to load it using a single pre-authenticated request which gives access to the location of the dump. The requirements for this PAR include:
 

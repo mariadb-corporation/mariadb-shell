@@ -14,6 +14,8 @@ description: >-
   GitBook editor is overwritten by the next sync.
 -->
 
+<!-- help-skipped: Command Line -->
+
 Command line integration runs one operation of a MariaDB Shell global object straight from the operating system shell, without a prompt and without writing a Python script. It maps a command such as
 
 ```sh

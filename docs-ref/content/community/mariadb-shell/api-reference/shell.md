@@ -251,7 +251,7 @@ A basic URI string has the following format:
 
 \[scheme://\]\[user\[:password\]@\]&lt;host\[:port\]\|socket&gt;\[/schema\]\[?option=value&option=value...\]
 
-For additional information on connection data use [`\? connection`](help-topics/connection.md).
+For additional information on connection data use [`\? connection`](../connecting/connection-uris-and-options.md#uri-syntax).
 
 ## create_context()
 
@@ -623,7 +623,7 @@ A basic URI string has the following format:
 
 \[scheme://\]\[user\[:password\]@\]&lt;host\[:port\]\|socket&gt;\[/schema\]\[?option=value&option=value...\]
 
-For additional information on connection data use [`\? connection`](help-topics/connection.md).
+For additional information on connection data use [`\? connection`](../connecting/connection-uris-and-options.md#uri-syntax).
 
 ## parse_uri()
 
@@ -645,7 +645,7 @@ A basic URI string has the following format:
 
 \[scheme://\]\[user\[:password\]@\]&lt;host\[:port\]\|socket&gt;\[/schema\]\[?option=value&option=value...\]
 
-For more details about how a URI is created as well as the returned dictionary, use [`\? connection`](help-topics/connection.md)
+For more details about how a URI is created as well as the returned dictionary, use [`\? connection`](../connecting/connection-uris-and-options.md#uri-syntax)
 
 ## print()
 
