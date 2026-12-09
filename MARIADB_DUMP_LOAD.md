@@ -52,9 +52,17 @@ option, so a dump never records `mdsCompatibility` or `compatibilityOptions` in
 its manifest, and never has InnoDB vector store tables or a redirect. Loading has
 no `heatwaveLoad`, `convertInnoDbVectorStore` or `lakehouseSource` option, never
 treats the target as HeatWave, and refuses a dump that MySQL Shell made for
-HeatWave with InnoDB vector store tables or redirected to another directory (the `innodb_vector_store` and `dump_dir_redirection`
-capabilities). Copying does not detect a HeatWave target either: it is checked
-like any other target, with a version mismatch reported as a warning.
+HeatWave with InnoDB vector store tables or redirected to another directory
+(the `innodb_vector_store` and `dump_dir_redirection` capabilities). Copying
+does not detect a HeatWave target either: it is checked like any other target,
+with a version mismatch reported as a warning.
+
+Without those options the schema dumper never rewrites DDL or accounts. The
+checks that remain are the ones that apply to any dump: views that are invalid
+or reference missing tables, grants on missing objects or roles, unsupported
+collations, and missing routine dependencies. A grant on a table or routine that
+does not exist stops the dump; the error says to fix or revoke the grant, or to
+exclude the account with `excludeUsers`.
 
 Bringing back the DDL-only subset of `compatibility` (`force_innodb`,
 `create_invisible_pks`, …) for MariaDB is
@@ -976,11 +984,11 @@ snapshotted by name and grants, no components, no libraries.
   document, and skips itself on MySQL. Chunks that inject errors with
   `testutil.set_trap()` need a debug build (`__dbug`).
 - The dump, load, copy, import and export suites run on both vendors, with
-  MySQL-only sections gated, not deleted. The `Schema_dumper_test` cases
-  `opt_mysqlaas` and `compat_ddl` are skipped for a MariaDB server. Sections for
-  MySQL HeatWave Service, which include every use of `ocimds`, `compatibility`
-  and `lakehouseTarget`, run only where `__have_heatwave` is set, which a
-  MariaDB build never does.
+  MySQL-only sections gated, not deleted. The `Schema_dumper_test` and
+  `Compatibility_test` cases for the HeatWave rewriting are compiled only with
+  `HAVE_HEATWAVE`. Sections for MySQL HeatWave Service, which include every use
+  of `ocimds`, `compatibility` and `lakehouseTarget`, run only where
+  `__have_heatwave` is set, which a MariaDB build never does.
 - The binlog suites are not registered without `HAVE_BINLOG_UTILS`
   (`find_py_tests()` skips scripts whose names contain `binlogs`).
 - The JavaScript suites (`util_load_dump_norecord.js`, `cli_dump_*`) need `HAVE_JS`,

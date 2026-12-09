@@ -31,29 +31,38 @@
 #include <string>
 #include <string_view>
 
+#ifdef HAVE_HEATWAVE
 #include "modules/util/dump/compatibility_option.h"
+#endif  // HAVE_HEATWAVE
 
 namespace mysqlsh {
 namespace dump {
 
 enum class Compatibility_check {
+#ifdef HAVE_HEATWAVE
   USER_UNSUPPORTED_AUTH_PLUGIN,
   USER_DEPRECATED_AUTH_PLUGIN,
   USER_MYSQL_NATIVE_PASSWORD_AUTH_PLUGIN,
   USER_NO_PASSWORD,
   USER_RESTRICTED_GRANTS,
+#endif  // HAVE_HEATWAVE
   USER_INVALID_GRANTS,
+#ifdef HAVE_HEATWAVE
   USER_WILDCARD_GRANT,
   USER_ESCAPED_WILDCARD_GRANT,
+#endif  // HAVE_HEATWAVE
   USER_GRANT_ON_MISSING_OBJECT,
   USER_GRANT_ON_MISSING_ROLE,
 
+#ifdef HAVE_HEATWAVE
   SCHEMA_ENCRYPTION,
+#endif  // HAVE_HEATWAVE
 
   VIEW_INVALID_REFERENCE,
   VIEW_MISMATCHED_REFERENCE,
   VIEW_INVALID_DEFINITION,
 
+#ifdef HAVE_HEATWAVE
   TABLE_UNSUPPORTED_ENGINE,
   TABLE_CANNOT_REPLACE_ENGINE,
   TABLE_MISSING_PK,
@@ -70,6 +79,7 @@ enum class Compatibility_check {
   OBJECT_INVALID_DEFINER_MISSING_USER,
   OBJECT_MISSING_SQL_SECURITY,
   OBJECT_MISSING_SQL_SECURITY_AND_DEFINER,
+#endif  // HAVE_HEATWAVE
   OBJECT_COLLATION_UNSUPPORTED,
   OBJECT_COLLATION_REPLACED,
 
@@ -103,6 +113,7 @@ struct Compatibility_issue {
     TRIGGER,
   };
 
+#ifdef HAVE_HEATWAVE
   struct fixed {
     static Compatibility_issue user_unsupported_auth_plugin_removed(
         const std::string &user, const std::string &plugin);
@@ -171,11 +182,14 @@ struct Compatibility_issue {
     static Compatibility_issue object_missing_sql_security(
         Object_type type, const std::string &name);
   };
+#endif  // HAVE_HEATWAVE
 
   struct note {
+#ifdef HAVE_HEATWAVE
     static Compatibility_issue user_grant_on_missing_role(
         const std::string &user, const std::string &role,
         const std::string &grant);
+#endif  // HAVE_HEATWAVE
 
     static Compatibility_issue routine_missing_dependency(
         Object_type type, const std::string &routine,
@@ -183,11 +197,13 @@ struct Compatibility_issue {
   };
 
   struct warning {
+#ifdef HAVE_HEATWAVE
     static Compatibility_issue user_deprecated_auth_plugin(
         const std::string &user, const std::string &plugin);
 
     static Compatibility_issue user_escaped_wildcard_grant(
         const std::string &user, const std::string &schema);
+#endif  // HAVE_HEATWAVE
 
     static Compatibility_issue user_grant_on_missing_object(
         const std::string &user, const std::string &grant);
@@ -202,6 +218,7 @@ struct Compatibility_issue {
     static Compatibility_issue view_mismatched_reference(
         const std::string &view, const std::string &reference);
 
+#ifdef HAVE_HEATWAVE
     static Compatibility_issue object_invalid_definer(Object_type type,
                                                       const std::string &name,
                                                       const std::string &user);
@@ -213,6 +230,7 @@ struct Compatibility_issue {
 
     static Compatibility_issue object_missing_sql_security(
         Object_type type, const std::string &name);
+#endif  // HAVE_HEATWAVE
 
     static Compatibility_issue object_collation_replaced(
         Object_type object_type, const std::string &object_name,
@@ -224,6 +242,7 @@ struct Compatibility_issue {
   };
 
   struct error {
+#ifdef HAVE_HEATWAVE
     static Compatibility_issue user_unsupported_auth_plugin(
         const std::string &user, const std::string &plugin);
 
@@ -237,19 +256,23 @@ struct Compatibility_issue {
 
     static Compatibility_issue user_restricted_grants_on_mysql(
         const std::string &user, std::string_view grant);
+#endif  // HAVE_HEATWAVE
 
     static Compatibility_issue user_invalid_grants(const std::string &user,
                                                    const char *object_type,
                                                    const std::string &grant);
 
+#ifdef HAVE_HEATWAVE
     static Compatibility_issue user_wildcard_grant(const std::string &user,
                                                    const std::string &grant);
 
     static Compatibility_issue view_mismatched_reference(
         const std::string &view, const std::string &reference);
+#endif  // HAVE_HEATWAVE
 
     static Compatibility_issue view_invalid_definition(const std::string &view);
 
+#ifdef HAVE_HEATWAVE
     static Compatibility_issue table_unsupported_engine(
         const std::string &table, const std::string &engine);
 
@@ -284,6 +307,7 @@ struct Compatibility_issue {
 
     static Compatibility_issue object_missing_sql_security_and_definer(
         Object_type type, const std::string &name);
+#endif  // HAVE_HEATWAVE
 
     static Compatibility_issue object_unsupported_collation(
         Object_type object_type, const std::string &object_name,
@@ -297,14 +321,16 @@ struct Compatibility_issue {
   Object_type object_type;
   std::string object_name;
   std::string description;
+#ifdef HAVE_HEATWAVE
   Compatibility_options compatibility_options;
+#endif  // HAVE_HEATWAVE
 
  private:
-#ifdef FRIEND_TEST
+#if defined(FRIEND_TEST) && defined(HAVE_HEATWAVE)
   FRIEND_TEST(Schema_dumper_test,
               check_object_for_definer_set_any_definer_issues);
   FRIEND_TEST(Schema_dumper_test, strip_restricted_grants_set_any_definer);
-#endif  // FRIEND_TEST
+#endif  // FRIEND_TEST && HAVE_HEATWAVE
 
   Compatibility_issue() = default;
 
@@ -318,6 +344,7 @@ struct Compatibility_issue {
       return {c, s, Object_type::USER, u};
     }
 
+#ifdef HAVE_HEATWAVE
     static Compatibility_issue user_unsupported_auth_plugin(
         Status s, const std::string &user, const std::string &plugin);
 
@@ -329,25 +356,30 @@ struct Compatibility_issue {
 
     static Compatibility_issue user_restricted_grants(Status s,
                                                       const std::string &user);
+#endif  // HAVE_HEATWAVE
 
     static Compatibility_issue user_invalid_grants(Status s,
                                                    const std::string &user);
 
+#ifdef HAVE_HEATWAVE
     static Compatibility_issue user_wildcard_grant(Status s,
                                                    const std::string &user,
                                                    const std::string &grant);
 
     static Compatibility_issue user_escaped_wildcard_grant(
         Status s, const std::string &user, const std::string &schema);
+#endif  // HAVE_HEATWAVE
 
     static Compatibility_issue user_grant_on_missing_role(
         Status s, const std::string &user, const std::string &role,
         const std::string &grant);
 
+#ifdef HAVE_HEATWAVE
     static inline Compatibility_issue schema(Compatibility_check c, Status s,
                                              const std::string &name) {
       return {c, s, Object_type::SCHEMA, name};
     }
+#endif  // HAVE_HEATWAVE
 
     static inline Compatibility_issue view(Compatibility_check c, Status s,
                                            const std::string &v) {
@@ -357,6 +389,7 @@ struct Compatibility_issue {
     static Compatibility_issue view_mismatched_reference(
         Status s, const std::string &view, const std::string &reference);
 
+#ifdef HAVE_HEATWAVE
     static inline Compatibility_issue table(Compatibility_check c, Status s,
                                             const std::string &t) {
       return {c, s, Object_type::TABLE, t};
@@ -382,6 +415,7 @@ struct Compatibility_issue {
 
     static Compatibility_issue object_missing_sql_security(
         Status s, Object_type type, const std::string &name);
+#endif  // HAVE_HEATWAVE
 
     static Compatibility_issue routine_missing_dependency(
         Status s, Object_type type, const std::string &routine,

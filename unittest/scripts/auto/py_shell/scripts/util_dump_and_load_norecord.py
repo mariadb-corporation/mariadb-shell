@@ -3197,6 +3197,22 @@ wipeout_server(session)
 WIPE_OUTPUT()
 EXPECT_NO_THROWS(lambda: util.load_dump(dump_dir, { "loadUsers": True, "showProgress": False }), "Load should not fail")
 
+#@<> BUG#34764157 - dumper should detect invalid grants - table/view, no compatibility option to fix them {not __have_heatwave} (7)
+shell.connect(__sandbox_uri1)
+session.run_sql("DROP VIEW !.!", [ tested_schema, tested_view ])
+invalid_grant = f"""GRANT SELECT ON `{tested_schema}`.`{tested_view}` TO {get_user_account_for_output(tested_user)}"""
+
+WIPE_OUTPUT()
+wipe_dir(dump_dir)
+EXPECT_THROWS(lambda: util.dump_instance(dump_dir, { "includeSchemas": [tested_schema], "users": True, "excludeUsers": ["root"], "showProgress": False }), "Fatal error during dump")
+EXPECT_STDOUT_CONTAINS(f"ERROR: User {tested_user} has grant statement on a non-existent table ({invalid_grant}) (this issue needs to be fixed manually)")
+EXPECT_STDOUT_CONTAINS("ERROR: Dump contains an invalid grant statement. Fix or revoke the grant, or exclude the account with the 'excludeUsers' option.")
+
+# excluding the account lets the dump through
+WIPE_OUTPUT()
+wipe_dir(dump_dir)
+EXPECT_NO_THROWS(lambda: util.dump_instance(dump_dir, { "includeSchemas": [tested_schema], "users": True, "excludeUsers": ["root", tested_user], "showProgress": False }), "Dump should not fail")
+
 #@<> BUG#34764157 - dumper should detect invalid grants - view is missing but grant is valid (7)
 shell.connect(__sandbox_uri1)
 session.run_sql(f"GRANT CREATE ON !.! TO {tested_user}", [tested_schema, tested_view])

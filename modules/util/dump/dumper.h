@@ -75,21 +75,34 @@ namespace issues {
 
 enum class Status {
   FIXED,
+#ifdef HAVE_HEATWAVE
   FIXED_CREATE_PKS,
   FIXED_IGNORE_PKS,
+#endif  // HAVE_HEATWAVE
   WARNING,
+#ifdef HAVE_HEATWAVE
   WARNING_DEPRECATED_DEFINERS,
   WARNING_ESCAPED_WILDCARDS,
+#endif  // HAVE_HEATWAVE
   WARNING_HAS_MISMATCHED_VIEW_REFERENCES,
   ERROR,
+#ifdef HAVE_HEATWAVE
   ERROR_MISSING_PKS,
+#endif  // HAVE_HEATWAVE
   ERROR_HAS_INVALID_GRANTS,
+#ifdef HAVE_HEATWAVE
   ERROR_HAS_WILDCARD_GRANTS,
   ERROR_HAS_NON_STANDARD_FKS,
+#endif  // HAVE_HEATWAVE
 };
 
+#ifdef HAVE_HEATWAVE
 using Status_set =
     mysqlshdk::utils::Enum_set<Status, Status::ERROR_HAS_NON_STANDARD_FKS>;
+#else   // !HAVE_HEATWAVE
+using Status_set =
+    mysqlshdk::utils::Enum_set<Status, Status::ERROR_HAS_INVALID_GRANTS>;
+#endif  // !HAVE_HEATWAVE
 
 }  // namespace issues
 
@@ -716,7 +729,9 @@ class Dumper {
   Progress_thread::Duration m_checksum_duration;
   std::atomic<bool> m_main_thread_finished_producing_chunking_tasks;
   shcore::atomic_flag m_worker_interrupt;
+#ifdef HAVE_HEATWAVE
   mutable std::atomic_bool m_users_not_dumped_shown = false;
+#endif  // HAVE_HEATWAVE
 
   // progress thread needs to be placed after any of the fields it uses, in
   // order to ensure that it is destroyed (and stopped) before any of those

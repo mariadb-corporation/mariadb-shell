@@ -119,6 +119,7 @@ ENGINE = MyISAM)",
       "`character` int, definer int);"};
 };
 
+#ifdef HAVE_HEATWAVE
 TEST_F(Compatibility_test, check_privileges) {
   constexpr std::string_view k_text_marker = "<not-modified>";
   std::string rewritten;
@@ -432,6 +433,7 @@ TEST_F(Compatibility_test, check_create_table_for_fixed_row_format) {
       "CREATE TABLE t (a int) COMPRESSION=NONE,ROW_FORMAT=FIXED,COMMENT='tmp'",
       true, "CREATE TABLE t (a int) COMPRESSION=NONE,COMMENT='tmp'");
 }
+#endif  // HAVE_HEATWAVE
 
 TEST_F(Compatibility_test, charset_option) {
   std::string rewritten;
@@ -456,6 +458,7 @@ TEST_F(Compatibility_test, charset_option) {
             rewritten);
 }
 
+#ifdef HAVE_HEATWAVE
 TEST_F(Compatibility_test, definer_option) {
   std::string rewritten;
   EXPECT_EQ(
@@ -1058,6 +1061,7 @@ TEST_F(Compatibility_test, create_table_combo) {
   EXPECT_UNCHANGED(0);
   EXPECT_UNCHANGED(1);
 }
+#endif  // HAVE_HEATWAVE
 
 TEST_F(Compatibility_test, check_create_table_for_indexes) {
   const auto EXPECT_STMTS = [](const std::string &sql, const std::string &table,
@@ -1633,6 +1637,7 @@ std::vector<std::string> tokenize(const std::string &s) {
   return tokens;
 }
 
+#ifdef HAVE_HEATWAVE
 TEST_F(Compatibility_test, filter_revoke_parsing) {
   // this just checks parsing of revoke stmts
 
@@ -2116,6 +2121,7 @@ TEST_F(Compatibility_test, convert_create_user_to_create_role) {
       convert_create_user_to_create_role(
           "CREATE USER r@l DEFAULT ROLE r@'l',r@l EXPIRE DEFAULT"));
 }
+#endif  // HAVE_HEATWAVE
 
 TEST_F(Compatibility_test, add_invisible_pk) {
   const auto EXPECT_PK = [](const std::string &statement) {
@@ -2490,6 +2496,7 @@ TEST_F(Compatibility_test, convert_grant_to_create_user) {
       "GRANT ALL PRIVILEGES ON *.* TO u@h WITH GRANT OPTION");
 }
 
+#ifdef HAVE_HEATWAVE
 TEST_F(Compatibility_test, grant_on_table_from_mysql_schema) {
   EXPECT_EQ("", is_grant_on_object_from_mysql_schema(
                     "GRANT USAGE ON *.* TO `zenon`@`localhost`"));
@@ -2531,6 +2538,7 @@ TEST_F(Compatibility_test, grant_on_table_from_mysql_schema) {
             is_grant_on_object_from_mysql_schema(
                 "GRANT SELECT ON FUNCTION mysql.test TO `zenon`@`localhost`"));
 }
+#endif  // HAVE_HEATWAVE
 
 TEST_F(Compatibility_test, strip_default_role) {
   const auto EXPECT_STRIPPED = [&](const std::string &statement,
@@ -2918,6 +2926,7 @@ TEST_F(Compatibility_test, parse_grant_statement) {
          {true, Level::ROLE, "", "", {{"proxy", {}}}, "u@h"});
 }
 
+#ifdef HAVE_HEATWAVE
 TEST_F(Compatibility_test, to_grant_statement) {
   const auto EXPECT = [](const Privilege_level_info &info,
                          const std::string &expected) {
@@ -2939,8 +2948,10 @@ TEST_F(Compatibility_test, to_grant_statement) {
   EXPECT({false, Level::SCHEMA, "s", "*", {{"LOCK TABLES", {}}}, "u@h"},
          "REVOKE LOCK TABLES ON `s`.* FROM u@h");
 }
+#endif  // HAVE_HEATWAVE
 
 #ifndef MARIADB_BUILD
+#ifdef HAVE_HEATWAVE
 TEST_F(Compatibility_test, lock_account) {
   EXPECT_THROW(lock_account("CREATE SCHEMA s"), std::runtime_error);
 
@@ -3309,6 +3320,7 @@ TEST_F(Compatibility_test, replace_empty_passwords) {
       R"(CREATE USER u@h IDENTIFIED WITH 'sha256_password' BY 'pass' PASSWORD EXPIRE INTERVAL 5 DAY)",
       R"(CREATE USER u@h IDENTIFIED WITH 'sha256_password' BY 'pass' PASSWORD EXPIRE INTERVAL 5 DAY)");
 }
+#endif  // HAVE_HEATWAVE
 #endif
 
 TEST_F(Compatibility_test, list_data_masking_policies) {

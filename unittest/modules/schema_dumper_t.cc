@@ -114,6 +114,7 @@ std::string conn_collation() {
 #endif
 }
 
+#ifdef HAVE_HEATWAVE
 std::string quote(const std::string &db, const std::string &object) {
   return shcore::quote_identifier(db) + "." + shcore::quote_identifier(object);
 }
@@ -134,6 +135,7 @@ void EXPECT_ISSUES(std::unordered_set<std::string> &&expected,
     EXPECT_TRUE(false) << "Missing issue: " << issue;
   }
 }
+#endif  // HAVE_HEATWAVE
 
 }  // namespace
 
@@ -149,9 +151,12 @@ std::ostream &operator<<(std::ostream &os, const Compatibility_issue &issue) {
             << ", s=" << to_string(issue.status)
             << ", t=" << to_string(issue.object_type)
             << ", n=" << issue.object_name << ", d=" << issue.description
+#ifdef HAVE_HEATWAVE
             << ", co="
             << shcore::str_join(issue.compatibility_options.values(), ",",
-                                [](const auto o) { return to_string(o); });
+                                [](const auto o) { return to_string(o); })
+#endif  // HAVE_HEATWAVE
+      ;
 }
 
 class Schema_dumper_test : public Shell_core_test_wrapper {
@@ -596,7 +601,9 @@ DELIMITER ;
 
 TEST_F(Schema_dumper_test, dump_schema) {
   auto sd = schema_dumper();
+#ifdef HAVE_HEATWAVE
   sd.opt_mysqlaas = true;
+#endif  // HAVE_HEATWAVE
   EXPECT_NO_THROW(sd.write_header(file.get()));
   EXPECT_GE(1, sd.dump_schema_ddl(file.get(), db_name).size());
   EXPECT_NO_THROW(sd.write_footer(file.get()));
@@ -1158,9 +1165,11 @@ TEST_F(Schema_dumper_test, dump_table_check_constraints) {
   }
 
   auto sd = schema_dumper();
+#ifdef HAVE_HEATWAVE
   // the compatibility rewriting is the thing which could plausibly drop them
   sd.opt_mysqlaas = true;
   sd.opt_force_innodb = true;
+#endif  // HAVE_HEATWAVE
 
   EXPECT_NO_THROW(sd.dump_table_ddl(file.get(), db_name, "ck1"));
   EXPECT_TRUE(output_handler.std_err.empty());
@@ -1360,6 +1369,7 @@ SET DEFAULT ROLE `sdtop` FOR `sduser`@`localhost`;
   wipe_all();
 }
 
+#ifdef HAVE_HEATWAVE
 TEST_F(Schema_dumper_test, dump_filtered_grants) {
   session->execute(
       "CREATE USER IF NOT EXISTS 'admin'@'localhost' IDENTIFIED BY 'pwd';");
@@ -2153,6 +2163,7 @@ END ;;
         iss, false);
   }
 }
+#endif  // HAVE_HEATWAVE
 
 TEST_F(Schema_dumper_test, dump_and_load) {
   static constexpr auto k_target_schema = "verification";
@@ -2167,11 +2178,13 @@ TEST_F(Schema_dumper_test, dump_and_load) {
 
     auto sd = schema_dumper();
     sd.opt_drop_trigger = true;
+#ifdef HAVE_HEATWAVE
     sd.opt_mysqlaas = true;
     sd.opt_force_innodb = true;
     sd.opt_strip_restricted_grants = true;
     sd.opt_strip_tablespaces = true;
     sd.opt_strip_definer = true;
+#endif  // HAVE_HEATWAVE
 
     EXPECT_NO_THROW(sd.write_header(file.get()));
     EXPECT_NO_THROW(sd.write_comment(file.get(), db));
@@ -2266,6 +2279,7 @@ TEST_F(Schema_dumper_test, dump_and_load) {
   session->executef("DROP SCHEMA IF EXISTS !", k_target_schema);
 }
 
+#ifdef HAVE_HEATWAVE
 TEST_F(Schema_dumper_test, check_object_for_definer) {
   // BUG#33087120
   auto sd = schema_dumper();
@@ -2704,6 +2718,7 @@ TEST_F(Schema_dumper_test, strip_restricted_grants_set_any_definer) {
   EXPECT({set_user_id}, {set_user_id});
   sd.opt_strip_restricted_grants = false;
 }
+#endif  // HAVE_HEATWAVE
 
 TEST_F(Schema_dumper_test, unknown_collations) {
 #ifdef MARIADB_BUILD

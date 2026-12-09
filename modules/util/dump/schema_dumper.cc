@@ -165,8 +165,10 @@ inline const char *collation_name(const CHARSET_INFO *cs) {
 #endif
 }
 
+#ifdef HAVE_HEATWAVE
 constexpr std::size_t k_max_innodb_columns = 1017;
 constexpr std::string_view k_innodb_engine = "InnoDB";
+#endif  // HAVE_HEATWAVE
 
 constexpr std::string_view k_function_type = "FUNCTION";
 constexpr std::string_view k_procedure_type = "PROCEDURE";
@@ -183,6 +185,7 @@ const std::unordered_set<std::string> k_system_schemas = {
     "sys",
 };
 
+#ifdef HAVE_HEATWAVE
 const std::unordered_set<std::string> k_mhs_allowed_authentication_plugins = {
     "authentication_oci",
     "caching_sha2_password",
@@ -201,6 +204,7 @@ const std::unordered_map<std::string, Version_info>
         {"mysql_native_password", {Version{8, 0, 34}, Version{9, 0, 0}}},
         {"sha256_password", {Version{8, 0, 16}, std::nullopt}},
 };
+#endif  // HAVE_HEATWAVE
 
 [[maybe_unused]] void use_unsupported_collation(std::string *statement) {
   static constexpr std::string_view k_unsupported_collation =
@@ -454,9 +458,11 @@ inline bool is_system_schema(const std::string &s) {
   return k_system_schemas.end() != k_system_schemas.find(s);
 }
 
+#ifdef HAVE_HEATWAVE
 inline bool is_system_schema_or_ndb(const std::string &s) {
   return is_system_schema(s) || "ndbinfo" == s;
 }
+#endif  // HAVE_HEATWAVE
 
 /* general_log or slow_log tables under mysql database */
 inline bool general_log_or_slow_log_tables(const std::string &db,
@@ -681,6 +687,7 @@ void fetch_warnings(
   }
 }
 
+#ifdef HAVE_HEATWAVE
 std::string test_if_able_to_force_innodb(
     const std::shared_ptr<mysqlshdk::db::ISession> &session,
     const std::string &schema, const std::string &table,
@@ -709,6 +716,7 @@ std::string test_if_able_to_force_innodb(
 
   return {};
 }
+#endif  // HAVE_HEATWAVE
 
 }  // namespace
 
@@ -1164,8 +1172,10 @@ std::vector<Compatibility_issue> Schema_dumper::dump_events_for_db(
 
           auto ces = opt_reexecutable ? fixup_event_ddl(event_ddl) : event_ddl;
 
+#ifdef HAVE_HEATWAVE
           check_object_for_definer(Compatibility_issue::Object_type::EVENT,
                                    qualified_name, &ces, &res);
+#endif  // HAVE_HEATWAVE
 
           fprintf(sql_file, "/*!50106 %s */ %s\n", ces.c_str(),
                   (const char *)delimiter);
@@ -1347,8 +1357,10 @@ std::vector<Compatibility_issue> Schema_dumper::dump_routines_for_db(
 
           switch_sql_mode(sql_file, ";", row->get_string(1).c_str());
 
+#ifdef HAVE_HEATWAVE
           check_object_for_definer(routine_type.second, qualified_name, &body,
                                    &res);
+#endif  // HAVE_HEATWAVE
 
           if (!is_package) {
             check_routine_for_dependencies(db, routine, routine_type.second,
@@ -1581,6 +1593,7 @@ std::vector<Compatibility_issue> Schema_dumper::dump_sequences_for_db(
   return {};
 }
 
+#ifdef HAVE_HEATWAVE
 std::vector<Compatibility_issue> Schema_dumper::check_ct_for_mysqlaas(
     const std::string &db, const std::string &table,
     std::string *create_table) {
@@ -1770,6 +1783,7 @@ void Schema_dumper::check_object_for_definer(
     }
   }
 }
+#endif  // HAVE_HEATWAVE
 
 /**
  * Drops the schema qualifier from a sequence reference which names the table's
@@ -1910,11 +1924,13 @@ std::vector<Compatibility_issue> Schema_dumper::get_table_structure(
   bool is_replication_metadata_table;
   std::shared_ptr<mysqlshdk::db::IResult> result;
   mysqlshdk::db::Error error;
+#ifdef HAVE_HEATWAVE
   bool has_pk = false;
   bool has_my_row_id = false;
   bool has_auto_increment = false;
   bool has_partitions = false;
   static constexpr std::string_view k_my_row_id = "my_row_id";
+#endif  // HAVE_HEATWAVE
 
   *ignore_flag = check_if_ignore_table(db, table, out_table_type);
 
@@ -2051,7 +2067,9 @@ std::vector<Compatibility_issue> Schema_dumper::get_table_structure(
     is_log_table = general_log_or_slow_log_tables(db, table);
     is_replication_metadata_table = replication_metadata_tables(db, table);
 
+#ifdef HAVE_HEATWAVE
     res = check_ct_for_mysqlaas(db, table, &create_table);
+#endif  // HAVE_HEATWAVE
 
     {
       // BUG#38089433 - handle unsupported collations
@@ -2087,6 +2105,7 @@ std::vector<Compatibility_issue> Schema_dumper::get_table_structure(
     check_io(sql_file);
   }
 
+#ifdef HAVE_HEATWAVE
   if (opt_create_invisible_pks) {
     const auto &all_columns =
         m_cache.schemas.at(db).tables.at(table).all_columns;
@@ -2148,6 +2167,7 @@ std::vector<Compatibility_issue> Schema_dumper::get_table_structure(
           quoted_table, m_supports_pke_as_pk));
     }
   }
+#endif  // HAVE_HEATWAVE
 
   return res;
 } /* get_table_structure */
@@ -2198,8 +2218,10 @@ std::vector<Compatibility_issue> Schema_dumper::dump_trigger(
 
     std::string body = shcore::str_replace(row->get_string(2),
                                            trigger_with_schema, " TRIGGER ");
+#ifdef HAVE_HEATWAVE
     check_object_for_definer(Compatibility_issue::Object_type::TRIGGER,
                              qualified_name, &body, &res);
+#endif  // HAVE_HEATWAVE
 
     fprintf(sql_file,
             "DELIMITER ;;\n"
@@ -2707,8 +2729,10 @@ std::vector<Compatibility_issue> Schema_dumper::get_view_structure(
 
   const auto qualified_name = quote(db, table);
 
+#ifdef HAVE_HEATWAVE
   check_object_for_definer(Compatibility_issue::Object_type::VIEW,
                            qualified_name, &ds_view, &res);
+#endif  // HAVE_HEATWAVE
   check_view_for_table_references(db, table, invalid_definition, &res);
 
   // BUG#38089433 - handle unsupported collations
@@ -2772,12 +2796,14 @@ std::vector<Compatibility_issue> Schema_dumper::dump_schema_ddl(
       if (const auto row = result->fetch_one(); row && !row->is_null(1)) {
         auto createdb = row->get_string(1);
 
+#ifdef HAVE_HEATWAVE
         if (opt_mysqlaas) {
           if (compatibility::check_create_table_for_encryption_option(
                   createdb, &createdb))
             res.emplace_back(
                 Compatibility_issue::fixed::schema_encryption(qdatabase));
         }
+#endif  // HAVE_HEATWAVE
 
         {
           // BUG#38089433 - handle unsupported collations
@@ -3031,6 +3057,7 @@ void keep_own_grants(std::vector<std::string> *grants,
       grants->end());
 }
 
+#ifdef HAVE_HEATWAVE
 enum class Priv_level_type { GLOBAL, SCHEMA, TABLE };
 
 Priv_level_type check_priv_level(const std::string &s, std::string *out_schema,
@@ -3045,8 +3072,10 @@ Priv_level_type check_priv_level(const std::string &s, std::string *out_schema,
   else
     return Priv_level_type::TABLE;
 }
+#endif  // HAVE_HEATWAVE
 }  // namespace
 
+#ifdef HAVE_HEATWAVE
 std::string Schema_dumper::expand_all_privileges(const std::string &stmt,
                                                  const std::string &grantee,
                                                  std::string *out_schema) {
@@ -3095,6 +3124,7 @@ std::string Schema_dumper::expand_all_privileges(const std::string &stmt,
 
   return stmt;
 }
+#endif  // HAVE_HEATWAVE
 
 std::vector<Compatibility_issue> Schema_dumper::dump_grants(IFile *file) {
   const auto &filters = m_filters ? *m_filters : Filtering_options{};
@@ -3273,6 +3303,7 @@ std::vector<Compatibility_issue> Schema_dumper::dump_grants(IFile *file) {
 
     bool add_user = true;
 
+#ifdef HAVE_HEATWAVE
     if (opt_mysqlaas || opt_skip_invalid_accounts ||
         opt_lock_invalid_accounts) {
       bool account_migrated = false;
@@ -3401,6 +3432,7 @@ std::vector<Compatibility_issue> Schema_dumper::dump_grants(IFile *file) {
         create_user = compatibility::lock_account(create_user);
       }
     }
+#endif  // HAVE_HEATWAVE
 
     if (add_user) {
       fputs("-- begin user " + user + "\n", file);
@@ -3415,16 +3447,20 @@ std::vector<Compatibility_issue> Schema_dumper::dump_grants(IFile *file) {
     }
   }
 
+#ifdef HAVE_HEATWAVE
   mysqlshdk::db::Filtering_options::User_filters mhs_roles;
   // some of these accounts are not roles, but that's OK, we're using this
   // filter to downgrade warnings on grant statements on MHS roles (which are
   // automatically excluded) to notes, and if account is not a role, it's not
   // going to be reported as a warning
   mhs_roles.include(common::k_mhs_excluded_users);
+#endif  // HAVE_HEATWAVE
 
   for (const auto &info : users) {
     const auto &user = info.label;
+#ifdef HAVE_HEATWAVE
     std::set<std::string> restricted;
+#endif  // HAVE_HEATWAVE
     auto grants = get_grants(info.show_target);
 
     if (transitive_role_grants && info.is_role) {
@@ -3449,6 +3485,7 @@ std::vector<Compatibility_issue> Schema_dumper::dump_grants(IFile *file) {
         continue;
       }
 
+#ifdef HAVE_HEATWAVE
       if (opt_mysqlaas || opt_strip_restricted_grants) {
         if (const auto mysql_table_grant =
                 compatibility::is_grant_on_object_from_mysql_schema(grant);
@@ -3482,18 +3519,26 @@ std::vector<Compatibility_issue> Schema_dumper::dump_grants(IFile *file) {
           }
         }
       }
+#endif  // HAVE_HEATWAVE
 
       if (!grant.empty()) {
         compatibility::Privilege_level_info priv;
+#ifdef HAVE_HEATWAVE
         bool comment_out = false;
+#endif  // HAVE_HEATWAVE
 
         if (compatibility::parse_grant_statement(grant, &priv)) {
           // check if grant is on an existing object
           using Level = compatibility::Privilege_level_info::Level;
 
           const auto check_if_missing =
+#ifdef HAVE_HEATWAVE
               [this, &priv, &problems, &user, &grant,
                &comment_out](const std::string &query) {
+#else   // !HAVE_HEATWAVE
+              [this, &priv, &problems, &user,
+               &grant](const std::string &query) {
+#endif  // !HAVE_HEATWAVE
                 const auto result =
                     query_log_error(query, priv.schema, priv.object);
 
@@ -3517,6 +3562,7 @@ std::vector<Compatibility_issue> Schema_dumper::dump_grants(IFile *file) {
                     throw std::logic_error("Unexpected object type");
                 }
 
+#ifdef HAVE_HEATWAVE
                 if (opt_strip_invalid_grants) {
                   comment_out = true;
                   problems.emplace_back(
@@ -3527,6 +3573,11 @@ std::vector<Compatibility_issue> Schema_dumper::dump_grants(IFile *file) {
                       Compatibility_issue::error::user_invalid_grants(
                           user, object_type, grant));
                 }
+#else   // !HAVE_HEATWAVE
+                problems.emplace_back(
+                    Compatibility_issue::error::user_invalid_grants(
+                        user, object_type, grant));
+#endif  // !HAVE_HEATWAVE
               };
 
           bool included_object = true;
@@ -3539,6 +3590,7 @@ std::vector<Compatibility_issue> Schema_dumper::dump_grants(IFile *file) {
             case Level::SCHEMA:
               // NOTE: grants on a missing schema are valid
               // handle wildcard grants at schema level
+#ifdef HAVE_HEATWAVE
               if ((opt_mysqlaas || opt_ignore_wildcard_grants ||
                    opt_unescape_wildcard_grants) &&
                   shcore::has_sql_wildcard(priv.schema)) {
@@ -3576,6 +3628,7 @@ std::vector<Compatibility_issue> Schema_dumper::dump_grants(IFile *file) {
                   }
                 }
               }
+#endif  // HAVE_HEATWAVE
 
               // check if schema is included in the dump
               if (partial_revokes()) {
@@ -3646,12 +3699,18 @@ std::vector<Compatibility_issue> Schema_dumper::dump_grants(IFile *file) {
                     !is_dumped_role(role)) {
                   // BUG#38264847 - grants on MHS roles which are automatically
                   // excluded are downgraded to notes
+#ifdef HAVE_HEATWAVE
                   problems.emplace_back(
                       mhs_roles.is_included(role)
                           ? Compatibility_issue::note::
                                 user_grant_on_missing_role(user, role, grant)
                           : Compatibility_issue::warning::
                                 user_grant_on_missing_role(user, role, grant));
+#else   // !HAVE_HEATWAVE
+                  problems.emplace_back(
+                      Compatibility_issue::warning::user_grant_on_missing_role(
+                          user, role, grant));
+#endif  // !HAVE_HEATWAVE
                 }
               }
               break;
@@ -3664,12 +3723,15 @@ std::vector<Compatibility_issue> Schema_dumper::dump_grants(IFile *file) {
           }
         }
 
+#ifdef HAVE_HEATWAVE
         if (comment_out) {
           grant = "/* " + grant + " */";
         }
+#endif  // HAVE_HEATWAVE
       }
     }
 
+#ifdef HAVE_HEATWAVE
     if (!restricted.empty()) {
       problems.emplace_back(
           opt_strip_restricted_grants
@@ -3678,6 +3740,7 @@ std::vector<Compatibility_issue> Schema_dumper::dump_grants(IFile *file) {
               : Compatibility_issue::error::user_restricted_grants(user,
                                                                    restricted));
     }
+#endif  // HAVE_HEATWAVE
 
     grants.erase(std::remove_if(grants.begin(), grants.end(),
                                 [](const auto &g) { return g.empty(); }),
@@ -3700,12 +3763,19 @@ std::vector<Compatibility_issue> Schema_dumper::dump_grants(IFile *file) {
   return problems;
 }
 
+#ifdef HAVE_HEATWAVE
 std::vector<Schema_dumper::User_statements>
 Schema_dumper::preprocess_users_script(
     const std::string &script,
     const std::function<bool(const std::string &)> &include_user_cb,
     const std::function<bool(const std::string &, const std::string &)>
         &strip_privilege_cb) {
+#else   // !HAVE_HEATWAVE
+std::vector<Schema_dumper::User_statements>
+Schema_dumper::preprocess_users_script(
+    const std::string &script,
+    const std::function<bool(const std::string &)> &include_user_cb) {
+#endif  // !HAVE_HEATWAVE
   static constexpr const char *k_begin_cmt = "-- begin ";
   static constexpr const char *k_create_user_cmt = "-- begin user ";
   static constexpr const char *k_create_role_cmt = "-- begin role ";
@@ -3801,6 +3871,7 @@ Schema_dumper::preprocess_users_script(
     if (skip) {
       log_info("Skipping %s", line.c_str());
     } else {
+#ifdef HAVE_HEATWAVE
       if (shcore::str_ibeginswith(line, "REVOKE") ||
           shcore::str_ibeginswith(line, "GRANT")) {
         if (strip_privilege_cb) {
@@ -3827,6 +3898,7 @@ Schema_dumper::preprocess_users_script(
           }
         }
       }
+#endif  // HAVE_HEATWAVE
 
       if (!line.empty()) {
         current->statements.emplace_back(std::move(line));
@@ -3872,6 +3944,7 @@ bool Schema_dumper::partial_revokes() const {
   return m_cache.server.sysvars.partial_revokes.value_or(false);
 }
 
+#ifdef HAVE_HEATWAVE
 Schema_dumper::Version_dependent_check Schema_dumper::set_any_definer_check()
     const {
   Version_dependent_check check;
@@ -3912,6 +3985,7 @@ std::vector<std::string> Schema_dumper::strip_restricted_grants(
 
   return compatibility::check_privileges(*ddl, rewritten, allowed_privs);
 }
+#endif  // HAVE_HEATWAVE
 
 void Schema_dumper::check_view_for_table_references(
     const std::string &db, const std::string &name, bool has_invalid_definition,
@@ -3960,12 +4034,18 @@ void Schema_dumper::check_view_for_table_references(
       }
 
       if (found) {
+#ifdef HAVE_HEATWAVE
         issues->emplace_back(
             opt_mysqlaas
                 ? Compatibility_issue::error::view_mismatched_reference(
                       qualified_name, quote(ref.schema, ref.table))
                 : Compatibility_issue::warning::view_mismatched_reference(
                       qualified_name, quote(ref.schema, ref.table)));
+#else   // !HAVE_HEATWAVE
+        issues->emplace_back(
+            Compatibility_issue::warning::view_mismatched_reference(
+                qualified_name, quote(ref.schema, ref.table)));
+#endif  // !HAVE_HEATWAVE
         // don't report the other error
         included = true;
       }
@@ -4039,6 +4119,7 @@ bool Schema_dumper::is_library_included(const std::string &schema,
   return true;
 }
 
+#ifdef HAVE_HEATWAVE
 std::size_t Schema_dumper::column_count(const std::string &schema,
                                         const std::string &table) const {
   return m_cache.schemas.at(schema).tables.at(table).all_columns.size();
@@ -4055,6 +4136,7 @@ void Schema_dumper::set_target_version(
       common::supports_set_any_definer_privilege(m_target_version);
   m_supports_pke_as_pk = common::supports_pke_as_pk(m_target_version);
 }
+#endif  // HAVE_HEATWAVE
 
 }  // namespace dump
 }  // namespace mysqlsh

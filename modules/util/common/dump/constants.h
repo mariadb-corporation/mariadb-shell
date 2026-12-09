@@ -46,6 +46,8 @@ constexpr inline std::array k_maria_db_excluded_users = {
     "mariadb.sys",
 };
 
+#ifdef HAVE_HEATWAVE
+// MySQL HeatWave Service accounts and schemas, excluded when it is the target
 constexpr inline std::array k_mhs_excluded_users = {
     "administrator",
     "mysql_option_tracker_persister",
@@ -65,11 +67,13 @@ constexpr inline std::array k_mhs_excluded_users = {
     "oracle-cloud-agent",
     "rrhhuser",
 };
+#endif  // HAVE_HEATWAVE
 
 constexpr inline std::array k_excluded_schemas = {
     "information_schema", "mysql", "ndbinfo", "performance_schema", "sys",
 };
 
+#ifdef HAVE_HEATWAVE
 constexpr inline std::array k_mhs_excluded_schemas = {
     // stores the audit plugin's configuration
     "mysql_audit",
@@ -84,6 +88,7 @@ constexpr inline std::array k_mhs_excluded_schemas = {
     // MRS related
     "mysql_tasks",
 };
+#endif  // HAVE_HEATWAVE
 
 constexpr inline auto k_root_metadata_file = "@.json";
 constexpr inline auto k_done_metadata_file = "@.done.json";
