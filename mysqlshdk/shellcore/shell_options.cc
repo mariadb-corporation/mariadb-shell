@@ -1540,8 +1540,8 @@ bool Shell_options::custom_cmdline_handler(Iterator *iterator) {
 
   if ("--" == option) {
     if (m_shell_cli_operation)
-      throw std::invalid_argument(
-          "MySQL Shell can handle only one operation at a time");
+      throw std::invalid_argument(std::string(shcore::k_shell_product_name) +
+                                  " can handle only one operation at a time");
     iterator->next_no_value();
     m_shell_cli_operation.reset(new shcore::cli::Shell_cli_operation());
     m_shell_cli_operation->parse(iterator->iterator());

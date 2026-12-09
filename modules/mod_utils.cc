@@ -740,7 +740,8 @@ std::shared_ptr<mysqlshdk::db::ISession> create_session(
     return true;
   });
 
-  log_info("Connecting to MySQL at: %s", connection_options.as_uri().c_str());
+  log_info("Connecting to the server at: %s",
+           connection_options.as_uri().c_str());
 
   auto session = create_and_connect(connection_options);
 
@@ -1031,7 +1032,7 @@ Connection_options get_classic_connection_options(
 
       if (!row) {
         throw std::logic_error(
-            "Unable to determine classic MySQL port from the given shell "
+            "Unable to determine the server port from the given shell "
             "connection");
       }
 
@@ -1048,7 +1049,7 @@ Connection_options get_classic_connection_options(
 
       if (!row) {
         throw std::logic_error(
-            "Unable to determine classic MySQL socket from the given shell "
+            "Unable to determine the server socket from the given shell "
             "connection");
       }
 
