@@ -145,7 +145,7 @@ Options marked as not accepted are rejected with `Invalid options: <name>`.
 The following dump and load options do not apply to a copy and are rejected: all remote storage options, `compression`, the data format options (`dialect`, `fields*`, `linesTerminatedBy`), `targetVersion`, `loadDdl`, `loadData`, `loadUsers`, `progressFile`, `resetProgress`, `waitDumpTimeout`, `showMetadata`, `backgroundThreads`, `characterSet` and `createInvisiblePKs`. `copy_schemas` also rejects the schema and user filters; `copy_tables` rejects every include and exclude filter except those for triggers.
 
 {% hint style="info" %}
-MariaDB Shell does not run the compatibility checks for a MySQL HeatWave Service target: it copies to one as to any other server. MySQL HeatWave Service options are not available for MariaDB sources. The built-in help lists `compatibility`, which is refused for a MariaDB source, and `ocimds` is not accepted at all. The library filters, `allowDataMasking` and `dataMaskingPolicies` have no effect on MariaDB.
+MariaDB Shell does not run the compatibility checks for a MySQL HeatWave Service target: it copies to one as to any other server, and has no `compatibility` option. The library filters, `allowDataMasking` and `dataMaskingPolicies` have no effect on MariaDB.
 {% endhint %}
 
 ## Examples

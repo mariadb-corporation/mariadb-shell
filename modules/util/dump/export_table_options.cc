@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2020, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -38,7 +39,9 @@ Export_table_options::Export_table_options()
     : Dump_options("util.exportTable", false) {
   disable_index_files();
   dont_rename_data_files();
+#ifdef HAVE_HEATWAVE
   disable_innodb_vector_store_tables_handling();
+#endif  // HAVE_HEATWAVE
   // calling this in the constructor sets the default value
   set_compression(mysqlshdk::storage::Compression::NONE);
 }

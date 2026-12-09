@@ -432,11 +432,14 @@ inline bool is_encoding_needed(Dump_writer::Encoding_type encoding) {
   return Dump_writer::Encoding_type::NONE != encoding;
 }
 
+// used by the redirected and vector store dump directories
+#ifdef HAVE_HEATWAVE
 void ensure_prefix_par(std::string *s) {
   if (mysqlshdk::oci::PAR_type::GENERAL == mysqlshdk::oci::parse_par(*s)) {
     *s += '/';
   }
 }
+#endif  // HAVE_HEATWAVE
 
 }  // namespace
 
@@ -2839,6 +2842,7 @@ void Dumper::initialize_dumper() {
   m_dump_config.init(m_options.dialect(), m_options.compression(),
                      m_options.compression_options());
 
+#ifdef HAVE_HEATWAVE
   if (m_options.compatibility_options().is_set(
           Compatibility_option::STRIP_DEFINERS) &&
       common::supports_set_any_definer_privilege(
@@ -2850,6 +2854,7 @@ void Dumper::initialize_dumper() {
         "'strip_definers' compatibility option is unnecessary.");
   }
 
+#endif  // HAVE_HEATWAVE
   if (m_options.checksum()) {
     m_checksum = std::make_unique<common::Checksums>();
   }
@@ -3013,7 +3018,9 @@ void Dumper::do_run() {
 
     validate_object_privileges();
     initialize_counters();
+#ifdef HAVE_HEATWAVE
     validate_mds();
+#endif  // HAVE_HEATWAVE
     validate_data_masking();
     warn_about_system_versioned_tables();
 
@@ -3112,10 +3119,14 @@ std::unique_ptr<Schema_dumper> Dumper::schema_dumper(
   dumper->opt_databases = true;
   dumper->opt_reexecutable = true;
   dumper->opt_tz_utc = m_options.use_timezone_utc();
+#ifdef HAVE_HEATWAVE
   dumper->opt_mysqlaas = m_options.mds_compatibility();
+#endif  // HAVE_HEATWAVE
   dumper->set_target_version(m_options.target_version());
+#ifdef HAVE_HEATWAVE
   dumper->opt_report_deprecated_errors_as_warnings =
       m_options.implicit_target_version();
+#endif  // HAVE_HEATWAVE
   dumper->opt_character_set_results = m_options.character_set();
   dumper->opt_column_statistics = false;
 
@@ -3937,6 +3948,7 @@ void Dumper::create_schema_tasks() {
     m_used_capabilities.emplace(Capability::MULTIFILE_SCHEMA_DDL);
   }
 
+#ifdef HAVE_HEATWAVE
   if (m_options.handle_innodb_vector_store_tables()) {
     if (m_cache.has_innodb_vector_store_tables) {
       // WL16802-FR1.1.6: use the vector store-related capability
@@ -3970,6 +3982,7 @@ void Dumper::create_schema_tasks() {
     }
   }
 
+#endif  // HAVE_HEATWAVE
   if (should_dump_data_masking_policies() || will_dump_masked_table_ddl()) {
     // WL17279-FR1.4: use capability if dump contains dynamic data masking DDL:
     // either policies or table DDL with masked columns
@@ -3981,6 +3994,7 @@ void Dumper::create_schema_tasks() {
   }
 }
 
+#ifdef HAVE_HEATWAVE
 void Dumper::validate_mds() {
   if (!m_options.mds_compatibility() ||
       (!m_options.dump_ddl() && !dump_users())) {
@@ -4262,6 +4276,7 @@ void Dumper::validate_mds() {
     console->print_info("Compatibility checks finished.", stage_attrib("end"));
   }
 }
+#endif  // HAVE_HEATWAVE
 
 void Dumper::warn_about_system_versioned_tables() const {
   // A system-versioned table (MariaDB only) is dumped with an ordinary SELECT,
@@ -4733,6 +4748,7 @@ void Dumper::create_output_directory() {
 
   m_dump_config.create_directory();
 
+#ifdef HAVE_HEATWAVE
   if (uses_dump_dir_redirection()) {
     write_dump_redirected_metadata();
 
@@ -4748,6 +4764,7 @@ void Dumper::create_output_directory() {
   }
 
   setup_vector_store_directory();
+#endif  // HAVE_HEATWAVE
 }
 
 void Dumper::close_output_directory() {
@@ -4762,10 +4779,13 @@ void Dumper::close_output_directory() {
     }
   });
 
+#ifdef HAVE_HEATWAVE
   close_vector_store_directory();
+#endif  // HAVE_HEATWAVE
   m_dump_config.fini();
 }
 
+#ifdef HAVE_HEATWAVE
 void Dumper::setup_vector_store_directory() {
   if (!uses_innodb_vector_store()) {
     return;
@@ -4901,6 +4921,7 @@ void Dumper::setup_vector_store_directory() {
 }
 
 void Dumper::close_vector_store_directory() { m_vector_store_config.fini(); }
+#endif  // HAVE_HEATWAVE
 
 void Dumper::create_worker_sessions() {
   for (std::size_t i = 0; i < m_options.threads(); ++i) {
@@ -5046,7 +5067,11 @@ void Dumper::dump_data_masking_policies_ddl() const {
 
 void Dumper::write_ddl(const Memory_dumper &in_memory,
                        const std::string &file) const {
+#ifdef HAVE_HEATWAVE
   if (!m_options.mds_compatibility()) {
+#else
+  {
+#endif  // HAVE_HEATWAVE
     // if MDS is on, changes done by compatibility options were printed earlier
     const auto status = show_issues(in_memory.issues());
 
@@ -5331,11 +5356,15 @@ Dumper::Table_task Dumper::create_table_task(const Schema_info &schema,
   task.partitions = table.partitions;
   task.extra_filter = m_options.where(schema.name, table.name);
 
+#ifdef HAVE_HEATWAVE
   if (uses_innodb_vector_store() && table.info->is_innodb_vector_store_table) {
     task.output_config = &m_vector_store_config;
   } else {
     task.output_config = &m_dump_config;
   }
+#else
+  task.output_config = &m_dump_config;
+#endif  // HAVE_HEATWAVE
 
   on_create_table_task(task.schema, task.name, task.info);
 
@@ -5574,6 +5603,7 @@ void Dumper::finish_writing(const std::string &schema, const std::string &table,
   m_table_data_stats[schema][table] += controller->total_stats();
 }
 
+#ifdef HAVE_HEATWAVE
 void Dumper::write_dump_redirected_metadata() const {
   if (m_options.is_export_only()) {
     return;
@@ -5609,6 +5639,7 @@ void Dumper::write_dump_redirected_metadata() const {
 
   common::write_json(make_dump_file(common::k_root_metadata_file), json);
 }
+#endif  // HAVE_HEATWAVE
 
 void Dumper::write_dump_started_metadata() const {
   if (m_options.is_export_only()) {
@@ -5690,10 +5721,12 @@ void Dumper::write_dump_started_metadata() const {
   json.append("gtidExecutedInconsistent", is_gtid_executed_inconsistent());
   json.append("consistent", m_options.consistent_dump());
 
+#ifdef HAVE_HEATWAVE
   if (m_options.mds_compatibility()) {
     json.append("mdsCompatibility", true);
   }
 
+#endif  // HAVE_HEATWAVE
   json.append("targetVersion", m_options.target_version().get_full());
   json.append("hasLibraryDdl", m_cache.has_library_ddl);
 
@@ -5722,6 +5755,7 @@ void Dumper::write_dump_started_metadata() const {
                 m_cache.server.sysvars.partial_revokes.value_or(false));
   }
 
+#ifdef HAVE_HEATWAVE
   {
     // list of compatibility options
     json.append("compatibilityOptions");
@@ -5734,17 +5768,20 @@ void Dumper::write_dump_started_metadata() const {
     json.end_array();
   }
 
+#endif  // HAVE_HEATWAVE
   // list of used capabilities
   append_capability_metadata(m_used_capabilities, &json);
 
   json.append("checksum", m_options.checksum());
 
+#ifdef HAVE_HEATWAVE
   if (uses_innodb_vector_store()) {
     json.append("hasVectorStoreTables", true);
     json.append("vectorStore");
     common::serialize(m_vector_store_info, &json);
   }
 
+#endif  // HAVE_HEATWAVE
   json.append("begin", m_progress_thread.duration().started_at());
 
   json.end_object();
@@ -6147,9 +6184,11 @@ void Dumper::write_table_metadata(
     }
   }
 
+#ifdef HAVE_HEATWAVE
   if (uses_innodb_vector_store() && table.info->is_innodb_vector_store_table) {
     doc.AddMember(StringRef("isVectorStoreTable"), true, a);
   }
+#endif  // HAVE_HEATWAVE
 
   if (uses_dynamic_data_masking()) {
     doc.AddMember(StringRef("hasMaskingPolicy"), table.info->has_masking_policy,
@@ -6184,6 +6223,7 @@ void Dumper::summarize() const {
         m_options.target_version().get_base().c_str()));
   }
 
+#ifdef HAVE_HEATWAVE
   if (uses_innodb_vector_store() && !common::supports_vector_store_conversion(
                                         m_options.target_server_version())) {
     console->print_warning(shcore::str_format(
@@ -6193,6 +6233,7 @@ void Dumper::summarize() const {
         m_options.target_version().get_base().c_str()));
   }
 
+#endif  // HAVE_HEATWAVE
   if (uses_dynamic_data_masking() && !common::supports_dynamic_data_masking(
                                          m_options.target_server_version())) {
     // WL17279-FR1.4.1: warn if `targetVersion` doesn't support dynamic data
@@ -6204,6 +6245,7 @@ void Dumper::summarize() const {
                            m_options.target_version().get_base().c_str()));
   }
 
+#ifdef HAVE_HEATWAVE
   if (uses_dump_dir_redirection()) {
     console->print_status("Main dump directory: " +
                           m_options.describe(m_options.output_url()));
@@ -6217,6 +6259,7 @@ void Dumper::summarize() const {
                           m_vector_store_output_description);
   }
 
+#endif  // HAVE_HEATWAVE
   if (m_options.dump_data()) {
     console->print_status("Dump duration: " +
                           m_data_dump_stage->duration().to_string());
@@ -6237,11 +6280,13 @@ void Dumper::summarize() const {
       std::string msg = "Tables dumped: ";
       msg += std::to_string(m_total_tables);
 
+#ifdef HAVE_HEATWAVE
       if (uses_innodb_vector_store()) {
         msg += ", including ";
         msg += std::to_string(m_cache.innodb_vector_store_tables);
         msg += " InnoDB-based vector store tables";
       }
+#endif  // HAVE_HEATWAVE
 
       console->print_status(msg);
     }
@@ -6988,7 +7033,7 @@ void Dumper::fetch_server_information() {
 // The Upgrade Checker is MySQL-server specific and is not built for MariaDB.
 // This is only reached from validate_mds(), i.e. the MySQL HeatWave Service
 // compatibility path.
-#ifdef HAVE_UPGRADE_CHECKER
+#if defined(HAVE_HEATWAVE) && defined(HAVE_UPGRADE_CHECKER)
 issues::Status_set Dumper::check_for_upgrade_errors() const {
   if (!m_options.mds_compatibility()) {
     return {};
@@ -7168,13 +7213,16 @@ Dump_writer::Encoding_type Dumper::encoding_type(
     // due to BUG#38166093, storing a vector column using VECTOR_TO_STRING() may
     // lead to a loss of precision and cause checksum errors, we use Base64
     // instead
+#ifdef HAVE_HEATWAVE
     if (uses_innodb_vector_store() && table->is_innodb_vector_store_table &&
         column->is_innodb_vector_store_column) {
       return Dump_writer::Encoding_type::BASE64;
-    } else {
-      return m_options.use_base64() ? Dump_writer::Encoding_type::BASE64
-                                    : Dump_writer::Encoding_type::HEX;
     }
+#else
+    (void)table;
+#endif  // HAVE_HEATWAVE
+    return m_options.use_base64() ? Dump_writer::Encoding_type::BASE64
+                                  : Dump_writer::Encoding_type::HEX;
   } else {
     return Dump_writer::Encoding_type::NONE;
   }

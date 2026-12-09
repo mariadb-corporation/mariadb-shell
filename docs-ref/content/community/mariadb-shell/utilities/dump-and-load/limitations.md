@@ -20,7 +20,7 @@ This page lists what the dump and load utilities do not do on MariaDB, what you 
 | Feature | Impact | What to do |
 | --- | --- | --- |
 | Binary log dump and replay (`util.dump_binlogs()`, `util.load_binlogs()`) | No point-in-time recovery from MariaDB Shell. | Use `mariadb-backup`, or `mariadb-binlog` to replay binary logs after a restore. |
-| The dump options `ocimds` and `compatibility` | Tables cannot be converted while they are dumped, for example to InnoDB with primary keys for a Galera cluster. | Convert the tables on the target after loading. The load option `createInvisiblePKs` adds an invisible primary key to tables that have none. |
+| Conversion while dumping (MySQL Shell's `compatibility` option) | Tables cannot be converted while they are dumped, for example to InnoDB with primary keys for a Galera cluster. | Convert the tables on the target after loading. The load option `createInvisiblePKs` adds an invisible primary key to tables that have none. |
 
 ## Not Carried
 

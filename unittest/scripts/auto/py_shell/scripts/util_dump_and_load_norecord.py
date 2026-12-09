@@ -899,7 +899,8 @@ session.run_sql("ANALYZE TABLE !.!;", [ schema_name, pk_table_name ])
 session.run_sql("ANALYZE TABLE !.!;", [ schema_name, no_pk_table_name ])
 
 # small 'bytesPerChunk' value to force chunking
-if not __server_is_maria_db:
+# a build without HeatWave support has no 'compatibility' option either
+if __have_heatwave and not __server_is_maria_db:
     # the 'compatibility' option only resolves MySQL HeatWave Service
     # restrictions, none of which apply to a MariaDB source, so
     # Dump_options::on_validate() refuses it outright when dumping from
@@ -954,19 +955,19 @@ EXPECT_PK(dump_no_pks_dir, { "createInvisiblePKs": False }, False)
 # WL14506-TSFR_4_8
 EXPECT_PK(dump_no_pks_dir, { "createInvisiblePKs": True }, True)
 
-#@<> dump created with 'create_invisible_pks', 'createInvisiblePKs' not given, primary key should be created {VER(>= 8.0.24) and not __server_is_maria_db} (2)
+#@<> dump created with 'create_invisible_pks', 'createInvisiblePKs' not given, primary key should be created {__have_heatwave and VER(>= 8.0.24) and not __server_is_maria_db} (2)
 # WL14506-TSFR_4_1
 EXPECT_PK(dump_pks_dir, {}, True)
 
-#@<> dump created with 'create_invisible_pks', 'createInvisiblePKs' is false, primary key should not be created {VER(>= 8.0.24) and not __server_is_maria_db} (2)
+#@<> dump created with 'create_invisible_pks', 'createInvisiblePKs' is false, primary key should not be created {__have_heatwave and VER(>= 8.0.24) and not __server_is_maria_db} (2)
 # WL14506-TSFR_4_6
 EXPECT_PK(dump_pks_dir, { "createInvisiblePKs": False }, False)
 
-#@<> dump created with 'create_invisible_pks', 'createInvisiblePKs' is true, primary key should be created {VER(>= 8.0.24) and not __server_is_maria_db} (2)
+#@<> dump created with 'create_invisible_pks', 'createInvisiblePKs' is true, primary key should be created {__have_heatwave and VER(>= 8.0.24) and not __server_is_maria_db} (2)
 # WL14506-TSFR_4_1
 EXPECT_PK(dump_pks_dir, { "createInvisiblePKs": True }, True)
 
-#@<> WL14506-FR4.2 - If the createInvisiblePKs option is set to true and the loadDdl option is set to false, a warning must be printed, the value of createInvisiblePks must be ignored and the load process must continue. {VER(>= 8.0.24) and not __server_is_maria_db} (2)
+#@<> WL14506-FR4.2 - If the createInvisiblePKs option is set to true and the loadDdl option is set to false, a warning must be printed, the value of createInvisiblePks must be ignored and the load process must continue. {__have_heatwave and VER(>= 8.0.24) and not __server_is_maria_db} (2)
 # WL14506-TSFR_4_4
 # first load just DDL
 EXPECT_PK(dump_pks_dir, { "createInvisiblePKs": False, "loadData": False }, False)
@@ -974,7 +975,7 @@ EXPECT_PK(dump_pks_dir, { "createInvisiblePKs": False, "loadData": False }, Fals
 EXPECT_PK(dump_pks_dir, { "loadDdl": False }, False, wipeout=False)
 EXPECT_STDOUT_CONTAINS("WARNING: The 'createInvisiblePKs' option is set to true, but the 'loadDdl' option is false, Primary Keys are not going to be created.")
 
-#@<> WL14506-TSFR_4_4 {VER(>= 8.0.24) and not __server_is_maria_db} (2)
+#@<> WL14506-TSFR_4_4 {__have_heatwave and VER(>= 8.0.24) and not __server_is_maria_db} (2)
 # first load just DDL
 EXPECT_PK(dump_pks_dir, { "createInvisiblePKs": False, "loadData": False }, False)
 # then load data with 'createInvisiblePKs' set to true
@@ -984,7 +985,7 @@ EXPECT_STDOUT_CONTAINS("WARNING: The 'createInvisiblePKs' option is set to true,
 #@<> WL14506-FR4.3 - If the createInvisiblePKs option is set to true and the target instance has version lower than 8.0.24, an error must be reported and the load process must be aborted. {VER(< 8.0.24)} (2)
 # 'createInvisiblePKs' is true implicitly
 # WL14506-TSFR_4.3_1
-if not __server_is_maria_db:
+if __have_heatwave and not __server_is_maria_db:
     # dump_pks_dir does not exist on MariaDB, see the 'not __server_is_maria_db'
     # guard around its creation above
     EXPECT_PK(dump_pks_dir, {}, False, "The 'createInvisiblePKs' option requires MySQL 8.0.24+ or MariaDB 10.3+.")
@@ -1021,7 +1022,7 @@ EXPECT_STDOUT_NOT_CONTAINS("createInvisiblePKs")
 
 testutil.dbug_set("")
 
-#@<> if SQL_GENERATE_INVISIBLE_PRIMARY_KEY is globally ON and createInvisiblePKs is false, primary key should not be created {VER(>= 8.0.24)} (2)
+#@<> if SQL_GENERATE_INVISIBLE_PRIMARY_KEY is globally ON and createInvisiblePKs is false, primary key should not be created {(__have_heatwave or __server_is_maria_db) and VER(>= 8.0.24)} (2)
 try:
     session.run_sql("SET @@GLOBAL.SQL_GENERATE_INVISIBLE_PRIMARY_KEY = ON")
     EXPECT_PK(dump_pks_dir, { "createInvisiblePKs": False }, False)
@@ -3160,7 +3161,7 @@ EXPECT_NO_THROWS(lambda: util.load_dump(dump_dir, { "loadUsers": True, "showProg
 compare_schema(session1, session2, tested_schema, check_rows=True)
 compare_user_grants(session1, session2, tested_user)
 
-#@<> BUG#34764157 - dumper should detect invalid grants - table/view {not __server_is_maria_db} (7)
+#@<> BUG#34764157 - dumper should detect invalid grants - table/view {__have_heatwave and not __server_is_maria_db} (7)
 # NOTE: it's not possible to test routine, as when routine is removed, grant is removed as well
 shell.connect(__sandbox_uri1)
 session.run_sql("DROP VIEW !.!", [ tested_schema, tested_view ])
@@ -3647,13 +3648,13 @@ session1.run_sql("DROP SCHEMA IF EXISTS !", [ tested_schema ])
 session1.run_sql("CREATE SCHEMA !", [ tested_schema ])
 session1.run_sql("CREATE TABLE !.! (a date GENERATED ALWAYS AS (50399) STORED)", [ tested_schema, tested_table ])
 
-#@<> BUG#35860654 - dumping with ocimds should fail, complaining that table doesn't have a PK {not __server_is_maria_db} (8)
+#@<> BUG#35860654 - dumping with ocimds should fail, complaining that table doesn't have a PK {__have_heatwave and not __server_is_maria_db} (8)
 shell.connect(__sandbox_uri1)
 EXPECT_THROWS(lambda: util.dump_schemas([ tested_schema ], dump_dir, { "ocimds": True, "showProgress": False }), "Compatibility issues were found")
 EXPECT_STDOUT_CONTAINS(create_invisible_pks(tested_schema, tested_table).error())
 wipe_dir(dump_dir)
 
-#@<> BUG#35860654 - test {not __server_is_maria_db} (8)
+#@<> BUG#35860654 - test {__have_heatwave and not __server_is_maria_db} (8)
 shell.connect(__sandbox_uri1)
 EXPECT_NO_THROWS(lambda: util.dump_schemas([ tested_schema ], dump_dir, { "ocimds": True, "compatibility": [ "create_invisible_pks" ], "showProgress": False }), "dump should not throw")
 EXPECT_STDOUT_CONTAINS(create_invisible_pks(tested_schema, tested_table).fixed())
@@ -4468,7 +4469,7 @@ session1.run_sql("CREATE TABLE !.t2 (id INT NOT NULL AUTO_INCREMENT UNIQUE)", [t
 session1.run_sql("CREATE TABLE !.t3 (id INT)", [tested_schema])
 session1.run_sql("/*80030 SET @@SESSION.sql_generate_invisible_primary_key = ON */")
 
-#@<> BUG#38907890 - 'targetVersion' is 9.6.0, table with PKE is reported as an error {not __server_is_maria_db} (8)
+#@<> BUG#38907890 - 'targetVersion' is 9.6.0, table with PKE is reported as an error {__have_heatwave and not __server_is_maria_db} (8)
 wipe_dir(dump_dir)
 shell.connect(__sandbox_uri1)
 
@@ -4477,7 +4478,7 @@ EXPECT_THROWS(lambda: util.dump_schemas([tested_schema], dump_dir, { "targetVers
 EXPECT_STDOUT_CONTAINS(create_invisible_pks(tested_schema, "t2", False).error())
 EXPECT_STDOUT_CONTAINS(create_invisible_pks(tested_schema, "t3", False).error())
 
-#@<> BUG#38907890 - 'targetVersion' is 9.7.0, table with PKE is not reported as an error {not __server_is_maria_db} (8)
+#@<> BUG#38907890 - 'targetVersion' is 9.7.0, table with PKE is not reported as an error {__have_heatwave and not __server_is_maria_db} (8)
 wipe_dir(dump_dir)
 shell.connect(__sandbox_uri1)
 
@@ -4507,7 +4508,7 @@ ERROR: One or more tables without Primary Keys were found.
          It will not be possible to load the dump in an HA enabled DB System instance.
 """)
 
-#@<> BUG#38907890 - 'targetVersion' defaults to mysqlsh version, PK errors are fixed {not __server_is_maria_db} (8)
+#@<> BUG#38907890 - 'targetVersion' defaults to mysqlsh version, PK errors are fixed {__have_heatwave and not __server_is_maria_db} (8)
 wipe_dir(dump_dir)
 shell.connect(__sandbox_uri1)
 

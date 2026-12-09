@@ -557,7 +557,7 @@ session.run_sql("INSERT INTO !.! (`id`, `data`) VALUES (1, 1), (NULL, NULL);", [
 for table in [test_table_primary, test_table_unique, test_table_non_unique, test_table_no_index]:
     session.run_sql("ANALYZE TABLE !.!;", [ test_schema, table ])
 
-#@<> skipUpgradeChecks {__have_upgrade_checker and __version_num < __mysh_version_num and __version_num < 80000 and not __server_is_maria_db}
+#@<> skipUpgradeChecks {__have_heatwave and __have_upgrade_checker and __version_num < __mysh_version_num and __version_num < 80000 and not __server_is_maria_db}
 # NOTE: this should be called for 8.0 to 8.4 upgrades (and others) too
 EXPECT_SUCCESS([], test_output_absolute, { "ocimds":True, "dryRun":True, "excludeSchemas":[test_schema, "xtest"], "users":False, "skipUpgradeChecks": True })
 EXPECT_STDOUT_CONTAINS("Skipping upgrade compatibility checks")
@@ -1687,7 +1687,7 @@ for f in os.listdir(test_output_absolute):
     EXPECT_EQ(0o640, stat.S_IMODE(os.stat(path).st_mode))
     EXPECT_EQ(os.getuid(), os.stat(path).st_uid)
 
-#@<> WL13807-FR16.1 - The `options` dictionary may contain a `ocimds` key with a Boolean or string value, which specifies whether the compatibility checks with `MySQL HeatWave Service` and DDL substitutions should be done. {not __server_is_maria_db} (2)
+#@<> WL13807-FR16.1 - The `options` dictionary may contain a `ocimds` key with a Boolean or string value, which specifies whether the compatibility checks with `MySQL HeatWave Service` and DDL substitutions should be done. {__have_heatwave and not __server_is_maria_db} (2)
 TEST_BOOL_OPTION("ocimds")
 
 #@<> tables with missing PKs (2)
@@ -1732,7 +1732,7 @@ missing_pks = {
     ]
 }
 
-#@<> WL13807-FR16.1.1 - If the `ocimds` option is set to `true`, the following must be done: {not __server_is_maria_db} (2)
+#@<> WL13807-FR16.1.1 - If the `ocimds` option is set to `true`, the following must be done: {__have_heatwave and not __server_is_maria_db} (2)
 # * General
 #   * Add the `mysql` schema to the schema exclusion list
 # * GRANT
@@ -1867,7 +1867,7 @@ ERROR: One or more tables without Primary Keys were found.
 #@<> targetVersion used by the MySQL HeatWave Service tests below
 target_version = "8.1.0"
 
-#@<> BUG#33159903 table with too many columns {not __server_is_maria_db} (2)
+#@<> BUG#33159903 table with too many columns {__have_heatwave and not __server_is_maria_db} (2)
 # setup
 tested_schema = "tested_schema"
 tested_table = "too_many_columns"
@@ -1883,7 +1883,7 @@ EXPECT_STDOUT_CONTAINS(too_many_columns(tested_schema, tested_table, columns_cou
 # cleanup
 session.run_sql(f"DROP SCHEMA !;", [ tested_schema ])
 
-#@<> WL14506-TSFR_2_1 (2)
+#@<> WL14506-TSFR_2_1 {__have_heatwave} (2)
 util.help("dump_instance")
 
 EXPECT_STDOUT_CONTAINS("""
@@ -1921,14 +1921,14 @@ EXPECT_STDOUT_CONTAINS("""
       automatically using the create_invisible_pks compatibility value.
 """)
 
-#@<> BUG#31403104: if users is false, errors about the users should not be included {not __server_is_maria_db} (2)
+#@<> BUG#31403104: if users is false, errors about the users should not be included {__have_heatwave and not __server_is_maria_db} (2)
 EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", test_output_relative, { "ocimds": True, "users": False })
 EXPECT_STDOUT_NOT_CONTAINS(strip_restricted_grants(test_user_account, test_privileges).error())
 
 for plugin in disallowed_authentication_plugins:
     EXPECT_STDOUT_NOT_CONTAINS(skip_invalid_accounts_plugin(get_test_user_account(plugin), plugin).error())
 
-#@<> BUG#31403104: compatibility checks are enabled, but users and SQL is not dumped, this should succeed {not __server_is_maria_db} (2)
+#@<> BUG#31403104: compatibility checks are enabled, but users and SQL is not dumped, this should succeed {__have_heatwave and not __server_is_maria_db} (2)
 # WL14506-TSFR_1_4
 EXPECT_SUCCESS([incompatible_schema], test_output_absolute, { "ocimds": True, "dataOnly": True, "users": False, "showProgress": False })
 
@@ -1937,13 +1937,13 @@ EXPECT_SUCCESS([incompatible_schema], test_output_absolute, { "ocimds": True, "d
 # WL14506-TSFR_1_1
 EXPECT_SUCCESS([incompatible_schema], test_output_absolute, { "ddlOnly": True, "showProgress": False })
 
-#@<> WL13807-FR16.2 - The `options` dictionary may contain a `compatibility` key with an array of strings value, which specifies the `MySQL HeatWave Service`-related compatibility modifications that should be applied when creating the DDL files. (2)
+#@<> WL13807-FR16.2 - The `options` dictionary may contain a `compatibility` key with an array of strings value, which specifies the `MySQL HeatWave Service`-related compatibility modifications that should be applied when creating the DDL files. {__have_heatwave} (2)
 TEST_ARRAY_OF_STRINGS_OPTION("compatibility")
 
 EXPECT_FAIL("ValueError", "Argument #2: Unknown compatibility option: dummy", test_output_relative, { "compatibility": [ "dummy" ] })
 EXPECT_FAIL("ValueError", "Argument #2: Unknown compatibility option: ", test_output_relative, { "compatibility": [ "" ] })
 
-#@<> WL13807-FR16.2.1 - The `compatibility` option may contain the following values: {not __server_is_maria_db} (2)
+#@<> WL13807-FR16.2.1 - The `compatibility` option may contain the following values: {__have_heatwave and not __server_is_maria_db} (2)
 # * `force_innodb` - replace incompatible table engines with `InnoDB`,
 # * `strip_restricted_grants` - remove disallowed grants.
 # * `strip_tablespaces` - remove unsupported tablespace syntax.
@@ -1977,13 +1977,13 @@ NOTE: One or more tables without Primary Keys were found.
       Inbound Replication into a DB System HA instance will also be possible, as long as the instance has version 8.0.32 or newer. For more information, see https://docs.oracle.com/en-us/iaas/mysql-database/doc/creating-replication-channel.html.
 """)
 
-#@<> WL14506-FR3.1 - When a dump is executed with the ocimds option set to true and the compatibility option contains the create_invisible_pks value, for each table that would be dumped which does not contain a primary key, an information should be printed that an invisible primary key will be created when loading the dump. {not __server_is_maria_db} (2)
+#@<> WL14506-FR3.1 - When a dump is executed with the ocimds option set to true and the compatibility option contains the create_invisible_pks value, for each table that would be dumped which does not contain a primary key, an information should be printed that an invisible primary key will be created when loading the dump. {__have_heatwave and not __server_is_maria_db} (2)
 EXPECT_SUCCESS([incompatible_schema], test_output_absolute, { "compatibility": [ "create_invisible_pks" ] , "ddlOnly": True, "showProgress": False })
 
 for table in missing_pks[incompatible_schema]:
     EXPECT_STDOUT_CONTAINS(create_invisible_pks(incompatible_schema, table).fixed())
 
-#@<> WL14506-FR3.2 - When a dump is executed and the compatibility option contains the create_invisible_pks value, for each table that would be dumped which does not contain a primary key but has a column named my_row_id, an error must be reported. {not __server_is_maria_db} (2)
+#@<> WL14506-FR3.2 - When a dump is executed and the compatibility option contains the create_invisible_pks value, for each table that would be dumped which does not contain a primary key but has a column named my_row_id, an error must be reported. {__have_heatwave and not __server_is_maria_db} (2)
 # WL14506-TSFR_3.2_1
 table = missing_pks[incompatible_schema][0]
 session.run_sql("ALTER TABLE !.! ADD COLUMN my_row_id int;", [incompatible_schema, table])
@@ -1998,7 +1998,7 @@ EXPECT_STDOUT_CONTAINS(create_invisible_pks_name_conflict(incompatible_schema, t
 
 session.run_sql("ALTER TABLE !.! DROP COLUMN my_row_id;", [incompatible_schema, table])
 
-#@<> WL14506-FR3.4 - When a dump is executed and the compatibility option contains the create_invisible_pks value, for each table that would be dumped which does not contain a primary key but has a column with an AUTO_INCREMENT attribute, an error must be reported. {not __server_is_maria_db} (2)
+#@<> WL14506-FR3.4 - When a dump is executed and the compatibility option contains the create_invisible_pks value, for each table that would be dumped which does not contain a primary key but has a column with an AUTO_INCREMENT attribute, an error must be reported. {__have_heatwave and not __server_is_maria_db} (2)
 table = missing_pks[incompatible_schema][0]
 session.run_sql("ALTER TABLE !.! ADD COLUMN idx int AUTO_INCREMENT UNIQUE NULL;", [incompatible_schema, table])
 
@@ -2012,7 +2012,7 @@ EXPECT_STDOUT_CONTAINS(create_invisible_pks_auto_increment_conflict(incompatible
 
 session.run_sql("ALTER TABLE !.! DROP COLUMN idx;", [incompatible_schema, table])
 
-#@<> WL14506-FR3.2 + WL14506-FR3.4 - same column {not __server_is_maria_db} (2)
+#@<> WL14506-FR3.2 + WL14506-FR3.4 - same column {__have_heatwave and not __server_is_maria_db} (2)
 table = missing_pks[incompatible_schema][0]
 session.run_sql("ALTER TABLE !.! ADD COLUMN my_row_id int AUTO_INCREMENT UNIQUE NULL;", [incompatible_schema, table])
 
@@ -2028,7 +2028,7 @@ EXPECT_STDOUT_CONTAINS(create_invisible_pks_auto_increment_conflict(incompatible
 
 session.run_sql("ALTER TABLE !.! DROP COLUMN my_row_id;", [incompatible_schema, table])
 
-#@<> WL14506-FR3.2 + WL14506-FR3.4 - different columns {not __server_is_maria_db} (2)
+#@<> WL14506-FR3.2 + WL14506-FR3.4 - different columns {__have_heatwave and not __server_is_maria_db} (2)
 table = missing_pks[incompatible_schema][0]
 session.run_sql("ALTER TABLE !.! ADD COLUMN my_row_id int;", [incompatible_schema, table])
 session.run_sql("ALTER TABLE !.! ADD COLUMN idx int AUTO_INCREMENT UNIQUE NULL;", [incompatible_schema, table])
@@ -2046,39 +2046,39 @@ EXPECT_STDOUT_CONTAINS(create_invisible_pks_auto_increment_conflict(incompatible
 session.run_sql("ALTER TABLE !.! DROP COLUMN my_row_id;", [incompatible_schema, table])
 session.run_sql("ALTER TABLE !.! DROP COLUMN idx;", [incompatible_schema, table])
 
-#@<> WL14506-FR3.3 - When a dump is executed and the compatibility option contains both create_invisible_pks and ignore_missing_pks values, an error must be reported and process must be aborted. {not __server_is_maria_db} (2)
+#@<> WL14506-FR3.3 - When a dump is executed and the compatibility option contains both create_invisible_pks and ignore_missing_pks values, an error must be reported and process must be aborted. {__have_heatwave and not __server_is_maria_db} (2)
 # WL14506-TSFR_3.3_1
 EXPECT_FAIL("ValueError", "Argument #2: The 'create_invisible_pks' and 'ignore_missing_pks' compatibility options cannot be used at the same time.", test_output_relative, { "compatibility": [ "create_invisible_pks", "ignore_missing_pks" ] })
 
-#@<> WL13807-FR16.2.1 - force_innodb {not __server_is_maria_db} (2)
+#@<> WL13807-FR16.2.1 - force_innodb {__have_heatwave and not __server_is_maria_db} (2)
 # WL13807-TSFR16_3
 EXPECT_SUCCESS([incompatible_schema], test_output_absolute, { "compatibility": [ "force_innodb" ] , "ddlOnly": True, "showProgress": False })
 EXPECT_STDOUT_CONTAINS(force_innodb_unsupported_storage(incompatible_schema, incompatible_table_index_directory).fixed())
 EXPECT_STDOUT_CONTAINS(force_innodb_unsupported_storage(incompatible_schema, incompatible_table_wrong_engine).fixed())
 EXPECT_STDOUT_CONTAINS(force_innodb_row_format_fixed(incompatible_schema, incompatible_table_wrong_engine).fixed())
 
-#@<> WL14506-FR2.1 - When a dump is executed with the ocimds option set to true and the compatibility option contains the ignore_missing_pks value, for each table that would be dumped which does not contain a primary key, a note must be displayed, stating that this issue is ignored. {not __server_is_maria_db} (2)
+#@<> WL14506-FR2.1 - When a dump is executed with the ocimds option set to true and the compatibility option contains the ignore_missing_pks value, for each table that would be dumped which does not contain a primary key, a note must be displayed, stating that this issue is ignored. {__have_heatwave and not __server_is_maria_db} (2)
 EXPECT_SUCCESS([incompatible_schema], test_output_absolute, { "compatibility": [ "ignore_missing_pks" ] , "ddlOnly": True, "showProgress": False })
 
 for table in missing_pks[incompatible_schema]:
     EXPECT_STDOUT_CONTAINS(ignore_missing_pks(incompatible_schema, table).fixed())
 
-#@<> WL13807-FR16.2.1 - strip_definers {not __server_is_maria_db} (2)
+#@<> WL13807-FR16.2.1 - strip_definers {__have_heatwave and not __server_is_maria_db} (2)
 EXPECT_SUCCESS([incompatible_schema], test_output_absolute, { "compatibility": [ "strip_definers" ] , "ddlOnly": True, "showProgress": False })
 EXPECT_STDOUT_CONTAINS(strip_definers_definer_clause(incompatible_schema, incompatible_view).fixed())
 EXPECT_STDOUT_CONTAINS(strip_definers_security_clause(incompatible_schema, incompatible_view).fixed())
 
-#@<> WL13807-FR16.2.1 - strip_restricted_grants {not __server_is_maria_db} (2)
+#@<> WL13807-FR16.2.1 - strip_restricted_grants {__have_heatwave and not __server_is_maria_db} (2)
 # WL13807-TSFR16_5
 EXPECT_SUCCESS([incompatible_schema], test_output_absolute, { "compatibility": [ "strip_restricted_grants" ] , "ddlOnly": True, "showProgress": False })
 EXPECT_STDOUT_CONTAINS(strip_restricted_grants(test_user_account, test_privileges).fixed())
 
-#@<> WL13807-FR16.2.1 - strip_tablespaces {not __server_is_maria_db} (2)
+#@<> WL13807-FR16.2.1 - strip_tablespaces {__have_heatwave and not __server_is_maria_db} (2)
 # WL13807-TSFR16_4
 EXPECT_SUCCESS([incompatible_schema], test_output_absolute, { "compatibility": [ "strip_tablespaces" ] , "ddlOnly": True, "showProgress": False })
 EXPECT_STDOUT_CONTAINS(strip_tablespaces(incompatible_schema, incompatible_table_tablespace).fixed())
 
-#@<> BUG#32115948 - added `skip_invalid_accounts` - removes users using unsupported authentication plugins {not __server_is_maria_db} (2)
+#@<> BUG#32115948 - added `skip_invalid_accounts` - removes users using unsupported authentication plugins {__have_heatwave and not __server_is_maria_db} (2)
 EXPECT_SUCCESS([incompatible_schema], test_output_absolute, { "compatibility": [ "skip_invalid_accounts" ], "targetVersion": target_version, "ddlOnly": True, "showProgress": False })
 
 for plugin in disallowed_authentication_plugins:
@@ -2087,7 +2087,7 @@ for plugin in disallowed_authentication_plugins:
 # BUG#32741098 - users which do not have a passwords are removed from the dump by 'skip_invalid_accounts'
 EXPECT_STDOUT_CONTAINS(skip_invalid_accounts_no_password(test_user_no_pwd).fixed())
 
-#@<> BUG#38237729 - added `lock_invalid_accounts` - updates users using unsupported authentication plugins or empty passwords and locks the account {not __server_is_maria_db} (2)
+#@<> BUG#38237729 - added `lock_invalid_accounts` - updates users using unsupported authentication plugins or empty passwords and locks the account {__have_heatwave and not __server_is_maria_db} (2)
 EXPECT_SUCCESS([incompatible_schema], test_output_absolute, { "compatibility": [ "lock_invalid_accounts" ], "targetVersion": target_version, "ddlOnly": True, "showProgress": False })
 
 for plugin in disallowed_authentication_plugins:
@@ -2099,7 +2099,7 @@ EXPECT_STDOUT_CONTAINS(lock_invalid_accounts_no_password(test_user_no_pwd).fixed
 wipeout_users(session)
 EXPECT_NO_THROWS(lambda: util.load_dump(test_output_absolute, { "showProgress": False, "loadUsers": True, "loadDdl": False, "loadData": False, "resetProgress": True }), "loading should not throw")
 
-#@<> BUG#38237729 - lock_invalid_accounts and skip_invalid_accounts cannot be used at the same time {not __server_is_maria_db} (2)
+#@<> BUG#38237729 - lock_invalid_accounts and skip_invalid_accounts cannot be used at the same time {__have_heatwave and not __server_is_maria_db} (2)
 EXPECT_FAIL("ValueError", "Argument #2: The 'lock_invalid_accounts' and 'skip_invalid_accounts' compatibility options cannot be used at the same time.", test_output_relative, { "compatibility": [ "lock_invalid_accounts", "skip_invalid_accounts" ] })
 
 #@<> BUG#38237729 - cleanup {not __server_is_maria_db} (2)
@@ -4057,7 +4057,7 @@ schema_name_with_unescaped_percent = "all%"
 schema_level_grant_with_unescaped_percent = f"GRANT SELECT ON `{schema_name_with_unescaped_percent}`.* TO {account_for_grant()} WITH GRANT OPTION"
 session.run_sql(schema_level_grant_with_escaped_percent)
 
-#@<> BUG#34952027 - dumping with ocimds fails {not __server_is_maria_db} (8)
+#@<> BUG#34952027 - dumping with ocimds fails {__have_heatwave and not __server_is_maria_db} (8)
 EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", test_output_relative, { "ocimds": True, "targetVersion": target_version, "users": True, "includeUsers": [ wild_account ], "includeSchemas": [ "invalid" ], "dryRun": True, "showProgress": False })
 
 EXPECT_STDOUT_CONTAINS("""
@@ -4088,7 +4088,7 @@ EXPECT_STDOUT_CONTAINS(ignore_wildcard_grants(wild_account, schema_level_grant_w
 EXPECT_STDOUT_CONTAINS(unescape_wildcard_grants(wild_account, schema_name_with_escaped_underscore).warning())
 EXPECT_STDOUT_CONTAINS(unescape_wildcard_grants(wild_account, schema_name_with_escaped_percent).warning())
 
-#@<> BUG#36524862 - unescape_wildcard_grants is used, escaped wildcards are replaced with wildcard characters {not __server_is_maria_db} (8)
+#@<> BUG#36524862 - unescape_wildcard_grants is used, escaped wildcards are replaced with wildcard characters {__have_heatwave and not __server_is_maria_db} (8)
 EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", test_output_relative, { "compatibility": [ "unescape_wildcard_grants" ], "ocimds": True, "targetVersion": target_version, "users": True, "includeUsers": [ wild_account ], "includeSchemas": [ "invalid" ], "dryRun": True, "showProgress": False })
 
 EXPECT_STDOUT_CONTAINS("""
@@ -4114,13 +4114,13 @@ EXPECT_STDOUT_CONTAINS(unescape_wildcard_grants(wild_account, schema_name_with_e
 EXPECT_STDOUT_CONTAINS(ignore_wildcard_grants(wild_account, schema_level_grant_with_unescaped_underscore).error())
 EXPECT_STDOUT_CONTAINS(ignore_wildcard_grants(wild_account, schema_level_grant_with_unescaped_percent).error())
 
-#@<> BUG#34952027 - dumping with ocimds and partial_revokes=ON succeeds {VER(>=8.0.16) and not __server_is_maria_db} (8)
+#@<> BUG#34952027 - dumping with ocimds and partial_revokes=ON succeeds {__have_heatwave and VER(>=8.0.16) and not __server_is_maria_db} (8)
 session.run_sql("SET @@GLOBAL.partial_revokes = ON")
 EXPECT_SUCCESS([ "invalid" ], test_output_relative, { "ocimds": True, "users": True, "includeUsers": [ wild_account ], "dryRun": True, "showProgress": False })
 EXPECT_STDOUT_NOT_CONTAINS("wildcard")
 session.run_sql("SET @@GLOBAL.partial_revokes = OFF")
 
-#@<> BUG#34952027 - dumping with ocimds and ignore_wildcard_grants succeeds {not __server_is_maria_db} (8)
+#@<> BUG#34952027 - dumping with ocimds and ignore_wildcard_grants succeeds {__have_heatwave and not __server_is_maria_db} (8)
 EXPECT_SUCCESS([ "invalid" ], test_output_relative, { "ocimds": True, "targetVersion": target_version, "compatibility": [ "ignore_wildcard_grants" ],"users": True, "includeUsers": [ wild_account ], "dryRun": True, "showProgress": False })
 EXPECT_STDOUT_NOT_CONTAINS(ignore_wildcard_grants(wild_account, schema_level_grant).fixed())
 EXPECT_STDOUT_CONTAINS(ignore_wildcard_grants(wild_account, schema_level_grant_with_underscore).fixed())
@@ -4162,7 +4162,7 @@ EXPECT_SUCCESS(None, test_output_absolute, { "ddlOnly": True, "showProgress": Fa
 for schema_name in schema_names:
     EXPECT_TRUE(os.path.isfile(os.path.join(test_output_absolute, schema_ddl_file(schema_name, Schema_ddl.Schema))))
 
-#@<> BUG#35550282 - option is set, schema is not dumped {not __server_is_maria_db} (8)
+#@<> BUG#35550282 - option is set, schema is not dumped {__have_heatwave and not __server_is_maria_db} (8)
 EXPECT_SUCCESS(None, test_output_absolute, { "ocimds": True, "compatibility": ["ignore_missing_pks"], "users": False, "ddlOnly": True, "showProgress": False })
 
 for schema_name in schema_names:
@@ -4245,7 +4245,7 @@ EXPECT_FAIL("ValueError", "Target MySQL version '7.9.26' is older than the minim
 EXPECT_SUCCESS([ schema_name ], test_output_absolute, { "targetVersion": "8.0.25", "dryRun": True, "users": False, "showProgress": False })
 EXPECT_SUCCESS([ schema_name ], test_output_absolute, { "targetVersion": newest_target_version, "dryRun": True, "users": False, "showProgress": False })
 
-#@<> WL15887-TSFR_1_4_1 - implict value of targetVersion {not __server_is_maria_db} (8)
+#@<> WL15887-TSFR_1_4_1 - implict value of targetVersion {__have_heatwave and not __server_is_maria_db} (8)
 EXPECT_SUCCESS([ schema_name ], test_output_relative, { "ocimds": True, "dryRun": True, "users": False, "showProgress": False })
 EXPECT_STDOUT_CONTAINS(f"Checking for compatibility with MySQL HeatWave Service {__mysh_version}")
 
@@ -4274,7 +4274,7 @@ NOTE: One or more objects with the DEFINER clause were found.
 EXPECT_SUCCESS([ schema_name ], test_output_absolute, { "ddlOnly": True, "users": False, "showProgress": False })
 EXPECT_EQ(__build_server_version, read_json(os.path.join(test_output_absolute, "@.json"))["targetVersion"].split("-")[0])
 
-#@<> WL15887-TSFR_3_1_1 - restricted accounts {not __server_is_maria_db} (8)
+#@<> WL15887-TSFR_3_1_1 - restricted accounts {__have_heatwave and not __server_is_maria_db} (8)
 for account in ["mysql.infoschema", "mysql.session", "mysql.sys", "ociadmin", "ocidbm", "ocirpl"]:
     account = f"`{account}`@`localhost`"
     setup_db(account)
@@ -4289,7 +4289,7 @@ for account in ["mysql.infoschema", "mysql.session", "mysql.sys", "ociadmin", "o
 # restore schema
 setup_db(test_user_account)
 
-#@<> WL15887-TSFR_3_2_1 - valid account {not __server_is_maria_db} (8)
+#@<> WL15887-TSFR_3_2_1 - valid account {__have_heatwave and not __server_is_maria_db} (8)
 EXPECT_SUCCESS([ schema_name ], test_output_relative, { "targetVersion": __mysh_version, "ocimds": True, "dryRun": True, "users": False, "showProgress": False })
 
 if __version_num < 80000:
@@ -4315,7 +4315,7 @@ EXPECT_STDOUT_NOT_CONTAINS(strip_definers_security_clause(schema_name, test_view
 # WL15887-TSFR_3_3_1 - no account is not included in the dump
 EXPECT_STDOUT_CONTAINS(definer_clause_uses_unknown_account_once().warning())
 
-#@<> WL15887-TSFR_3_3_1 - user does not exist/is excluded {not __server_is_maria_db} (8)
+#@<> WL15887-TSFR_3_3_1 - user does not exist/is excluded {__have_heatwave and not __server_is_maria_db} (8)
 for account in [ account_name, "`invalid-account`@`localhost`" ]:
     setup_db(account)
     WIPE_OUTPUT()
@@ -4329,11 +4329,11 @@ for account in [ account_name, "`invalid-account`@`localhost`" ]:
 # restore schema
 setup_db(test_user_account)
 
-#@<> WL15887-TSFR_4_1 - note about strip_definers {not __server_is_maria_db} (8)
+#@<> WL15887-TSFR_4_1 - note about strip_definers {__have_heatwave and not __server_is_maria_db} (8)
 EXPECT_SUCCESS([ schema_name ], test_output_relative, { "compatibility": [ "strip_definers" ], "targetVersion": __mysh_version, "ocimds": True, "dryRun": True, "users": False, "showProgress": False })
 EXPECT_STDOUT_CONTAINS(f"NOTE: The 'targetVersion' option is set to {__mysh_version}. This version supports the SET_ANY_DEFINER privilege, using the 'strip_definers' compatibility option is unnecessary.")
 
-#@<> WL15887-TSFR_5_1 - user/role with SET_ANY_DEFINER {VER(>=8.2.0) and not __server_is_maria_db} (8)
+#@<> WL15887-TSFR_5_1 - user/role with SET_ANY_DEFINER {__have_heatwave and VER(>=8.2.0) and not __server_is_maria_db} (8)
 for account in account_names:
     session.run_sql(f"GRANT SET_ANY_DEFINER ON *.* TO {account}")
     WIPE_OUTPUT()
@@ -4341,7 +4341,7 @@ for account in account_names:
     EXPECT_STDOUT_NOT_CONTAINS("SET_ANY_DEFINER")
     session.run_sql(f"REVOKE SET_ANY_DEFINER ON *.* FROM {account}")
 
-#@<> WL15887-TSFR_6_1 - user/role with SET_USER_ID {VER(>=8.0.0) and VER(<8.0.24) and not __server_is_maria_db} (8)
+#@<> WL15887-TSFR_6_1 - user/role with SET_USER_ID {__have_heatwave and VER(>=8.0.0) and VER(<8.0.24) and not __server_is_maria_db} (8)
 for account in account_names:
     session.run_sql(f"GRANT SET_USER_ID ON *.* TO {account}")
     WIPE_OUTPUT()
@@ -4369,7 +4369,7 @@ session.run_sql(f"GRANT SELECT ON `mysql`.* TO {account_for_grant()}")
 session.run_sql(f"GRANT SELECT ON `performance_schema`.`global_variables` TO {account_for_grant()}")
 session.run_sql(f"GRANT EXECUTE ON FUNCTION `sys`.`version_major` TO {account_for_grant()}")
 
-#@<> BUG#35680824 - test {not __server_is_maria_db} (8)
+#@<> BUG#35680824 - test {__have_heatwave and not __server_is_maria_db} (8)
 EXPECT_SUCCESS(None, test_output_relative, { "ocimds": True, "targetVersion": target_version, "users": True, "includeUsers": [ test_account ], "includeSchemas": [ "invalid" ], "dryRun": True, "showProgress": False })
 msg = grant_on_excluded_object(account_for_grant(), "").warning()
 EXPECT_STDOUT_NOT_CONTAINS(msg[:msg.find("included")])
@@ -4521,7 +4521,7 @@ checksums = read_json(checksum_file)
 # checksum information present
 EXPECT_TRUE(test_table_gipk in checksums["data"][schema_name])
 
-#@<> WL15947-TSFR_1_6_5 - "checksum": True, table without an index, with ignore_missing_pks {not __server_is_maria_db} (8)
+#@<> WL15947-TSFR_1_6_5 - "checksum": True, table without an index, with ignore_missing_pks {__have_heatwave and not __server_is_maria_db} (8)
 EXPECT_SUCCESS([ schema_name ], test_output_absolute, { "checksum": True, "compatibility": [ "ignore_missing_pks" ], "includeTables": [ quote_identifier(schema_name, test_table_no_index) ], "showProgress": False })
 
 checksums = read_json(checksum_file)

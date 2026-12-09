@@ -36,7 +36,9 @@
 #include "mysqlshdk/libs/utils/utils_string.h"
 
 #include "modules/util/dump/compatibility.h"
+#ifdef HAVE_HEATWAVE
 #include "modules/util/dump/compatibility_option.h"
+#endif  // HAVE_HEATWAVE
 
 namespace mysqlsh {
 namespace dump {
@@ -77,9 +79,11 @@ const shcore::Option_pack_def<Ddl_dumper_options>
           .optional("consistent", &Ddl_dumper_options::m_consistent_dump)
           .optional("skipConsistencyChecks",
                     &Ddl_dumper_options::m_skip_consistency_checks)
+#ifdef HAVE_HEATWAVE
           .optional("ocimds", &Ddl_dumper_options::set_ocimds)
           .optional("compatibility",
                     &Ddl_dumper_options::set_compatibility_options)
+#endif  // HAVE_HEATWAVE
           .optional("targetVersion",
                     &Ddl_dumper_options::set_target_version_str)
 #ifdef HAVE_UPGRADE_CHECKER
@@ -91,13 +95,16 @@ const shcore::Option_pack_def<Ddl_dumper_options>
           .optional("where", &Ddl_dumper_options::set_where_clause)
           .optional("partitions", &Ddl_dumper_options::set_partitions)
           .optional("checksum", &Ddl_dumper_options::m_checksum)
+#ifdef HAVE_HEATWAVE
           .optional("lakehouseTarget",
                     &Ddl_dumper_options::set_lakehouse_target)
+#endif  // HAVE_HEATWAVE
           .on_done(&Ddl_dumper_options::on_unpacked_options);
 
   return opts;
 }
 
+#ifdef HAVE_HEATWAVE
 void Ddl_dumper_options::set_ocimds(bool value) {
   if (value) {
     enable_mds_compatibility_checks();
@@ -111,6 +118,7 @@ void Ddl_dumper_options::set_compatibility_options(
   }
 }
 
+#endif  // HAVE_HEATWAVE
 void Ddl_dumper_options::set_target_version_str(const std::string &value) {
   if (value.empty()) {
     throw std::invalid_argument(
@@ -148,6 +156,7 @@ void Ddl_dumper_options::on_unpacked_options() {
         "The 'ddlOnly' and 'dataOnly' options cannot be both set to true.");
   }
 
+#ifdef HAVE_HEATWAVE
   if (compatibility_options().is_set(
           Compatibility_option::CREATE_INVISIBLE_PKS) &&
       compatibility_options().is_set(
@@ -176,6 +185,7 @@ void Ddl_dumper_options::on_unpacked_options() {
         "The 'ocimds' option must be enabled when using the 'lakehouseTarget' "
         "option.");
   }
+#endif  // HAVE_HEATWAVE
 
   m_filter_conflicts |= filters().triggers().error_on_conflicts();
 }
@@ -195,10 +205,12 @@ void Ddl_dumper_options::set_bytes_per_chunk(const std::string &value) {
   m_bytes_per_chunk = expand_to_bytes(value);
 }
 
+#ifdef HAVE_HEATWAVE
 void Ddl_dumper_options::enable_mds_compatibility_checks() {
   enable_mds_compatibility();
 }
 
+#endif  // HAVE_HEATWAVE
 void Ddl_dumper_options::set_dry_run(bool dry_run) {
   set_dry_run_mode(dry_run ? Dry_run::DONT_WRITE_ANY_FILES : Dry_run::DISABLED);
 }
@@ -224,6 +236,7 @@ void Ddl_dumper_options::on_set_url(
   }
 }
 
+#ifdef HAVE_HEATWAVE
 void Ddl_dumper_options::on_configure() {
   Dump_options::on_configure();
 
@@ -234,5 +247,6 @@ void Ddl_dumper_options::on_configure() {
   }
 }
 
+#endif  // HAVE_HEATWAVE
 }  // namespace dump
 }  // namespace mysqlsh

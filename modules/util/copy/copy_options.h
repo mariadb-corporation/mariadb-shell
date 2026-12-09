@@ -61,8 +61,11 @@ class Copy_options {
                      "lakehouseSource",
 #endif  // HAVE_HEATWAVE
                      "createInvisiblePKs", "disableBulkLoad",
-                     "lakehouseTarget", "loadData", "loadDdl", "loadUsers",
-                     "ocimds", "skipUpgradeChecks", "progressFile",
+#ifdef HAVE_HEATWAVE
+                     "lakehouseTarget", "ocimds",
+#endif  // HAVE_HEATWAVE
+                     "loadData", "loadDdl", "loadUsers",
+                     "skipUpgradeChecks", "progressFile",
                      "resetProgress", "showMetadata", "targetVersion",
                      "waitDumpTimeout"})
             .include(&Copy_options::m_dump_options)
@@ -86,8 +89,10 @@ class Copy_options {
     m_dump_options.disable_index_files();
     // do not use the .dumping extension
     m_dump_options.dont_rename_data_files();
+#ifdef HAVE_HEATWAVE
     // no special handling of InnoDB-based vector store tables
     m_dump_options.disable_innodb_vector_store_tables_handling();
+#endif  // HAVE_HEATWAVE
 
     // we're going to show the metadata manually
     m_load_options.set_show_metadata(false);

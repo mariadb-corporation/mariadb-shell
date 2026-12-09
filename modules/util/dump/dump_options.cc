@@ -139,6 +139,7 @@ void Dump_options::on_validate() const {
   validate_partitions();
   validate_target_version();
 
+#ifdef HAVE_HEATWAVE
   // MySQL HeatWave Service is a MySQL product; every compatibility rewrite the
   // 'ocimds' option performs targets MySQL DDL. Refuse it outright rather than
   // let it run and report nonsense - see MARIADB_DUMP_LOAD.md section 1.3.
@@ -157,6 +158,7 @@ void Dump_options::on_validate() const {
         "The 'compatibility' option is not supported when dumping from "
         "MariaDB.");
   }
+#endif  // HAVE_HEATWAVE
 }
 
 bool Dump_options::exists(const std::string &schema) const {

@@ -118,10 +118,12 @@ class Version {
    */
   uint32_t numeric() const;
 
+#ifdef HAVE_HEATWAVE
   /**
    * Returns true if this is an MDS server.
    */
   bool is_mds() const;
+#endif  // HAVE_HEATWAVE
 
   /**
    * Returns the numeric major.minor version series (MMmm)

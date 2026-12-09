@@ -24,7 +24,7 @@ These are defined in [CMakeLists.txt](CMakeLists.txt) **exactly when
 | `HAVE_ADMIN_API` | AdminAPI (`dba`, Cluster/ReplicaSet/ClusterSet, InnoDB Cluster, metadata) | `#ifdef HAVE_ADMIN_API` = MySQL-only code; `#ifndef HAVE_ADMIN_API` = MariaDB stub |
 | `HAVE_X_PROTOCOL` | X protocol / X DevAPI (`mysqlx://`, X sessions, collections, X expr parser, `importJson`, the `db` global variable) | `#ifdef HAVE_X_PROTOCOL` = MySQL-only code; `#ifndef HAVE_X_PROTOCOL` = MariaDB stub |
 | `HAVE_BINLOG_UTILS` | `util.dumpBinlogs()` / `util.loadBinlogs()` and the binlog streaming under them | `#ifdef HAVE_BINLOG_UTILS` = MySQL-only code |
-| `HAVE_HEATWAVE` | migration to MySQL HeatWave Service: detecting a HeatWave target and what it turns on, and the load options and dump capabilities made for it | `#ifdef HAVE_HEATWAVE` = MySQL-only code; scripted tests use `__have_heatwave` |
+| `HAVE_HEATWAVE` | migration to MySQL HeatWave Service: the dump options that prepare a dump for it, detecting a HeatWave target and what it turns on, and the load options and dump capabilities made for it | `#ifdef HAVE_HEATWAVE` = MySQL-only code; scripted tests use `__have_heatwave` |
 
 A bare `#ifdef MARIADB_BUILD` / `#ifndef MARIADB_BUILD` now denotes a guard that
 is **neither** AdminAPI nor X-protocol — i.e. an intrinsic build difference
@@ -116,10 +116,10 @@ These are gated out for MariaDB (the rest of the shell — SQL mode, dump/load,
 | **JavaScript** | GraalVM/Truffle not provided | `HAVE_JS` off (already the default) |
 | **X protocol / X DevAPI** | libmysqlxclient + protobuf are MySQL-only | `mysqlx://`, collections, X sessions removed; `db/mysqlx/*`, `modules/devapi/*` (X parts), protobuf, lz4 excluded from the build |
 | **AdminAPI** | InnoDB Cluster/ReplicaSet/ClusterSet are MySQL-specific | `dba` global, `cluster`/`rs`/`clusterset`, `modules/adminapi/*` excluded |
-| **Upgrade Checker** | its checks are MySQL's upgrade rules | `util.checkForServerUpgrade()` and `modules/util/upgrade_checker/*` excluded (`HAVE_UPGRADE_CHECKER`), and with them dump's `skipUpgradeChecks` option and the upgrade-check step of an `ocimds` dump, which prints a note that it is not checked |
+| **Upgrade Checker** | its checks are MySQL's upgrade rules | `util.checkForServerUpgrade()` and `modules/util/upgrade_checker/*` excluded (`HAVE_UPGRADE_CHECKER`), and with them dump's `skipUpgradeChecks` option |
 | **`util.upgradeAuthMethod()`** | migrates accounts off `mysql_native_password`, which MySQL deprecated (8.0) and removed (9.0); in MariaDB it is the default and not deprecated | the Python plugin skips registering it (`common.is_mariadb_build()` in `python/plugins/util`), `util.changePassword()` no longer warns about `mysql_native_password`, and the `\help mysql_native_password` topic is compiled out (`#ifndef MARIADB_BUILD`). Against a MariaDB server the MySQL build's `upgradeAuthMethod()` decides by vendor, not version, and refuses, saying why (it used to report a native account as not using `mysql_native_password`, since MariaDB's `SHOW CREATE USER` writes `IDENTIFIED BY PASSWORD` for one) |
 | **`util.changePassword()` `random`, `dual`, `discardOld`** | MySQL 8.0 statements MariaDB does not have (`IDENTIFIED BY RANDOM PASSWORD`, `RETAIN CURRENT PASSWORD`, `DISCARD OLD PASSWORD`); MariaDB has no dual passwords | the MariaDB build registers `changePassword` with only `account` and `newPassword`, so the others are rejected as invalid options. Changing the current user's own password uses `SET PASSWORD = PASSWORD(?)`, since MariaDB requires `CREATE USER` for any `ALTER USER`, and another account's uses `SET PASSWORD FOR ... = PASSWORD(?)`, since `ALTER USER ... IDENTIFIED BY` switches the account to `mysql_native_password` while `SET PASSWORD` keeps its authentication plugins (`ed25519`, `parsec`). Against a MariaDB server the MySQL build refuses the three options by vendor |
-| **MySQL HeatWave Service migration** | HeatWave is a MySQL cloud service | excluded (`HAVE_HEATWAVE`): `util.loadDump()`'s `heatwaveLoad`, `convertInnoDbVectorStore` and `lakehouseSource` options and `modules/util/load/{convert_vector_store,heatwave_load,lakehouse_source_option}.cc`, the detection of a HeatWave target with everything it turns on in loads and copies (the copy's HeatWave checks, and `target_has_mysql_native_password` for a MySQL 8.4 target), and the secondary load of vector store tables; a dump made for HeatWave with InnoDB vector store tables or redirected to another directory is refused (`SHERR_LOAD_UNSUPPORTED_DUMP_CAPABILITIES`) |
+| **MySQL HeatWave Service migration** | HeatWave is a MySQL cloud service | excluded (`HAVE_HEATWAVE`): the dump utilities' `ocimds`, `compatibility` and `lakehouseTarget` options, with the `mdsCompatibility` and `compatibilityOptions` manifest keys, InnoDB vector store dumps and dump directory redirection (`modules/util/common/dump/{vector_store_info,resource_principals_info}.cc`, `modules/util/dump/lakehouse_target_option.cc`); `util.loadDump()`'s `heatwaveLoad`, `convertInnoDbVectorStore` and `lakehouseSource` options and `modules/util/load/{convert_vector_store,heatwave_load,lakehouse_source_option}.cc`, the detection of a HeatWave target with everything it turns on in loads and copies (the copy's HeatWave checks, and `target_has_mysql_native_password` for a MySQL 8.4 target), and the secondary load of vector store tables; a dump made for HeatWave with InnoDB vector store tables or redirected to another directory is refused (`SHERR_LOAD_UNSUPPORTED_DUMP_CAPABILITIES`) |
 | **Binlog utilities** | MySQL client binlog API and libbinlogevents (§4) | `util.dumpBinlogs()` / `util.loadBinlogs()` excluded (`HAVE_BINLOG_UTILS`); porting them is [AIPL-24](https://jira.mariadb.org/browse/AIPL-24) |
 
 Only the **shared** DevAPI base classes (`base_constants`, `base_resultset`,
@@ -144,10 +144,6 @@ X parser applies it to the operand that follows (`(NOT tid) = 1`).
 
 - `util.importJson` — used the X document store
 - cluster `--redirect-primary` / `--redirect-secondary` — used AdminAPI
-- the `ocimds` and `compatibility` dump options, when the source is MariaDB —
-  they rewrite DDL and accounts for MySQL HeatWave Service
-  (`Dump_options::on_validate()`). Allowing the DDL-only subset (`force_innodb`,
-  `create_invisible_pks`, …) for MariaDB is [AIPL-25](https://jira.mariadb.org/browse/AIPL-25)
 
 ---
 
@@ -1517,8 +1513,6 @@ Left as upstream wrote it, to keep the diff small:
   the `util` description, the `mysqlsh` command name in the Command Line topic,
   and AdminAPI options in `shell.options`.
 - The help of code excluded from MariaDB builds (`mysqlx`, AdminAPI).
-- MySQL-only options that a MariaDB build still lists (`ocimds`,
-  `compatibility` and `lakehouseTarget` of the dump utilities).
 - `"fileType": "MySQL Shell Plugin Repositories"` in the plugin repositories
   file, an on-disk format identifier.
 

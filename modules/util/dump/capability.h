@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2021, 2026, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -38,8 +39,10 @@ namespace dump {
 enum class Capability {
   PARTITION_AWARENESS,
   MULTIFILE_SCHEMA_DDL,
+#ifdef HAVE_HEATWAVE
   DUMP_DIR_REDIRECTION,
   INNODB_VECTOR_STORE,
+#endif  // HAVE_HEATWAVE
   DYNAMIC_DATA_MASKING,
   LAST_VALUE = DYNAMIC_DATA_MASKING,
 };

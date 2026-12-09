@@ -107,7 +107,6 @@ For additional information on connection data use [`\? connection`](../connectin
 * `includeTriggers`: list of strings (default: empty) - List of triggers to be included in the copy in the format of `schema`.`table` (all triggers from the specified table) or `schema`.`table`.`trigger` (the individual trigger).
 * `where`: dictionary (default: not set) - A key-value pair of a table name in the format of `schema.table` and a valid SQL condition expression used to filter the data being copied.
 * `partitions`: dictionary (default: not set) - A key-value pair of a table name in the format of `schema.table` and a list of valid partition names used to limit the data copy to just the specified partitions.
-* `compatibility`: list of strings (default: empty) - Apply MySQL HeatWave Service compatibility modifications when copying the DDL. Supported values: "create\_invisible\_pks", "force\_innodb", "force\_non\_standard\_fks", "ignore\_missing\_pks", "ignore\_wildcard\_grants", "lock\_invalid\_accounts", "skip\_invalid\_accounts", "strip\_definers", "strip\_invalid\_grants", "strip\_restricted\_grants", "strip\_tablespaces", "unescape\_wildcard\_grants".
 * `tzUtc`: bool (default: true) - Convert TIMESTAMP data to UTC.
 * `consistent`: bool (default: true) - Enable or disable consistent data copies. When enabled, produces a transactionally consistent copy at a specific point in time.
 * `skipConsistencyChecks`: bool (default: false) - Skips additional consistency checks which are executed when running consistent copies and i.e. backup lock cannot not be acquired.
@@ -184,7 +183,6 @@ For additional information on connection data use [`\? connection`](../connectin
 * `includeTriggers`: list of strings (default: empty) - List of triggers to be included in the copy in the format of `schema`.`table` (all triggers from the specified table) or `schema`.`table`.`trigger` (the individual trigger).
 * `where`: dictionary (default: not set) - A key-value pair of a table name in the format of `schema.table` and a valid SQL condition expression used to filter the data being copied.
 * `partitions`: dictionary (default: not set) - A key-value pair of a table name in the format of `schema.table` and a list of valid partition names used to limit the data copy to just the specified partitions.
-* `compatibility`: list of strings (default: empty) - Apply MySQL HeatWave Service compatibility modifications when copying the DDL. Supported values: "create\_invisible\_pks", "force\_innodb", "force\_non\_standard\_fks", "ignore\_missing\_pks", "ignore\_wildcard\_grants", "lock\_invalid\_accounts", "skip\_invalid\_accounts", "strip\_definers", "strip\_invalid\_grants", "strip\_restricted\_grants", "strip\_tablespaces", "unescape\_wildcard\_grants".
 * `tzUtc`: bool (default: true) - Convert TIMESTAMP data to UTC.
 * `consistent`: bool (default: true) - Enable or disable consistent data copies. When enabled, produces a transactionally consistent copy at a specific point in time.
 * `skipConsistencyChecks`: bool (default: false) - Skips additional consistency checks which are executed when running consistent copies and i.e. backup lock cannot not be acquired.
@@ -252,7 +250,6 @@ For additional information on connection data use [`\? connection`](../connectin
 * `includeTriggers`: list of strings (default: empty) - List of triggers to be included in the copy in the format of `schema`.`table` (all triggers from the specified table) or `schema`.`table`.`trigger` (the individual trigger).
 * `where`: dictionary (default: not set) - A key-value pair of a table name in the format of `schema.table` and a valid SQL condition expression used to filter the data being copied.
 * `partitions`: dictionary (default: not set) - A key-value pair of a table name in the format of `schema.table` and a list of valid partition names used to limit the data copy to just the specified partitions.
-* `compatibility`: list of strings (default: empty) - Apply MySQL HeatWave Service compatibility modifications when copying the DDL. Supported values: "create\_invisible\_pks", "force\_innodb", "force\_non\_standard\_fks", "ignore\_missing\_pks", "ignore\_wildcard\_grants", "lock\_invalid\_accounts", "skip\_invalid\_accounts", "strip\_definers", "strip\_invalid\_grants", "strip\_restricted\_grants", "strip\_tablespaces", "unescape\_wildcard\_grants".
 * `tzUtc`: bool (default: true) - Convert TIMESTAMP data to UTC.
 * `consistent`: bool (default: true) - Enable or disable consistent data copies. When enabled, produces a transactionally consistent copy at a specific point in time.
 * `skipConsistencyChecks`: bool (default: false) - Skips additional consistency checks which are executed when running consistent copies and i.e. backup lock cannot not be acquired.
@@ -307,10 +304,7 @@ For additional information on remote storage support use [`\? remote storage`](.
 
 ### The following options are supported
 
-* `ocimds`: bool (default: false) - Enable checks for compatibility with MySQL HeatWave Service.
-* `compatibility`: list of strings (default: empty) - Apply MySQL HeatWave Service compatibility modifications when writing dump files. Supported values: "create\_invisible\_pks", "force\_innodb", "force\_non\_standard\_fks", "ignore\_missing\_pks", "ignore\_wildcard\_grants", "lock\_invalid\_accounts", "skip\_invalid\_accounts", "strip\_definers", "strip\_invalid\_grants", "strip\_restricted\_grants", "strip\_tablespaces", "target\_has\_mysql\_native\_password", "unescape\_wildcard\_grants".
 * `targetVersion`: string (default: the MariaDB version Shell was built against) - Specifies the version of the destination MariaDB server.
-* `lakehouseTarget`: dictionary (default: not set) - Specifies where the data of InnoDB based vector store tables will be written.
 * `dataMaskingPolicies`: bool (default: true) - Include data masking policies in the dump file.
 * `users`: bool (default: true) - Include users, roles and grants in the dump file.
 * `excludeUsers`: array of strings (default not set) - Skip dumping the specified users. Each user is in the format of 'user\_name'\[@'host'\]. If the host is not specified, all the accounts with the given user name are excluded.
@@ -339,7 +333,7 @@ For additional information on remote storage support use [`\? remote storage`](.
 * `ddlOnly`: bool (default: false) - Only dump Data Definition Language (DDL) from the database.
 * `dataOnly`: bool (default: false) - Only dump data from the database.
 * `checksum`: bool (default: false) - Compute and include checksum of the dumped data.
-* `dryRun`: bool (default: false) - Print information about what would be dumped, but do not dump anything. If `ocimds` is enabled, also checks for compatibility issues with MySQL HeatWave Service.
+* `dryRun`: bool (default: false) - Print information about what would be dumped, but do not dump anything.
 * `chunking`: bool (default: true) - Enable chunking of the tables.
 * `bytesPerChunk`: string (default: "64M") - Sets average estimated number of bytes to be written to each chunk file, enables `chunking`.
 * `threads`: int (default: 4) - Use N threads to dump data chunks from the server.
@@ -447,81 +441,6 @@ i.e. maxRate="2k" - limit throughput to 2000 bytes per second.
 
 The value of the `bytesPerChunk` option cannot be smaller than "128k".
 
-### MySQL HeatWave Service Compatibility
-
-The MySQL HeatWave Service has a few security related restrictions that are not present in a regular, on-premise instance of MySQL. In order to make it easier to load existing databases into the Service, the dump commands in the MySQL Shell has options to detect potential issues and in some cases, to automatically adjust your schema definition to be compliant. For best results, always use the latest available version of MySQL Shell.
-
-The `ocimds` option, when set to true, will perform schema checks for most of these issues and abort the dump if any are found. The load\_dump() command will also only allow loading dumps that have been created with the "ocimds" option enabled.
-
-Some issues found by the `ocimds` option may require you to manually make changes to your database schema before it can be loaded into the MySQL HeatWave Service. However, the `compatibility` option can be used to automatically modify the dumped schema SQL scripts, resolving some of these compatibility issues. You may pass one or more of the following values to the "compatibility" option.
-
-`create_invisible_pks` - Each table which does not have a Primary Key will have one created when the dump is loaded. The following Primary Key is added to the table:
-
-```text
-`my_row_id` BIGINT UNSIGNED AUTO_INCREMENT INVISIBLE PRIMARY KEY
-```
-
-Dumps created with this value can be used with Inbound Replication into an MySQL HeatWave Service DB System instance with High Availability, as long as target instance has version 8.0.32 or newer. Mutually exclusive with the `ignore_missing_pks` value.
-
-`force_innodb` - The MySQL HeatWave Service requires use of the InnoDB storage engine. This option will modify the ENGINE= clause of CREATE TABLE statements that use incompatible storage engines and replace them with InnoDB. It will also remove the ROW\_FORMAT=FIXED option, as it is not supported by the InnoDB storage engine.
-
-`force_non_standard_fks` - In MySQL 8.4.0, a new system variable `restrict_fk_on_non_standard_key` was added, which prohibits creation of non-standard foreign keys (that reference non-unique keys or partial fields of composite keys), when enabled. The MySQL HeatWave Service instances have this variable enabled by default, which causes dumps with such tables to fail to load. This option will disable checks for non-standard foreign keys, and cause the loader to set the session value of `restrict_fk_on_non_standard_key` variable to `OFF`. Creation of foreign keys with non-standard keys may break the replication.
-
-`ignore_missing_pks` - Ignore errors caused by tables which do not have Primary Keys. Dumps created with this value cannot be used in MySQL HeatWave Service DB System instance with High Availability. Mutually exclusive with the `create_invisible_pks` value.
-
-`ignore_wildcard_grants` - Ignore errors from grants on schemas with wildcards, which are interpreted differently in systems where `partial_revokes` system variable is enabled. When this variable is enabled, the `_` and `%` characters are treated as literals, which could lead to unexpected results. Before using this compatibility option, each such grant should be carefully reviewed.
-
-`lock_invalid_accounts` - Locks accounts which do not have a password or use authentication methods (plugins) not supported by the MySQL HeatWave Service. Invalid accounts are configured to use 'caching\_sha2\_password' authentication plugin, are assigned an invalid password, and are initially locked.
-
-`skip_invalid_accounts` - Skips accounts which do not have a password or use authentication methods (plugins) not supported by the MySQL HeatWave Service.
-
-`strip_definers` - This option should not be used if the destination MySQL HeatWave Service DB System instance has version 8.2.0 or newer. In such case, the `administrator` role is granted the SET\_ANY\_DEFINER privilege. Users which have this privilege are able to specify any valid authentication ID in the DEFINER clause.
-
-Strips the "DEFINER=account" clause from views, routines, events and triggers. The MySQL HeatWave Service requires special privileges to create these objects with a definer other than the user loading the schema. By stripping the DEFINER clause, these objects will be created with that default definer. Views and routines will additionally have their SQL SECURITY clause changed from DEFINER to INVOKER. If this characteristic is missing, SQL SECURITY INVOKER clause will be added. This ensures that the access permissions of the account querying or calling these are applied, instead of the user that created them. This should be sufficient for most users, but if your database security model requires that views and routines have more privileges than their invoker, you will need to manually modify the schema before loading it.
-
-Please refer to the MySQL manual for details about DEFINER and SQL SECURITY.
-
-`strip_invalid_grants` - Strips grant statements which would fail when users are loaded, i.e. grants referring to a specific routine which does not exist.
-
-`strip_restricted_grants` - Certain privileges are restricted in the MySQL HeatWave Service. Attempting to create users granting these privileges would fail, so this option allows dumped GRANT statements to be stripped of these privileges. If the destination MySQL version supports the SET\_ANY\_DEFINER privilege, the SET\_USER\_ID privilege is replaced with SET\_ANY\_DEFINER instead of being stripped.
-
-`strip_tablespaces` - Tablespaces have some restrictions in the MySQL HeatWave Service. If you'd like to have tables created in their default tablespaces, this option will strip the TABLESPACE= option from CREATE TABLE statements.
-
-`target_has_mysql_native_password` - The 8.4 MySQL HeatWave Service DB System instances are, by default, created with the `mysql_native_password` authentication plugin disabled. Use this option when the target instance was modified afterwards, and the plugin is now enabled. This allows to dump accounts which are using the `mysql_native_password` authentication method. This option takes precedence over `lock_invalid_accounts` and `skip_invalid_accounts` options.
-
-`unescape_wildcard_grants` - Fixes grants on schemas with wildcards, replacing escaped `\_` and `\%` wildcards in schema names with `_` and `%` wildcard characters. When the `partial_revokes` system variable is enabled, the `\` character is treated as a literal, which could lead to unexpected results. Before using this compatibility option, each such grant should be carefully reviewed.
-
-Additionally, the following changes will always be made to DDL scripts when the `ocimds` option is enabled:
-
-* `DATA DIRECTORY`, `INDEX DIRECTORY` and `ENCRYPTION` options in `CREATE TABLE` statements will be commented out.
-
-In order to use Inbound Replication into an MySQL HeatWave Service DB System instance with High Availability where instance has version older than 8.0.32, all tables at the source server need to have Primary Keys. This needs to be fixed manually before running the dump. Starting with MySQL 8.0.23 invisible columns may be used to add Primary Keys without changing the schema compatibility, for more information see: https://dev.mysql.com/doc/refman/en/invisible-columns.html.
-
-In order to use Inbound Replication into an MySQL HeatWave Service DB System instance with High Availability, please see https://docs.oracle.com/en-us/iaas/mysql-database/doc/creating-replication-channel.html.
-
-In order to use MySQL HeatWave Service DB Service instance with High Availability, all tables must have a Primary Key. This can be fixed automatically using the `create_invisible_pks` compatibility value.
-
-Please refer to the MySQL HeatWave Service documentation for more information about restrictions and compatibility.
-
-If dump created with the `ocimds` option set to true contains data of InnoDB tables with vector store embeddings, it's possible to convert such tables to Lakehouse when loading the dump (see `convertInnoDbVectorStore` option of util.load\_dump()). By default, the data of these tables is stored in a subdirectory of the main dump directory, however this location may be modified using the `lakehouseTarget` option.
-
-The `lakehouseTarget` option supports the following sub-options:
-
-* `outputUrl` - string (required)
-* `osBucketName` - string (default: not set) - Name of the OCI Object Storage bucket to use.
-* `osNamespace` - string (default: not set) - Specifies the namespace where the bucket is located.
-* `ociConfigFile` - string (default: not set) - Use the specified OCI configuration file instead of the one at the default location.
-* `ociProfile` - string (default: not set) - Use the specified OCI profile instead of the default one.
-* `ociAuth` - string (default: not set) - Use the specified authentication method when connecting to the OCI.
-
-Allowed values of `outputUrl` sub-option:
-
-* `[file://]/local/path` - local file storage
-* `oci/bucket/path` - OCI Object Storage, when the `osBucketName` sub-option is given
-* OCI Pre-Authenticated Request to a bucket or a prefix
-
-If the `outputUrl` sub-option is set to a non-URI value (the `scheme://` part is not present) and the `osBucketName` sub-option is not given, the value of `outputUrl` sub-option specifies a location in the same storage as the rest of the dump, i.e. if the `outputUrl` parameter is set to a PAR, the `outputUrl` sub-option specifies a different prefix in that PAR.
-
 ## dump_schemas()
 
 Dumps the specified schemas to the files in the output directory.
@@ -550,10 +469,7 @@ For additional information on remote storage support use [`\? remote storage`](.
 
 ### The following options are supported
 
-* `ocimds`: bool (default: false) - Enable checks for compatibility with MySQL HeatWave Service.
-* `compatibility`: list of strings (default: empty) - Apply MySQL HeatWave Service compatibility modifications when writing dump files. Supported values: "create\_invisible\_pks", "force\_innodb", "force\_non\_standard\_fks", "ignore\_missing\_pks", "ignore\_wildcard\_grants", "lock\_invalid\_accounts", "skip\_invalid\_accounts", "strip\_definers", "strip\_invalid\_grants", "strip\_restricted\_grants", "strip\_tablespaces", "target\_has\_mysql\_native\_password", "unescape\_wildcard\_grants".
 * `targetVersion`: string (default: the MariaDB version Shell was built against) - Specifies the version of the destination MariaDB server.
-* `lakehouseTarget`: dictionary (default: not set) - Specifies where the data of InnoDB based vector store tables will be written.
 * `excludeTables`: list of strings (default: empty) - List of tables or views to be excluded from the dump in the format of `schema`.`table`.
 * `includeTables`: list of strings (default: empty) - List of tables or views to be included in the dump in the format of `schema`.`table`.
 * `events`: bool (default: true) - Include events from each dumped schema.
@@ -576,7 +492,7 @@ For additional information on remote storage support use [`\? remote storage`](.
 * `ddlOnly`: bool (default: false) - Only dump Data Definition Language (DDL) from the database.
 * `dataOnly`: bool (default: false) - Only dump data from the database.
 * `checksum`: bool (default: false) - Compute and include checksum of the dumped data.
-* `dryRun`: bool (default: false) - Print information about what would be dumped, but do not dump anything. If `ocimds` is enabled, also checks for compatibility issues with MySQL HeatWave Service.
+* `dryRun`: bool (default: false) - Print information about what would be dumped, but do not dump anything.
 * `chunking`: bool (default: true) - Enable chunking of the tables.
 * `bytesPerChunk`: string (default: "64M") - Sets average estimated number of bytes to be written to each chunk file, enables `chunking`.
 * `threads`: int (default: 4) - Use N threads to dump data chunks from the server.
@@ -674,81 +590,6 @@ i.e. maxRate="2k" - limit throughput to 2000 bytes per second.
 
 The value of the `bytesPerChunk` option cannot be smaller than "128k".
 
-### MySQL HeatWave Service Compatibility
-
-The MySQL HeatWave Service has a few security related restrictions that are not present in a regular, on-premise instance of MySQL. In order to make it easier to load existing databases into the Service, the dump commands in the MySQL Shell has options to detect potential issues and in some cases, to automatically adjust your schema definition to be compliant. For best results, always use the latest available version of MySQL Shell.
-
-The `ocimds` option, when set to true, will perform schema checks for most of these issues and abort the dump if any are found. The load\_dump() command will also only allow loading dumps that have been created with the "ocimds" option enabled.
-
-Some issues found by the `ocimds` option may require you to manually make changes to your database schema before it can be loaded into the MySQL HeatWave Service. However, the `compatibility` option can be used to automatically modify the dumped schema SQL scripts, resolving some of these compatibility issues. You may pass one or more of the following values to the "compatibility" option.
-
-`create_invisible_pks` - Each table which does not have a Primary Key will have one created when the dump is loaded. The following Primary Key is added to the table:
-
-```text
-`my_row_id` BIGINT UNSIGNED AUTO_INCREMENT INVISIBLE PRIMARY KEY
-```
-
-Dumps created with this value can be used with Inbound Replication into an MySQL HeatWave Service DB System instance with High Availability, as long as target instance has version 8.0.32 or newer. Mutually exclusive with the `ignore_missing_pks` value.
-
-`force_innodb` - The MySQL HeatWave Service requires use of the InnoDB storage engine. This option will modify the ENGINE= clause of CREATE TABLE statements that use incompatible storage engines and replace them with InnoDB. It will also remove the ROW\_FORMAT=FIXED option, as it is not supported by the InnoDB storage engine.
-
-`force_non_standard_fks` - In MySQL 8.4.0, a new system variable `restrict_fk_on_non_standard_key` was added, which prohibits creation of non-standard foreign keys (that reference non-unique keys or partial fields of composite keys), when enabled. The MySQL HeatWave Service instances have this variable enabled by default, which causes dumps with such tables to fail to load. This option will disable checks for non-standard foreign keys, and cause the loader to set the session value of `restrict_fk_on_non_standard_key` variable to `OFF`. Creation of foreign keys with non-standard keys may break the replication.
-
-`ignore_missing_pks` - Ignore errors caused by tables which do not have Primary Keys. Dumps created with this value cannot be used in MySQL HeatWave Service DB System instance with High Availability. Mutually exclusive with the `create_invisible_pks` value.
-
-`ignore_wildcard_grants` - Ignore errors from grants on schemas with wildcards, which are interpreted differently in systems where `partial_revokes` system variable is enabled. When this variable is enabled, the `_` and `%` characters are treated as literals, which could lead to unexpected results. Before using this compatibility option, each such grant should be carefully reviewed.
-
-`lock_invalid_accounts` - Locks accounts which do not have a password or use authentication methods (plugins) not supported by the MySQL HeatWave Service. Invalid accounts are configured to use 'caching\_sha2\_password' authentication plugin, are assigned an invalid password, and are initially locked.
-
-`skip_invalid_accounts` - Skips accounts which do not have a password or use authentication methods (plugins) not supported by the MySQL HeatWave Service.
-
-`strip_definers` - This option should not be used if the destination MySQL HeatWave Service DB System instance has version 8.2.0 or newer. In such case, the `administrator` role is granted the SET\_ANY\_DEFINER privilege. Users which have this privilege are able to specify any valid authentication ID in the DEFINER clause.
-
-Strips the "DEFINER=account" clause from views, routines, events and triggers. The MySQL HeatWave Service requires special privileges to create these objects with a definer other than the user loading the schema. By stripping the DEFINER clause, these objects will be created with that default definer. Views and routines will additionally have their SQL SECURITY clause changed from DEFINER to INVOKER. If this characteristic is missing, SQL SECURITY INVOKER clause will be added. This ensures that the access permissions of the account querying or calling these are applied, instead of the user that created them. This should be sufficient for most users, but if your database security model requires that views and routines have more privileges than their invoker, you will need to manually modify the schema before loading it.
-
-Please refer to the MySQL manual for details about DEFINER and SQL SECURITY.
-
-`strip_invalid_grants` - Strips grant statements which would fail when users are loaded, i.e. grants referring to a specific routine which does not exist.
-
-`strip_restricted_grants` - Certain privileges are restricted in the MySQL HeatWave Service. Attempting to create users granting these privileges would fail, so this option allows dumped GRANT statements to be stripped of these privileges. If the destination MySQL version supports the SET\_ANY\_DEFINER privilege, the SET\_USER\_ID privilege is replaced with SET\_ANY\_DEFINER instead of being stripped.
-
-`strip_tablespaces` - Tablespaces have some restrictions in the MySQL HeatWave Service. If you'd like to have tables created in their default tablespaces, this option will strip the TABLESPACE= option from CREATE TABLE statements.
-
-`target_has_mysql_native_password` - The 8.4 MySQL HeatWave Service DB System instances are, by default, created with the `mysql_native_password` authentication plugin disabled. Use this option when the target instance was modified afterwards, and the plugin is now enabled. This allows to dump accounts which are using the `mysql_native_password` authentication method. This option takes precedence over `lock_invalid_accounts` and `skip_invalid_accounts` options.
-
-`unescape_wildcard_grants` - Fixes grants on schemas with wildcards, replacing escaped `\_` and `\%` wildcards in schema names with `_` and `%` wildcard characters. When the `partial_revokes` system variable is enabled, the `\` character is treated as a literal, which could lead to unexpected results. Before using this compatibility option, each such grant should be carefully reviewed.
-
-Additionally, the following changes will always be made to DDL scripts when the `ocimds` option is enabled:
-
-* `DATA DIRECTORY`, `INDEX DIRECTORY` and `ENCRYPTION` options in `CREATE TABLE` statements will be commented out.
-
-In order to use Inbound Replication into an MySQL HeatWave Service DB System instance with High Availability where instance has version older than 8.0.32, all tables at the source server need to have Primary Keys. This needs to be fixed manually before running the dump. Starting with MySQL 8.0.23 invisible columns may be used to add Primary Keys without changing the schema compatibility, for more information see: https://dev.mysql.com/doc/refman/en/invisible-columns.html.
-
-In order to use Inbound Replication into an MySQL HeatWave Service DB System instance with High Availability, please see https://docs.oracle.com/en-us/iaas/mysql-database/doc/creating-replication-channel.html.
-
-In order to use MySQL HeatWave Service DB Service instance with High Availability, all tables must have a Primary Key. This can be fixed automatically using the `create_invisible_pks` compatibility value.
-
-Please refer to the MySQL HeatWave Service documentation for more information about restrictions and compatibility.
-
-If dump created with the `ocimds` option set to true contains data of InnoDB tables with vector store embeddings, it's possible to convert such tables to Lakehouse when loading the dump (see `convertInnoDbVectorStore` option of util.load\_dump()). By default, the data of these tables is stored in a subdirectory of the main dump directory, however this location may be modified using the `lakehouseTarget` option.
-
-The `lakehouseTarget` option supports the following sub-options:
-
-* `outputUrl` - string (required)
-* `osBucketName` - string (default: not set) - Name of the OCI Object Storage bucket to use.
-* `osNamespace` - string (default: not set) - Specifies the namespace where the bucket is located.
-* `ociConfigFile` - string (default: not set) - Use the specified OCI configuration file instead of the one at the default location.
-* `ociProfile` - string (default: not set) - Use the specified OCI profile instead of the default one.
-* `ociAuth` - string (default: not set) - Use the specified authentication method when connecting to the OCI.
-
-Allowed values of `outputUrl` sub-option:
-
-* `[file://]/local/path` - local file storage
-* `oci/bucket/path` - OCI Object Storage, when the `osBucketName` sub-option is given
-* OCI Pre-Authenticated Request to a bucket or a prefix
-
-If the `outputUrl` sub-option is set to a non-URI value (the `scheme://` part is not present) and the `osBucketName` sub-option is not given, the value of `outputUrl` sub-option specifies a location in the same storage as the rest of the dump, i.e. if the `outputUrl` parameter is set to a PAR, the `outputUrl` sub-option specifies a different prefix in that PAR.
-
 ## dump_tables()
 
 Dumps the specified tables or views from the given schema to the files in the target directory.
@@ -778,10 +619,7 @@ For additional information on remote storage support use [`\? remote storage`](.
 
 ### The following options are supported
 
-* `ocimds`: bool (default: false) - Enable checks for compatibility with MySQL HeatWave Service.
-* `compatibility`: list of strings (default: empty) - Apply MySQL HeatWave Service compatibility modifications when writing dump files. Supported values: "create\_invisible\_pks", "force\_innodb", "force\_non\_standard\_fks", "ignore\_missing\_pks", "ignore\_wildcard\_grants", "lock\_invalid\_accounts", "skip\_invalid\_accounts", "strip\_definers", "strip\_invalid\_grants", "strip\_restricted\_grants", "strip\_tablespaces", "target\_has\_mysql\_native\_password", "unescape\_wildcard\_grants".
 * `targetVersion`: string (default: the MariaDB version Shell was built against) - Specifies the version of the destination MariaDB server.
-* `lakehouseTarget`: dictionary (default: not set) - Specifies where the data of InnoDB based vector store tables will be written.
 * `all`: bool (default: false) - Dump all views and tables from the specified schema.
 * `triggers`: bool (default: true) - Include triggers for each dumped table.
 * `excludeTriggers`: list of strings (default: empty) - List of triggers to be excluded from the dump in the format of `schema`.`table` (all triggers from the specified table) or `schema`.`table`.`trigger` (the individual trigger).
@@ -794,7 +632,7 @@ For additional information on remote storage support use [`\? remote storage`](.
 * `ddlOnly`: bool (default: false) - Only dump Data Definition Language (DDL) from the database.
 * `dataOnly`: bool (default: false) - Only dump data from the database.
 * `checksum`: bool (default: false) - Compute and include checksum of the dumped data.
-* `dryRun`: bool (default: false) - Print information about what would be dumped, but do not dump anything. If `ocimds` is enabled, also checks for compatibility issues with MySQL HeatWave Service.
+* `dryRun`: bool (default: false) - Print information about what would be dumped, but do not dump anything.
 * `chunking`: bool (default: true) - Enable chunking of the tables.
 * `bytesPerChunk`: string (default: "64M") - Sets average estimated number of bytes to be written to each chunk file, enables `chunking`.
 * `threads`: int (default: 4) - Use N threads to dump data chunks from the server.
@@ -887,81 +725,6 @@ Both the `bytesPerChunk` and `maxRate` options support unit suffixes:
 i.e. maxRate="2k" - limit throughput to 2000 bytes per second.
 
 The value of the `bytesPerChunk` option cannot be smaller than "128k".
-
-### MySQL HeatWave Service Compatibility
-
-The MySQL HeatWave Service has a few security related restrictions that are not present in a regular, on-premise instance of MySQL. In order to make it easier to load existing databases into the Service, the dump commands in the MySQL Shell has options to detect potential issues and in some cases, to automatically adjust your schema definition to be compliant. For best results, always use the latest available version of MySQL Shell.
-
-The `ocimds` option, when set to true, will perform schema checks for most of these issues and abort the dump if any are found. The load\_dump() command will also only allow loading dumps that have been created with the "ocimds" option enabled.
-
-Some issues found by the `ocimds` option may require you to manually make changes to your database schema before it can be loaded into the MySQL HeatWave Service. However, the `compatibility` option can be used to automatically modify the dumped schema SQL scripts, resolving some of these compatibility issues. You may pass one or more of the following values to the "compatibility" option.
-
-`create_invisible_pks` - Each table which does not have a Primary Key will have one created when the dump is loaded. The following Primary Key is added to the table:
-
-```text
-`my_row_id` BIGINT UNSIGNED AUTO_INCREMENT INVISIBLE PRIMARY KEY
-```
-
-Dumps created with this value can be used with Inbound Replication into an MySQL HeatWave Service DB System instance with High Availability, as long as target instance has version 8.0.32 or newer. Mutually exclusive with the `ignore_missing_pks` value.
-
-`force_innodb` - The MySQL HeatWave Service requires use of the InnoDB storage engine. This option will modify the ENGINE= clause of CREATE TABLE statements that use incompatible storage engines and replace them with InnoDB. It will also remove the ROW\_FORMAT=FIXED option, as it is not supported by the InnoDB storage engine.
-
-`force_non_standard_fks` - In MySQL 8.4.0, a new system variable `restrict_fk_on_non_standard_key` was added, which prohibits creation of non-standard foreign keys (that reference non-unique keys or partial fields of composite keys), when enabled. The MySQL HeatWave Service instances have this variable enabled by default, which causes dumps with such tables to fail to load. This option will disable checks for non-standard foreign keys, and cause the loader to set the session value of `restrict_fk_on_non_standard_key` variable to `OFF`. Creation of foreign keys with non-standard keys may break the replication.
-
-`ignore_missing_pks` - Ignore errors caused by tables which do not have Primary Keys. Dumps created with this value cannot be used in MySQL HeatWave Service DB System instance with High Availability. Mutually exclusive with the `create_invisible_pks` value.
-
-`ignore_wildcard_grants` - Ignore errors from grants on schemas with wildcards, which are interpreted differently in systems where `partial_revokes` system variable is enabled. When this variable is enabled, the `_` and `%` characters are treated as literals, which could lead to unexpected results. Before using this compatibility option, each such grant should be carefully reviewed.
-
-`lock_invalid_accounts` - Locks accounts which do not have a password or use authentication methods (plugins) not supported by the MySQL HeatWave Service. Invalid accounts are configured to use 'caching\_sha2\_password' authentication plugin, are assigned an invalid password, and are initially locked.
-
-`skip_invalid_accounts` - Skips accounts which do not have a password or use authentication methods (plugins) not supported by the MySQL HeatWave Service.
-
-`strip_definers` - This option should not be used if the destination MySQL HeatWave Service DB System instance has version 8.2.0 or newer. In such case, the `administrator` role is granted the SET\_ANY\_DEFINER privilege. Users which have this privilege are able to specify any valid authentication ID in the DEFINER clause.
-
-Strips the "DEFINER=account" clause from views, routines, events and triggers. The MySQL HeatWave Service requires special privileges to create these objects with a definer other than the user loading the schema. By stripping the DEFINER clause, these objects will be created with that default definer. Views and routines will additionally have their SQL SECURITY clause changed from DEFINER to INVOKER. If this characteristic is missing, SQL SECURITY INVOKER clause will be added. This ensures that the access permissions of the account querying or calling these are applied, instead of the user that created them. This should be sufficient for most users, but if your database security model requires that views and routines have more privileges than their invoker, you will need to manually modify the schema before loading it.
-
-Please refer to the MySQL manual for details about DEFINER and SQL SECURITY.
-
-`strip_invalid_grants` - Strips grant statements which would fail when users are loaded, i.e. grants referring to a specific routine which does not exist.
-
-`strip_restricted_grants` - Certain privileges are restricted in the MySQL HeatWave Service. Attempting to create users granting these privileges would fail, so this option allows dumped GRANT statements to be stripped of these privileges. If the destination MySQL version supports the SET\_ANY\_DEFINER privilege, the SET\_USER\_ID privilege is replaced with SET\_ANY\_DEFINER instead of being stripped.
-
-`strip_tablespaces` - Tablespaces have some restrictions in the MySQL HeatWave Service. If you'd like to have tables created in their default tablespaces, this option will strip the TABLESPACE= option from CREATE TABLE statements.
-
-`target_has_mysql_native_password` - The 8.4 MySQL HeatWave Service DB System instances are, by default, created with the `mysql_native_password` authentication plugin disabled. Use this option when the target instance was modified afterwards, and the plugin is now enabled. This allows to dump accounts which are using the `mysql_native_password` authentication method. This option takes precedence over `lock_invalid_accounts` and `skip_invalid_accounts` options.
-
-`unescape_wildcard_grants` - Fixes grants on schemas with wildcards, replacing escaped `\_` and `\%` wildcards in schema names with `_` and `%` wildcard characters. When the `partial_revokes` system variable is enabled, the `\` character is treated as a literal, which could lead to unexpected results. Before using this compatibility option, each such grant should be carefully reviewed.
-
-Additionally, the following changes will always be made to DDL scripts when the `ocimds` option is enabled:
-
-* `DATA DIRECTORY`, `INDEX DIRECTORY` and `ENCRYPTION` options in `CREATE TABLE` statements will be commented out.
-
-In order to use Inbound Replication into an MySQL HeatWave Service DB System instance with High Availability where instance has version older than 8.0.32, all tables at the source server need to have Primary Keys. This needs to be fixed manually before running the dump. Starting with MySQL 8.0.23 invisible columns may be used to add Primary Keys without changing the schema compatibility, for more information see: https://dev.mysql.com/doc/refman/en/invisible-columns.html.
-
-In order to use Inbound Replication into an MySQL HeatWave Service DB System instance with High Availability, please see https://docs.oracle.com/en-us/iaas/mysql-database/doc/creating-replication-channel.html.
-
-In order to use MySQL HeatWave Service DB Service instance with High Availability, all tables must have a Primary Key. This can be fixed automatically using the `create_invisible_pks` compatibility value.
-
-Please refer to the MySQL HeatWave Service documentation for more information about restrictions and compatibility.
-
-If dump created with the `ocimds` option set to true contains data of InnoDB tables with vector store embeddings, it's possible to convert such tables to Lakehouse when loading the dump (see `convertInnoDbVectorStore` option of util.load\_dump()). By default, the data of these tables is stored in a subdirectory of the main dump directory, however this location may be modified using the `lakehouseTarget` option.
-
-The `lakehouseTarget` option supports the following sub-options:
-
-* `outputUrl` - string (required)
-* `osBucketName` - string (default: not set) - Name of the OCI Object Storage bucket to use.
-* `osNamespace` - string (default: not set) - Specifies the namespace where the bucket is located.
-* `ociConfigFile` - string (default: not set) - Use the specified OCI configuration file instead of the one at the default location.
-* `ociProfile` - string (default: not set) - Use the specified OCI profile instead of the default one.
-* `ociAuth` - string (default: not set) - Use the specified authentication method when connecting to the OCI.
-
-Allowed values of `outputUrl` sub-option:
-
-* `[file://]/local/path` - local file storage
-* `oci/bucket/path` - OCI Object Storage, when the `osBucketName` sub-option is given
-* OCI Pre-Authenticated Request to a bucket or a prefix
-
-If the `outputUrl` sub-option is set to a non-URI value (the `scheme://` part is not present) and the `osBucketName` sub-option is not given, the value of `outputUrl` sub-option specifies a location in the same storage as the rest of the dump, i.e. if the `outputUrl` parameter is set to a PAR, the `outputUrl` sub-option specifies a different prefix in that PAR.
 
 ## export_table()
 
