@@ -41,6 +41,7 @@
 #include "mysqlshdk/include/shellcore/console.h"
 #include "mysqlshdk/libs/db/mysql/result.h"
 #include "mysqlshdk/libs/storage/utils.h"
+#include "mysqlshdk/libs/utils/shell_naming.h"
 #include "mysqlshdk/libs/utils/strformat.h"
 #include "mysqlshdk/libs/utils/utils_general.h"
 #include "mysqlshdk/libs/utils/utils_lexing.h"
@@ -439,11 +440,13 @@ void Dump_options::validate_target_version() const {
     error = "Target MySQL version '" + version.get_base() +
             "' is older than the minimum version '" +
             k_minimum_version.get_base() +
-            "' supported by this version of MySQL Shell";
+            "' supported by this version of " +
+            shcore::k_shell_product_name;
   } else if (!mysqlshdk::utils::version::is_supported_server(version)) {
     error = "Target MySQL version '" + version.get_base() +
-            "' is not supported by this version of MySQL Shell. Supported "
-            "MySQL Server versions are " +
+            "' is not supported by this version of " +
+            shcore::k_shell_product_name +
+            ". Supported MySQL Server versions are " +
             mysqlshdk::utils::version::supported_servers();
   }
 

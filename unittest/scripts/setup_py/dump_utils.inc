@@ -18,7 +18,7 @@ instance_supports_libraries = not __server_is_maria_db and __version_num >= 9020
 
 
 def unsupported_target_version_msg(version):
-    return f"Target MySQL version '{version}' is not supported by this version of MySQL Shell. Supported MySQL Server versions are {supported_versions}"
+    return f"Target MySQL version '{version}' is not supported by this version of MariaDB Shell. Supported MySQL Server versions are {supported_versions}"
 
 # The newest server the 'targetVersion' option accepts. The Shell and MySQL share
 # a version scale, so for a MySQL server that is the Shell's own version; MariaDB

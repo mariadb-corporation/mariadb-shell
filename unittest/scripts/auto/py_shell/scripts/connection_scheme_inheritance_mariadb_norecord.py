@@ -22,7 +22,7 @@ def uri(scheme, port, user="root", password="root"):
     return f"{prefix}{user}:{password}@localhost:{port}"
 
 def connect_line(scheme, port, user="root"):
-    return f"Connecting to MySQL at: {scheme}://{user}@localhost:{port}"
+    return f"Connecting to the server at: {scheme}://{user}@localhost:{port}"
 
 def table_count(port):
     s = shell.open_session(uri("mariadb", port))
@@ -88,7 +88,7 @@ EXPECT_NO_THROWS(lambda: util.copy_schemas(["scheme_test"], uri("mariadb", __mys
 EXPECT_EQ(k_threads, table_count(__mysql_sandbox_port2))
 EXPECT_SHELL_LOG_CONTAINS(connect_line("mariadb", __mysql_sandbox_port1))
 EXPECT_SHELL_LOG_CONTAINS(connect_line("mariadb", __mysql_sandbox_port2))
-EXPECT_SHELL_LOG_NOT_CONTAINS("Connecting to MySQL at: mysql://")
+EXPECT_SHELL_LOG_NOT_CONTAINS("Connecting to the server at: mysql://")
 
 #@<> no scheme: the session and the dump workers get mariadb://
 shell.connect(uri("", __mysql_sandbox_port1))
