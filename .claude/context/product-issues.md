@@ -41,7 +41,6 @@ These were found by testing a 26.9.5 build (osx, arm64, for MariaDB 13.1.0) agai
 - **`--pym pip install` from PyPI timed out** in the bundled Python, while curl reached pypi.org. Installing a local wheel with `--user` or `--target` works. On Windows, pip may be missing from the vcpkg Python (MARIADB_PORT.md §11.1). [customizing/python-module-search-paths.md]
 - **An empty or invalid prompt theme** falls back to the prompt `mysql-py>` (`base_shell.cc:235`). [customizing/prompt.md]
 - **The shell starts in SQL mode**, and `-e` runs SQL unless `--py` is given, while the help says the default mode is py. `defaultMode` also accepts `js`. [using-mariadb-shell/sql-and-python-modes.md]
-- **`db` is always `None`.** It is only set for X sessions; README.md says it holds the default schema. [getting-started/global-objects.md]
 - **`track_system_variable`** accepts only `sql_mode`, which MariaDB never reports through session tracking (MARIADB_PORT.md §13.2). It is left out of the docs.
 - **Syslog records a `/command` as the `\command` it ran as** (`/source f` is logged as `\source f`), while the history keeps what was typed. [logging-and-debugging.md]
 - **`shell.create_result()` cannot declare `Decimal` or `Float` columns** (`custom_result.cc` `db_type()` maps "float" to Double and knows no "decimal"), although `\? create_result` doesn't say so.
@@ -73,9 +72,6 @@ These items still describe MySQL Shell, or disagree with the code. The docs foll
   - Fix: build that set without `mysqlx` unless `HAVE_X_PROTOCOL`. Product code that builds a `mysqlx` scheme is already behind `HAVE_X_PROTOCOL`; three unguarded branches in `connection_options.cc` become unreachable.
   - Tests that use `mysqlx` as a sample scheme without a guard: about 142 lines in `uri_parser_t.cc`, 17 in `shell_cmdline_options_t.cc`, 6 in `connection_options_t.cc`, one weak assertion in `interactive_shell_t.cc`, and the SSH scripted tests `shell_ssh_errors_norecord.py` / `shell_ssh_import_export_norecord.py`. Swap them to `mariadb` in the MariaDB build, or guard the X-specific ones.
   - mariadb-shell-plugins: code_ext's `CONNECTION_SCHEMES` (`code_ext/src/connections/connectionUri.ts`) mirrors the shell's set and lets the connection editor save a `mysqlx://` connection; drop it there too, with its icon entry (`treeItems.ts`) and about 8 test assertions. mcp_plugin already treats an unparsable URI as "not a connection", and its tests pass either way.
-- **Exposed in help but MySQL-only or meaningless:**
-  - the X values of `auth-method`
-  - `set_query_attributes` and `set_option_tracker_feature_id`
 - **Dump and load help:**
   - it still lists `lakehouseTarget`, `dataMaskingPolicies`, `allowDataMasking`, `libraries`, `convertInnoDbVectorStore`, `heatwaveLoad`, `lakehouseSource`, `disableBulkLoad`, `analyzeTables: "histogram"` and the full HeatWave `compatibility` section
   - it refers to "Section 13.2.10.1"

@@ -287,9 +287,16 @@ TEST_F(Interactive_shell_test, shell_command_connect_classic) {
   MY_EXPECT_STDOUT_CONTAINS("<ClassicSession:" + _mysql_uri_nopasswd);
   output_handler.wipe_all();
 
+#ifdef HAVE_X_PROTOCOL
   execute("db");
   EXPECT_STREQ("", output_handler.std_out.c_str());
   EXPECT_STREQ("", output_handler.std_err.c_str());
+#else
+  // Without X Protocol there is no db global.
+  execute("db");
+  MY_EXPECT_STDERR_CONTAINS("name 'db' is not defined");
+  output_handler.wipe_all();
+#endif
 
   execute("session.close()");
 

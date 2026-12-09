@@ -54,7 +54,7 @@ FUNCTIONS
             Gives detailed information about a MariaDB Shell plugin.
 
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       info()
             Prints basic information about the plugin manager.

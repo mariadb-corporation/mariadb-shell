@@ -63,7 +63,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
 #@<OUT> Help on Type.BIGINT
 NAME
@@ -186,7 +186,7 @@ SYNTAX
 
 #@<OUT> Help on Type.help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       mysqlx.Type.help([member])

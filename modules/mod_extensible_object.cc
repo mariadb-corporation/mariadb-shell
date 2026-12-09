@@ -38,10 +38,76 @@
 
 namespace mysqlsh {
 
+// The parts of the Extension Objects topic that mention JavaScript
+#ifdef HAVE_JS
+REGISTER_HELP_DETAIL_TEXT(EXTENSION_OBJECTS_NAMING, R"*(
+The core MariaDB Shell APIs follow a specific naming convention for object
+members. Extension objects should follow the same naming convention for
+consistency reasons.
+
+@li JavaScript members use camelCaseNaming
+@li Python members use snake_case_naming
+
+To simplify this across languages, it is important to use camelCaseNaming when
+specifying the 'name' parameter of the shell.<<<addExtensionObjectMember>>>
+function.
+
+The MariaDB Shell will then automatically handle the snake_case_naming for that
+member when it is switched to Python mode.
+
+NOTE: the naming convention is only applicable for extension object members.
+However, when a global object is registered, the name used to register that
+object will be exactly the same in both JavaScript and Python modes.
+)*");
+REGISTER_HELP_DETAIL_TEXT(EXTENSION_OBJECTS_CALLING, R"*(
+<b>Calling in JavaScript</b>:<br>
+@code{.js}
+// Member is available using camelCaseNaming
+mysql-js> myCustomObject.mySampleFunction()
+Hello World!
+mysql-js>
+@endcode
+
+<b>Calling in Python</b>:<br>
+@code{.py}
+# Member is available using snake_case_naming
+mysql-py> myCustomObject.my_sample_function()
+Hello World!
+mysql-py>
+@endcode
+)*");
+REGISTER_HELP_DETAIL_TEXT(EXTENSION_OBJECTS_SCRIPTS, R"*(
+An extension script is either a JavaScript (*.js) or Python (*.py) file which
+will be automatically processed when the MariaDB Shell starts.
+)*");
+#else
+REGISTER_HELP_DETAIL_TEXT(EXTENSION_OBJECTS_NAMING, R"*(
+Give member names in camelCaseNaming, as the 'name' parameter of the
+shell.<<<addExtensionObjectMember>>> function. The MariaDB Shell exposes them
+in snake_case_naming in Python mode, as it does for the members of its own
+objects.
+
+NOTE: the naming convention is only applicable for extension object members. A
+global object is available under exactly the name used to register it.
+)*");
+REGISTER_HELP_DETAIL_TEXT(EXTENSION_OBJECTS_CALLING, R"*(
+<b>Calling in Python</b>:<br>
+@code{.py}
+# Member is available using snake_case_naming
+MariaDB localhost:3306 ssl  Py > myCustomObject.my_sample_function()
+Hello World!
+@endcode
+)*");
+REGISTER_HELP_DETAIL_TEXT(EXTENSION_OBJECTS_SCRIPTS, R"*(
+An extension script is a Python (*.py) file which will be automatically
+processed when the MariaDB Shell starts.
+)*");
+#endif
+
 REGISTER_HELP_TOPIC(Extension Objects, TOPIC, EXTENSION_OBJECTS, Contents,
                     SCRIPTING);
 REGISTER_HELP_TOPIC_TEXT(EXTENSION_OBJECTS, R"*(
-The MySQL Shell allows for an extension of its base functionality by using
+The MariaDB Shell allows for an extension of its base functionality by using
 special objects called <b>Extension Objects</b>.
 
 Once an extension object has been created it is possible to attach different
@@ -53,10 +119,10 @@ type of object members such as:
 
 Once an extension object has been fully defined it can be registered as a
 regular <b>Global Object</b>. This way the object and its members will be
-available in the scripting languages the MySQL Shell supports, just as any other
+available in the scripting languages the MariaDB Shell supports, just as any other
 global object such as <b>shell</b>, <b>util</b>, etc.
 
-Extending the MySQL Shell with extension objects follows this pattern:
+Extending the MariaDB Shell with extension objects follows this pattern:
 
 @li Creation of a new extension object.
 @li Addition of members (properties, functions)
@@ -83,23 +149,7 @@ You can get more details on these functions by executing:
 
 <b>Naming Convention</b>
 
-The core MySQL Shell APIs follow a specific naming convention for object
-members. Extension objects should follow the same naming convention for
-consistency reasons.
-
-@li JavaScript members use camelCaseNaming
-@li Python members use snake_case_naming
-
-To simplify this across languages, it is important to use camelCaseNaming when
-specifying the 'name' parameter of the shell.<<<addExtensionObjectMember>>>
-function.
-
-The MySQL Shell will then automatically handle the snake_case_naming for that
-member when it is switched to Python mode.
-
-NOTE: the naming convention is only applicable for extension object members.
-However, when a global object is registered, the name used to register that
-object will be exactly the same in both JavaScript and Python modes.
+${EXTENSION_OBJECTS_NAMING}
 
 <b>Example</b>:<br>
 
@@ -119,34 +169,19 @@ shell.add_extension_object_member(obj, "mySampleFunction", some_python_function)
 shell.register_global("myCustomObject", obj)
 @endcode
 
-<b>Calling in JavaScript</b>:<br>
-@code{.js}
-// Member is available using camelCaseNaming
-mysql-js> myCustomObject.mySampleFunction()
-Hello World!
-mysql-js>
-@endcode
-
-<b>Calling in Python</b>:<br>
-@code{.py}
-# Member is available using snake_case_naming
-mysql-py> myCustomObject.my_sample_function()
-Hello World!
-mysql-py>
-@endcode
+${EXTENSION_OBJECTS_CALLING}
 
 <b>Automatic Loading of Extension Objects</b>
 
-The MySQL Shell startup logic scans for extension scripts at the following paths:
+The MariaDB Shell startup logic scans for extension scripts at the following paths:
 
 @li Windows: @%AppData@%/MariaDB/mariadb-shell/init.d
 @li Others ~/.mariadb-shell/init.d
 
-An extension script is either a JavaScript (*.js) or Python (*.py) file which
-will be automatically processed when the MySQL Shell starts.
+${EXTENSION_OBJECTS_SCRIPTS}
 
 These scripts can be used to define extension objects so there are available
-right away when the MySQL Shell starts.
+right away when the MariaDB Shell starts.
 )*");
 
 namespace {

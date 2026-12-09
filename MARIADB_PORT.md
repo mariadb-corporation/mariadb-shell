@@ -22,8 +22,9 @@ These are defined in [CMakeLists.txt](CMakeLists.txt) **exactly when
 |---|---|---|
 | `HAVE_UPGRADE_CHECKER` | the Upgrade Checker | `#ifdef HAVE_UPGRADE_CHECKER` = MySQL-only code |
 | `HAVE_ADMIN_API` | AdminAPI (`dba`, Cluster/ReplicaSet/ClusterSet, InnoDB Cluster, metadata) | `#ifdef HAVE_ADMIN_API` = MySQL-only code; `#ifndef HAVE_ADMIN_API` = MariaDB stub |
-| `HAVE_X_PROTOCOL` | X protocol / X DevAPI (`mysqlx://`, X sessions, collections, X expr parser, `importJson`) | `#ifdef HAVE_X_PROTOCOL` = MySQL-only code; `#ifndef HAVE_X_PROTOCOL` = MariaDB stub |
+| `HAVE_X_PROTOCOL` | X protocol / X DevAPI (`mysqlx://`, X sessions, collections, X expr parser, `importJson`, the `db` global variable) | `#ifdef HAVE_X_PROTOCOL` = MySQL-only code; `#ifndef HAVE_X_PROTOCOL` = MariaDB stub |
 | `HAVE_BINLOG_UTILS` | `util.dumpBinlogs()` / `util.loadBinlogs()` and the binlog streaming under them | `#ifdef HAVE_BINLOG_UTILS` = MySQL-only code |
+| `HAVE_HEATWAVE` | migration to MySQL HeatWave Service: the dump options that prepare a dump for it, detecting a HeatWave target and what it turns on, and the load options and dump capabilities made for it | `#ifdef HAVE_HEATWAVE` = MySQL-only code; scripted tests use `__have_heatwave` |
 
 A bare `#ifdef MARIADB_BUILD` / `#ifndef MARIADB_BUILD` now denotes a guard that
 is **neither** AdminAPI nor X-protocol — i.e. an intrinsic build difference
@@ -115,9 +116,10 @@ These are gated out for MariaDB (the rest of the shell — SQL mode, dump/load,
 | **JavaScript** | GraalVM/Truffle not provided | `HAVE_JS` off (already the default) |
 | **X protocol / X DevAPI** | libmysqlxclient + protobuf are MySQL-only | `mysqlx://`, collections, X sessions removed; `db/mysqlx/*`, `modules/devapi/*` (X parts), protobuf, lz4 excluded from the build |
 | **AdminAPI** | InnoDB Cluster/ReplicaSet/ClusterSet are MySQL-specific | `dba` global, `cluster`/`rs`/`clusterset`, `modules/adminapi/*` excluded |
-| **Upgrade Checker** | its checks are MySQL's upgrade rules | `util.checkForServerUpgrade()` and `modules/util/upgrade_checker/*` excluded (`HAVE_UPGRADE_CHECKER`) |
+| **Upgrade Checker** | its checks are MySQL's upgrade rules | `util.checkForServerUpgrade()` and `modules/util/upgrade_checker/*` excluded (`HAVE_UPGRADE_CHECKER`), and with them dump's `skipUpgradeChecks` option |
 | **`util.upgradeAuthMethod()`** | migrates accounts off `mysql_native_password`, which MySQL deprecated (8.0) and removed (9.0); in MariaDB it is the default and not deprecated | the Python plugin skips registering it (`common.is_mariadb_build()` in `python/plugins/util`), `util.changePassword()` no longer warns about `mysql_native_password`, and the `\help mysql_native_password` topic is compiled out (`#ifndef MARIADB_BUILD`). Against a MariaDB server the MySQL build's `upgradeAuthMethod()` decides by vendor, not version, and refuses, saying why (it used to report a native account as not using `mysql_native_password`, since MariaDB's `SHOW CREATE USER` writes `IDENTIFIED BY PASSWORD` for one) |
 | **`util.changePassword()` `random`, `dual`, `discardOld`** | MySQL 8.0 statements MariaDB does not have (`IDENTIFIED BY RANDOM PASSWORD`, `RETAIN CURRENT PASSWORD`, `DISCARD OLD PASSWORD`); MariaDB has no dual passwords | the MariaDB build registers `changePassword` with only `account` and `newPassword`, so the others are rejected as invalid options. Changing the current user's own password uses `SET PASSWORD = PASSWORD(?)`, since MariaDB requires `CREATE USER` for any `ALTER USER`, and another account's uses `SET PASSWORD FOR ... = PASSWORD(?)`, since `ALTER USER ... IDENTIFIED BY` switches the account to `mysql_native_password` while `SET PASSWORD` keeps its authentication plugins (`ed25519`, `parsec`). Against a MariaDB server the MySQL build refuses the three options by vendor |
+| **MySQL HeatWave Service migration** | HeatWave is a MySQL cloud service | excluded (`HAVE_HEATWAVE`): the dump utilities' `ocimds`, `compatibility` and `lakehouseTarget` options, with the `mdsCompatibility` and `compatibilityOptions` manifest keys, InnoDB vector store dumps and dump directory redirection (`modules/util/common/dump/{vector_store_info,resource_principals_info}.cc`, `modules/util/dump/lakehouse_target_option.cc`, `modules/util/dump/compatibility_option.cc`), and with them the schema dumper's rewriting and checks for HeatWave (the `compatibility.cc` helpers and the `Compatibility_issue`s only they produce); `util.loadDump()`'s `heatwaveLoad`, `convertInnoDbVectorStore` and `lakehouseSource` options and `modules/util/load/{convert_vector_store,heatwave_load,lakehouse_source_option}.cc`, the detection of a HeatWave target with everything it turns on in loads and copies (the copy's HeatWave checks, and `target_has_mysql_native_password` for a MySQL 8.4 target), and the secondary load of vector store tables; a dump made for HeatWave with InnoDB vector store tables or redirected to another directory is refused (`SHERR_LOAD_UNSUPPORTED_DUMP_CAPABILITIES`) |
 | **Binlog utilities** | MySQL client binlog API and libbinlogevents (§4) | `util.dumpBinlogs()` / `util.loadBinlogs()` excluded (`HAVE_BINLOG_UTILS`); porting them is [AIPL-24](https://jira.mariadb.org/browse/AIPL-24) |
 
 Only the **shared** DevAPI base classes (`base_constants`, `base_resultset`,
@@ -142,10 +144,6 @@ X parser applies it to the operand that follows (`(NOT tid) = 1`).
 
 - `util.importJson` — used the X document store
 - cluster `--redirect-primary` / `--redirect-secondary` — used AdminAPI
-- the `ocimds` and `compatibility` dump options, when the source is MariaDB —
-  they rewrite DDL and accounts for MySQL HeatWave Service
-  (`Dump_options::on_validate()`). Allowing the DDL-only subset (`force_innodb`,
-  `create_invisible_pks`, …) for MariaDB is [AIPL-25](https://jira.mariadb.org/browse/AIPL-25)
 
 ---
 
@@ -158,7 +156,7 @@ was adapted to libmariadb, which lacks several MySQL 8.x client APIs:
 |---|---|
 | `MYSQL_OPT_SSL_MODE` | mapped onto `MYSQL_OPT_SSL_ENFORCE`, `MYSQL_OPT_SSL_VERIFY_SERVER_CERT` and `MARIADB_OPT_TLS_VERIFICATION_CALLBACK` (`Session_impl::setup_ssl()`), per scheme. TLS asked for is never optional to the connector, whose caching_sha2_password client sends the password in clear on a plaintext connection it was asked to encrypt. `mariadb://`, and a connection without a scheme (`Connection_options::set_classic_scheme()` defaults to it), follow the `mariadb` client: TLS mandatory and verified by the connector (self-signed accepted through the password-hash proof), no plaintext retry, verification off with a warning for a passwordless TCP login; `PREFERRED` and `REQUIRED` fall back, with a warning, to the default and to TLS without a certificate check. `mysql://` follows MySQL Shell: `PREFERRED` and `REQUIRED` accept any certificate, `REQUIRED` fails without TLS, `PREFERRED` then connects again with TLS off (`Session_impl::connect()`); `mysql.get_classic_session()` keeps the X DevAPI `REQUIRED` default there only. The connector has no chain-only check: once verification is on it checks the host name of a non-local address. So for `VERIFY_CA` with `ssl-ca` or `ssl-capath` (without them Connector/C trusts the system's CAs, which would then vouch for any host), asked for on either scheme or implied on `mysql://`, `setup_ssl()` installs `verify_ca_only()`, which calls Connector/C's own `ma_pvio_tls_verify_server_cert()` without `MARIADB_TLS_VERIFY_HOST` (declared in `ma_tls.h`, which is not public and includes headers an install doesn't ship, so `session.cc` repeats the prototype; reachable because Connector/C is linked statically). On `mariadb://`, `ssl-ca` without `ssl-mode` keeps the host name check, as the `mariadb` client. Its exceptions also hold on `mysql://`: it checks nothing for `127.0.0.1`, `::1` or a socket unless `ssl-ca` is given (then the chain only), and without `ssl-ca` it accepts a self-signed certificate the password hash proves, where MySQL's `VERIFY_*` would fail. A `mariadb://` TLS failure against a MySQL server (one that sets `CLIENT_MYSQL` in its greeting, which MariaDB 10.2 and later clear; the capabilities outlive a failed connect) is explained in `Session_impl::connect()`, with the advice to use `mysql://`. `ssl-fp` and `ssl-fplist` (MariaDB builds only; libmysqlclient has no pinning) map to `MARIADB_OPT_TLS_PEER_FP` / `_LIST` on both schemes: Connector/C then requires TLS and its own callback checks the fingerprint instead of the chain and host name, so `setup_ssl()` installs no accept-any callback, `connect()` makes no plaintext retry, and neither the passwordless warning nor the MySQL/password-proof explanations apply. The undocumented environment variable `MARIADB_SHELL_DEFAULT_SCHEME=mysql` makes a connection without a scheme `mysql://`; the test harness (`test_main.cc`) sets it when the target server is MySQL, so the upstream tests, which write URIs without a scheme, keep working against MySQL's self-signed certificates |
 | `MYSQL_OPT_TLS_VERSION` | Connector/C looks for `TLSv1.1`, `TLSv1.2` and `TLSv1.3` case-sensitively with `strstr()` and, when none matches, allows every version its TLS library does, where libmysqlclient refuses the connection. So `setup_ssl()` passes the value through `normalize_tls_version()` (`ssl_options.cc`): a comma-separated list of `TLSv1.2` and `TLSv1.3`, in any case, rewritten in Connector/C's spelling; `TLSv1`, `TLSv1.0` and `TLSv1.1` items are dropped with a connection warning (lists copied from an older server's `@@tls_version` keep working, without the old versions Connector/C would have allowed); anything else, an empty value, or nothing left, fails the connection. Checked at connect, as libmysqlclient does, so `shell.parse_uri()` still takes any value |
-| query attributes (`mysql_bind_param`) | not supported — dropped, warns if used |
+| query attributes (`mysql_bind_param`) | not built: no `\query_attributes`, no `set_query_attributes()`, no attribute parameter in the session API |
 | MFA (`MAX_AUTH_FACTORS`, `MYSQL_OPT_USER_PASSWORD`) | primary password routed through `mysql_real_connect`; `password2`/`password3` and `--password2`/`--password3` are not built (`password1` stays, an alias of `password`) |
 | `MYSQL_OPT_COMPRESSION_ALGORITHMS`, `MYSQL_OPT_ZSTD_COMPRESSION_LEVEL`, `MYSQL_OPT_TLS_CIPHERSUITES`, `MYSQL_OPT_TLS_KEX`, `MYSQL_OPT_FORCE_PQC`, `MYSQL_OPT_USE_PQC_SIGN` | not in libmariadb — the matching connection options and command-line flags are not built: an invalid option, not an ignored one |
 | `MYSQL_OPT_GET_SERVER_PUBLIC_KEY` | not in libmariadb, whose `caching_sha2_password` asks the server for the key whenever it has none — `get-server-public-key` is not built |
@@ -292,7 +290,12 @@ growth instead of scanning for `----args-separator----`).
 
 ## 7. Verified working
 
-- `mysqlsh --version` → `Ver 9.7.0 … for MariaDB <version>-MariaDB` (exit 0)
+- `mariadb-shell --version` → `Ver <version> for macos26 on arm64 - for MariaDB
+  13.1.2-MariaDB (MariaDB Server)` (exit 0). The platform and the comment come
+  from the linked server build (`SYSTEM_TYPE`, `COMPILATION_COMMENT`), which
+  `cmake/bootstrap_mariadb.cmake` sets to `macos<major>` on macOS (the server's
+  own reads `osx10.21`) and `MariaDB Server`; a build against a server tree of
+  one's own keeps that tree's values
 - `mysqlsh --help`
 - Classic-protocol connect (e.g. to an unreachable host) → proper libmariadb
   error (`MySQL Error 2002: Can't connect to server`), no crash
@@ -369,7 +372,7 @@ These are intentional and should stay as `MARIADB_BUILD`:
 
 | Area | Files | Reason |
 |---|---|---|
-| Connector/C client API | `libs/db/mysql/session.cc` (most guards), `libs/db/mysql/result.cc`, `libs/mysql/utils.{h,cc}`, `libs/mysql/async_replication.cc`, `mod_mysql.cc`, `import_table/load_data.cc`, `dump/dumper.cc`, `load/dump_loader.cc` | libmariadb lacks MySQL 8.x client APIs (ssl-mode, query attributes, MFA, compression/cipher opts, `MYSQL_TYPE_VECTOR`, `CR_*`/`ER_*` codes, escape-quote) |
+| Connector/C client API | `libs/db/mysql/session.cc` (most guards), `libs/db/mysql/result.cc`, `libs/mysql/utils.{h,cc}`, `libs/mysql/async_replication.cc`, `mod_mysql.cc`, query attributes (`commands/command_query_attributes.cc` not built; `mysqlsh/mysql_shell.cc`, `shellcore/base_session.{h,cc}`, `shellcore/shell_sql.cc`, `mod_mysql_session.{h,cc}`, `libs/db/session.{h,cc}`, `libs/db/mysql/session.{h,cc}`, `libs/db/replay/{recorder,replayer}.{h,cc}`, the session mocks), option tracking (`libs/utils/option_tracker.cc` not built; `libs/db/session.h`, `libs/db/mysql/session.{h,cc}`, `mod_mysql_session.{h,cc}`, `mod_utils.{h,cc}` (`establish_session`'s `feature_id`), `util/mod_util.cc`, `dump/dumper.cc`, `dump/dump_options.h`, `copy/copy_operation.h`, `mysqlsh/mysql_shell.cc`, `shellcore/shell_options.{h,cc}` (`--execution-context`)), `import_table/load_data.cc`, `dump/dumper.cc`, `load/dump_loader.cc` | libmariadb lacks MySQL 8.x client APIs (ssl-mode, query attributes, MFA, compression/cipher opts, `MYSQL_TYPE_VECTOR`, `CR_*`/`ER_*` codes, escape-quote) |
 | Header include order | `dump/schema_dumper.cc`, `upgrade_checker/{custom_check,upgrade_check_creators}.cc` | `my_global.h` / `m_ctype.h` / `my_dbug.h` ordering for libmariadb |
 | Secret store `.mylogin.cnf` | `mysql-secret-store/login-path/login_path_helper.h` (which header, which class backs `m_invoker`) + `login_path_helper.cc` (the mysys includes, the `store()` preamble, the `load()` body) + the new `login_file.{h,cc}` | MariaDB has no `.mylogin.cnf` support and no `mysql_config_editor`, so both halves are implemented in-tree on OpenSSL (§12.7) |
 | mysys lifecycle | `shellcore/shell_init.cc`, `shellcore/shell_options.cc` (defaults), `include/shellcore/shell_options.h` | `my_init`/`my_end`/`my_load_defaults`/`free_defaults`, `MEM_ROOT` differences |
@@ -1269,7 +1272,7 @@ Every user-visible name derived from the product name lives in
 | Constant | Value |
 |---|---|
 | `k_shell_binary_name` | `mariadb-shell` |
-| `k_shell_vendor_name` | `MariaDB` (vendor named while no session is open, see §14.10) |
+| `k_shell_vendor_name` | `MariaDB` (vendor named while no session is open, see §14.11) |
 | `k_shell_user_config_dir_unix` | `.mariadb-shell` |
 | `k_shell_config_dir_win_vendor` / `k_shell_config_dir_win` | `MariaDB` / `mariadb-shell` |
 | `k_shell_global_config_dir_unix` | `/etc/mysql/mariadb-shell` |
@@ -1335,7 +1338,7 @@ which every helper's `add_helper_executable()` goes through.
 Only the executables were renamed. The source directory `mysql-secret-store/`,
 the `mysql::secret_store` namespace, the public header path
 `mysql-secret-store/api.h` and the `mysql-secret-store-core` / `-api`
-convenience libraries keep their names, the same way §14.8 leaves the internal
+convenience libraries keep their names, the same way §14.9 leaves the internal
 `mysqlsh` namespace alone.
 
 Nothing changes about *where* secrets live: the backend keys (login file
@@ -1385,6 +1388,11 @@ with `ONLY_CMAKE_FIND_ROOT_PATH`, which there means inside the SDK, so the
 bootstrap passes `-DKRB5_CONFIG` itself. The plugin links the system Kerberos
 on purpose (Kerberos.framework on macOS, `libgssapi_krb5.so.2` on Linux): it
 must read the system's `krb5.conf` and the credential cache `kinit` writes.
+It never uses the password, so `can_prompt_password()` (`mod_utils.cc`) does not
+prompt when `auth-method` names it. MySQL Shell's own client plugins (Kerberos,
+LDAP SASL, OCI, OpenID Connect) are not bundled: `auth-method` naming one is
+refused when the option is set (`Connection_options::set()`), not left to fail
+as "could not be loaded" after skipping the default user and the prompt.
 That makes it the one binary scripts/verify_package.sh lets depend on Linux
 libraries outside its baseline; the same script fails a package that lacks any
 of the plugins. The list is
@@ -1464,7 +1472,57 @@ The AdminAPI `dba.*Sandbox*` help text still documents `~/mysql-sandboxes`
 both are excluded from MariaDB builds by `HAVE_ADMIN_API` and were left untouched
 to keep the upstream diff small.
 
-### 14.8 Deliberately not renamed
+### 14.8 Help text
+
+The built-in help (`\?`, `<object>.help()`, and the API Reference generated from
+it in `docs-ref/`) names the product **MariaDB Shell** and the server
+**MariaDB server** wherever it talks about the shell itself or the server it
+connects to: the `mysql` module and `ClassicSession`, `mysql.ErrorCode`, the
+`get_session()`/`get_classic_session()` functions, the ShellAPI category, the
+connection topics, the Command Line and Extension Objects topics,
+`shell.version`, `shell.register_sql_handler()`, the `\connect`, `\exit`,
+`\quit` and `\history` commands, and the `plugins` plugin
+([init.py](python/plugins/plugins_plugin/init.py),
+[repositories.py](python/packages/mysqlsh/plugin_manager/repositories.py)).
+The protocol is named only where it is the point, as "the MariaDB client/server
+protocol" (`\connect --mc`); elsewhere a session is simply "to a MariaDB server".
+
+Without X Protocol (`HAVE_X_PROTOCOL` undefined), the `Row` and `Column` classes
+are listed under the `mysql` module instead of the ShellAPI category
+([base_resultset.cc](modules/devapi/base_resultset.cc)): upstream puts them at
+the top because X DevAPI results share them, and here only `mysql` results
+return them. `\? Row` still finds them; the API Reference calls them
+`mysql.Row` and `mysql.Column`.
+
+Help that this build shows but that only holds with X Protocol or JavaScript
+is gated on `HAVE_X_PROTOCOL` / `HAVE_JS`, with text for this build in the
+`#else`: the `mysql` module's details, the X DevAPI sentence of
+`shell.unparse_uri()`, the socket and named-pipe remarks and the
+authentication method of the connection topics, the naming note of
+`shell.register_global()`, and the JavaScript parts of the Extension Objects
+topic. The MySQL build, which has X Protocol, keeps upstream's text; neither
+build has JavaScript. Shared memory connections, which MariaDB Connector/C never
+makes, are described per client library (`MARIADB_BUILD`) in the Connection
+Types topic. A long help text embeds the per-build paragraphs as
+`REGISTER_HELP_DETAIL_TEXT` blocks through `${TOKEN}`; a token that is not
+registered expands to nothing.
+
+Left as upstream wrote it, to keep the diff small:
+
+- Other text about features this build does not have — the upgrade checker in
+  the `util` description, the `mysqlsh` command name in the Command Line topic,
+  and AdminAPI options in `shell.options`.
+- The help of code excluded from MariaDB builds (`mysqlx`, AdminAPI).
+- `"fileType": "MySQL Shell Plugin Repositories"` in the plugin repositories
+  file, an on-disk format identifier.
+
+The JS, X DevAPI and AdminAPI test expectations were updated along with the
+Python ones, so the tests of a MySQL build agree with the same strings. Text
+gated per build is matched with `?{__have_x_protocol}` / `?{__mariadb_build}`
+blocks in the shared Python expectations; the JS expectations keep the
+JavaScript-enabled text.
+
+### 14.9 Deliberately not renamed
 
 - The scripting API module **`mysqlsh`** (`from mysqlsh import ...`) and its
   package directory `python/packages/mysqlsh` — renaming it would break every
@@ -1485,7 +1543,7 @@ differ from MySQL Shell's. The MSI therefore never sees an installed MySQL Shell
 as an upgradeable predecessor, the two can coexist, and uninstalling one does not
 strip the other's `PATH` entry or event-log registration.
 
-### 14.9 Test-expectation fallout
+### 14.10 Test-expectation fallout
 
 Two classes of test breakage are worth knowing about when touching these names:
 
@@ -1496,7 +1554,7 @@ Two classes of test breakage are worth knowing about when touching these names:
 2. **The prompt.** `unittest/shell_prompt_t.cc` asserts the exact
    escape-sequence string a sample theme renders, so any edit to
    `samples/prompt/*.json` lands there. The themes no longer name the product
-   at all — they read `%vendor%` (§14.10) — and the tests build their
+   at all — they read `%vendor%` (§14.11) — and the tests build their
    expectations with `format_vendor()`. Note the tests read the themes from the
    **build** tree (`Shell_prompt_exe::SetUpTestCase` copies
    `get_share_folder()/prompt`), which only `ninja prompt_files` (or a full
@@ -1508,7 +1566,7 @@ Also note `mysqlshrec` → **`mariadb-shell-rec`**: the name appears both in
 string in several `unittest/scripts/` test scripts — a mismatch makes the child
 shell launch hang rather than fail loudly.
 
-### 14.10 `%vendor%` prompt variable
+### 14.11 `%vendor%` prompt variable
 
 The shell talks to both vendors, so the product name baked into a prompt theme
 is not necessarily the server's. `%vendor%` (set in

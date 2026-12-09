@@ -306,7 +306,7 @@ for option in [
     wipe_dir(default_since_dir)
     wipeout_server(session)
 
-#@<> WL15977-FR2.2.1.1.6 - `since` - dump contains modified DDL - exceptions
+#@<> WL15977-FR2.2.1.1.6 - `since` - dump contains modified DDL - exceptions {__have_heatwave}
 # WL15977-TSFR_2_2_1_1_6_1
 for option in [
     {"ocimds": True, "compatibility": ["strip_restricted_grants", "skip_invalid_accounts"]},
@@ -317,7 +317,7 @@ for option in [
     EXPECT_FAIL("ValueError", "The 'since' option is set to a directory which contains a dump with modified DDL. Enable the 'ignoreDdlChanges' option to dump anyway.", options={"since": default_since_dir})
     wipe_dir(default_since_dir)
 
-#@<> WL15977-FR2.2.1.1.6 - `since` - dump contains modified DDL - OK
+#@<> WL15977-FR2.2.1.1.6 - `since` - dump contains modified DDL - OK {__have_heatwave}
 for option in [
     {"ocimds": False},
     {"compatibility": []},
@@ -542,7 +542,7 @@ wipeout_server(session)
 #@<> WL15977-FR2.2.9 - `ignoreDdlChanges` is a boolean option
 TEST_BOOL_OPTION("ignoreDdlChanges")
 
-#@<> WL15977-FR2.2.9.1 - `ignoreDdlChanges` is set to true
+#@<> WL15977-FR2.2.9.1 - `ignoreDdlChanges` is set to true {__have_heatwave}
 for option in [
     {"ocimds": True, "compatibility": ["strip_restricted_grants", "skip_invalid_accounts"]},
     {"compatibility": ["force_innodb"]},

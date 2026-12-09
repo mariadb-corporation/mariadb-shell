@@ -37,7 +37,9 @@
 #include "modules/mod_common.h"
 #include "mysqlshdk/libs/db/connection_options.h"
 #include "mysqlshdk/libs/db/mysql/session.h"
+#ifndef MARIADB_BUILD
 #include "mysqlshdk/libs/utils/option_tracker.h"
+#endif
 #include "scripting/types.h"
 #include "shellcore/base_session.h"
 #include "shellcore/ishell_core.h"
@@ -149,7 +151,9 @@ class SHCORE_PUBLIC ClassicSession
   std::shared_ptr<ClassicResult> _commit();
   std::shared_ptr<ClassicResult> _rollback();
 
+#ifndef MARIADB_BUILD
   std::vector<mysqlshdk::db::Query_attribute> query_attributes() const override;
+#endif
 
   std::shared_ptr<ClassicResult> run_sql(const std::string &query,
                                          const shcore::Array_t &args = {});
@@ -181,16 +185,21 @@ class SHCORE_PUBLIC ClassicSession
   bool is_open() const override;
 
   std::string track_system_variable(const std::string &variable) override;
+#ifndef MARIADB_BUILD
   void set_option_tracker_feature_id(const std::string &feature_id);
   void set_option_tracker_feature_id(
       shcore::option_tracker::Shell_feature feature_id);
+#endif
 
  private:
   void init();
   std::shared_ptr<mysqlshdk::db::IResult> do_execute_sql(
-      std::string_view query, const shcore::Array_t &args = {},
-      const std::vector<mysqlshdk::db::Query_attribute> &query_attributes = {})
-      override;
+      std::string_view query, const shcore::Array_t &args = {}
+#ifndef MARIADB_BUILD
+      ,
+      const std::vector<mysqlshdk::db::Query_attribute> &query_attributes = {}
+#endif
+      ) override;
 
   std::shared_ptr<ShellBaseSession> get_shared_this() override {
     return shared_from_this();

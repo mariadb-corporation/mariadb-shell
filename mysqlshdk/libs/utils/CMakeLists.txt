@@ -79,6 +79,12 @@ IF(CMAKE_BUILD_TYPE STREQUAL Debug)
   LIST(APPEND utils_SOURCE fault_injection.cc)
 ENDIF()
 
+# Option tracking is reported in a query attribute, which Connector/C cannot
+# send (no mysql_bind_param)
+IF(MARIADB_BUILD)
+  LIST(REMOVE_ITEM utils_SOURCE option_tracker.cc)
+ENDIF()
+
 SET(utils_DEPS "")
 
 # platform dependent implementations

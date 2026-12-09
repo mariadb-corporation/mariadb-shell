@@ -139,13 +139,14 @@ jobs:
       # ========================================
       # 0b. BUNDLE EXTERNAL SHELL PLUGINS
       # ========================================
-      # The extra shell plugins (rest_plugin, msm_plugin, mcp_plugin and the
-      # dba_plugin group) live in a separate repo. Dropping them into
-      # plugins/external/ BEFORE Configure is what gets them bundled: install_bundled_plugins()
-      # globs plugins/external/* at configure time and installs each folder into
-      # lib/mariadb-shell/plugins (the same destination as the sandbox plugin), so they
-      # end up in the CPack packages. Copying after the build would NOT work --
-      # CPack stages from configure-time install() rules, not the build tree.
+      # The extra shell plugins live in a separate repo; which of them are
+      # bundled is listed in plugins/external-plugins.txt. Dropping them into
+      # plugins/external/ BEFORE Configure is what gets them bundled:
+      # install_bundled_plugins() globs plugins/external/* at configure time and
+      # installs each folder into lib/mariadb-shell/plugins (the same destination
+      # as the sandbox plugin), so they end up in the CPack packages. Copying
+      # after the build would NOT work -- CPack stages from configure-time
+      # install() rules, not the build tree.
       #
       # mariadb-shell-plugins is a separate, public repo in the same org.
       - name: Checkout Shell Plugins (release/candidate)
@@ -157,66 +158,8 @@ jobs:
 
       - name: Bundle External Shell Plugins
         shell: bash
-        run: |
-          set -euo pipefail
-          SRC="_shell-plugins-src"
-          DEST="plugins/external"
-          # dba_plugin is a plugin group: dba_core and the vendor plugins are its
-          # subfolders, so copying the folder ships all of them.
-          PLUGINS="rest_plugin msm_plugin mcp_plugin dba_plugin"
-
-          # Copy the wanted plugins. A plugin the plugins repo does not have
-          # yet is skipped, not an error.
-          for plugin in $PLUGINS; do
-            if [ -d "$SRC/$plugin" ]; then
-              echo "Bundling $plugin -> $DEST/"
-              rm -rf "$DEST/$plugin"
-              cp -R "$SRC/$plugin" "$DEST/$plugin"
-            else
-              echo "Skipping $plugin (not present in plugins repo)"
-            fi
-          done
-
-          # Clean up each bundled plugin before it gets packaged:
-          #   - any 'internal' folder
-          #   - any folder whose name starts with '.' (e.g. .git, .vscode)
-          #   - any '__pycache__' folder
-          # -depth removes nested matches before their parents so rm never
-          # trips over an already-deleted path.
-          for plugin in $PLUGINS; do
-            target="$DEST/$plugin"
-            [ -d "$target" ] || continue
-            find "$target" -depth -type d \
-              \( -name internal -o -name '.*' -o -name '__pycache__' \) \
-              -exec rm -rf {} +
-          done
-
-          # Strip the development files at the root of each plugin, and at the
-          # root of each sub-plugin of a plugin group such as dba_plugin: the
-          # tests, what runs them (pytest and coverage configuration, and a
-          # requirements.txt that lists pytest), and editor and npm metadata.
-          # Only at a plugin's root: deeper folders keep theirs, because
-          # rest_plugin reads sdk/typescript/package.json at runtime.
-          for plugin in $PLUGINS; do
-            target="$DEST/$plugin"
-            [ -d "$target" ] || continue
-            roots="$target"
-            if [ ! -f "$target/init.py" ] && [ ! -f "$target/init.js" ]; then
-              roots="$(find "$target" -mindepth 2 -maxdepth 2 \
-                \( -name init.py -o -name init.js \) -exec dirname {} \;)"
-            fi
-            for root in $roots; do
-              rm -rf "$root/tests"
-              for f in run_tests.py pytest.ini pytest-coverage.ini .coveragerc \
-                       python.env cspell.json package.json requirements.txt \
-                       .gitignore .markdownlint.json; do
-                rm -f "$root/$f"
-              done
-            done
-          done
-
-          echo "External plugins staged for packaging:"
-          ls -la "$DEST"
+        # The plugins to bundle are listed in plugins/external-plugins.txt.
+        run: bash scripts/stage_external_plugins.sh _shell-plugins-src
 
       # ========================================
       # 2. SETUP VISUAL STUDIO 2022 (WINDOWS ONLY)

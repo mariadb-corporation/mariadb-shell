@@ -7,6 +7,13 @@ description: >-
 
 # Deploying REST Services
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 You move a REST service of the MariaDB REST Service (MRS) from a development server to another server, for example for testing or production, by dumping it on the first server and loading it on the second. The rest plugin of MariaDB Shell provides functions for both steps.
 
 ## Dumping and Loading a REST Service
@@ -79,3 +86,5 @@ SHOW CREATE REST SERVICE /myService INCLUDING ALL ENDPOINTS;
 ```
 
 Saved to a file, the script runs like any SQL script, for example with `mariadb-shell dba@localhost --sql -f myService.mrs.sql`, or with `\source myService.mrs.sql` in SQL mode. See [`SHOW CREATE REST SERVICE`](../rest-sql-reference/rest-services.md#show-create-rest-service).
+
+<sub>_This page is licensed: GPLv2_</sub>

@@ -7,6 +7,13 @@ description: >-
 
 # REST Views
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 A REST data mapping view, or REST view, of the MariaDB REST Service (MRS) serves the data of database tables or views as JSON documents. Its structure is defined with an extended GraphQL syntax. To learn more about REST data mapping views, see [REST Data Mapping Views](../developer-guide/rest-data-mapping-views.md).
 
 In the statements, `REST VIEW`, `REST DATA VIEW`, `REST MAPPING VIEW`, and `REST DATA MAPPING VIEW` are synonyms.
@@ -535,3 +542,5 @@ The following example shows the DDL statement for the given REST data mapping vi
 ```sql
 SHOW CREATE REST VIEW /city ON SERVICE /myService SCHEMA /sakila;
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

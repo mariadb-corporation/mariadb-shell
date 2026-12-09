@@ -8,6 +8,13 @@ icon: book
 
 # Developer Guide
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 The developer guide of the MariaDB REST Service (MRS) covers the tasks of building REST services, from configuring a MariaDB server for MRS to deploying a finished REST service on a production server.
 
 You define REST services with REST SQL statements, which MariaDB Shell runs in SQL mode, or with the dialogs of MariaDB Shell for VS Code. The statements are documented in the [REST SQL Reference](../rest-sql-reference/README.md). How the MariaDB REST Daemon serves the REST services is described in [Architecture](../architecture.md).
@@ -59,3 +66,5 @@ A typical project goes through these steps:
 {% content-ref url="examples.md" %}
 [Examples](examples.md)
 {% endcontent-ref %}
+
+<sub>_This page is licensed: GPLv2_</sub>

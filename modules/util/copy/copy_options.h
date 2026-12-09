@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2023, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -55,10 +56,16 @@ class Copy_options {
             .template ignore<common::Storage_options>()
             .template ignore<import_table::Dialect>()
             .ignore({"backgroundThreads", "characterSet", "compression",
-                     "convertInnoDbVectorStore", "createInvisiblePKs",
-                     "disableBulkLoad", "heatwaveLoad", "lakehouseSource",
-                     "lakehouseTarget", "loadData", "loadDdl", "loadUsers",
-                     "ocimds", "skipUpgradeChecks", "progressFile",
+#ifdef HAVE_HEATWAVE
+                     "convertInnoDbVectorStore", "heatwaveLoad",
+                     "lakehouseSource",
+#endif  // HAVE_HEATWAVE
+                     "createInvisiblePKs", "disableBulkLoad",
+#ifdef HAVE_HEATWAVE
+                     "lakehouseTarget", "ocimds",
+#endif  // HAVE_HEATWAVE
+                     "loadData", "loadDdl", "loadUsers",
+                     "skipUpgradeChecks", "progressFile",
                      "resetProgress", "showMetadata", "targetVersion",
                      "waitDumpTimeout"})
             .include(&Copy_options::m_dump_options)
@@ -82,8 +89,10 @@ class Copy_options {
     m_dump_options.disable_index_files();
     // do not use the .dumping extension
     m_dump_options.dont_rename_data_files();
+#ifdef HAVE_HEATWAVE
     // no special handling of InnoDB-based vector store tables
     m_dump_options.disable_innodb_vector_store_tables_handling();
+#endif  // HAVE_HEATWAVE
 
     // we're going to show the metadata manually
     m_load_options.set_show_metadata(false);

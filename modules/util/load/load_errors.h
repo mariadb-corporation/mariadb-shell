@@ -63,9 +63,11 @@
 #define SHERR_LOAD_UNSUPPORTED_SERVER_VERSION_MSG \
   "Loading dumps is only supported in MySQL 5.7 or newer"
 
+#ifdef HAVE_HEATWAVE
 #define SHERR_LOAD_DUMP_NOT_MDS_COMPATIBLE 53010
 #define SHERR_LOAD_DUMP_NOT_MDS_COMPATIBLE_MSG \
   "Dump is not compatible with MySQL HeatWave Service"
+#endif  // HAVE_HEATWAVE
 
 #define SHERR_LOAD_SERVER_VERSION_MISMATCH 53011
 #define SHERR_LOAD_SERVER_VERSION_MISMATCH_MSG "%s version mismatch"
@@ -155,6 +157,7 @@
 #define SHERR_LOAD_LIBRARY_DDL_UNSUPPORTED_SERVER_VERSION_MSG \
   "The dump contains library DDL which requires server 9.2.0 or newer."
 
+#ifdef HAVE_HEATWAVE
 #define SHERR_LOAD_INNODB_VECTOR_STORE_UNKNOWN_LOCATION 53033
 #define SHERR_LOAD_INNODB_VECTOR_STORE_UNKNOWN_LOCATION_MSG              \
   "Cannot load the InnoDB based vector store tables as regular tables, " \
@@ -174,6 +177,7 @@
 #define SHERR_LOAD_INNODB_VECTOR_STORE_NON_OCI_LOCATION_MSG            \
   "Cannot convert the InnoDB based vector store tables to Lakehouse, " \
   "their data is not stored in OCI's Object Storage."
+#endif  // HAVE_HEATWAVE
 
 #define SHERR_LOAD_INVISIBLE_PKS_CANNOT_DISABLE_SYS_VAR 53037
 #define SHERR_LOAD_INVISIBLE_PKS_CANNOT_DISABLE_SYS_VAR_MSG             \

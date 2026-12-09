@@ -63,14 +63,18 @@
 #include "mysqlshdk/libs/utils/atomic_flag.h"
 #include "mysqlshdk/libs/utils/document_parser.h"
 #include "mysqlshdk/libs/utils/log_sql.h"
+#ifndef MARIADB_BUILD
 #include "mysqlshdk/libs/utils/option_tracker.h"
+#endif
 #include "mysqlshdk/libs/utils/profiling.h"
 #include "mysqlshdk/libs/utils/strformat.h"  // format_bytes (was via json_importer.h)
 #include "mysqlshdk/libs/utils/utils_general.h"
 #include "mysqlshdk/libs/utils/utils_string.h"
 
 namespace mysqlsh {
+#ifndef MARIADB_BUILD
 using shcore::option_tracker::Shell_feature;
+#endif
 
 REGISTER_HELP_GLOBAL_OBJECT(util, shellapi);
 #ifdef HAVE_UPGRADE_CHECKER
@@ -723,7 +727,7 @@ write a JSON object to the standard output in the following form:
 
 The Amazon ECS credentials are fetched from a URI specified by an environment
 variable <b>AWS_CONTAINER_CREDENTIALS_RELATIVE_URI</b> (its value is appended to
-'%http://169.254.170.2'). If this environment variable is not set, the value of
+'<b>%http://169.254.170.2</b>'). If this environment variable is not set, the value of
 <b>AWS_CONTAINER_CREDENTIALS_FULL_URI</b> environment variable is used instead.
 If neither of these environment variables are set, ECS credentials are not used.
 
@@ -731,7 +735,7 @@ The request may optionally be sent with an 'Authorization' header. If the
 <b>AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE</b> environment variable is set, its
 value should specify an absolute file path to a file that contains the
 authorization token. Alternatively, the <b>AWS_CONTAINER_AUTHORIZATION_TOKEN</b>
-environment variable should be used to explicilty specify that authorization
+environment variable should be used to explicitly specify that authorization
 token. If neither of these environment variables are set, the 'Authorization'
 header is not sent with the request.
 
@@ -839,7 +843,7 @@ value is used.
 <b>Other environment variables</b>
 
 It is possible to override values specified in the OCI configuration file using
-envinronment variables. When an environment variable is set, it takes precedence
+environment variables. When an environment variable is set, it takes precedence
 over the corresponding configuration file entry. This only applies to the
 following authentication methods:
 
@@ -1256,6 +1260,46 @@ std::shared_ptr<shcore::Log_sql> log_sql_for_dump_and_load() {
 }  // namespace
 
 REGISTER_HELP_FUNCTION(loadDump, util);
+// The loadDump options of MySQL HeatWave Service, left out of MariaDB builds
+// (HAVE_HEATWAVE unset). Adjacent string literals, not raw strings: see the
+// note at UTIL_DUMP_SKIP_UPGRADE_CHECKS_HELP.
+#ifdef HAVE_HEATWAVE
+#define UTIL_LOADDUMP_CONVERT_VECTOR_STORE_HELP \
+  "@li <b>convertInnoDbVectorStore</b>: \"keep\", \"convert\", \"skip\", \"auto\" (default:\n" \
+  "auto) - Specifies how to handle the InnoDB based vector store tables when\n" \
+  "loading a dump, \"keep\": tables are kept as is, \"convert\": tables are converted\n" \
+  "to Lakehouse, error is reported if this is not possible, \"skip\": tables are\n" \
+  "excluded from the load, \"auto\": tables are converted to Lakehouse if possible,\n" \
+  "otherwise they are kept as is.\n"
+#define UTIL_LOADDUMP_CREATE_INVISIBLE_PKS_DEFAULT \
+  "By\n" \
+  "default, set to true if dump was created with <b>create_invisible_pks</b>\n" \
+  "compatibility option, false otherwise."
+#define UTIL_LOADDUMP_HEATWAVE_LOAD_HELP \
+  "@li <b>heatwaveLoad</b>: \"vector_store\", \"none\" (default vector_store) -\n" \
+  "Specifies which tables are going to be loaded into the HeatWave engine,\n" \
+  "\"vector_store\": the InnoDB based vector store tables which were converted to\n" \
+  "Lakehouse tables are loaded (see <b>convertInnoDbVectorStore</b> option). This\n" \
+  "option is ignored if the target instance is not a MySQL HeatWave instance, or\n" \
+  "when the <b>heatwaveLoad</b> option is set to \"none\".\n"
+#define UTIL_LOADDUMP_LAKEHOUSE_SOURCE_HELP \
+  "@li <b>lakehouseSource</b>: dictionary (default not set) - Specifies where the\n" \
+  "data of InnoDB based vector store tables is located. The following string\n" \
+  "sub-options are supported: <b>par</b>, <b>bucket</b>, <b>namespace</b>,\n" \
+  "<b>region</b>, <b>prefix</b>. Either <b>par</b> sub-option or <b>bucket</b>,\n" \
+  "<b>namespace</b>, <b>region</b> sub-options are required. If the\n" \
+  "<b>lakehouseSource</b> option is not set, the location of InnoDB based vector\n" \
+  "store table data is read from dump's metadata.\n"
+#else
+#define UTIL_LOADDUMP_CONVERT_VECTOR_STORE_HELP ""
+#define UTIL_LOADDUMP_CREATE_INVISIBLE_PKS_DEFAULT \
+  "By\n" \
+  "default, set to true if the dump requests invisible primary keys, false\n" \
+  "otherwise."
+#define UTIL_LOADDUMP_HEATWAVE_LOAD_HELP ""
+#define UTIL_LOADDUMP_LAKEHOUSE_SOURCE_HELP ""
+#endif  // HAVE_HEATWAVE
+
 REGISTER_HELP_FUNCTION_TEXT(UTIL_LOADDUMP, R"*(
 Loads database dumps created by MariaDB %Shell.
 
@@ -1334,16 +1378,8 @@ the character set to be used for loading dump data. By default, the same
 character set used for dumping will be used (utf8mb4 if not set on dump).
 @li <b>checksum</b>: bool (default: false) - Verify tables against checksums
 that were computed during dump.
-@li <b>convertInnoDbVectorStore</b>: "keep", "convert", "skip", "auto" (default:
-auto) - Specifies how to handle the InnoDB based vector store tables when
-loading a dump, "keep": tables are kept as is, "convert": tables are converted
-to Lakehouse, error is reported if this is not possible, "skip": tables are
-excluded from the load, "auto": tables are converted to Lakehouse if possible,
-otherwise they are kept as is.
-@li <b>createInvisiblePKs</b>: bool (default taken from dump) - Automatically
-create an invisible Primary Key for each table which does not have one. By
-default, set to true if dump was created with <b>create_invisible_pks</b>
-compatibility option, false otherwise. Requires MySQL 8.0.24+ or MariaDB
+)*" UTIL_LOADDUMP_CONVERT_VECTOR_STORE_HELP R"*(@li <b>createInvisiblePKs</b>: bool (default taken from dump) - Automatically
+create an invisible Primary Key for each table which does not have one. )*" UTIL_LOADDUMP_CREATE_INVISIBLE_PKS_DEFAULT R"*( Requires MySQL 8.0.24+ or MariaDB
 10.3+.
 @li <b>deferTableIndexes</b>: "off", "fulltext", "all" (default: fulltext) -
 If "all", creation of "all" indexes except PRIMARY is deferred until after
@@ -1386,13 +1422,7 @@ given user name are excluded.
 statements, "abort": throws an error and aborts the load, "drop_account":
 deletes the problematic account and continues, "ignore": ignores the error and
 continues loading the account.
-@li <b>heatwaveLoad</b>: "vector_store", "none" (default vector_store) -
-Specifies which tables are going to be loaded into the HeatWave engine,
-"vector_store": the InnoDB based vector store tables which were converted to
-Lakehouse tables are loaded (see <b>convertInnoDbVectorStore</b> option). This
-option is ignored if the target instance is not a MySQL HeatWave instance, or
-when the <b>heatwaveLoad</b> option is set to "none".
-@li <b>ignoreExistingObjects</b>: bool (default false) - Load the dump even if
+)*" UTIL_LOADDUMP_HEATWAVE_LOAD_HELP R"*(@li <b>ignoreExistingObjects</b>: bool (default false) - Load the dump even if
 it contains user accounts or DDL objects that already exist in the target
 database. If this option is set to false, any existing object results in an
 error. Setting it to true ignores existing objects, but the CREATE statements
@@ -1428,14 +1458,7 @@ default, all triggers are included.
 specified users from the dump. Each user is in the format of
 'user_name'[@'host']. If the host is not specified, all the accounts with the
 given user name are included. By default, all users are included.
-@li <b>lakehouseSource</b>: dictionary (default not set) - Specifies where the
-data of InnoDB based vector store tables is located. The following string
-sub-options are supported: <b>par</b>, <b>bucket</b>, <b>namespace</b>,
-<b>region</b>, <b>prefix</b>. Either <b>par</b> sub-option or <b>bucket</b>,
-<b>namespace</b>, <b>region</b> sub-options are required. If the
-<b>lakehouseSource</b> option is not set, the location of InnoDB based vector
-store table data is read from dump's metadata.
-@li <b>loadData</b>: bool (default: true) - Loads table data from the dump.
+)*" UTIL_LOADDUMP_LAKEHOUSE_SOURCE_HELP R"*(@li <b>loadData</b>: bool (default: true) - Loads table data from the dump.
 @li <b>loadDdl</b>: bool (default: true) - Executes DDL/SQL scripts in the
 dump.
 @li <b>loadIndexes</b>: bool (default: true) - use together with
@@ -1537,6 +1560,11 @@ util.<<<loadDump>>>(uri, { 'progressFile': 'load_progress.txt' })
 In both of the above cases the load is done using pure HTTP GET requests and the
 <b>progressFile</b> option is mandatory.
 )*");
+
+#undef UTIL_LOADDUMP_CONVERT_VECTOR_STORE_HELP
+#undef UTIL_LOADDUMP_CREATE_INVISIBLE_PKS_DEFAULT
+#undef UTIL_LOADDUMP_HEATWAVE_LOAD_HELP
+#undef UTIL_LOADDUMP_LAKEHOUSE_SOURCE_HELP
 /**
  * \ingroup util
  *
@@ -1555,7 +1583,9 @@ void Util::load_dump(const std::string &url, Load_dump_options &&options) {
   shcore::Log_sql_guard log_sql_context{"util.loadDump()"};
 
   options.set_url(url);
+#ifndef MARIADB_BUILD
   session->set_option_tracker_feature_id(Shell_feature::UTIL_LOAD_DUMP);
+#endif
   options.set_session(session);
   options.validate_and_configure();
 
@@ -1574,6 +1604,10 @@ void Util::load_dump(const std::string &url, Load_dump_options &&options) {
   loader.run();
 }
 
+// MySQL HeatWave Service compatibility of the dump utilities; left out of
+// MariaDB builds, where ${TOPIC_UTIL_DUMP_COMPATIBILITY_OPTION} expands to
+// nothing.
+#ifdef HAVE_HEATWAVE
 REGISTER_HELP_TOPIC_TEXT(TOPIC_UTIL_DUMP_COMPATIBILITY_OPTION, R"*(
 <b>MySQL HeatWave Service Compatibility</b>
 
@@ -1753,6 +1787,42 @@ same storage as the rest of the dump, i.e. if the <b>outputUrl</b> parameter is
 set to a PAR, the <b>outputUrl</b> sub-option specifies a different prefix in
 that PAR.
 )*");
+#endif  // HAVE_HEATWAVE
+
+// The dump and copy options of MySQL HeatWave Service, left out of MariaDB
+// builds (HAVE_HEATWAVE unset). Adjacent string literals, not raw strings: see
+// the note at UTIL_DUMP_SKIP_UPGRADE_CHECKS_HELP.
+#ifdef HAVE_HEATWAVE
+#define UTIL_DUMP_OCIMDS_DRY_RUN \
+  " If <b>ocimds</b> is enabled, also checks for\n" \
+  "compatibility issues with MySQL HeatWave Service."
+#define UTIL_DUMP_OCIMDS_COMPATIBILITY_HELP \
+  "@li <b>ocimds</b>: bool (default: false) - Enable checks for compatibility with\n" \
+  "MySQL HeatWave Service.\n" \
+  "@li <b>compatibility</b>: list of strings (default: empty) - Apply MySQL\n" \
+  "HeatWave Service compatibility modifications when writing dump files. Supported\n" \
+  "values: \"create_invisible_pks\", \"force_innodb\", \"force_non_standard_fks\",\n" \
+  "\"ignore_missing_pks\", \"ignore_wildcard_grants\", \"lock_invalid_accounts\",\n" \
+  "\"skip_invalid_accounts\", \"strip_definers\", \"strip_invalid_grants\",\n" \
+  "\"strip_restricted_grants\", \"strip_tablespaces\",\n" \
+  "\"target_has_mysql_native_password\", \"unescape_wildcard_grants\".\n"
+#define UTIL_DUMP_LAKEHOUSE_TARGET_HELP \
+  "@li <b>lakehouseTarget</b>: dictionary (default: not set) - Specifies where the\n" \
+  "data of InnoDB based vector store tables will be written."
+#define UTIL_COPY_COMPATIBILITY_HELP \
+  "@li <b>compatibility</b>: list of strings (default: empty) - Apply MySQL\n" \
+  "HeatWave Service compatibility modifications when copying the DDL. Supported\n" \
+  "values: \"create_invisible_pks\", \"force_innodb\", \"force_non_standard_fks\",\n" \
+  "\"ignore_missing_pks\", \"ignore_wildcard_grants\", \"lock_invalid_accounts\",\n" \
+  "\"skip_invalid_accounts\", \"strip_definers\", \"strip_invalid_grants\",\n" \
+  "\"strip_restricted_grants\", \"strip_tablespaces\", \"unescape_wildcard_grants\".\n" \
+  "\n"
+#else
+#define UTIL_DUMP_OCIMDS_DRY_RUN ""
+#define UTIL_DUMP_OCIMDS_COMPATIBILITY_HELP ""
+#define UTIL_DUMP_LAKEHOUSE_TARGET_HELP ""
+#define UTIL_COPY_COMPATIBILITY_HELP ""
+#endif  // HAVE_HEATWAVE
 
 REGISTER_HELP_DETAIL_TEXT(TOPIC_UTIL_DUMP_DDL_COMMON_PARAMETERS, R"*(
 The <b>outputUrl</b> specifies URL to a directory where the dump is going to be
@@ -1835,8 +1905,7 @@ backup lock cannot not be acquired.
 @li <b>checksum</b>: bool (default: false) - Compute and include checksum of the
 dumped data.
 @li <b>dryRun</b>: bool (default: false) - Print information about what would be
-dumped, but do not dump anything. If <b>ocimds</b> is enabled, also checks for
-compatibility issues with MySQL HeatWave Service.
+dumped, but do not dump anything.)*" UTIL_DUMP_OCIMDS_DRY_RUN R"*(
 
 @li <b>chunking</b>: bool (default: true) - Enable chunking of the tables.
 @li <b>bytesPerChunk</b>: string (default: "64M") - Sets average estimated
@@ -1875,20 +1944,10 @@ specified as "gzip;level=8" or "zstd;level=8".
 REGISTER_HELP_DETAIL_TEXT(
     TOPIC_UTIL_DUMP_MDS_COMMON_OPTIONS,
     R"*(
-@li <b>ocimds</b>: bool (default: false) - Enable checks for compatibility with
-MySQL HeatWave Service.
-@li <b>compatibility</b>: list of strings (default: empty) - Apply MySQL
-HeatWave Service compatibility modifications when writing dump files. Supported
-values: "create_invisible_pks", "force_innodb", "force_non_standard_fks",
-"ignore_missing_pks", "ignore_wildcard_grants", "lock_invalid_accounts",
-"skip_invalid_accounts", "strip_definers", "strip_invalid_grants",
-"strip_restricted_grants", "strip_tablespaces",
-"target_has_mysql_native_password", "unescape_wildcard_grants".
-@li <b>targetVersion</b>: string (default: the MariaDB version %Shell was built
+)*" UTIL_DUMP_OCIMDS_COMPATIBILITY_HELP R"*(@li <b>targetVersion</b>: string (default: the MariaDB version %Shell was built
 against) - Specifies the version of the destination MariaDB server.
 )*" UTIL_DUMP_SKIP_UPGRADE_CHECKS_HELP
-    R"*(@li <b>lakehouseTarget</b>: dictionary (default: not set) - Specifies where the
-data of InnoDB based vector store tables will be written.)*");
+    UTIL_DUMP_LAKEHOUSE_TARGET_HELP);
 
 #undef UTIL_DUMP_SKIP_UPGRADE_CHECKS_HELP
 
@@ -2399,14 +2458,28 @@ void Util::dump_instance(const std::string &directory,
   dumper.run();
 }
 
+// The copy utilities check a MySQL HeatWave Service target automatically, which
+// MariaDB builds leave out (HAVE_HEATWAVE unset). Adjacent string literals, not
+// raw strings: see the note at UTIL_DUMP_SKIP_UPGRADE_CHECKS_HELP.
+#ifdef HAVE_HEATWAVE
+#define UTIL_COPY_HEATWAVE_DESCRIPTION                                         \
+  "If target is a MySQL HeatWave Service DB System instance, automatically " \
+  "checks\n"                                                                  \
+  "for compatibility with it.\n"                                              \
+  "\n"
+#define UTIL_COPY_HEATWAVE_DRY_RUN \
+  " If target is\n"                \
+  "MySQL HeatWave Service, also checks for compatibility issues."
+#else
+#define UTIL_COPY_HEATWAVE_DESCRIPTION ""
+#define UTIL_COPY_HEATWAVE_DRY_RUN ""
+#endif  // HAVE_HEATWAVE
+
 REGISTER_HELP_DETAIL_TEXT(TOPIC_UTIL_COPY_COMMON_DESCRIPTION, R"*(
 Runs simultaneous dump and load operations, while storing the dump artifacts in
 memory.
 
-If target is a MySQL HeatWave Service DB System instance, automatically checks
-for compatibility with it.
-
-${TOPIC_CONNECTION_DATA}
+)*" UTIL_COPY_HEATWAVE_DESCRIPTION R"*(${TOPIC_CONNECTION_DATA}
 )*");
 
 REGISTER_HELP_DETAIL_TEXT(TOPIC_UTIL_COPY_SCHEMAS_COMMON_OPTIONS, R"*(
@@ -2458,14 +2531,7 @@ used to filter the data being copied.
 table name in the format of <b>schema.table</b> and a list of valid partition
 names used to limit the data copy to just the specified partitions.
 
-@li <b>compatibility</b>: list of strings (default: empty) - Apply MySQL
-HeatWave Service compatibility modifications when copying the DDL. Supported
-values: "create_invisible_pks", "force_innodb", "force_non_standard_fks",
-"ignore_missing_pks", "ignore_wildcard_grants", "lock_invalid_accounts",
-"skip_invalid_accounts", "strip_definers", "strip_invalid_grants",
-"strip_restricted_grants", "strip_tablespaces", "unescape_wildcard_grants".
-
-@li <b>tzUtc</b>: bool (default: true) - Convert TIMESTAMP data to UTC.
+)*" UTIL_COPY_COMPATIBILITY_HELP R"*(@li <b>tzUtc</b>: bool (default: true) - Convert TIMESTAMP data to UTC.
 
 @li <b>consistent</b>: bool (default: true) - Enable or disable consistent data
 copies. When enabled, produces a transactionally consistent copy at a specific
@@ -2479,8 +2545,7 @@ backup lock cannot not be acquired.
 @li <b>checksum</b>: bool (default: false) - Compute checksums of the data and
 verify tables in the target instance against these checksums.
 @li <b>dryRun</b>: bool (default: false) - Simulates a copy and prints
-everything that would be performed, without actually doing so. If target is
-MySQL HeatWave Service, also checks for compatibility issues.
+everything that would be performed, without actually doing so.)*" UTIL_COPY_HEATWAVE_DRY_RUN R"*(
 
 @li <b>chunking</b>: bool (default: true) - Enable chunking of the tables.
 @li <b>bytesPerChunk</b>: string (default: "64M") - Sets average estimated
@@ -2545,6 +2610,13 @@ position is written to gtid_slave_pos instead, which the server only allows
 while it is not replicating.
 )*");
 
+#undef UTIL_COPY_HEATWAVE_DESCRIPTION
+#undef UTIL_COPY_HEATWAVE_DRY_RUN
+#undef UTIL_DUMP_OCIMDS_DRY_RUN
+#undef UTIL_DUMP_OCIMDS_COMPATIBILITY_HELP
+#undef UTIL_DUMP_LAKEHOUSE_TARGET_HELP
+#undef UTIL_COPY_COMPATIBILITY_HELP
+
 REGISTER_HELP_FUNCTION(copyInstance, util);
 REGISTER_HELP_FUNCTION_TEXT(UTIL_COPYINSTANCE, R"*(
 Copies a source instance to the target instance. Requires an open global %Shell
@@ -2598,10 +2670,14 @@ void Util::copy_instance(
     const mysqlshdk::db::Connection_options &connection_options,
     copy::Copy_instance_options &&options) {
   const auto session = global_session();
+#ifndef MARIADB_BUILD
   session->set_option_tracker_feature_id(Shell_feature::UTIL_COPY);
+#endif
   Scoped_log_sql log_sql{log_sql_for_dump_and_load()};
   shcore::Log_sql_guard log_sql_context{"util.copyInstance()"};
+#ifndef MARIADB_BUILD
   options.dump_options()->set_report_dump_option(false);
+#endif
   options.dump_options()->set_session(session);
 
   copy::copy<mysqlsh::dump::Dump_instance>(connection_options, &options);
@@ -2647,10 +2723,14 @@ void Util::copy_schemas(
     const mysqlshdk::db::Connection_options &connection_options,
     copy::Copy_schemas_options &&options) {
   const auto session = global_session();
+#ifndef MARIADB_BUILD
   session->set_option_tracker_feature_id(Shell_feature::UTIL_COPY);
+#endif
   Scoped_log_sql log_sql{log_sql_for_dump_and_load()};
   shcore::Log_sql_guard log_sql_context{"util.copySchemas()"};
+#ifndef MARIADB_BUILD
   options.dump_options()->set_report_dump_option(false);
+#endif
   options.dump_options()->set_schemas(schemas);
   options.dump_options()->set_session(session);
 
@@ -2699,11 +2779,15 @@ void Util::copy_tables(
     const mysqlshdk::db::Connection_options &connection_options,
     copy::Copy_tables_options &&options) {
   const auto session = global_session();
+#ifndef MARIADB_BUILD
   session->set_option_tracker_feature_id(Shell_feature::UTIL_COPY);
+#endif
   Scoped_log_sql log_sql{log_sql_for_dump_and_load()};
   shcore::Log_sql_guard log_sql_context{"util.copyTables()"};
 
+#ifndef MARIADB_BUILD
   options.dump_options()->set_report_dump_option(false);
+#endif
   options.dump_options()->set_schema(schema);
   options.dump_options()->set_tables(tables);
   options.dump_options()->set_session(session);

@@ -6,6 +6,13 @@ description: >-
 
 # MariaDB REST Daemons
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 The MariaDB REST Daemon serves the REST endpoints of the MariaDB REST Service (MRS) from the REST metadata. Each instance registers itself in the REST metadata when it starts, and checks in regularly. An instance that runs in developer mode also serves the REST services that are in development and not yet published.
 
 {% hint style="info" %}
@@ -91,3 +98,5 @@ The following example lists the REST services the MariaDB REST Daemon instance w
 ```sql
 SHOW REST SERVICES FOR DAEMON '0199a1b2-6c3e-7d41-9a0f-2b8c4d5e6f70';
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

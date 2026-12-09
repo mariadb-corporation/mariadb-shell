@@ -394,6 +394,7 @@ struct Bulk_load {
   }
 };
 
+#ifdef HAVE_HEATWAVE
 struct Secondary_load {
   static constexpr entry::Operation op{"SECONDARY-LOAD"};
 
@@ -416,6 +417,7 @@ struct Secondary_load {
     return k;
   }
 };
+#endif  // HAVE_HEATWAVE
 
 template <typename T>
 concept Status_entry =
@@ -425,8 +427,11 @@ concept Status_entry =
     std::is_base_of_v<View_ddl, T> || std::is_base_of_v<Table_ddl, T> ||
     std::is_base_of_v<Triggers_ddl, T> || std::is_base_of_v<Table_indexes, T> ||
     std::is_base_of_v<Analyze_table, T> || std::is_base_of_v<Table_chunk, T> ||
-    std::is_base_of_v<Table_subchunk, T> || std::is_base_of_v<Bulk_load, T> ||
-    std::is_base_of_v<Secondary_load, T>;
+    std::is_base_of_v<Table_subchunk, T> || std::is_base_of_v<Bulk_load, T>
+#ifdef HAVE_HEATWAVE
+    || std::is_base_of_v<Secondary_load, T>
+#endif  // HAVE_HEATWAVE
+    ;
 
 namespace start {
 
@@ -467,9 +472,11 @@ struct Bulk_load : public progress::Bulk_load {
   entry::Task task;
 };
 
+#ifdef HAVE_HEATWAVE
 struct Secondary_load : public progress::Secondary_load {
   entry::Task task;
 };
+#endif  // HAVE_HEATWAVE
 
 template <typename T>
 concept Entry =
@@ -478,8 +485,11 @@ concept Entry =
     std::is_same_v<T, View_ddl> || std::is_same_v<T, Table_ddl> ||
     std::is_same_v<T, Triggers_ddl> || std::is_same_v<T, Table_indexes> ||
     std::is_same_v<T, Analyze_table> || std::is_same_v<T, Table_chunk> ||
-    std::is_same_v<T, Table_subchunk> || std::is_same_v<T, Bulk_load> ||
-    std::is_same_v<T, Secondary_load>;
+    std::is_same_v<T, Table_subchunk> || std::is_same_v<T, Bulk_load>
+#ifdef HAVE_HEATWAVE
+    || std::is_same_v<T, Secondary_load>
+#endif  // HAVE_HEATWAVE
+    ;
 
 }  // namespace start
 
@@ -530,7 +540,9 @@ struct Bulk_load : public progress::Bulk_load {
   entry::Rows rows;
 };
 
+#ifdef HAVE_HEATWAVE
 struct Secondary_load : public progress::Secondary_load {};
+#endif  // HAVE_HEATWAVE
 
 template <typename T>
 concept Entry =
@@ -539,8 +551,11 @@ concept Entry =
     std::is_same_v<T, View_ddl> || std::is_same_v<T, Table_ddl> ||
     std::is_same_v<T, Triggers_ddl> || std::is_same_v<T, Table_indexes> ||
     std::is_same_v<T, Analyze_table> || std::is_same_v<T, Table_chunk> ||
-    std::is_same_v<T, Table_subchunk> || std::is_same_v<T, Bulk_load> ||
-    std::is_same_v<T, Secondary_load>;
+    std::is_same_v<T, Table_subchunk> || std::is_same_v<T, Bulk_load>
+#ifdef HAVE_HEATWAVE
+    || std::is_same_v<T, Secondary_load>
+#endif  // HAVE_HEATWAVE
+    ;
 
 }  // namespace end
 
@@ -919,6 +934,7 @@ class Load_progress_log final {
     append(json, entry.rows);
   }
 
+#ifdef HAVE_HEATWAVE
   static void append(Dumper *json, const progress::Secondary_load &entry) {
     append(json, entry.schema);
     append(json, entry.table);
@@ -929,6 +945,7 @@ class Load_progress_log final {
     append(json, static_cast<const progress::Secondary_load &>(entry));
     append(json, entry.task);
   }
+#endif  // HAVE_HEATWAVE
 
   static void append(Dumper *, const Server_uuid &) {}
 

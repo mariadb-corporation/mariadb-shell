@@ -172,6 +172,7 @@ uint32_t Version::numeric() const {
   return get_major() * 10000 + get_minor() * 100 + get_patch();
 }
 
+#ifdef HAVE_HEATWAVE
 bool Version::is_mds() const {
   if (!_extra.has_value()) {
     return false;
@@ -179,6 +180,7 @@ bool Version::is_mds() const {
 
   return shcore::str_endswith(*_extra, "cloud");
 }
+#endif  // HAVE_HEATWAVE
 
 bool Version::operator<(const Version &other) const {
   return _major < other._major ||

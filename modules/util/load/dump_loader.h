@@ -423,6 +423,7 @@ class Dump_loader {
       Checksum_result m_result = {true, {}};
     };
 
+#ifdef HAVE_HEATWAVE
     class Secondary_load_task : public Task {
      public:
       Secondary_load_task(std::string_view schema, std::string_view table)
@@ -431,6 +432,7 @@ class Dump_loader {
       bool execute(Worker *, Dump_loader *) override;
     };
 
+#endif  // HAVE_HEATWAVE
     Worker(size_t id, Dump_loader *owner);
 
     size_t id() const { return m_id; }
@@ -514,9 +516,11 @@ class Dump_loader {
       BULK_LOAD_START,
       BULK_LOAD_PROGRESS,
       BULK_LOAD_END,
+#ifdef HAVE_HEATWAVE
       SECONDARY_LOAD_START,
       SECONDARY_LOAD_ERROR,
       SECONDARY_LOAD_END,
+#endif  // HAVE_HEATWAVE
     };
     Event event;
     Worker *worker = nullptr;
@@ -546,13 +550,17 @@ class Dump_loader {
   void on_dump_end();
 
   bool handle_table_data();
+#ifdef HAVE_HEATWAVE
   bool handle_secondary_load();
+#endif  // HAVE_HEATWAVE
 
   bool should_fetch_table_ddl(bool placeholder) const;
 
   bool schedule_table_chunk(Dump_reader::Table_chunk &&chunk);
+#ifdef HAVE_HEATWAVE
   bool schedule_secondary_load(const std::string &schema,
                                const std::string &table);
+#endif  // HAVE_HEATWAVE
 
   bool schedule_next_task();
   size_t handle_worker_events(const std::function<bool()> &schedule_next);
@@ -628,6 +636,7 @@ class Dump_loader {
   void on_bulk_load_end(std::size_t worker_id,
                         const Worker::Bulk_load_task *task);
 
+#ifdef HAVE_HEATWAVE
   void on_secondary_load_start(std::size_t worker_id,
                                const Worker::Secondary_load_task *task);
   void on_secondary_load_error(std::size_t worker_id,
@@ -635,6 +644,7 @@ class Dump_loader {
   void on_secondary_load_end(std::size_t worker_id,
                              const Worker::Secondary_load_task *task);
 
+#endif  // HAVE_HEATWAVE
   void on_checksum_start(
       const dump::common::Checksums::Checksum_data *checksum);
   void on_checksum_end(const dump::common::Checksums::Checksum_data *checksum,
@@ -668,11 +678,13 @@ class Dump_loader {
 
   void handle_schema_option();
 
+#ifdef HAVE_HEATWAVE
   void handle_vector_store_dump();
 
   std::function<bool(const std::string &, const std::string &)>
   filter_user_script_for_mds() const;
 
+#endif  // HAVE_HEATWAVE
   std::function<bool(std::string_view, const std::string &)>
   filter_schema_objects(const std::string &schema) const;
 
@@ -686,8 +698,10 @@ class Dump_loader {
 
   void setup_checksum_tables_progress();
 
+#ifdef HAVE_HEATWAVE
   void setup_secondary_load_progress();
 
+#endif  // HAVE_HEATWAVE
   void on_ddl_done_for_schema(const std::string &schema);
 
   bool is_data_load_complete() const;
@@ -762,7 +776,9 @@ class Dump_loader {
   FRIEND_TEST(Load_dump, sql_transforms_strip_sql_mode);
   FRIEND_TEST(Load_dump, add_execution_condition);
   friend class Load_dump_mocked;
+#ifdef HAVE_HEATWAVE
   FRIEND_TEST(Load_dump_mocked, filter_user_script_for_mds);
+#endif  // HAVE_HEATWAVE
 #endif
 
   /**
@@ -908,11 +924,13 @@ class Dump_loader {
   uint64_t m_data_load_tasks_scheduled = 0;
   bool m_all_data_load_tasks_scheduled = false;
 
+#ifdef HAVE_HEATWAVE
   uint64_t m_secondary_load_tasks_completed = 0;
   uint64_t m_secondary_load_tasks_failed = 0;
   uint64_t m_secondary_load_tasks_scheduled = 0;
   bool m_all_secondary_load_tasks_scheduled = false;
 
+#endif  // HAVE_HEATWAVE
   std::unordered_map<std::string, uint64_t> m_ddl_in_progress_per_schema;
   std::unordered_map<std::string, uint64_t> m_table_ddl_tasks_per_schema;
 
@@ -924,7 +942,9 @@ class Dump_loader {
   dump::Progress_thread::Stage *m_create_indexes_stage = nullptr;
   dump::Progress_thread::Stage *m_analyze_tables_stage = nullptr;
   dump::Progress_thread::Stage *m_checksum_tables_stage = nullptr;
+#ifdef HAVE_HEATWAVE
   dump::Progress_thread::Stage *m_secondary_load_stage = nullptr;
+#endif  // HAVE_HEATWAVE
 
   User_accounts m_users;
 

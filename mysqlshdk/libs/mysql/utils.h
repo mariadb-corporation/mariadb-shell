@@ -77,6 +77,8 @@ size_t iterate_users(const IInstance &instance, const std::string &user_filter,
 
 using Privilege_list = std::vector<std::string>;
 
+// Used for MySQL HeatWave Service targets
+#ifdef HAVE_HEATWAVE
 Privilege_list get_global_grants(const IInstance &instance,
                                  const std::string &user,
                                  const std::string &host);
@@ -84,6 +86,7 @@ Privilege_list get_global_grants(const IInstance &instance,
 std::vector<std::pair<std::string, Privilege_list>> get_user_restrictions(
     const IInstance &instance, const std::string &user,
     const std::string &host);
+#endif  // HAVE_HEATWAVE
 
 /** Drops all accounts for a given username */
 void drop_all_accounts_for_user(const IInstance &instance,

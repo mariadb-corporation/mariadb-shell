@@ -23,13 +23,15 @@ validate_members(classicSession, [
   'run_sql',
   'server_vendor',  'start_transaction',
   'set_client_data',
-  'set_query_attributes',
   'track_system_variable',
-  'set_option_tracker_feature_id',
   'connection_id',
   'uri',
   'ssh_uri',
-  '_get_socket_fd'])
+  '_get_socket_fd'] +
+  # query attributes, and option tracking, which sends one, need
+  # mysql_bind_param, which Connector/C does not have
+  ([] if __mariadb_build else ['set_option_tracker_feature_id',
+                               'set_query_attributes']))
 
 #@ ClassicSession: accessing Schemas
 schemas = classicSession.get_schemas()

@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2024, 2026, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -61,8 +62,10 @@ struct Dump_info {
   uint64_t bytes_per_chunk = 0;
   bool gtid_executed_inconsistent = false;
   bool consistent = false;
+#ifdef HAVE_HEATWAVE
   bool mds_compatibility = false;
   std::optional<mysqlshdk::utils::Version> target_version;
+#endif  // HAVE_HEATWAVE
   bool has_library_ddl = false;
   Server_info source;
   std::vector<std::string> compatibility_options;

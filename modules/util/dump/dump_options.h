@@ -45,9 +45,13 @@
 
 #include "modules/util/common/common_options.h"
 #include "modules/util/common/dump/server_info.h"
+#ifdef HAVE_HEATWAVE
 #include "modules/util/dump/compatibility_option.h"
+#endif  // HAVE_HEATWAVE
 #include "modules/util/dump/instance_cache.h"
+#ifdef HAVE_HEATWAVE
 #include "modules/util/dump/lakehouse_target_option.h"
+#endif  // HAVE_HEATWAVE
 #include "modules/util/import_table/dialect.h"
 
 namespace mysqlsh {
@@ -90,10 +94,12 @@ class Dump_options : public mysqlsh::common::Common_options {
 
   void dont_rename_data_files() { m_rename_data_files = false; }
 
+#ifdef HAVE_HEATWAVE
   void disable_innodb_vector_store_tables_handling() {
     m_handle_innodb_vector_store_tables = false;
   }
 
+#endif  // HAVE_HEATWAVE
   // getters
   const std::string &output_url() const noexcept { return url(); }
 
@@ -109,6 +115,7 @@ class Dump_options : public mysqlsh::common::Common_options {
     return m_compression_options;
   }
 
+#ifdef HAVE_HEATWAVE
   bool has_lakehouse_target() const noexcept {
     return m_lakehouse_target.has_value();
   }
@@ -118,16 +125,19 @@ class Dump_options : public mysqlsh::common::Common_options {
     return *m_lakehouse_target;
   }
 
+#endif  // HAVE_HEATWAVE
   const import_table::Dialect &dialect() const { return m_dialect; }
 
   const std::string &character_set() const { return m_character_set; }
 
+#ifdef HAVE_HEATWAVE
   bool mds_compatibility() const { return m_is_mds; }
 
   const Compatibility_options &compatibility_options() const {
     return m_compatibility_options;
   }
 
+#endif  // HAVE_HEATWAVE
   Filtering_options &filters() { return m_filtering_options; }
   const Filtering_options &filters() const { return m_filtering_options; }
 
@@ -173,13 +183,17 @@ class Dump_options : public mysqlsh::common::Common_options {
 
   bool rename_data_files() const { return m_rename_data_files; }
 
+#ifdef HAVE_HEATWAVE
   bool handle_innodb_vector_store_tables() const {
     return m_handle_innodb_vector_store_tables;
   }
 
+#endif  // HAVE_HEATWAVE
+#ifndef MARIADB_BUILD
   bool report_dump_option() const { return m_report_dump_option; }
 
   void set_report_dump_option(bool value) { m_report_dump_option = value; }
+#endif
 
   virtual bool split() const = 0;
 
@@ -201,7 +215,9 @@ class Dump_options : public mysqlsh::common::Common_options {
 
   virtual bool skip_consistency_checks() const = 0;
 
+#ifdef HAVE_UPGRADE_CHECKER
   virtual bool skip_upgrade_checks() const = 0;
+#endif
 
   virtual bool dump_events() const = 0;
 
@@ -238,12 +254,14 @@ class Dump_options : public mysqlsh::common::Common_options {
 
   void on_validate() const override;
 
+#ifdef HAVE_HEATWAVE
   void enable_mds_compatibility() { m_is_mds = true; }
 
   void set_compatibility_option(Compatibility_option c) {
     m_compatibility_options |= c;
   }
 
+#endif  // HAVE_HEATWAVE
   void set_target_version(const mysqlshdk::utils::Version &version,
                           bool fatal = true);
 
@@ -260,10 +278,12 @@ class Dump_options : public mysqlsh::common::Common_options {
   void set_partitions(const std::string &schema, const std::string &table,
                       const std::unordered_set<std::string> &partitions);
 
+#ifdef HAVE_HEATWAVE
   void set_lakehouse_target(Lakehouse_target_option &&storage) {
     m_lakehouse_target = std::move(storage);
   }
 
+#endif  // HAVE_HEATWAVE
   bool exists(const std::string &schema) const;
 
   bool exists(const std::string &schema, const std::string &table) const;
@@ -317,9 +337,13 @@ class Dump_options : public mysqlsh::common::Common_options {
 
   bool m_rename_data_files = true;
 
+#ifdef HAVE_HEATWAVE
   bool m_handle_innodb_vector_store_tables = true;
 
+#endif  // HAVE_HEATWAVE
+#ifndef MARIADB_BUILD
   bool m_report_dump_option = true;
+#endif
 
   // schema -> table -> condition
   std::unordered_map<std::string, std::unordered_map<std::string, std::string>>
@@ -335,14 +359,18 @@ class Dump_options : public mysqlsh::common::Common_options {
   // a reference
 
   // currently used by dumpTables(), dumpSchemas() and dumpInstance()
+#ifdef HAVE_HEATWAVE
   bool m_is_mds = false;
   Compatibility_options m_compatibility_options;
+#endif  // HAVE_HEATWAVE
   std::optional<mysqlshdk::utils::Version> m_target_version;
   bool m_target_version_is_fatal = true;
   // vendor of the source, which under the vendor -> vendor scope is also the
   // vendor of the target
   bool m_source_is_maria_db = false;
+#ifdef HAVE_HEATWAVE
   std::optional<Lakehouse_target_option> m_lakehouse_target;
+#endif  // HAVE_HEATWAVE
 };
 
 }  // namespace dump

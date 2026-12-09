@@ -69,7 +69,7 @@ FUNCTIONS
             Exports the specified table to the data dump file.
 
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
 ?{__have_x_protocol}
       import_json(file[, options])
@@ -220,9 +220,11 @@ DESCRIPTION
       Runs simultaneous dump and load operations, while storing the dump
       artifacts in memory.
 
+?{__have_heatwave}
       If target is a MySQL HeatWave Service DB System instance, automatically
       checks for compatibility with it.
 
+?{}
       Connection Data
 
       The connection data may be specified in the following formats:
@@ -291,6 +293,7 @@ DESCRIPTION
       - partitions: dictionary (default: not set) - A key-value pair of a table
         name in the format of schema.table and a list of valid partition names
         used to limit the data copy to just the specified partitions.
+?{__have_heatwave}
       - compatibility: list of strings (default: empty) - Apply MySQL HeatWave
         Service compatibility modifications when copying the DDL. Supported
         values: "create_invisible_pks", "force_innodb",
@@ -299,6 +302,7 @@ DESCRIPTION
         "skip_invalid_accounts", "strip_definers", "strip_invalid_grants",
         "strip_restricted_grants", "strip_tablespaces",
         "unescape_wildcard_grants".
+?{}
       - tzUtc: bool (default: true) - Convert TIMESTAMP data to UTC.
       - consistent: bool (default: true) - Enable or disable consistent data
         copies. When enabled, produces a transactionally consistent copy at a
@@ -312,8 +316,13 @@ DESCRIPTION
       - checksum: bool (default: false) - Compute checksums of the data and
         verify tables in the target instance against these checksums.
       - dryRun: bool (default: false) - Simulates a copy and prints everything
+?{__have_heatwave}
         that would be performed, without actually doing so. If target is MySQL
         HeatWave Service, also checks for compatibility issues.
+?{}
+?{not __have_heatwave}
+        that would be performed, without actually doing so.
+?{}
       - chunking: bool (default: true) - Enable chunking of the tables.
       - bytesPerChunk: string (default: "64M") - Sets average estimated number
         of bytes to be copied in each chunk, enables chunking.
@@ -395,9 +404,11 @@ DESCRIPTION
       Runs simultaneous dump and load operations, while storing the dump
       artifacts in memory.
 
+?{__have_heatwave}
       If target is a MySQL HeatWave Service DB System instance, automatically
       checks for compatibility with it.
 
+?{}
       Connection Data
 
       The connection data may be specified in the following formats:
@@ -450,6 +461,7 @@ DESCRIPTION
       - partitions: dictionary (default: not set) - A key-value pair of a table
         name in the format of schema.table and a list of valid partition names
         used to limit the data copy to just the specified partitions.
+?{__have_heatwave}
       - compatibility: list of strings (default: empty) - Apply MySQL HeatWave
         Service compatibility modifications when copying the DDL. Supported
         values: "create_invisible_pks", "force_innodb",
@@ -458,6 +470,7 @@ DESCRIPTION
         "skip_invalid_accounts", "strip_definers", "strip_invalid_grants",
         "strip_restricted_grants", "strip_tablespaces",
         "unescape_wildcard_grants".
+?{}
       - tzUtc: bool (default: true) - Convert TIMESTAMP data to UTC.
       - consistent: bool (default: true) - Enable or disable consistent data
         copies. When enabled, produces a transactionally consistent copy at a
@@ -471,8 +484,13 @@ DESCRIPTION
       - checksum: bool (default: false) - Compute checksums of the data and
         verify tables in the target instance against these checksums.
       - dryRun: bool (default: false) - Simulates a copy and prints everything
+?{__have_heatwave}
         that would be performed, without actually doing so. If target is MySQL
         HeatWave Service, also checks for compatibility issues.
+?{}
+?{not __have_heatwave}
+        that would be performed, without actually doing so.
+?{}
       - chunking: bool (default: true) - Enable chunking of the tables.
       - bytesPerChunk: string (default: "64M") - Sets average estimated number
         of bytes to be copied in each chunk, enables chunking.
@@ -556,9 +574,11 @@ DESCRIPTION
       Runs simultaneous dump and load operations, while storing the dump
       artifacts in memory.
 
+?{__have_heatwave}
       If target is a MySQL HeatWave Service DB System instance, automatically
       checks for compatibility with it.
 
+?{}
       Connection Data
 
       The connection data may be specified in the following formats:
@@ -592,6 +612,7 @@ DESCRIPTION
       - partitions: dictionary (default: not set) - A key-value pair of a table
         name in the format of schema.table and a list of valid partition names
         used to limit the data copy to just the specified partitions.
+?{__have_heatwave}
       - compatibility: list of strings (default: empty) - Apply MySQL HeatWave
         Service compatibility modifications when copying the DDL. Supported
         values: "create_invisible_pks", "force_innodb",
@@ -600,6 +621,7 @@ DESCRIPTION
         "skip_invalid_accounts", "strip_definers", "strip_invalid_grants",
         "strip_restricted_grants", "strip_tablespaces",
         "unescape_wildcard_grants".
+?{}
       - tzUtc: bool (default: true) - Convert TIMESTAMP data to UTC.
       - consistent: bool (default: true) - Enable or disable consistent data
         copies. When enabled, produces a transactionally consistent copy at a
@@ -613,8 +635,13 @@ DESCRIPTION
       - checksum: bool (default: false) - Compute checksums of the data and
         verify tables in the target instance against these checksums.
       - dryRun: bool (default: false) - Simulates a copy and prints everything
+?{__have_heatwave}
         that would be performed, without actually doing so. If target is MySQL
         HeatWave Service, also checks for compatibility issues.
+?{}
+?{not __have_heatwave}
+        that would be performed, without actually doing so.
+?{}
       - chunking: bool (default: true) - Enable chunking of the tables.
       - bytesPerChunk: string (default: "64M") - Sets average estimated number
         of bytes to be copied in each chunk, enables chunking.
@@ -829,6 +856,7 @@ DESCRIPTION
 
       The following options are supported:
 
+?{__have_heatwave}
       - ocimds: bool (default: false) - Enable checks for compatibility with
         MySQL HeatWave Service.
       - compatibility: list of strings (default: empty) - Apply MySQL HeatWave
@@ -839,6 +867,7 @@ DESCRIPTION
         "skip_invalid_accounts", "strip_definers", "strip_invalid_grants",
         "strip_restricted_grants", "strip_tablespaces",
         "target_has_mysql_native_password", "unescape_wildcard_grants".
+?{}
       - targetVersion: string (default: the MariaDB version Shell was built
         against) - Specifies the version of the destination MariaDB server.
 ?{__have_upgrade_checker}
@@ -847,8 +876,10 @@ DESCRIPTION
         will not be checked. Use this option only when executing the Upgrade
         Checker separately.
 ?{}
+?{__have_heatwave}
       - lakehouseTarget: dictionary (default: not set) - Specifies where the
         data of InnoDB based vector store tables will be written.
+?{}
       - dataMaskingPolicies: bool (default: true) - Include data masking
         policies in the dump file.
       - users: bool (default: true) - Include users, roles and grants in the
@@ -915,8 +946,13 @@ DESCRIPTION
       - checksum: bool (default: false) - Compute and include checksum of the
         dumped data.
       - dryRun: bool (default: false) - Print information about what would be
+?{__have_heatwave}
         dumped, but do not dump anything. If ocimds is enabled, also checks for
         compatibility issues with MySQL HeatWave Service.
+?{}
+?{not __have_heatwave}
+        dumped, but do not dump anything.
+?{}
       - chunking: bool (default: true) - Enable chunking of the tables.
       - bytesPerChunk: string (default: "64M") - Sets average estimated number
         of bytes to be written to each chunk file, enables chunking.
@@ -1098,6 +1134,7 @@ DESCRIPTION
       i.e. maxRate="2k" - limit throughput to 2000 bytes per second.
 
       The value of the bytesPerChunk option cannot be smaller than "128k".
+?{__have_heatwave}
 
       MySQL HeatWave Service Compatibility
 
@@ -1280,6 +1317,7 @@ DESCRIPTION
       of outputUrl sub-option specifies a location in the same storage as the
       rest of the dump, i.e. if the outputUrl parameter is set to a PAR, the
       outputUrl sub-option specifies a different prefix in that PAR.
+?{}
 
 #@<OUT> util dump_schemas help
 NAME
@@ -1320,6 +1358,7 @@ DESCRIPTION
 
       The following options are supported:
 
+?{__have_heatwave}
       - ocimds: bool (default: false) - Enable checks for compatibility with
         MySQL HeatWave Service.
       - compatibility: list of strings (default: empty) - Apply MySQL HeatWave
@@ -1330,6 +1369,7 @@ DESCRIPTION
         "skip_invalid_accounts", "strip_definers", "strip_invalid_grants",
         "strip_restricted_grants", "strip_tablespaces",
         "target_has_mysql_native_password", "unescape_wildcard_grants".
+?{}
       - targetVersion: string (default: the MariaDB version Shell was built
         against) - Specifies the version of the destination MariaDB server.
 ?{__have_upgrade_checker}
@@ -1338,8 +1378,10 @@ DESCRIPTION
         will not be checked. Use this option only when executing the Upgrade
         Checker separately.
 ?{}
+?{__have_heatwave}
       - lakehouseTarget: dictionary (default: not set) - Specifies where the
         data of InnoDB based vector store tables will be written.
+?{}
       - excludeTables: list of strings (default: empty) - List of tables or
         views to be excluded from the dump in the format of schema.table.
       - includeTables: list of strings (default: empty) - List of tables or
@@ -1390,8 +1432,13 @@ DESCRIPTION
       - checksum: bool (default: false) - Compute and include checksum of the
         dumped data.
       - dryRun: bool (default: false) - Print information about what would be
+?{__have_heatwave}
         dumped, but do not dump anything. If ocimds is enabled, also checks for
         compatibility issues with MySQL HeatWave Service.
+?{}
+?{not __have_heatwave}
+        dumped, but do not dump anything.
+?{}
       - chunking: bool (default: true) - Enable chunking of the tables.
       - bytesPerChunk: string (default: "64M") - Sets average estimated number
         of bytes to be written to each chunk file, enables chunking.
@@ -1562,6 +1609,7 @@ DESCRIPTION
       i.e. maxRate="2k" - limit throughput to 2000 bytes per second.
 
       The value of the bytesPerChunk option cannot be smaller than "128k".
+?{__have_heatwave}
 
       MySQL HeatWave Service Compatibility
 
@@ -1744,6 +1792,7 @@ DESCRIPTION
       of outputUrl sub-option specifies a location in the same storage as the
       rest of the dump, i.e. if the outputUrl parameter is set to a PAR, the
       outputUrl sub-option specifies a different prefix in that PAR.
+?{}
 
 #@<OUT> util dump_tables help
 NAME
@@ -1785,6 +1834,7 @@ DESCRIPTION
 
       The following options are supported:
 
+?{__have_heatwave}
       - ocimds: bool (default: false) - Enable checks for compatibility with
         MySQL HeatWave Service.
       - compatibility: list of strings (default: empty) - Apply MySQL HeatWave
@@ -1795,6 +1845,7 @@ DESCRIPTION
         "skip_invalid_accounts", "strip_definers", "strip_invalid_grants",
         "strip_restricted_grants", "strip_tablespaces",
         "target_has_mysql_native_password", "unescape_wildcard_grants".
+?{}
       - targetVersion: string (default: the MariaDB version Shell was built
         against) - Specifies the version of the destination MariaDB server.
 ?{__have_upgrade_checker}
@@ -1803,8 +1854,10 @@ DESCRIPTION
         will not be checked. Use this option only when executing the Upgrade
         Checker separately.
 ?{}
+?{__have_heatwave}
       - lakehouseTarget: dictionary (default: not set) - Specifies where the
         data of InnoDB based vector store tables will be written.
+?{}
       - all: bool (default: false) - Dump all views and tables from the
         specified schema.
       - triggers: bool (default: true) - Include triggers for each dumped
@@ -1836,8 +1889,13 @@ DESCRIPTION
       - checksum: bool (default: false) - Compute and include checksum of the
         dumped data.
       - dryRun: bool (default: false) - Print information about what would be
+?{__have_heatwave}
         dumped, but do not dump anything. If ocimds is enabled, also checks for
         compatibility issues with MySQL HeatWave Service.
+?{}
+?{not __have_heatwave}
+        dumped, but do not dump anything.
+?{}
       - chunking: bool (default: true) - Enable chunking of the tables.
       - bytesPerChunk: string (default: "64M") - Sets average estimated number
         of bytes to be written to each chunk file, enables chunking.
@@ -2013,6 +2071,7 @@ DESCRIPTION
       i.e. maxRate="2k" - limit throughput to 2000 bytes per second.
 
       The value of the bytesPerChunk option cannot be smaller than "128k".
+?{__have_heatwave}
 
       MySQL HeatWave Service Compatibility
 
@@ -2195,6 +2254,7 @@ DESCRIPTION
       of outputUrl sub-option specifies a location in the same storage as the
       rest of the dump, i.e. if the outputUrl parameter is set to a PAR, the
       outputUrl sub-option specifies a different prefix in that PAR.
+?{}
 
 #@<OUT> util export_table help
 NAME
@@ -2805,17 +2865,25 @@ DESCRIPTION
         dump).
       - checksum: bool (default: false) - Verify tables against checksums that
         were computed during dump.
+?{__have_heatwave}
       - convertInnoDbVectorStore: "keep", "convert", "skip", "auto" (default:
         auto) - Specifies how to handle the InnoDB based vector store tables
         when loading a dump, "keep": tables are kept as is, "convert": tables
         are converted to Lakehouse, error is reported if this is not possible,
         "skip": tables are excluded from the load, "auto": tables are converted
         to Lakehouse if possible, otherwise they are kept as is.
+?{}
       - createInvisiblePKs: bool (default taken from dump) - Automatically
         create an invisible Primary Key for each table which does not have one.
+?{__have_heatwave}
         By default, set to true if dump was created with create_invisible_pks
         compatibility option, false otherwise. Requires MySQL 8.0.24+ or
         MariaDB 10.3+.
+?{}
+?{not __have_heatwave}
+        By default, set to true if the dump requests invisible primary keys,
+        false otherwise. Requires MySQL 8.0.24+ or MariaDB 10.3+.
+?{}
       - deferTableIndexes: "off", "fulltext", "all" (default: fulltext) - If
         "all", creation of "all" indexes except PRIMARY is deferred until after
         table data is loaded, which in many cases can reduce load times. If
@@ -2857,12 +2925,14 @@ DESCRIPTION
         GRANT/REVOKE statements, "abort": throws an error and aborts the load,
         "drop_account": deletes the problematic account and continues,
         "ignore": ignores the error and continues loading the account.
+?{__have_heatwave}
       - heatwaveLoad: "vector_store", "none" (default vector_store) - Specifies
         which tables are going to be loaded into the HeatWave engine,
         "vector_store": the InnoDB based vector store tables which were
         converted to Lakehouse tables are loaded (see convertInnoDbVectorStore
         option). This option is ignored if the target instance is not a MySQL
         HeatWave instance, or when the heatwaveLoad option is set to "none".
+?{}
       - ignoreExistingObjects: bool (default false) - Load the dump even if it
         contains user accounts or DDL objects that already exist in the target
         database. If this option is set to false, any existing object results
@@ -2900,12 +2970,14 @@ DESCRIPTION
         'user_name'[@'host']. If the host is not specified, all the accounts
         with the given user name are included. By default, all users are
         included.
+?{__have_heatwave}
       - lakehouseSource: dictionary (default not set) - Specifies where the
         data of InnoDB based vector store tables is located. The following
         string sub-options are supported: par, bucket, namespace, region,
         prefix. Either par sub-option or bucket, namespace, region sub-options
         are required. If the lakehouseSource option is not set, the location of
         InnoDB based vector store table data is read from dump's metadata.
+?{}
       - loadData: bool (default: true) - Loads table data from the dump.
       - loadDdl: bool (default: true) - Executes DDL/SQL scripts in the dump.
       - loadIndexes: bool (default: true) - use together with deferTableIndexes
@@ -3032,8 +3104,7 @@ DESCRIPTION
 
 #@<OUT> util debug collect_diagnostics (full path)
 NAME
-      collect_diagnostics - Collects server diagnostics information for
-                            standalone and managed topologies
+      collect_diagnostics - Collects server diagnostics information
 
 SYNTAX
       util.debug.collect_diagnostics(path[, options])
@@ -3044,7 +3115,7 @@ WHERE
 
 DESCRIPTION
       A zip file containing diagnostics information collected from the server
-      connected to and other members of the same topology.
+      connected to.
 
       The following information is collected
 
@@ -3058,22 +3129,23 @@ DESCRIPTION
       from the host is collected using various diagnostic utilities. In Linux
       and macos, sudo is used to execute some of them.
 
-      Replication/InnoDB Cluster - mysql_innodb_cluster_metadata schema and
-      contents - Replication related tables in performance_schema - Replication
-      status information - InnoDB Cluster accounts and their grants - InnoDB
-      Cluster metadata schema - Output of ping for 5s - NDB Thread Blocks
+      Replication - Replication related tables in performance_schema -
+      Replication status information
 
       Schema Statistics - Number of schema objects (sys.schema_table_overview)
       - Top 20 biggest tables with index, blobs and partitioning information
 
-      All members of a managed topology (e.g. InnoDB Cluster) will be scanned
-      by default. If the `allMembers` option is set to False, then only the
-      member the Shell is connected to is scanned.
+      Connected to a member of a MySQL InnoDB Cluster, it also collects the
+      cluster metadata schema and its contents, the cluster accounts and their
+      grants, and the cluster status. With the `allMembers` option, it collects
+      the same information from the other members of the cluster too, plus the
+      output of ping for 5s to each of them.
 
       The options parameter accepts the following options:
 
-      - allMembers: Bool - If true, collects information of all members of the
-        topology, plus ping stats. Default false.
+      - allMembers: Bool - If true and connected to a member of a MySQL InnoDB
+        Cluster, also collects information from the other members, plus ping
+        stats. Default false.
       - innodbMutex: Bool - If true, also collects output of SHOW ENGINE INNODB
         MUTEX. Disabled by default, as this command can have some impact on
         production performance.
@@ -3090,8 +3162,7 @@ DESCRIPTION
 
 #@<OUT> util debug collect_diagnostics with util.debug.help (partial path)
 NAME
-      collect_diagnostics - Collects server diagnostics information for
-                            standalone and managed topologies
+      collect_diagnostics - Collects server diagnostics information
 
 SYNTAX
       util.debug.collect_diagnostics(path[, options])
@@ -3102,7 +3173,7 @@ WHERE
 
 DESCRIPTION
       A zip file containing diagnostics information collected from the server
-      connected to and other members of the same topology.
+      connected to.
 
       The following information is collected
 
@@ -3116,22 +3187,23 @@ DESCRIPTION
       from the host is collected using various diagnostic utilities. In Linux
       and macos, sudo is used to execute some of them.
 
-      Replication/InnoDB Cluster - mysql_innodb_cluster_metadata schema and
-      contents - Replication related tables in performance_schema - Replication
-      status information - InnoDB Cluster accounts and their grants - InnoDB
-      Cluster metadata schema - Output of ping for 5s - NDB Thread Blocks
+      Replication - Replication related tables in performance_schema -
+      Replication status information
 
       Schema Statistics - Number of schema objects (sys.schema_table_overview)
       - Top 20 biggest tables with index, blobs and partitioning information
 
-      All members of a managed topology (e.g. InnoDB Cluster) will be scanned
-      by default. If the `allMembers` option is set to False, then only the
-      member the Shell is connected to is scanned.
+      Connected to a member of a MySQL InnoDB Cluster, it also collects the
+      cluster metadata schema and its contents, the cluster accounts and their
+      grants, and the cluster status. With the `allMembers` option, it collects
+      the same information from the other members of the cluster too, plus the
+      output of ping for 5s to each of them.
 
       The options parameter accepts the following options:
 
-      - allMembers: Bool - If true, collects information of all members of the
-        topology, plus ping stats. Default false.
+      - allMembers: Bool - If true and connected to a member of a MySQL InnoDB
+        Cluster, also collects information from the other members, plus ping
+        stats. Default false.
       - innodbMutex: Bool - If true, also collects output of SHOW ENGINE INNODB
         MUTEX. Disabled by default, as this command can have some impact on
         production performance.
@@ -3346,9 +3418,9 @@ value is used.
 Other environment variables
 
 It is possible to override values specified in the OCI configuration file using
-envinronment variables. When an environment variable is set, it takes
-precedence over the corresponding configuration file entry. This only applies
-to the following authentication methods:
+environment variables. When an environment variable is set, it takes precedence
+over the corresponding configuration file entry. This only applies to the
+following authentication methods:
 
 1. API Key-Based Authentication
 
@@ -3563,7 +3635,7 @@ The request may optionally be sent with an 'Authorization' header. If the
 AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE environment variable is set, its value
 should specify an absolute file path to a file that contains the authorization
 token. Alternatively, the AWS_CONTAINER_AUTHORIZATION_TOKEN environment
-variable should be used to explicilty specify that authorization token. If
+variable should be used to explicitly specify that authorization token. If
 neither of these environment variables are set, the 'Authorization' header is
 not sent with the request.
 

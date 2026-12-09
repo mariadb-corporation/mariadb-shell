@@ -4,12 +4,11 @@
 #@<OUT> classicresult
 NAME
       ClassicResult - Allows browsing through the result information after
-                      performing an operation on the database through the MySQL
-                      Protocol.
+                      performing an operation on the database.
 
 DESCRIPTION
-      This class allows access to the result set from the classic MySQL data
-      model to be retrieved from Dev API queries.
+      Allows browsing through the result information after performing an
+      operation on the database.
 
 PROPERTIES
       affected_items_count
@@ -93,7 +92,7 @@ FUNCTIONS
             Returns true if the last statement execution has a result set.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       next_result()
             Prepares the SqlResult to start reading data from the next Result
@@ -277,8 +276,7 @@ RETURNS
       the number of warnings.
 
 DESCRIPTION
-      This is the same value than C API mysql_warning_count, see
-      https://dev.mysql.com/doc/c-api/en/mysql-warning-count.html
+      This is the value of the C API function mysql_warning_count().
 
       See get_warnings() for more details.
 
@@ -308,7 +306,7 @@ SYNTAX
 
 #@<OUT> classicresult.help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       <ClassicResult>.help([member])

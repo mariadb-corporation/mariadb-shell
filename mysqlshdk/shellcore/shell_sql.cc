@@ -212,20 +212,26 @@ bool Shell_sql::process_sql(std::string_view query, std::string_view delimiter,
                 mysqlsh::current_console()->print("-- query aborted\n");
               });
 
+#ifndef MARIADB_BUILD
           result = session->execute_sql(query, {}, session->query_attributes(),
                                         true);
 
           session->query_attribute_store().clear();
+#else
+          result = session->execute_sql(query, {}, true);
+#endif
         }
 
         timer.stage_end();
         info.elapsed_seconds = timer.total_seconds_elapsed();
       } catch (shcore::Exception &e) {
+#ifndef MARIADB_BUILD
         // Clean the query attributes unless it is a connection lost error so
         // they are available on next execution
         if (!mysqlshdk::db::is_server_connection_error(e.code())) {
           session->query_attribute_store().clear();
         }
+#endif
 
         if (line_num > 0) e.set_file_context("", line_num);
         throw e;

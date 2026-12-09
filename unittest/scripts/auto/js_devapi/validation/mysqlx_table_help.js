@@ -40,7 +40,7 @@ FUNCTIONS
             Returns the Session object of this database object.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       insert(...)
             Creates TableInsert object to insert new records into the table.
@@ -204,7 +204,7 @@ DESCRIPTION
 
 //@<OUT> Help on help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       <Table>.help([member])

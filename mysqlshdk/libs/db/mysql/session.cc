@@ -47,7 +47,9 @@
 #include "mysqlshdk/libs/utils/fault_injection.h"
 #include "mysqlshdk/libs/utils/log_sql.h"
 #include "mysqlshdk/libs/utils/logger.h"
+#ifndef MARIADB_BUILD
 #include "mysqlshdk/libs/utils/option_tracker.h"
+#endif
 #include "mysqlshdk/libs/utils/profiling.h"
 #include "mysqlshdk/libs/utils/shell_naming.h"
 #include "mysqlshdk/libs/utils/utils_general.h"
@@ -74,7 +76,9 @@ namespace {
 #ifndef MARIADB_BUILD
 std::once_flag trace_register_flag;
 #endif
-[[maybe_unused]] constexpr size_t K_MAX_QUERY_ATTRIBUTES = 32;
+#ifndef MARIADB_BUILD
+constexpr size_t K_MAX_QUERY_ATTRIBUTES = 32;
+#endif
 
 void log_rejected_local_infile_request(const char *filename) noexcept {
   constexpr size_t k_max_local_infile_request_log_length = 256;
@@ -211,6 +215,7 @@ FI_DEFINE(mysqlx, [](const mysqlshdk::utils::FI::Args &args) {
                              args.get_string("state", {""}).c_str());
 });
 #endif
+#ifndef MARIADB_BUILD
 //-------------------------- Query Attribute Implementation --------------------
 Classic_query_attribute::Classic_query_attribute() noexcept = default;
 
@@ -322,6 +327,7 @@ Classic_query_attribute &Classic_query_attribute::operator=(
 
   return *this;
 }
+#endif
 
 //-------------------------- Session Implementation ----------------------------
 void Session_impl::throw_on_connection_fail() {
@@ -1098,11 +1104,18 @@ void Session_impl::close() {
   }
 }
 
+#ifndef MARIADB_BUILD
 std::shared_ptr<IResult> Session_impl::query(
     const char *sql, size_t len, bool buffered,
     const std::vector<Query_attribute> &query_attributes) {
   return run_sql(sql, len, buffered, false, query_attributes);
 }
+#else
+std::shared_ptr<IResult> Session_impl::query(const char *sql, size_t len,
+                                             bool buffered) {
+  return run_sql(sql, len, buffered, false);
+}
+#endif
 
 std::shared_ptr<IResult> Session_impl::query_udf(std::string_view sql,
                                                  bool buffered) {
@@ -1114,10 +1127,16 @@ void Session_impl::execute(const char *sql, size_t len) {
 }
 
 std::shared_ptr<IResult> Session_impl::run_sql(
-    const char *sql, size_t len, bool buffered, bool is_udf,
-    const std::vector<Query_attribute> &query_attributes) {
+    const char *sql, size_t len, bool buffered, bool is_udf
+#ifndef MARIADB_BUILD
+    ,
+    const std::vector<Query_attribute> &query_attributes
+#endif
+) {
+#ifndef MARIADB_BUILD
   static uint64_t k_tracking_value = 1;
   static Classic_query_attribute k_tracking_attribute(k_tracking_value);
+#endif
 
   if (_mysql == nullptr) throw std::runtime_error("Not connected");
   mysqlshdk::utils::Profile_timer timer;
@@ -1200,16 +1219,7 @@ std::shared_ptr<IResult> Session_impl::run_sql(
     return err;
   };
 
-#ifdef MARIADB_BUILD
-  // libmariadb does not implement query attributes (no mysql_bind_param). Drop
-  // any attributes and the option-usage tracking attribute.
-  if (!query_attributes.empty()) {
-    log_warning(
-        "Query attributes are not supported by the MariaDB client library and "
-        "will be ignored.");
-  }
-  m_option_tracker_feature_id.clear();
-#else
+#ifndef MARIADB_BUILD
   // Attribute references need to be alive while the query is executed
   const char *attribute_names[K_MAX_QUERY_ATTRIBUTES];
   MYSQL_BIND attribute_values[K_MAX_QUERY_ATTRIBUTES];
@@ -1253,7 +1263,7 @@ std::shared_ptr<IResult> Session_impl::run_sql(
     mysql_bind_param(_mysql, attribute_count, attribute_values,
                      attribute_names);
   }
-#endif  // MARIADB_BUILD
+#endif  // !MARIADB_BUILD
 
   if (mysql_real_query(_mysql, sql, len) != 0) {
     throw process_error({sql, len});
@@ -1395,6 +1405,7 @@ void Session_impl::check_session_track_system_variables() const {
   }
 }
 
+#ifndef MARIADB_BUILD
 void Session_impl::set_option_tracker_feature_id(
     const std::string &feature_id) {
   m_option_tracker_feature_id =
@@ -1406,6 +1417,7 @@ void Session_impl::set_option_tracker_feature_id(
   m_option_tracker_feature_id =
       shcore::option_tracker::get_option_tracker_feature_id(feature_id);
 }
+#endif  // !MARIADB_BUILD
 
 const std::optional<std::string> &Session_impl::get_last_statement_id() const {
   return m_session_tracker_info.statement_id;

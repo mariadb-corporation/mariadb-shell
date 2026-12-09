@@ -43,7 +43,9 @@
 #include "modules/util/common/dump/server_features.h"
 #include "modules/util/dump/ddl_dumper.h"
 #include "modules/util/load/dump_loader.h"
+#ifndef MARIADB_BUILD
 #include "mysqlshdk/libs/utils/option_tracker.h"
+#endif
 
 namespace mysqlsh {
 namespace copy {
@@ -59,14 +61,20 @@ void copy(dump::Ddl_dumper *dumper, Dump_loader *loader,
 template <class Dumper, class Options>
 void copy(const mysqlshdk::db::Connection_options &connection_options,
           Options *copy_options) {
-  using shcore::option_tracker::Shell_feature;
-
   std::shared_ptr<mysqlshdk::db::ISession> load_session;
 
   try {
+#ifndef MARIADB_BUILD
+    using shcore::option_tracker::Shell_feature;
+
     load_session = establish_session(connection_options,
                                      current_shell_options()->get().wizards,
                                      false, true, Shell_feature::UTIL_COPY);
+#else
+    load_session =
+        establish_session(connection_options,
+                          current_shell_options()->get().wizards, false, true);
+#endif
   } catch (const mysqlshdk::db::Error &e) {
     throw std::invalid_argument("Could not connect to the target instance: " +
                                 e.format());
@@ -109,14 +117,17 @@ void copy(const mysqlshdk::db::Connection_options &connection_options,
   // MariaDB - see MARIADB_DUMP_LOAD.md section 2.4
   auto version = Version(
       load_session->query("SELECT @@version")->fetch_one()->get_string(0));
+#ifdef HAVE_HEATWAVE
   auto is_mds = !target_is_maria_db && version.is_mds();
   DBUG_EXECUTE_IF("copy_utils_force_mds", { is_mds = true; });
+#endif  // HAVE_HEATWAVE
   DBUG_EXECUTE_IF("copy_utils_unsupported_target_version", {
     const auto &reference = dump::common::reference_version(target_is_maria_db);
     version = Version(reference.get_major(), reference.get_minor() + 1,
                       reference.get_patch());
   });
 
+#ifdef HAVE_HEATWAVE
   // if target is MDS, then we want to validate the version, so we won't copy
   // to an unsupported version
   // BUG#38107377 - but only if ignoreVersion is false
@@ -144,6 +155,10 @@ void copy(const mysqlshdk::db::Connection_options &connection_options,
           dump::Compatibility_option::TARGET_HAS_MYSQL_NATIVE_PASSWORD);
     }
   }
+#else
+  // the target version is only checked as for a dump with 'targetVersion'
+  copy_options->dump_options()->set_target_version(version, false);
+#endif  // HAVE_HEATWAVE
 
   copy_options->dump_options()->validate_and_configure();
 

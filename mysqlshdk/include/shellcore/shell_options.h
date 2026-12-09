@@ -212,7 +212,9 @@ class Shell_options final : public shcore::Options {
     bool disable_user_plugins = false;
     bool disable_builtin_plugins = false;
     Js_options js_options;
+#ifndef MARIADB_BUILD
     std::string execution_context;
+#endif
 
     // TODO(anyone): Expose the option
     enum class Progress_reporting {
@@ -305,9 +307,11 @@ class Shell_options final : public shcore::Options {
     storage.result_format = "json/raw";
   }
 
+#ifndef MARIADB_BUILD
   void set_execution_context(const std::string &context) {
     storage.execution_context = context;
   }
+#endif
 
   std::vector<std::string> get_details() { return get_cmdline_help(33, 45); }
 
@@ -318,6 +322,8 @@ class Shell_options final : public shcore::Options {
   bool action_print_version_extra() const {
     return print_cmd_line_version_extra;
   }
+
+  const std::string &action_export_help() const { return export_help_file; }
 
   std::vector<std::string> get_named_options();
 
@@ -368,6 +374,7 @@ class Shell_options final : public shcore::Options {
   bool print_cmd_line_helper = false;
   bool print_cmd_line_version = false;
   bool print_cmd_line_version_extra = false;
+  std::string export_help_file;
 
  private:
   void notify(const std::string &option);

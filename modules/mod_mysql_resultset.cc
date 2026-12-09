@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2014, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -46,10 +47,7 @@ using namespace mysqlsh::mysql;
 REGISTER_HELP_CLASS(ClassicResult, mysql);
 REGISTER_HELP_CLASS_TEXT(CLASSICRESULT, R"*(
 Allows browsing through the result information after performing an operation
-on the database through the MySQL Protocol.
-
-This class allows access to the result set from the classic MySQL data model
-to be retrieved from Dev API queries.
+on the database.
 )*");
 ClassicResult::ClassicResult(std::shared_ptr<mysqlshdk::db::IResult> result)
     : _result(result) {
@@ -358,8 +356,7 @@ The number of warnings produced by the last statement execution.
 
 @returns the number of warnings.
 
-This is the same value than C API mysql_warning_count, see
-https://dev.mysql.com/doc/c-api/en/mysql-warning-count.html
+This is the value of the C API function mysql_warning_count().
 
 See <<<getWarnings>>>() for more details.
 )*");

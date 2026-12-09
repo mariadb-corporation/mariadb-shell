@@ -204,16 +204,19 @@ Dump_reader::Status Dump_reader::open() {
                           }) != capabilities.end();
     };
 
+#ifdef HAVE_HEATWAVE
     m_contents.redirect_dump_dir =
         has_capability(Capability::DUMP_DIR_REDIRECTION);
 
     m_contents.has_innodb_vector_store =
         has_capability(Capability::INNODB_VECTOR_STORE);
+#endif  // HAVE_HEATWAVE
 
     m_contents.has_dynamic_data_masking_ddl =
         has_capability(Capability::DYNAMIC_DATA_MASKING);
   }
 
+#ifdef HAVE_HEATWAVE
   if (m_contents.redirect_dump_dir) {
     m_contents.redirected_dump_dir =
         shcore::json::required(md, "redirectedDumpDir", false);
@@ -227,6 +230,7 @@ Dump_reader::Status Dump_reader::open() {
         shcore::json::required_object(md, "vectorStore"));
   }
 
+#endif  // HAVE_HEATWAVE
   // use estimated values until dump is complete
   m_contents.total_row_count = m_contents.dump.estimated_row_count;
   m_contents.total_data_size = m_contents.dump.estimated_data_size;
@@ -730,11 +734,13 @@ bool Dump_reader::next_table_chunk(
     {
       auto dir = m_dir.get();
 
+#ifdef HAVE_HEATWAVE
       if (m_vector_store_dir && (*iter)->table->is_innodb_vector_store) {
         // if m_vector_store_dir is set and we're here, we're loading a vector
         // store dump with 'convertInnoDbVectorStore' set to 'keep'
         dir = m_vector_store_dir.get();
       }
+#endif  // HAVE_HEATWAVE
 
       out_chunk->file = mysqlshdk::storage::make_file(dir->file(info->name()),
                                                       out_chunk->compression);
@@ -762,8 +768,10 @@ bool Dump_reader::next_deferred_index(
   for (auto &schema : m_contents.schemas) {
     for (auto &table : schema.second->tables) {
       if ((!m_options.load_data() || table.second->all_data_loaded()) &&
+#ifdef HAVE_HEATWAVE
           (!m_options.load_data() ||
            table.second->is_secondary_load_completed()) &&
+#endif  // HAVE_HEATWAVE
           !table.second->indexes_scheduled) {
         table.second->indexes_scheduled = true;
         *out_schema = schema.second->name;
@@ -782,8 +790,11 @@ bool Dump_reader::next_table_analyze(std::string *out_schema,
   for (auto &schema : m_contents.schemas) {
     for (auto &table : schema.second->tables) {
       if ((!m_options.load_data() ||
-           (table.second->all_data_loaded() &&
-            table.second->is_secondary_load_completed())) &&
+           (table.second->all_data_loaded()
+#ifdef HAVE_HEATWAVE
+            && table.second->is_secondary_load_completed()
+#endif  // HAVE_HEATWAVE
+                )) &&
           table.second->indexes_created && !table.second->analyze_scheduled) {
         table.second->analyze_scheduled = true;
         *out_schema = schema.second->name;
@@ -806,8 +817,11 @@ bool Dump_reader::next_table_checksum(
         for (auto &partition : table.second->data_info) {
           if (!partition.checksums.empty() &&
               (!m_options.load_data() ||
-               (partition.data_loaded() &&
-                table.second->is_secondary_load_completed()))) {
+               (partition.data_loaded()
+#ifdef HAVE_HEATWAVE
+                && table.second->is_secondary_load_completed()
+#endif  // HAVE_HEATWAVE
+                    ))) {
             *out_checksum = partition.checksums.front();
             partition.checksums.pop_front();
             return true;
@@ -820,6 +834,7 @@ bool Dump_reader::next_table_checksum(
   return false;
 }
 
+#ifdef HAVE_HEATWAVE
 bool Dump_reader::next_secondary_load(std::string *out_schema,
                                       std::string *out_table) {
   assert(out_schema);
@@ -843,6 +858,7 @@ bool Dump_reader::next_secondary_load(std::string *out_schema,
 
   return false;
 }
+#endif  // HAVE_HEATWAVE
 
 bool Dump_reader::data_available() const { return !m_tables_with_data.empty(); }
 
@@ -866,8 +882,11 @@ bool Dump_reader::work_available() const {
   for (const auto &schema : m_contents.schemas) {
     for (const auto &table : schema.second->tables) {
       if ((m_options.load_data() &&
-           (!table.second->all_data_scheduled() ||
-            !table.second->secondary_load_scheduled)) ||
+           (!table.second->all_data_scheduled()
+#ifdef HAVE_HEATWAVE
+            || !table.second->secondary_load_scheduled
+#endif  // HAVE_HEATWAVE
+            )) ||
           !table.second->indexes_scheduled ||
           !table.second->analyze_scheduled ||
           !table.second->all_data_verified()) {
@@ -977,7 +996,9 @@ void Dump_reader::compute_filtered_stats() {
 Dump_reader::Status Dump_reader::rescan(
     dump::Progress_thread *progress_thread) {
   Files files;
+#ifdef HAVE_HEATWAVE
   Files vector_store_files;
+#endif  // HAVE_HEATWAVE
 
   {
     dump::Progress_thread::Stage *stage = nullptr;
@@ -997,21 +1018,25 @@ Dump_reader::Status Dump_reader::rescan(
     }
 
     files = std::move(m_dir->list().files);
+#ifdef HAVE_HEATWAVE
 
     if (m_vector_store_dir) {
       vector_store_files = std::move(m_vector_store_dir->list().files);
     }
+#endif  // HAVE_HEATWAVE
   }
 
   log_debug("Finished listing files, starting rescan");
   m_contents.rescan(m_dir.get(), files, this, progress_thread);
   log_debug("Rescan done");
+#ifdef HAVE_HEATWAVE
 
   if (!vector_store_files.empty()) {
     log_debug("Scanning for vector store data");
     m_contents.rescan_data(vector_store_files, this);
     log_debug("Vector store data scan done");
   }
+#endif  // HAVE_HEATWAVE
 
   if (m_dump_status != Status::COMPLETE &&
       files.find({dump::common::k_done_metadata_file}) != files.end()) {
@@ -1135,8 +1160,10 @@ void Dump_reader::validate_options() {
           "Checksum information is not going to be verified, dryRun enabled.");
     }
   }
+#ifdef HAVE_HEATWAVE
 
   validate_vector_store_options();
+#endif  // HAVE_HEATWAVE
 }
 
 std::string Dump_reader::Table_info::script_name() const {
@@ -1297,8 +1324,10 @@ void Dump_reader::Table_info::update_metadata(const std::string &data,
     }
   }
 
+#ifdef HAVE_HEATWAVE
   is_innodb_vector_store = md->get_bool("isVectorStoreTable", false);
 
+#endif  // HAVE_HEATWAVE
   reader->on_table_metadata_parsed(*this);
   md_done = true;
 }
@@ -2024,6 +2053,7 @@ void Dump_reader::on_table_metadata_parsed(const Table_info &info) {
   const auto partitions = info.data_info.size();
   assert(partitions > 0);
 
+#ifdef HAVE_HEATWAVE
   if (info.is_innodb_vector_store) {
     ++m_vector_store_tables_to_load;
   }
@@ -2033,6 +2063,9 @@ void Dump_reader::on_table_metadata_parsed(const Table_info &info) {
   // when it's not going to be converted to Lakehouse (or skipped)
   if (!info.is_innodb_vector_store ||
       load::Convert_vector_store::KEEP == m_options.convert_vector_store()) {
+#else
+  {
+#endif  // HAVE_HEATWAVE
     if (info.data_info[0].has_data) {
       ++m_tables_to_load;
       m_tables_and_partitions_to_load += partitions;
@@ -2133,12 +2166,14 @@ void Dump_reader::on_checksum_end(std::string_view schema,
         ->checksums_verified;
 }
 
+#ifdef HAVE_HEATWAVE
 void Dump_reader::on_secondary_load_end(std::string_view schema,
                                         std::string_view table) {
   find_table(schema, table, "secondary load was finished")
       ->secondary_load_completed = true;
 }
 
+#endif  // HAVE_HEATWAVE
 const Dump_reader::Schema_info *Dump_reader::find_schema(
     std::string_view schema, const char *context) const {
   const auto s = m_contents.schemas.find(
@@ -2516,6 +2551,7 @@ void Dump_reader::exclude_routines_with_missing_dependencies(
   }
 }
 
+#ifdef HAVE_HEATWAVE
 void Dump_reader::validate_vector_store_options() {
   const auto console = current_console();
 
@@ -2877,5 +2913,6 @@ bool Dump_reader::all_secondary_loads_scheduled() const {
 
   return true;
 }
+#endif  // HAVE_HEATWAVE
 
 }  // namespace mysqlsh

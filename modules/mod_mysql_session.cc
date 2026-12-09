@@ -37,7 +37,9 @@
 #include "mysqlshdk/include/shellcore/scoped_contexts.h"
 #include "mysqlshdk/libs/db/utils/utils.h"
 #include "mysqlshdk/libs/ssh/ssh_manager.h"
+#ifndef MARIADB_BUILD
 #include "mysqlshdk/libs/utils/option_tracker.h"
+#endif
 #include "mysqlshdk/libs/utils/strformat.h"
 #include "shellcore/shell_notifications.h"
 #include "shellcore/utils_help.h"
@@ -80,11 +82,9 @@ std::shared_ptr<ClassicSession> connect_session(
 // Documentation for ClassicSession class
 REGISTER_HELP_CLASS(ClassicSession, mysql);
 REGISTER_HELP(CLASSICSESSION_GLOBAL_BRIEF,
-              "Represents the currently "
-              "open MySQL session.");
+              "Represents the currently open session.");
 REGISTER_HELP(CLASSICSESSION_BRIEF,
-              "Enables interaction with a MySQL Server "
-              "using the MySQL Protocol.");
+              "Enables interaction with a MariaDB server.");
 REGISTER_HELP(CLASSICSESSION_DETAIL, "Provides facilities to execute queries.");
 ClassicSession::ClassicSession() { init(); }
 
@@ -122,24 +122,29 @@ void ClassicSession::init() {
   expose("startTransaction", &ClassicSession::_start_transaction);
   expose("commit", &ClassicSession::_commit);
   expose("rollback", &ClassicSession::_rollback);
+#ifndef MARIADB_BUILD
+  // query attributes need mysql_bind_param, which Connector/C does not have
   expose("setQueryAttributes", &ClassicSession::set_query_attributes,
          "attributes");
+#endif
   expose("setClientData", &ClassicSession::set_client_data, "key", "data");
   expose("getClientData", &ClassicSession::get_client_data, "key");
   expose("getSqlMode", &ClassicSession::get_sql_mode);
   expose("trackSystemVariable", &ClassicSession::track_system_variable,
          "variable");
+#ifndef MARIADB_BUILD
+  // Option tracking is reported in a query attribute, which Connector/C cannot
+  // send (no mysql_bind_param)
   expose<void, const std::string &>(
       "setOptionTrackerFeatureId",
       &ClassicSession::set_option_tracker_feature_id, "feature_id");
+#endif
 
   expose("_getSocketFd", &ClassicSession::_get_socket_fd);
 }
 
 void ClassicSession::connect(
     const mysqlshdk::db::Connection_options &connection_options) {
-  using shcore::option_tracker::Shell_feature;
-
   // a copy is required: the given options may be owned by the session which is
   // about to be replaced (i.e. when reconnecting)
   const auto options = connection_options;
@@ -149,7 +154,10 @@ void ClassicSession::connect(
 
     connect_classic_session(_session, options);
 
-    _session->set_option_tracker_feature_id(Shell_feature::SHELL_USE);
+#ifndef MARIADB_BUILD
+    _session->set_option_tracker_feature_id(
+        shcore::option_tracker::Shell_feature::SHELL_USE);
+#endif
   }
   CATCH_AND_TRANSLATE();
 }
@@ -162,7 +170,7 @@ std::string ClassicSession::get_ssl_cipher() const {
 // Documentation of close function
 REGISTER_HELP_FUNCTION(close, ClassicSession);
 REGISTER_HELP(CLASSICSESSION_CLOSE_BRIEF,
-              "Closes the internal connection to the MySQL Server held on this "
+              "Closes the internal connection to the MariaDB server held on this "
               "session object.");
 
 /**
@@ -184,6 +192,7 @@ void ClassicSession::close() {
   if (_session) _session->close();
 }
 
+#ifndef MARIADB_BUILD
 REGISTER_HELP_FUNCTION(setQueryAttributes, ClassicSession);
 REGISTER_HELP_FUNCTION_TEXT(CLASSICSESSION_SETQUERYATTRIBUTES, R"*(
 Defines query attributes that apply to the next statement sent to the server
@@ -275,6 +284,7 @@ std::vector<mysqlshdk::db::Query_attribute> ClassicSession::query_attributes()
         return {};
       });
 }
+#endif  // !MARIADB_BUILD
 
 REGISTER_HELP_FUNCTION(runSql, ClassicSession);
 REGISTER_HELP_FUNCTION_TEXT(CLASSICSESSION_RUNSQL, R"*(
@@ -308,11 +318,15 @@ std::shared_ptr<ClassicResult> ClassicSession::run_sql(
   if (!_session || !_session->is_open()) {
     throw Exception::logic_error("Not connected.");
   } else {
+#ifndef MARIADB_BUILD
     shcore::Scoped_callback finally(
         [this]() { query_attribute_store().clear(); });
 
     ret_val = std::make_shared<ClassicResult>(
         execute_sql(query, args, query_attributes(), true));
+#else
+    ret_val = std::make_shared<ClassicResult>(execute_sql(query, args, true));
+#endif
   }
 
   return ret_val;
@@ -384,8 +398,12 @@ bool ClassicSession::in_transaction() const {
 }
 
 std::shared_ptr<mysqlshdk::db::IResult> ClassicSession::do_execute_sql(
-    std::string_view query, const shcore::Array_t &args,
-    const std::vector<mysqlshdk::db::Query_attribute> &query_attributes) {
+    std::string_view query, const shcore::Array_t &args
+#ifndef MARIADB_BUILD
+    ,
+    const std::vector<mysqlshdk::db::Query_attribute> &query_attributes
+#endif
+) {
   std::shared_ptr<mysqlshdk::db::IResult> result;
   if (!_session || !_session->is_open()) {
     throw Exception::logic_error("Not connected.");
@@ -400,8 +418,12 @@ std::shared_ptr<mysqlshdk::db::IResult> ClassicSession::do_execute_sql(
           });
 
       try {
+#ifndef MARIADB_BUILD
         result = _session->query(sub_query_placeholders(query, args), false,
                                  query_attributes);
+#else
+        result = _session->query(sub_query_placeholders(query, args), false);
+#endif
       } catch (const mysqlshdk::db::Error &error) {
         throw shcore::Exception::mysql_error_with_code_and_state(
             error.what(), error.code(), error.sqlstate());
@@ -932,6 +954,7 @@ std::string ClassicSession::track_system_variable(const std::string &variable) {
   return ShellBaseSession::track_system_variable(variable);
 }
 
+#ifndef MARIADB_BUILD
 REGISTER_HELP_FUNCTION(setOptionTrackerFeatureId, ClassicSession);
 REGISTER_HELP_FUNCTION_TEXT(CLASSICSESSION_SETOPTIONTRACKERFEATUREID, R"*(
 Defines the id of an option to be reported as used by the option tracker.
@@ -958,3 +981,4 @@ void ClassicSession::set_option_tracker_feature_id(
     shcore::option_tracker::Shell_feature feature_id) {
   _session->set_option_tracker_feature_id(feature_id);
 }
+#endif  // !MARIADB_BUILD

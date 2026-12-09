@@ -100,16 +100,16 @@ if __have_x_protocol:
 create_user = src_session.run_sql(f"SHOW CREATE USER {test_user_account}").fetch_one()[0]
 EXPECT_SUCCESS(get_ssl_config(tgt_session, test_user_uri(__mysql_sandbox_port2)), setup = lambda: tgt_session.run_sql(create_user) and tgt_session.run_sql(f"GRANT ALL ON *.* TO {test_user_account}"))
 
-#@<> WL15298_TSFR_4_4_5 (1)
+#@<> WL15298_TSFR_4_4_5 {__have_heatwave} (1)
 TEST_ARRAY_OF_STRINGS_OPTION("compatibility")
 
-#@<> WL15298_TSFR_4_4_6 (1)
+#@<> WL15298_TSFR_4_4_6 {__have_heatwave} (1)
 EXPECT_SUCCESS(__sandbox_uri2, { "compatibility": [] })
 
-#@<> WL15298_TSFR_4_4_7 (1)
+#@<> WL15298_TSFR_4_4_7 {__have_heatwave} (1)
 EXPECT_FAIL("ValueError", f"Argument #{options_arg_no}: Unknown compatibility option: unknown_compat_mode", __sandbox_uri2, { "compatibility": [ "unknown_compat_mode" ] })
 
-#@<> WL15298_TSFR_4_4_8 {VER(>=8.0.24) and not __server_is_maria_db} (1)
+#@<> WL15298_TSFR_4_4_8 {__have_heatwave and VER(>=8.0.24) and not __server_is_maria_db} (1)
 # this tests that compatibility mode is recognized (there's no error)
 EXPECT_SUCCESS(__sandbox_uri2, { "compatibility": [ "create_invisible_pks" ], "ddlOnly": True })
 
@@ -120,7 +120,7 @@ EXPECT_SUCCESS(__sandbox_uri2, { "compatibility": [ "create_invisible_pks" ], "d
 # WL15298_TSFR_4_4_14
 # WL15298_TSFR_4_4_15
 
-#@<> Compatibility option {not __server_is_maria_db} (1)
+#@<> Compatibility option {__have_heatwave and not __server_is_maria_db} (1)
 # this tests that compatibility mode is recognized and some of them are applied
 EXPECT_SUCCESS(__sandbox_uri2, { "compatibility": [ "force_innodb", "ignore_missing_pks", "ignore_wildcard_grants", "skip_invalid_accounts", "strip_definers", "strip_invalid_grants", "strip_restricted_grants", "strip_tablespaces" ], "ddlOnly": True })
 EXPECT_STDOUT_NOT_CONTAINS(f"User {test_user_account} had restricted privileges")
@@ -739,7 +739,7 @@ for param in [
         ]:
     EXPECT_FAIL("ValueError", f"Argument #{options_arg_no}: Invalid options: {param}", __sandbox_uri2, { param: "fails" })
 
-#@<> WL15887 - setup {__dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
+#@<> WL15887 - setup {__have_heatwave and __dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
 schema_name = "wl15887"
 test_table_primary = "ttp"
 test_schema_event = "tse"
@@ -761,7 +761,7 @@ def setup_db(account):
 setup_db(test_user_account)
 testutil.dbug_set("+d,copy_utils_force_mds")
 
-#@<> WL15887-TSFR_3_1_1 - restricted accounts {__dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
+#@<> WL15887-TSFR_3_1_1 - restricted accounts {__have_heatwave and __dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
 for account in ["mysql.infoschema", "mysql.session", "mysql.sys", "ociadmin", "ocidbm", "ocirpl"]:
     account = f"`{account}`@`localhost`"
     setup_db(account)
@@ -776,7 +776,7 @@ for account in ["mysql.infoschema", "mysql.session", "mysql.sys", "ociadmin", "o
 # restore schema
 setup_db(test_user_account)
 
-#@<> WL15887-TSFR_3_2_1 - valid account {__dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
+#@<> WL15887-TSFR_3_2_1 - valid account {__have_heatwave and __dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
 EXPECT_SUCCESS(__sandbox_uri2, { "dryRun": True, "showProgress": False, "ddlOnly": True }, schemas = [ schema_name ])
 
 # no warnings about DEFINER=
@@ -794,11 +794,11 @@ EXPECT_STDOUT_NOT_CONTAINS(strip_definers_security_clause(schema_name, test_view
 # WL15887-TSFR_3_3_1 - no account is not included in the dump
 EXPECT_STDOUT_CONTAINS(definer_clause_uses_unknown_account_once().warning(True))
 
-#@<> WL15887-TSFR_4_1 - note about strip_definers {__dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
+#@<> WL15887-TSFR_4_1 - note about strip_definers {__have_heatwave and __dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
 EXPECT_SUCCESS(__sandbox_uri2, { "compatibility": [ "strip_definers" ], "dryRun": True, "showProgress": False, "ddlOnly": True }, schemas = [ schema_name ])
 EXPECT_STDOUT_CONTAINS(f"NOTE: The 'targetVersion' option is set to {__version}. This version supports the SET_ANY_DEFINER privilege, using the 'strip_definers' compatibility option is unnecessary.")
 
-#@<> WL15887 - cleanup {__dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
+#@<> WL15887 - cleanup {__have_heatwave and __dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
 src_session.run_sql("DROP SCHEMA IF EXISTS !;", [schema_name])
 testutil.dbug_set("")
 
@@ -946,7 +946,7 @@ tgt_session.run_sql("TRUNCATE TABLE !.!", [ schema_name, test_table_primary ])
 EXPECT_THROWS(lambda: util.copy_schemas([ schema_name ], __sandbox_uri2, { "checksum": True, "ddlOnly": True, "ignoreExistingObjects": True, "includeTables": [ quote_identifier(schema_name, test_table_primary) ], "showProgress": False  }), "Error: Shell Error (53031): Checksum verification failed")
 EXPECT_STDOUT_CONTAINS(f"Checksum verification failed for: `{schema_name}`.`{test_table_primary}`. Mismatched number of rows, expected: 4, actual: 0.")
 
-#@<> WL15947-TSFR_3_2_16 - create primary key in target instance {gipk_supported} (8)
+#@<> WL15947-TSFR_3_2_16 - create primary key in target instance {__have_heatwave and gipk_supported} (8)
 EXPECT_SUCCESS(__sandbox_uri2, { "checksum": True, "compatibility": ["create_invisible_pks"], "where": { quote_identifier(schema_name, test_table_no_index): "id = 1" }, "includeTables": [ quote_identifier(schema_name, test_table_no_index) ] }, schemas = [ schema_name ])
 
 #@<> WL15947-TSFR_3_2_17 - timestamp and servers in different timezones (8)
@@ -965,7 +965,8 @@ src_session.run_sql("DROP SCHEMA IF EXISTS !;", [schema_name])
 # HeatWave Service instance, which copy_utils_force_mds fakes; that would enable
 # the MySQL-only 'ocimds' checks on MariaDB, where the target version is always
 # checked against the MariaDB version this Shell was built from, as a warning
-testutil.dbug_set("+d,copy_utils_unsupported_target_version" if __server_is_maria_db else "+d,copy_utils_force_mds,copy_utils_unsupported_target_version")
+# A build without HeatWave support has no such check at all.
+testutil.dbug_set("+d,copy_utils_unsupported_target_version" if __server_is_maria_db or not __have_heatwave else "+d,copy_utils_force_mds,copy_utils_unsupported_target_version")
 
 target_version = newest_target_version.split(".")
 target_version[1] = str(int(target_version[1]) + 1)
@@ -974,7 +975,7 @@ target_version = ".".join(target_version)
 msg = target_version_rejected_msg(target_version)
 
 #@<> BUG#38107377 - copy without 'ignoreVersion' fails {__dbug and VER(>=8.0.0)} (8)
-if __server_is_maria_db:
+if __server_is_maria_db or not __have_heatwave:
     # not fatal, see above
     EXPECT_SUCCESS(__sandbox_uri2)
     EXPECT_STDOUT_CONTAINS(f"WARNING: {msg}")

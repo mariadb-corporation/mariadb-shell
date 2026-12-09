@@ -47,6 +47,7 @@ void capitalize(std::string *s) {
 
 }  // namespace
 
+#ifdef HAVE_HEATWAVE
 Compatibility_issue Compatibility_issue::common::user_unsupported_auth_plugin(
     Status s, const std::string &user, const std::string &plugin) {
   auto issue =
@@ -270,12 +271,15 @@ Compatibility_issue Compatibility_issue::fixed::user_restricted_grants_replaced(
 
   return issue;
 }
+#endif  // HAVE_HEATWAVE
 
 Compatibility_issue Compatibility_issue::common::user_invalid_grants(
     Status s, const std::string &user) {
   auto issue = common::user(Compatibility_check::USER_INVALID_GRANTS, s, user);
 
+#ifdef HAVE_HEATWAVE
   issue.compatibility_options |= Compatibility_option::STRIP_INVALID_GRANTS;
+#endif  // HAVE_HEATWAVE
 
   return issue;
 }
@@ -292,6 +296,7 @@ Compatibility_issue Compatibility_issue::error::user_invalid_grants(
   return issue;
 }
 
+#ifdef HAVE_HEATWAVE
 Compatibility_issue Compatibility_issue::fixed::user_invalid_grants(
     const std::string &user, const char *object_type,
     const std::string &grant) {
@@ -359,6 +364,7 @@ Compatibility_issue Compatibility_issue::fixed::user_escaped_wildcard_grant(
 
   return issue;
 }
+#endif  // HAVE_HEATWAVE
 
 Compatibility_issue Compatibility_issue::warning::user_grant_on_missing_object(
     const std::string &user, const std::string &grant) {
@@ -393,6 +399,7 @@ Compatibility_issue Compatibility_issue::warning::user_grant_on_missing_role(
   return common::user_grant_on_missing_role(Status::WARNING, user, role, grant);
 }
 
+#ifdef HAVE_HEATWAVE
 Compatibility_issue Compatibility_issue::note::user_grant_on_missing_role(
     const std::string &user, const std::string &role,
     const std::string &grant) {
@@ -410,6 +417,7 @@ Compatibility_issue Compatibility_issue::fixed::schema_encryption(
 
   return issue;
 }
+#endif  // HAVE_HEATWAVE
 
 Compatibility_issue Compatibility_issue::warning::view_invalid_reference(
     const std::string &view, const std::string &reference) {
@@ -436,10 +444,12 @@ Compatibility_issue Compatibility_issue::common::view_mismatched_reference(
   return issue;
 }
 
+#ifdef HAVE_HEATWAVE
 Compatibility_issue Compatibility_issue::error::view_mismatched_reference(
     const std::string &view, const std::string &reference) {
   return common::view_mismatched_reference(Status::ERROR, view, reference);
 }
+#endif  // HAVE_HEATWAVE
 
 Compatibility_issue Compatibility_issue::warning::view_mismatched_reference(
     const std::string &view, const std::string &reference) {
@@ -460,6 +470,7 @@ Compatibility_issue Compatibility_issue::error::view_invalid_definition(
   return issue;
 }
 
+#ifdef HAVE_HEATWAVE
 Compatibility_issue Compatibility_issue::common::table_unsupported_engine(
     Status s, const std::string &table) {
   auto issue =
@@ -816,6 +827,7 @@ Compatibility_issue::error::object_missing_sql_security_and_definer(
 
   return issue;
 }
+#endif  // HAVE_HEATWAVE
 
 Compatibility_issue Compatibility_issue::error::object_unsupported_collation(
     Object_type object_type, const std::string &object_name,
@@ -950,6 +962,7 @@ std::string_view to_string(Compatibility_issue::Object_type object) {
 
 std::string_view to_string(Compatibility_check check) {
   switch (check) {
+#ifdef HAVE_HEATWAVE
     case Compatibility_check::USER_UNSUPPORTED_AUTH_PLUGIN:
       return "user/unsupported_auth_plugin";
 
@@ -964,15 +977,18 @@ std::string_view to_string(Compatibility_check check) {
 
     case Compatibility_check::USER_RESTRICTED_GRANTS:
       return "user/restricted_grants";
+#endif  // HAVE_HEATWAVE
 
     case Compatibility_check::USER_INVALID_GRANTS:
       return "user/invalid_grants";
 
+#ifdef HAVE_HEATWAVE
     case Compatibility_check::USER_WILDCARD_GRANT:
       return "user/wildcard_grant";
 
     case Compatibility_check::USER_ESCAPED_WILDCARD_GRANT:
       return "user/escaped_wildcard_grant";
+#endif  // HAVE_HEATWAVE
 
     case Compatibility_check::USER_GRANT_ON_MISSING_OBJECT:
       return "user/grant_on_missing_object";
@@ -980,8 +996,10 @@ std::string_view to_string(Compatibility_check check) {
     case Compatibility_check::USER_GRANT_ON_MISSING_ROLE:
       return "user/grant_on_missing_role";
 
+#ifdef HAVE_HEATWAVE
     case Compatibility_check::SCHEMA_ENCRYPTION:
       return "schema/encryption";
+#endif  // HAVE_HEATWAVE
 
     case Compatibility_check::VIEW_INVALID_REFERENCE:
       return "view/invalid_reference";
@@ -992,6 +1010,7 @@ std::string_view to_string(Compatibility_check check) {
     case Compatibility_check::VIEW_INVALID_DEFINITION:
       return "view/invalid_definition";
 
+#ifdef HAVE_HEATWAVE
     case Compatibility_check::TABLE_UNSUPPORTED_ENGINE:
       return "table/unsupported_engine";
 
@@ -1036,6 +1055,7 @@ std::string_view to_string(Compatibility_check check) {
 
     case Compatibility_check::OBJECT_MISSING_SQL_SECURITY_AND_DEFINER:
       return "object/missing_sql_security_and_definer";
+#endif  // HAVE_HEATWAVE
 
     case Compatibility_check::OBJECT_COLLATION_UNSUPPORTED:
       return "object/object_collation_unsupported";

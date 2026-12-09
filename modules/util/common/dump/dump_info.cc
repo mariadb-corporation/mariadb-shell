@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2024, 2026, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -76,6 +77,7 @@ Dump_info dump_info(const shcore::json::Value &object) {
   info.gtid_executed_inconsistent =
       optional_bool(object, "gtidExecutedInconsistent").value_or(false);
   info.consistent = optional_bool(object, "consistent").value_or(false);
+#ifdef HAVE_HEATWAVE
   info.mds_compatibility =
       optional_bool(object, "mdsCompatibility").value_or(false);
 
@@ -84,6 +86,7 @@ Dump_info dump_info(const shcore::json::Value &object) {
     info.target_version = Version{target_version};
   }
 
+#endif  // HAVE_HEATWAVE
   info.has_library_ddl = optional_bool(object, "hasLibraryDdl").value_or(false);
 
   info.estimated_row_count =

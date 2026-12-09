@@ -64,7 +64,9 @@ struct Instance_cache {
     bool auto_increment = false;
     bool nullable = true;
     mysqlshdk::db::Type type = mysqlshdk::db::Type::Null;
+#ifdef HAVE_HEATWAVE
     bool is_innodb_vector_store_column = false;
+#endif  // HAVE_HEATWAVE
     std::string collation;
     bool masking_policy = false;
   };
@@ -132,7 +134,9 @@ struct Instance_cache {
     std::vector<Histogram> histograms;
     std::vector<std::string> triggers;  // order of triggers is important
     std::vector<Partition> partitions;
+#ifdef HAVE_HEATWAVE
     bool is_innodb_vector_store_table = false;
+#endif  // HAVE_HEATWAVE
     bool has_masking_policy = false;
     // MariaDB, I_S.TABLES reports TABLE_TYPE='SYSTEM VERSIONED' - the table
     // keeps superseded row versions of its own
@@ -201,9 +205,13 @@ struct Instance_cache {
 
   bool has_ndbinfo = false;
   bool has_library_ddl = false;
+#ifdef HAVE_HEATWAVE
   bool has_innodb_vector_store_tables = false;
+#endif  // HAVE_HEATWAVE
   bool has_masking_policy_tables = false;
+#ifdef HAVE_HEATWAVE
   uint64_t innodb_vector_store_tables = 0;
+#endif  // HAVE_HEATWAVE
   uint64_t masking_policy_tables = 0;
   std::string user;
   std::string hostname;

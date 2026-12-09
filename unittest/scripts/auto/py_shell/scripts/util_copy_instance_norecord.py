@@ -136,16 +136,16 @@ if __have_x_protocol:
 create_user = src_session.run_sql(f"SHOW CREATE USER {test_user_account}").fetch_one()[0]
 EXPECT_SUCCESS(get_ssl_config(tgt_session, test_user_uri(__mysql_sandbox_port2)), { "excludeUsers": [ "root" ] }, setup = lambda: tgt_session.run_sql(create_user) and tgt_session.run_sql(f"GRANT ALL ON *.* TO {test_user_account}"))
 
-#@<> WL15298_TSFR_4_4_5 (2)
+#@<> WL15298_TSFR_4_4_5 {__have_heatwave} (2)
 TEST_ARRAY_OF_STRINGS_OPTION("compatibility")
 
-#@<> WL15298_TSFR_4_4_6 (2)
+#@<> WL15298_TSFR_4_4_6 {__have_heatwave} (2)
 EXPECT_SUCCESS(__sandbox_uri2, { "compatibility": [] })
 
-#@<> WL15298_TSFR_4_4_7 (2)
+#@<> WL15298_TSFR_4_4_7 {__have_heatwave} (2)
 EXPECT_FAIL("ValueError", f"Argument #{options_arg_no}: Unknown compatibility option: unknown_compat_mode", __sandbox_uri2, { "compatibility": [ "unknown_compat_mode" ] })
 
-#@<> WL15298_TSFR_4_4_8 {VER(>=8.0.24) and not __server_is_maria_db} (2)
+#@<> WL15298_TSFR_4_4_8 {__have_heatwave and VER(>=8.0.24) and not __server_is_maria_db} (2)
 # this tests that compatibility mode is recognized (there's no error)
 EXPECT_SUCCESS(__sandbox_uri2, { "compatibility": [ "create_invisible_pks" ], "ddlOnly": True })
 
@@ -164,7 +164,7 @@ elif __version_num > __mysh_version_num:
 else:
     target_version = __version
 
-#@<> Compatibility option {not __server_is_maria_db} (2)
+#@<> Compatibility option {__have_heatwave and not __server_is_maria_db} (2)
 # this tests that compatibility mode is recognized and some of them are applied
 EXPECT_SUCCESS(__sandbox_uri2, { "targetVersion": target_version, "compatibility": [ "force_innodb", "ignore_missing_pks", "ignore_wildcard_grants", "skip_invalid_accounts", "strip_definers", "strip_invalid_grants", "strip_restricted_grants", "strip_tablespaces" ] })
 EXPECT_STDOUT_CONTAINS(f"User {test_user_account} had restricted privileges")
@@ -793,7 +793,7 @@ for param in [
         ]:
     EXPECT_FAIL("ValueError", f"Argument #{options_arg_no}: Invalid options: {param}", __sandbox_uri2, { param: "fails" })
 
-#@<> WL15887 - setup {__dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
+#@<> WL15887 - setup {__have_heatwave and __dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
 schema_name = "wl15887"
 test_table_primary = "ttp"
 test_schema_event = "tse"
@@ -821,7 +821,7 @@ src_session.run_sql(f"CREATE USER {account_name} IDENTIFIED BY 'pass'")
 src_session.run_sql(f"CREATE ROLE {role_name}")
 testutil.dbug_set("+d,copy_utils_force_mds")
 
-#@<> WL15887-TSFR_3_1_1 - restricted accounts {__dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
+#@<> WL15887-TSFR_3_1_1 - restricted accounts {__have_heatwave and __dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
 for account in ["mysql.infoschema", "mysql.session", "mysql.sys", "ociadmin", "ocidbm", "ocirpl"]:
     account = f"`{account}`@`localhost`"
     setup_db(account)
@@ -836,7 +836,7 @@ for account in ["mysql.infoschema", "mysql.session", "mysql.sys", "ociadmin", "o
 # restore schema
 setup_db(test_user_account)
 
-#@<> WL15887-TSFR_3_2_1 - valid account {__dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
+#@<> WL15887-TSFR_3_2_1 - valid account {__have_heatwave and __dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
 EXPECT_SUCCESS(__sandbox_uri2, { "dryRun": True, "includeSchemas": [ schema_name ], "users": False, "showProgress": False })
 
 # no warnings about DEFINER=
@@ -854,7 +854,7 @@ EXPECT_STDOUT_NOT_CONTAINS(strip_definers_security_clause(schema_name, test_view
 # WL15887-TSFR_3_3_1 - no account is not included in the dump
 EXPECT_STDOUT_CONTAINS(definer_clause_uses_unknown_account_once().warning(True))
 
-#@<> WL15887-TSFR_3_3_1 - user does not exist/is excluded {__dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
+#@<> WL15887-TSFR_3_3_1 - user does not exist/is excluded {__have_heatwave and __dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
 for account in [ account_name, "`invalid-account`@`localhost`" ]:
     setup_db(account)
     WIPE_OUTPUT()
@@ -868,11 +868,11 @@ for account in [ account_name, "`invalid-account`@`localhost`" ]:
 # restore schema
 setup_db(test_user_account)
 
-#@<> WL15887-TSFR_4_1 - note about strip_definers {__dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
+#@<> WL15887-TSFR_4_1 - note about strip_definers {__have_heatwave and __dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
 EXPECT_SUCCESS(__sandbox_uri2, { "compatibility": [ "strip_definers" ], "dryRun": True, "includeSchemas": [ schema_name ], "users": False, "showProgress": False })
 EXPECT_STDOUT_CONTAINS(f"NOTE: The 'targetVersion' option is set to {__version}. This version supports the SET_ANY_DEFINER privilege, using the 'strip_definers' compatibility option is unnecessary.")
 
-#@<> WL15887-TSFR_5_1 - user/role with SET_ANY_DEFINER {__dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
+#@<> WL15887-TSFR_5_1 - user/role with SET_ANY_DEFINER {__have_heatwave and __dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
 for account in account_names:
     src_session.run_sql(f"GRANT SET_ANY_DEFINER ON *.* TO {account}")
     WIPE_OUTPUT()
@@ -880,7 +880,7 @@ for account in account_names:
     EXPECT_STDOUT_NOT_CONTAINS("SET_ANY_DEFINER")
     src_session.run_sql(f"REVOKE SET_ANY_DEFINER ON *.* FROM {account}")
 
-#@<> WL15887-TSFR_6_1 - user/role with SET_USER_ID {__dbug and VER(>=8.2.0) and VER(<8.0.24) and not __server_is_maria_db} (8)
+#@<> WL15887-TSFR_6_1 - user/role with SET_USER_ID {__have_heatwave and __dbug and VER(>=8.2.0) and VER(<8.0.24) and not __server_is_maria_db} (8)
 for account in account_names:
     src_session.run_sql(f"GRANT SET_USER_ID ON *.* TO {account}")
     WIPE_OUTPUT()
@@ -888,7 +888,7 @@ for account in account_names:
     EXPECT_STDOUT_CONTAINS(strip_restricted_grants_set_user_id_replaced(account).fixed(True))
     src_session.run_sql(f"REVOKE SET_USER_ID ON *.* FROM {account}")
 
-#@<> WL15887 - cleanup {__dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
+#@<> WL15887 - cleanup {__have_heatwave and __dbug and VER(>=8.2.0) and not __server_is_maria_db} (8)
 src_session.run_sql("DROP SCHEMA IF EXISTS !;", [schema_name])
 src_session.run_sql(f"DROP USER {account_name}")
 src_session.run_sql(f"DROP ROLE {role_name}")
@@ -1035,7 +1035,7 @@ tgt_session.run_sql("TRUNCATE TABLE !.!", [ schema_name, test_table_primary ])
 EXPECT_THROWS(lambda: util.copy_instance(__sandbox_uri2, { "checksum": True, "ddlOnly": True, "ignoreExistingObjects": True, "includeTables": [ quote_identifier(schema_name, test_table_primary) ], "showProgress": False, "users": False  }), "Error: Shell Error (53031): Checksum verification failed")
 EXPECT_STDOUT_CONTAINS(f"Checksum verification failed for: `{schema_name}`.`{test_table_primary}`. Mismatched number of rows, expected: 4, actual: 0.")
 
-#@<> WL15947-TSFR_3_2_16 - create primary key in target instance {gipk_supported} (8)
+#@<> WL15947-TSFR_3_2_16 - create primary key in target instance {__have_heatwave and gipk_supported} (8)
 EXPECT_SUCCESS(__sandbox_uri2, { "checksum": True, "compatibility": ["create_invisible_pks"], "where": { quote_identifier(schema_name, test_table_no_index): "id = 1" }, "includeTables": [ quote_identifier(schema_name, test_table_no_index) ], "users": False })
 
 #@<> WL15947-TSFR_3_2_17 - timestamp and servers in different timezones (8)

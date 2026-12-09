@@ -34,7 +34,7 @@ FUNCTIONS
             operations.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       limit(numberOfDocs)
             Sets the maximum number of documents to be returned by the
@@ -177,7 +177,7 @@ DESCRIPTION
 
 //@<OUT> Help on help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       <CollectionFind>.help([member])

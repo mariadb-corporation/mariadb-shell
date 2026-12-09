@@ -270,7 +270,7 @@ Reports Shell::reports;
 #endif
 
 // Documentation of shell.version
-REGISTER_HELP(SHELL_VERSION_BRIEF, "MySQL Shell version information.");
+REGISTER_HELP(SHELL_VERSION_BRIEF, "MariaDB Shell version information.");
 
 /**
  * $(SHELL_VERSION_BRIEF)
@@ -343,15 +343,25 @@ shcore::Dictionary_t Shell::parse_uri(const std::string &uri) {
       mysqlsh::get_connection_options(shcore::Value(uri)));
 }
 
+#ifdef HAVE_X_PROTOCOL
+REGISTER_HELP_DETAIL_TEXT(SHELL_UNPARSEURI_USE, R"*(
+This function assembles a MySQL connection string which can be used in the
+shell or X DevAPI connectors.
+)*");
+#else
+REGISTER_HELP_DETAIL_TEXT(SHELL_UNPARSEURI_USE, R"*(
+This function assembles a connection string that can be used in the shell.
+)*");
+#endif
+
 REGISTER_HELP_FUNCTION(unparseUri, shell);
 REGISTER_HELP_FUNCTION_TEXT(SHELL_UNPARSEURI, R"*(
-Formats the given connection options to a URI string suitable for mysqlsh.
+Formats the given connection options to a URI string suitable for MariaDB Shell.
 
 @param options a dictionary with the connection options.
 @returns A URI string
 
-This function assembles a MySQL connection string which can be used in the
-shell or X DevAPI connectors.
+${SHELL_UNPARSEURI_USE}
 )*");
 
 /**
@@ -435,7 +445,7 @@ displayed on the screen.
 <b>Confirm Prompts</b>
 
 The default behaviour of these prompts if to allow the user answering Yes/No
-questions, however, the default '&Yes' and '&No' options can be overriden
+questions, however, the default '&Yes' and '&No' options can be overridden
 through the 'yes' and 'no' options.
 
 An additional option can be added to the prompt by defining the 'alt' option.
@@ -697,8 +707,8 @@ ${TOPIC_CONNECTION_OPTION_ENABLE_CLEARTEXT_PLUGIN}
 ${TOPIC_CONNECTION_OPTION_GET_SERVER_PUBLIC_KEY}
 @li server-public-key-path: The path name to a file containing a
 client-side copy of the public key required by the server for RSA key
-pair-based password exchange. Use when connecting to MySQL 8.0 servers
-with classic MySQL sessions with SSL mode DISABLED.
+pair-based password exchange. Used by the sha256_password and
+caching_sha2_password authentication plugins on a connection without TLS.
 @li connect-timeout: The connection timeout in milliseconds. If not provided a
 default timeout of 10 seconds will be used. Specifying a value of 0 disables the
 connection timeout.
@@ -719,7 +729,7 @@ The following options are also valid when a dictionary is used:
 <b>Base Connection Options</b>
 @li uri: a URI string.
 @li scheme: the protocol to be used on the connection.
-@li user: the MySQL user name to be used on the connection.
+@li user: the user name to be used on the connection.
 ${TOPIC_CONNECTION_OPTION_PASSWORDS}
 @li host: the hostname or IP address to be used on the connection.
 @li port: the port to be used in a TCP connection.
@@ -779,6 +789,54 @@ configure the tunnel.
 )*");
 #endif
 
+// The parts of the Connection Types topic that differ between builds: the
+// protocol remarks only matter next to X Protocol, and MariaDB Connector/C
+// never makes shared memory connections.
+#ifdef MARIADB_BUILD
+REGISTER_HELP_DETAIL_TEXT(TOPIC_CONNECTION_TYPES_GENERAL, R"*(
+In general, the Shell connects to the server using TCP connections, unless the
+connection data contains the options required to create a Unix-domain socket or
+Windows named pipe connection.
+)*");
+REGISTER_HELP_DETAIL_TEXT(TOPIC_CONNECTION_TYPES_SHARED_MEMORY, R"*(
+MariaDB Shell doesn't make shared memory connections: a local connection
+without a socket or a named pipe uses TCP, even when the server has shared
+memory connections enabled.
+)*");
+#else
+REGISTER_HELP_DETAIL_TEXT(TOPIC_CONNECTION_TYPES_GENERAL, R"*(
+In general, the Shell connects to the server using TCP connections, unless the
+connection data contains the options required to create a Unix-domain socket,
+Windows named pipe, or Windows shared memory connection.
+)*");
+REGISTER_HELP_DETAIL_TEXT(TOPIC_CONNECTION_TYPES_SHARED_MEMORY, R"*(
+Shared memory connections are only allowed if the server has shared memory
+connections enabled using the default shared memory base name: MySQL.
+
+To connect to a local MariaDB server using shared memory the host should be set to
+'localhost' and no port should be provided.
+
+If the server does not have shared memory connections enabled using the default
+base name, the connection will be done using TCP.
+
+Shared memory connections are only supported on the MySQL protocol.
+)*");
+#endif
+#ifdef HAVE_X_PROTOCOL
+REGISTER_HELP_DETAIL_TEXT(TOPIC_CONNECTION_TYPES_SOCKET_DEFAULT, R"*(
+When using the MySQL protocol, the socket path might not be provided, in such
+case a default path for the socket file will be used.
+)*");
+REGISTER_HELP_DETAIL_TEXT(TOPIC_CONNECTION_TYPES_PIPE_PROTOCOL, R"*(
+Named pipe connections are only supported on the MySQL protocol.
+)*");
+#else
+REGISTER_HELP_DETAIL_TEXT(TOPIC_CONNECTION_TYPES_SOCKET_DEFAULT, R"*(
+With a mariadb:// or mysql:// URI for localhost and no port, the socket path
+can be left out; the default socket file is then used.
+)*");
+#endif
+
 REGISTER_HELP_TOPIC(Connection Types, TOPIC, TOPIC_CONNECTION_TYPES, Contents,
                     ALL);
 REGISTER_HELP_TOPIC_TEXT(TOPIC_CONNECTION_TYPES, R"*(
@@ -791,18 +849,15 @@ following are the accepted values:
 !{TOPIC_CONNECTION_SCHEMES}
 ${TOPIC_CONNECTION_AUTO_SCHEMES}
 
-In general, the Shell connects to the server using TCP connections, unless the
-connection data contains the options required to create any of the connections
-described below.
+${TOPIC_CONNECTION_TYPES_GENERAL}
 
 <b>Unix-domain Socket Connections</b>
 
-To connect to a local MySQL server using a Unix-domain socket, the host must
+To connect to a local MariaDB server using a Unix-domain socket, the host must
 be set to 'localhost', no port number should be provided and the socket path
 should be provided.
 
-When using the MySQL protocol, the socket path might not be provided, in such
-case a default path for the socket file will be used.
+${TOPIC_CONNECTION_TYPES_SOCKET_DEFAULT}
 
 When using a connection dictionary, the socket path is set as the value for the
 socket option.
@@ -822,7 +877,7 @@ parenthesis:
 
 <b>Windows Named Pipe Connections</b>
 
-To connect to MySQL server using a named pipe the host must be set to '.', no
+To connect to MariaDB server using a named pipe the host must be set to '.', no
 port number should be provided.
 
 If the pipe name is not provided the default pipe name will be used: MySQL.
@@ -837,20 +892,11 @@ parenthesis:
 @li user@@\\\\.\\named.pipe
 @li user@@(\\\\.\\named.pipe)
 
-Named pipe connections are only supported on the MySQL protocol.
+${TOPIC_CONNECTION_TYPES_PIPE_PROTOCOL}
 
 <b>Windows Shared Memory Connections</b>
 
-Shared memory connections are only allowed if the server has shared memory
-connections enabled using the default shared memory base name: MySQL.
-
-To connect to a local MySQL server using shared memory the host should be set to
-'localhost' and no port should be provided.
-
-If the server does not have shared memory connections enabled using the default
-base name, the connection will be done using TCP.
-
-Shared memory connections are only supported on the MySQL protocol.
+${TOPIC_CONNECTION_TYPES_SHARED_MEMORY}
 )*");
 
 REGISTER_HELP_TOPIC(Connection Attributes, TOPIC, TOPIC_CONNECTION_ATTRIBUTES,
@@ -984,6 +1030,7 @@ REGISTER_HELP(TOPIC_CONNECTION_OPTION_TLS_VERSION1,
 
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_AUTH_METHOD,
               "<b>Authentication method</b>");
+#ifdef HAVE_X_PROTOCOL
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_AUTH_METHOD1,
               "In case of classic session, this is the name of the "
               "authentication plugin to use, i.e. caching_sha2_password.");
@@ -995,6 +1042,12 @@ REGISTER_HELP(TOPIC_CONNECTION_OPTION_AUTH_METHOD5, "@li FALLBACK,");
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_AUTH_METHOD6, "@li MYSQL41,");
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_AUTH_METHOD7, "@li PLAIN,");
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_AUTH_METHOD8, "@li SHA256_MEMORY.");
+#else
+REGISTER_HELP(TOPIC_CONNECTION_OPTION_AUTH_METHOD1,
+              "The name of the authentication plugin the login starts with, "
+              "for example client_ed25519. The server can switch the login to "
+              "another plugin.");
+#endif
 
 REGISTER_HELP(TOPIC_URI_ENCODED_VALUE, "<b>URL Encoding</b>");
 REGISTER_HELP(TOPIC_URI_ENCODED_VALUE1,
@@ -1162,9 +1215,15 @@ REGISTER_HELP(SHELL_SETCURRENTSCHEMA_BRIEF,
               "Sets the active schema on the global session.");
 REGISTER_HELP(SHELL_SETCURRENTSCHEMA_PARAM,
               "@param name The name of the schema to be set as active.");
+#ifdef HAVE_X_PROTOCOL
 REGISTER_HELP(SHELL_SETCURRENTSCHEMA_DETAIL,
               "Once the schema is set as active, it will be available through "
               "the <b>db</b> global object.");
+#else
+REGISTER_HELP(SHELL_SETCURRENTSCHEMA_DETAIL,
+              "The active schema is the default schema of the statements run "
+              "on the global session, as after <b>\\use</b>.");
+#endif
 /**
  * $(SHELL_SETCURRENTSCHEMA_BRIEF)
  *
@@ -1185,20 +1244,23 @@ void Shell::set_current_schema(const std::string &name) {
         "An open session is required to perform this operation.");
   }
 
+#ifdef HAVE_X_PROTOCOL
   shcore::Value new_schema = shcore::Value::Null();
 
   if (!name.empty()) {
     session->set_current_schema(name);
 
-#ifdef HAVE_X_PROTOCOL
     auto x_session =
         std::dynamic_pointer_cast<mysqlsh::mysqlx::Session>(session);
     if (x_session) new_schema = shcore::Value(x_session->get_schema(name));
-#endif
   }
 
   _shell_core->set_global("db", new_schema,
                           shcore::IShell_core::all_scripting_modes());
+#else
+  // Without X Protocol there is no schema object, so there is no db global.
+  if (!name.empty()) session->set_current_schema(name);
+#endif
 }
 
 /*
@@ -1215,20 +1277,22 @@ std::shared_ptr<mysqlsh::ShellBaseSession> Shell::set_session_global(
         "session",
         shcore::Value(std::static_pointer_cast<Object_bridge>(session)));
 
+#ifdef HAVE_X_PROTOCOL
     std::string currentSchema = session->get_default_schema();
     shcore::Value schema = shcore::Value::Null();
 
-#ifdef HAVE_X_PROTOCOL
     auto x_session =
         std::dynamic_pointer_cast<mysqlsh::mysqlx::Session>(session);
     if (x_session && !currentSchema.empty())
       schema = shcore::Value(x_session->get_schema(currentSchema));
-#endif
 
     _shell_core->set_global("db", schema);
+#endif
   } else {
     _shell_core->set_global("session", shcore::Value::Null());
+#ifdef HAVE_X_PROTOCOL
     _shell_core->set_global("db", shcore::Value::Null());
+#endif
   }
 
   return session;
@@ -1274,7 +1338,7 @@ dict, dict).
 shell function will need to ask user for input, this should return a tuple
 where first arguments is boolean indicating if user did input anything, and
 second is a user input string, expected signature: tuple<bool,str> passwordDelegate(str).
-@li logFile string which spcifies the location for the log file for new context.
+@li logFile string which specifies the location for the log file for new context.
 If this is not specified, logs from all threads will be stored in the mariadb-shell.log
 file. If the file cannot be created, and exception will be thrown.
 )*");
@@ -2367,6 +2431,19 @@ void Shell::add_extension_object_member(
   }
 }
 
+#ifdef HAVE_JS
+REGISTER_HELP_DETAIL_TEXT(SHELL_REGISTERGLOBAL_NAMING, R"*(
+The name used to register an object will be exactly the name under which the
+object will be available for both Python and JavaScript modes, this is, no
+naming convention is enforced on global objects.
+)*");
+#else
+REGISTER_HELP_DETAIL_TEXT(SHELL_REGISTERGLOBAL_NAMING, R"*(
+The object is available under exactly the name used to register it: no naming
+convention is applied to global objects.
+)*");
+#endif
+
 REGISTER_HELP_FUNCTION(registerGlobal, shell);
 REGISTER_HELP_FUNCTION_TEXT(SHELL_REGISTERGLOBAL, R"*(
 Registers an extension object as a shell global object.
@@ -2386,9 +2463,7 @@ The name parameter must comply with the following restrictions:
 @li It can not be the name of a built in global object.
 @li It can not be the name of a previously registered object.
 
-The name used to register an object will be exactly the name under which the
-object will be available for both Python and JavaScript modes, this is, no
-naming convention is enforced on global objects.
+${SHELL_REGISTERGLOBAL_NAMING}
 
 The definition parameter is a dictionary with help information about the object
 being registered, it allows the following properties:
@@ -2639,7 +2714,7 @@ SQL handler is identified.
 SQL statements are intercepted in user created sessions and when applicable,
 they are processed using the corresponding SQL Handler.
 
-User created sessions include the MySQL Shell Global Session and the sessions
+User created sessions include the MariaDB Shell Global Session and the sessions
 created with the different API functions available.
 
 The function provided on the callback parameter is expected to have the following

@@ -1,9 +1,10 @@
 #@<OUT> mysql
 NAME
       mysql - Encloses the functions and classes available to interact with a
-              MySQL Server using the traditional MySQL Protocol.
+              MariaDB server.
 
 DESCRIPTION
+?{__have_x_protocol}
       Use this module to create a session using the traditional MySQL Protocol,
       for example for MySQL Servers where the X Protocol is not available.
 
@@ -13,6 +14,16 @@ DESCRIPTION
 
       The purpose of this module is to allow SQL Execution on MySQL Servers
       where the X Protocol is not enabled.
+?{}
+?{not __have_x_protocol}
+      Use this module to open sessions to a MariaDB server and run SQL on them.
+
+      A session runs SQL statements and returns their results; there are no
+      schema or table objects.
+
+      Its other functions parse, tokenize and split SQL text, and quote
+      identifiers and string literals, without a session.
+?{}
 
       To use the properties and functions available on this module you first
       need to import it.
@@ -21,17 +32,17 @@ DESCRIPTION
       imported.
 
 CONSTANTS
- - ErrorCode MySQL server error codes.
+ - ErrorCode MariaDB server error codes.
 
 FUNCTIONS
       get_classic_session(connectionData[, password])
-            Opens a classic MySQL protocol session to a MySQL server.
+            Opens a session to a MariaDB server.
 
       get_session(connectionData[, password])
-            Opens a classic MySQL protocol session to a MySQL server.
+            Opens a session to a MariaDB server.
 
       help([member])
-            Provides help about this module and it's members
+            Provides help about this module and its members
 
       make_account(user, host)
             Joins user and host into an quoted account string.
@@ -46,11 +57,11 @@ FUNCTIONS
             Parse MySQL statements and return its AST representation.
 
       quote_identifier(s)
-            Quote a string as a MySQL identifier, escaping characters when
+            Quote a string as an SQL identifier, escaping characters when
             needed.
 
       quote_string(s)
-            Quote a string as a MySQL string literal, escaping characters when
+            Quote a string as an SQL string literal, escaping characters when
             needed.
 
       split_account(account)
@@ -63,23 +74,24 @@ FUNCTIONS
             Lexes a MySQL statement into a list of tokens.
 
       unquote_identifier(s)
-            Unquote a MySQL identifier.
+            Unquote an SQL identifier.
 
       unquote_string(s)
-            Unquote a MySQL string literal.
+            Unquote an SQL string literal.
 
 CLASSES
  - ClassicResult  Allows browsing through the result information after
-                  performing an operation on the database through the MySQL
-                  Protocol.
- - ClassicSession Enables interaction with a MySQL Server using the MySQL
-                  Protocol.
+                  performing an operation on the database.
+ - ClassicSession Enables interaction with a MariaDB server.
+?{not __have_x_protocol}
+ - Column         Represents the metadata for a column in a result.
+ - Row            Represents a Row in a Result.
+?{}
  - ShellResult    Encapsulates custom query result and metadata.
 
 #@<OUT> mysql.get_classic_session
 NAME
-      get_classic_session - Opens a classic MySQL protocol session to a MySQL
-                            server.
+      get_classic_session - Opens a session to a MariaDB server.
 
 SYNTAX
       mysql.get_classic_session(connectionData[, password])
@@ -92,8 +104,7 @@ RETURNS
       A ClassicSession
 
 DESCRIPTION
-      A ClassicSession object uses the traditional MySQL Protocol to allow
-      executing operations on the connected MySQL Server.
+      A ClassicSession object runs operations on the connected MariaDB server.
 
       Connection Data
 
@@ -110,7 +121,7 @@ DESCRIPTION
 
 #@<OUT> mysql.get_session
 NAME
-      get_session - Opens a classic MySQL protocol session to a MySQL server.
+      get_session - Opens a session to a MariaDB server.
 
 SYNTAX
       mysql.get_session(connectionData[, password])
@@ -123,8 +134,7 @@ RETURNS
       A ClassicSession
 
 DESCRIPTION
-      A ClassicSession object uses the traditional MySQL Protocol to allow
-      executing operations on the connected MySQL Server.
+      A ClassicSession object runs operations on the connected MariaDB server.
 
       Connection Data
 
@@ -141,7 +151,7 @@ DESCRIPTION
 
 #@<OUT> mysql.help
 NAME
-      help - Provides help about this module and it's members
+      help - Provides help about this module and its members
 
 SYNTAX
       mysql.help([member])

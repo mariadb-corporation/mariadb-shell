@@ -63,7 +63,9 @@
 #include "mysqlshdk/libs/db/utils_error.h"
 #include "mysqlshdk/libs/utils/atomic_flag.h"
 #include "mysqlshdk/libs/utils/fault_injection.h"
+#ifndef MARIADB_BUILD
 #include "mysqlshdk/libs/utils/option_tracker.h"
+#endif
 #include "mysqlshdk/libs/utils/strformat.h"
 #include "mysqlshdk/libs/utils/utils_lexing.h"
 #include "mysqlshdk/libs/utils/version.h"
@@ -71,7 +73,9 @@
 #include "mysqlshdk/shellcore/shell_console.h"
 #include "shellcore/interrupt_handler.h"
 #include "shellcore/shell_resultset_dumper.h"
+#ifndef MARIADB_BUILD
 #include "src/mysqlsh/commands/command_query_attributes.h"
+#endif
 #include "src/mysqlsh/commands/command_show.h"
 #include "src/mysqlsh/commands/command_watch.h"
 #include "utils/debug.h"
@@ -423,9 +427,9 @@ REGISTER_HELP_TOPIC(ShellAPI, CATEGORY, shellapi, Contents, SCRIPTING);
 REGISTER_HELP(SHELLAPI_BRIEF,
               "Contains information about the <b>shell</b> and <b>util</b> "
               "global objects as well as the <b>mysql</b> module that enables "
-              "executing SQL on MySQL Servers.");
+              "executing SQL on MariaDB servers.");
 REGISTER_HELP(CMD_CONNECT_BRIEF,
-              "Connects the shell to a MySQL server and "
+              "Connects the shell to a MariaDB server and "
               "assigns the global session.");
 REGISTER_HELP(CMD_CONNECT_SYNTAX, "<b>\\connect</b> [<TYPE>] <URI>");
 REGISTER_HELP(CMD_CONNECT_SYNTAX1, "<b>\\c</b> [<TYPE>] <URI>");
@@ -434,8 +438,8 @@ REGISTER_HELP(CMD_CONNECT_DETAIL,
               "Accepts the following values:");
 REGISTER_HELP(
     CMD_CONNECT_DETAIL1,
-    "@li <b>--mc</b>, <b>--mysql</b>: create a classic MySQL protocol session "
-    "(default port 3306)");
+    "@li <b>--mc</b>, <b>--mysql</b>: create a session with the MariaDB "
+    "client/server protocol (default port 3306)");
 #ifdef HAVE_X_PROTOCOL
 REGISTER_HELP(CMD_CONNECT_DETAIL_X,
               "@li <b>--mx</b>, <b>--mysqlx</b>: create an X protocol session "
@@ -523,8 +527,8 @@ REGISTER_HELP(CMD_SOURCE_DETAIL3,
 #endif
 #ifdef _WIN32
 REGISTER_HELP(CMD_SOURCE_EXAMPLE,
-              "<b>\\source</b> C:\\Users\\MySQL\\sakila.sql");
-REGISTER_HELP(CMD_SOURCE_EXAMPLE1, "<b>\\.</b> C:\\Users\\MySQL\\sakila.sql");
+              "<b>\\source</b> C:\\Users\\me\\sakila.sql");
+REGISTER_HELP(CMD_SOURCE_EXAMPLE1, "<b>\\.</b> C:\\Users\\me\\sakila.sql");
 #else
 REGISTER_HELP(CMD_SOURCE_EXAMPLE, "<b>\\source</b> /home/me/sakila.sql");
 REGISTER_HELP(CMD_SOURCE_EXAMPLE1, "<b>\\.</b> --sql /home/me/sakila.sql");
@@ -538,10 +542,12 @@ REGISTER_HELP(CMD_USE_DETAIL,
 REGISTER_HELP(CMD_USE_DETAIL1, "When this command is used:");
 REGISTER_HELP(CMD_USE_DETAIL2,
               "@li The active schema in SQL mode will be updated.");
+#ifdef HAVE_X_PROTOCOL
 REGISTER_HELP(
     CMD_USE_DETAIL3,
     "@li The <b>db</b> global variable available on the scripting modes "
     "will be updated.");
+#endif
 REGISTER_HELP(CMD_USE_EXAMPLE, "<b>\\use</b> mysql");
 REGISTER_HELP(CMD_USE_EXAMPLE1, "<b>\\u</b> mysql");
 
@@ -604,10 +610,10 @@ REGISTER_HELP(CMD_PY_SYNTAX, "<b>\\py</b>");
 REGISTER_HELP(CMD_ML_BRIEF, "Start multi-line input when in SQL mode.");
 REGISTER_HELP(CMD_ML_SYNTAX, "<b>\\</b>");
 
-REGISTER_HELP(CMD_EXIT_BRIEF, "Exits the MySQL Shell, same as \\quit.");
+REGISTER_HELP(CMD_EXIT_BRIEF, "Exits the MariaDB Shell, same as \\quit.");
 REGISTER_HELP(CMD_EXIT_SYNTAX, "<b>\\exit</b>");
 
-REGISTER_HELP(CMD_QUIT_BRIEF, "Exits the MySQL Shell.");
+REGISTER_HELP(CMD_QUIT_BRIEF, "Exits the MariaDB Shell.");
 REGISTER_HELP(CMD_QUIT_SYNTAX, "<b>\\quit</b>");
 
 REGISTER_HELP(CMD_RECONNECT_BRIEF, "Reconnects the global session.");
@@ -711,6 +717,8 @@ REGISTER_HELP(CMD_WATCH_EXAMPLE2_DESC,
               "As above, but screen is not cleared, results are displayed one "
               "after another.");
 
+// query attributes need mysql_bind_param, which Connector/C does not have
+#ifndef MARIADB_BUILD
 REGISTER_HELP_COMMAND_TEXT(CMD_QUERY_ATTRIBUTES, R"*(
 Defines query attributes that apply to the next statement sent to the server
 for execution.
@@ -752,6 +760,7 @@ SQL statement.
 
 Retrieves the value of the query attribute named "my attribute".
 )*");
+#endif
 
 Mysql_shell::Mysql_shell(const std::shared_ptr<Shell_options> &cmdline_options,
                          shcore::Interpreter_delegate *custom_delegate)
@@ -896,6 +905,7 @@ Mysql_shell::Mysql_shell(const std::shared_ptr<Shell_options> &cmdline_options,
   SET_SHELL_COMMAND("\\show", "CMD_SHOW", Mysql_shell::cmd_show);
   SET_SHELL_COMMAND("\\watch", "CMD_WATCH", Mysql_shell::cmd_watch);
 
+#ifndef MARIADB_BUILD
   SET_CUSTOM_SHELL_COMMAND(
       "\\query_attributes", "CMD_QUERY_ATTRIBUTES",
       [this](const std::vector<std::string> &args) {
@@ -903,6 +913,7 @@ Mysql_shell::Mysql_shell(const std::shared_ptr<Shell_options> &cmdline_options,
       },
       true, shcore::IShell_core::Mode_mask(shcore::IShell_core::Mode::SQL),
       true, "\"'`");
+#endif
   shcore::Credential_manager::get().initialize();
 }
 
@@ -935,79 +946,83 @@ void Mysql_shell::finish_init() {
 
     auto shell_cli_operation = m_shell_options.get()->get_shell_cli_operation();
     if (shell_cli_operation) {
-      auto providers = shell_cli_operation->get_provider();
+      register_cli_providers(shell_cli_operation->get_provider());
+    }
+  }
+}
 
+// The objects and operations that command line integration exposes, under
+// root: the built-in ones and the CLI enabled objects of plugins.
+void Mysql_shell::register_cli_providers(shcore::cli::Provider *providers) {
 #ifdef HAVE_ADMIN_API
-      providers->register_provider("dba", _global_dba);
-      providers->register_provider("cluster", [this](bool for_help) {
-        return create_default_cluster_object(for_help);
-      });
-      providers->register_provider("rs", [this](bool for_help) {
-        return create_default_replicaset_object(for_help);
-      });
-      providers->register_provider("clusterset", [this](bool for_help) {
-        return create_default_clusterset_object(for_help);
-      });
+  providers->register_provider("dba", _global_dba);
+  providers->register_provider("cluster", [this](bool for_help) {
+    return create_default_cluster_object(for_help);
+  });
+  providers->register_provider("rs", [this](bool for_help) {
+    return create_default_replicaset_object(for_help);
+  });
+  providers->register_provider("clusterset", [this](bool for_help) {
+    return create_default_clusterset_object(for_help);
+  });
 #endif
 
-      auto shell_provider =
-          providers->register_provider("shell", _global_shell);
-      shell_provider->register_provider("options",
-                                        _global_shell->get_shell_options());
+  auto shell_provider =
+      providers->register_provider("shell", _global_shell);
+  shell_provider->register_provider("options",
+                                    _global_shell->get_shell_options());
 
-      providers->register_provider("util", _global_util);
+  providers->register_provider("util", _global_util);
 
-      // Gets provider corresponding to the given object from the parent
-      // provider. Registers it if there's no such provider.
-      const auto get_provider =
-          [](shcore::cli::Provider *parent,
-             const std::shared_ptr<Extensible_object> &object) {
-            const auto name = object->get_name();
+  // Gets provider corresponding to the given object from the parent
+  // provider. Registers it if there's no such provider.
+  const auto get_provider =
+      [](shcore::cli::Provider *parent,
+         const std::shared_ptr<Extensible_object> &object) {
+        const auto name = object->get_name();
 
-            if (auto provider = parent->get_provider(name)) {
-              return provider;
-            }
-
-            return parent->register_provider(name, object);
-          };
-
-      // Callback to recursively register CLI enabled plugin objects
-      std::function<void(shcore::cli::Provider * parent,
-                         const std::shared_ptr<Extensible_object> &)>
-          register_providers;
-
-      register_providers =
-          [&register_providers, &get_provider](
-              shcore::cli::Provider *parent,
-              const std::shared_ptr<Extensible_object> &object) {
-            if (!object->cli_enabled()) {
-              return;
-            }
-
-            // If the object is CLI enabled, registers it as a provider
-            const auto sub_provider = get_provider(parent, object);
-
-            // Iterates over the object children to register CLI enabled objects
-            // recursively
-            for (const auto &name : object->get_members()) {
-              if (const auto child = object->get_member(name);
-                  child.get_type() == shcore::Value_type::Object) {
-                if (const auto child_object =
-                        child.as_object<Extensible_object>()) {
-                  register_providers(sub_provider.get(), child_object);
-                }
-              }
-            }
-          };
-
-      // Iterates over the global extensible objects to register anything that
-      // is CLI enabled as a provider
-      for (const auto &name : _shell->get_all_globals()) {
-        if (const auto extension_object =
-                _shell->get_global(name).as_object<Extensible_object>()) {
-          register_providers(providers, extension_object);
+        if (auto provider = parent->get_provider(name)) {
+          return provider;
         }
-      }
+
+        return parent->register_provider(name, object);
+      };
+
+  // Callback to recursively register CLI enabled plugin objects
+  std::function<void(shcore::cli::Provider * parent,
+                     const std::shared_ptr<Extensible_object> &)>
+      register_providers;
+
+  register_providers =
+      [&register_providers, &get_provider](
+          shcore::cli::Provider *parent,
+          const std::shared_ptr<Extensible_object> &object) {
+        if (!object->cli_enabled()) {
+          return;
+        }
+
+        // If the object is CLI enabled, registers it as a provider
+        const auto sub_provider = get_provider(parent, object);
+
+        // Iterates over the object children to register CLI enabled objects
+        // recursively
+        for (const auto &name : object->get_members()) {
+          if (const auto child = object->get_member(name);
+              child.get_type() == shcore::Value_type::Object) {
+            if (const auto child_object =
+                    child.as_object<Extensible_object>()) {
+              register_providers(sub_provider.get(), child_object);
+            }
+          }
+        }
+      };
+
+  // Iterates over the global extensible objects to register anything that
+  // is CLI enabled as a provider
+  for (const auto &name : _shell->get_all_globals()) {
+    if (const auto extension_object =
+            _shell->get_global(name).as_object<Extensible_object>()) {
+      register_providers(providers, extension_object);
     }
   }
 }
@@ -1579,7 +1594,9 @@ std::shared_ptr<mysqlsh::ShellBaseSession> Mysql_shell::connect(
     bool shell_global_session,
     std::function<void(std::shared_ptr<mysqlshdk::db::ISession>)> extra_init,
     bool enable_stored_passwords) {
+#ifndef MARIADB_BUILD
   using shcore::option_tracker::Shell_feature;
+#endif
 
   FI_SUPPRESS(mysql);
   FI_SUPPRESS(mysqlx);
@@ -1623,9 +1640,14 @@ std::shared_ptr<mysqlsh::ShellBaseSession> Mysql_shell::connect(
     shcore::Scoped_callback go_back_print_mode([this] { toggle_print(); });
 
     toggle_print();
+#ifndef MARIADB_BUILD
     isession =
         establish_session(connection_options, options().wizards, false,
                           enable_stored_passwords, Shell_feature::SHELL_USE);
+#else
+    isession = establish_session(connection_options, options().wizards, false,
+                                 enable_stored_passwords);
+#endif
 
     if (extra_init) {
       extra_init(isession);
@@ -2313,12 +2335,16 @@ bool Mysql_shell::cmd_use(const std::vector<std::string> &args) {
         auto session = _shell->get_dev_session();
 
         if (session) {
+#ifdef HAVE_X_PROTOCOL
           if (session->class_name() == "ClassicSession" ||
               interactive_mode() == shcore::IShell_core::Mode::SQL)
             println("Default schema set to `" + real_param + "`.");
           else
             println("Default schema `" + real_param +
                     "` accessible through db.");
+#else
+          println("Default schema set to `" + real_param + "`.");
+#endif
 
           request_prompt_variables_update();
           refresh_completion();
@@ -3230,8 +3256,10 @@ void Mysql_shell::add_devapi_completions() {
                                   {"runSql", "ClassicResult", true},
                                   {"startTransaction", "ClassicResult", true},
                                   {"setClientData", "", true},
+#ifndef MARIADB_BUILD
                                   {"setOptionTrackerFeatureId", "", true},
                                   {"setQueryAttributes", "", true},
+#endif
                                   {"trackSystemVariable", "", true},
                                   {"connectionId", "", false},
                                   {"serverVendor", "", false},

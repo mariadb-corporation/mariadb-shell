@@ -426,7 +426,9 @@ Testutils::Testutils(const std::string &sandbox_dir, bool dummy_mode,
   expose("stopTracingSyslog", &Testutils::stop_tracing_syslog);
 
   expose("yaml", &Testutils::yaml, "value");
+#ifndef MARIADB_BUILD
   expose("setExecutionContext", &Testutils::set_execution_context, "context");
+#endif
 
   expose("testScriptTimeout", &Testutils::test_script_timeout);
   expose("setTestScriptTimeout", &Testutils::set_test_script_timeout,
@@ -5203,6 +5205,7 @@ str Testutils::yaml(any value);
 ///@}
 std::string Testutils::yaml(const shcore::Value &v) const { return v.yaml(); }
 
+#ifndef MARIADB_BUILD
 //!<  @name Testing Utilities
 ///@{
 /**
@@ -5219,6 +5222,7 @@ None Testutils::set_execution_context(str context);
 void Testutils::set_execution_context(const std::string &context) {
   mysqlsh::current_shell_options()->set_execution_context(context);
 }
+#endif
 
 //!<  @name Testing Utilities
 ///@{

@@ -42,7 +42,9 @@
 
 #include "modules/util/common/dump/checksums.h"
 #include "modules/util/common/dump/dump_info.h"
+#ifdef HAVE_HEATWAVE
 #include "modules/util/common/dump/vector_store_info.h"
+#endif  // HAVE_HEATWAVE
 #include "modules/util/dump/compatibility.h"
 #include "modules/util/dump/progress_thread.h"
 #include "modules/util/import_table/dialect.h"
@@ -85,8 +87,10 @@ class Dump_reader {
     return m_contents.dump.source.has_vendor;
   }
 
+#ifdef HAVE_HEATWAVE
   bool mds_compatibility() const { return m_contents.dump.mds_compatibility; }
 
+#endif  // HAVE_HEATWAVE
   bool partial_revokes() const {
     return m_contents.dump.source.sysvars.partial_revokes.value_or(false);
   }
@@ -116,10 +120,12 @@ class Dump_reader {
     return m_contents.dump.source.version;
   }
 
+#ifdef HAVE_HEATWAVE
   const std::optional<mysqlshdk::utils::Version> &target_version() const {
     return m_contents.dump.target_version;
   }
 
+#endif  // HAVE_HEATWAVE
   const std::string &binlog_file() const {
     return m_contents.dump.source.binlog.file.name;
   }
@@ -260,8 +266,10 @@ class Dump_reader {
   bool next_table_checksum(
       const dump::common::Checksums::Checksum_data **out_checksum);
 
+#ifdef HAVE_HEATWAVE
   bool next_secondary_load(std::string *out_schema, std::string *out_table);
 
+#endif  // HAVE_HEATWAVE
   bool data_available() const;
 
   bool data_pending() const;
@@ -270,8 +278,10 @@ class Dump_reader {
 
   bool all_data_verification_scheduled() const;
 
+#ifdef HAVE_HEATWAVE
   bool all_secondary_loads_scheduled() const;
 
+#endif  // HAVE_HEATWAVE
   size_t total_file_size() const { return m_contents.total_file_size; }
   size_t total_data_size() const { return m_contents.total_data_size; }
   size_t total_row_count() const { return m_contents.total_row_count; }
@@ -312,8 +322,10 @@ class Dump_reader {
 
   size_t tables_with_data() const { return m_tables_and_partitions_to_load; }
 
+#ifdef HAVE_HEATWAVE
   size_t tables_to_secondary_load() const;
 
+#endif  // HAVE_HEATWAVE
   [[nodiscard]] Status open();
 
   std::unique_ptr<mysqlshdk::storage::IFile> create_progress_file_handle()
@@ -337,12 +349,14 @@ class Dump_reader {
 
   uint64_t tables_to_load() const { return m_tables_to_load; }
 
+#ifdef HAVE_HEATWAVE
   uint64_t vector_store_tables_to_load() const {
     return m_vector_store_tables_to_load;
   }
 
   uint64_t vector_store_tables_loaded() const;
 
+#endif  // HAVE_HEATWAVE
   bool has_partitions() const { return m_dump_has_partitions; }
 
   bool include_schema(const std::string &schema) const;
@@ -373,8 +387,10 @@ class Dump_reader {
   void on_checksum_end(std::string_view schema, std::string_view table,
                        std::string_view partition);
 
+#ifdef HAVE_HEATWAVE
   void on_secondary_load_end(std::string_view schema, std::string_view table);
 
+#endif  // HAVE_HEATWAVE
   bool schema_exists(std::string_view schema,
                      const std::shared_ptr<mysqlshdk::db::ISession> &session);
 
@@ -396,6 +412,7 @@ class Dump_reader {
     return m_contents.dump.capabilities;
   }
 
+#ifdef HAVE_HEATWAVE
   inline bool redirect_dump_dir() const noexcept {
     return m_contents.redirect_dump_dir;
   }
@@ -405,8 +422,10 @@ class Dump_reader {
     return m_dir->directory(m_contents.redirected_dump_dir);
   }
 
+#endif  // HAVE_HEATWAVE
   bool has_library_ddl() const noexcept;
 
+#ifdef HAVE_HEATWAVE
   inline bool has_innodb_vector_store() const noexcept {
     return m_contents.has_innodb_vector_store;
   }
@@ -416,6 +435,7 @@ class Dump_reader {
     return m_contents.innodb_vector_store;
   }
 
+#endif  // HAVE_HEATWAVE
   inline bool has_dynamic_data_masking_ddl() const noexcept {
     return m_contents.has_dynamic_data_masking_ddl;
   }
@@ -440,11 +460,13 @@ class Dump_reader {
   void exclude_routines_with_missing_dependencies(
       const std::shared_ptr<mysqlshdk::db::ISession> &session);
 
+#ifdef HAVE_HEATWAVE
   void handle_vector_store_dump();
 
   std::string get_vector_store_engine_attribute(std::string_view schema,
                                                 std::string_view table) const;
 
+#endif  // HAVE_HEATWAVE
   struct Object_info {
     const Object_info *parent;
     std::string name;
@@ -571,10 +593,12 @@ class Dump_reader {
     bool analyze_finished = true;
     std::vector<Object_info> triggers;
     bool has_triggers = false;
+#ifdef HAVE_HEATWAVE
     bool is_innodb_vector_store = false;
     bool secondary_load = false;
     bool secondary_load_scheduled = true;
     bool secondary_load_completed = true;
+#endif  // HAVE_HEATWAVE
 
     std::vector<Table_data_info> data_info;
 
@@ -598,10 +622,12 @@ class Dump_reader {
     bool all_data_verified() const;
 
     bool all_data_verification_scheduled() const;
+#ifdef HAVE_HEATWAVE
 
     bool is_secondary_load_completed() const {
       return !secondary_load || secondary_load_completed;
     }
+#endif  // HAVE_HEATWAVE
   };
 
   struct Routine_info : public Object_info {
@@ -690,12 +716,14 @@ class Dump_reader {
 
     dump::common::Dump_info dump;
 
+#ifdef HAVE_HEATWAVE
     bool redirect_dump_dir = false;
     std::string redirected_dump_dir;
 
     bool has_innodb_vector_store = false;
     dump::common::Vector_store_info innodb_vector_store;
 
+#endif  // HAVE_HEATWAVE
     bool create_invisible_pks = false;
     bool force_non_standard_fks = false;
     bool table_only = false;
@@ -795,10 +823,14 @@ class Dump_reader {
                                   std::string (Schema_info::*method)()
                                       const) const;
 
+#ifdef HAVE_HEATWAVE
   void validate_vector_store_options();
 
+#endif  // HAVE_HEATWAVE
   std::unique_ptr<mysqlshdk::storage::IDirectory> m_dir;
+#ifdef HAVE_HEATWAVE
   std::unique_ptr<mysqlshdk::storage::IDirectory> m_vector_store_dir;
+#endif  // HAVE_HEATWAVE
 
   const Load_dump_options &m_options;
 
@@ -816,9 +848,11 @@ class Dump_reader {
   // tables and partitions which have data to be loaded
   std::atomic<uint64_t> m_tables_and_partitions_to_load{0};
 
+#ifdef HAVE_HEATWAVE
   // vector store tables to be loaded
   std::atomic<uint64_t> m_vector_store_tables_to_load{0};
 
+#endif  // HAVE_HEATWAVE
   bool m_dump_has_partitions = false;
 
   std::atomic<uint64_t> m_metadata_available{0};

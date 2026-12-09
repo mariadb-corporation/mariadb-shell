@@ -43,13 +43,29 @@ or MariaDB accounts: its predicates see a 5.6 server (§9.6).
 
 MySQL-only features keep their code and tests and are switched off for a MariaDB
 server by the predicates in §2.2: invisible primary key generation, JavaScript
-libraries, PKE-as-PK, dynamic data masking, vector store conversion, `BULK LOAD`,
+libraries, PKE-as-PK, dynamic data masking, `BULK LOAD`,
 `restrict_fk_on_non_standard_key`, `sql_require_primary_key`, histograms.
 
-Two options are refused outright for a MariaDB source, in
-`Dump_options::on_validate()`, because they only make sense for MySQL HeatWave
-Service: `ocimds`, and the `compatibility` list (every value rewrites MySQL DDL or
-accounts to fit HeatWave). Allowing the DDL-only subset is
+Migration to MySQL HeatWave Service is not compiled into a MariaDB build
+(`HAVE_HEATWAVE`). Dumping has no `ocimds`, `compatibility` or `lakehouseTarget`
+option, so a dump never records `mdsCompatibility` or `compatibilityOptions` in
+its manifest, and never has InnoDB vector store tables or a redirect. Loading has
+no `heatwaveLoad`, `convertInnoDbVectorStore` or `lakehouseSource` option, never
+treats the target as HeatWave, and refuses a dump that MySQL Shell made for
+HeatWave with InnoDB vector store tables or redirected to another directory
+(the `innodb_vector_store` and `dump_dir_redirection` capabilities). Copying
+does not detect a HeatWave target either: it is checked like any other target,
+with a version mismatch reported as a warning.
+
+Without those options the schema dumper never rewrites DDL or accounts. The
+checks that remain are the ones that apply to any dump: views that are invalid
+or reference missing tables, grants on missing objects or roles, unsupported
+collations, and missing routine dependencies. A grant on a table or routine that
+does not exist stops the dump; the error says to fix or revoke the grant, or to
+exclude the account with `excludeUsers`.
+
+Bringing back the DDL-only subset of `compatibility` (`force_innodb`,
+`create_invisible_pks`, …) for MariaDB is
 [AIPL-25](https://jira.mariadb.org/browse/AIPL-25).
 
 The remote storage backends (OCI, S3, Azure) work for both vendors: they are
@@ -968,9 +984,11 @@ snapshotted by name and grants, no components, no libraries.
   document, and skips itself on MySQL. Chunks that inject errors with
   `testutil.set_trap()` need a debug build (`__dbug`).
 - The dump, load, copy, import and export suites run on both vendors, with
-  MySQL-only sections gated, not deleted. HeatWave (`ocimds`) sections and the
-  `Schema_dumper_test` cases `opt_mysqlaas` and `compat_ddl` are skipped for a
-  MariaDB server.
+  MySQL-only sections gated, not deleted. The `Schema_dumper_test` and
+  `Compatibility_test` cases for the HeatWave rewriting are compiled only with
+  `HAVE_HEATWAVE`. Sections for MySQL HeatWave Service, which include every use
+  of `ocimds`, `compatibility` and `lakehouseTarget`, run only where
+  `__have_heatwave` is set, which a MariaDB build never does.
 - The binlog suites are not registered without `HAVE_BINLOG_UTILS`
   (`find_py_tests()` skips scripts whose names contain `binlogs`).
 - The JavaScript suites (`util_load_dump_norecord.js`, `cli_dump_*`) need `HAVE_JS`,

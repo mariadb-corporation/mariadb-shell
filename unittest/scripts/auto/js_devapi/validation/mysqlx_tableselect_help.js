@@ -24,7 +24,7 @@ FUNCTIONS
             operations.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       limit(numberOfRows)
             Sets the maximum number of rows to be returned on the select
@@ -119,7 +119,7 @@ DESCRIPTION
 
 //@<OUT> Help on help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       <TableSelect>.help([member])

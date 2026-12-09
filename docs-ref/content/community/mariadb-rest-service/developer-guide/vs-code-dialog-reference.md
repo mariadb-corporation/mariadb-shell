@@ -7,6 +7,13 @@ description: >-
 
 # VS Code Dialog Reference
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 This page describes the dialogs that MariaDB Shell for VS Code offers for the MariaDB REST Service (MRS).
 
 ## MRS Service Dialog
@@ -117,3 +124,5 @@ The dialog sets the following aspects of a REST object:
   - Which referenced tables are included, either nested, unnested, or reduced to a single field.
 
 ![The REST object dialog with its basic settings, security, and data mapping sections](../../../.gitbook/assets/mariadb-rest-service/vsc-mrs-object-dialog.svg)
+
+<sub>_This page is licensed: GPLv2_</sub>

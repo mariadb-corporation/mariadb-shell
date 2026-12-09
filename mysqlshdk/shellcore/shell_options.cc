@@ -534,8 +534,12 @@ Shell_options::Shell_options(
         "For more details execute '\\? cmdline' inside of the Shell.")
     (&storage.execute_statement, "", cmdline("-e", "--execute=<cmd>"),
         "Execute command and quit.")
+#ifndef MARIADB_BUILD
+    // option reporting travels in a query attribute, which Connector/C cannot
+    // send
     (&storage.execution_context, "", cmdline("--execution-context=<id>"),
         "Defines a custom Shell Execution context for option reporting.")
+#endif
 #ifdef HAVE_PYTHON
     (cmdline("-c", "--pyc=<cmd>"), "Execute Python command and quit. "
         "Any options specified after this are used as arguments of the "
@@ -1317,7 +1321,12 @@ Shell_options::Shell_options(
 #ifndef NDEBUG
     (cmdline("--trace-proto"), assign_value(&storage.trace_protocol, true))
 #endif
-        ;
+    // Writes the help of the Python API to a JSON file and exits; generates
+    // the API reference in docs-ref/, so it is left out of --help.
+    (cmdline("--export-help=<file>"),
+    [this](const std::string &, const char *value) {
+      export_help_file = value;
+    });
 
   add_startup_options(!flags.is_set(Option_flags::CONNECTION_ONLY))
     (

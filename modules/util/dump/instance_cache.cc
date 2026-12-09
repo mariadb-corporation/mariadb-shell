@@ -142,6 +142,7 @@ bool has_top_level_json_valid(const std::string &clause) {
   return found;
 }
 
+#ifdef HAVE_HEATWAVE
 bool has_vector_store_comment(std::string_view comment) {
   static constexpr std::string_view k_genai_options = "GENAI_OPTIONS=";
   static constexpr std::string_view k_embed_model_id = "EMBED_MODEL_ID=";
@@ -170,6 +171,7 @@ bool has_vector_store_comment(std::string_view comment) {
   return 0 == model ||
          !std::isalpha(static_cast<unsigned char>(options[model - 1]));
 }
+#endif  // HAVE_HEATWAVE
 
 class Profiler final {
  public:
@@ -865,9 +867,11 @@ void Instance_cache_builder::fetch_columns() {
     column.masking_policy = extra.find("MASKING POLICY") != std::string::npos;
     column.nullable = shcore::str_caseeq(row->get_string(5),
                                          "YES");  // IS_NULLABLE
+#ifdef HAVE_HEATWAVE
     column.is_innodb_vector_store_column =
         mysqlshdk::db::Type::Vector == column.type &&
         has_vector_store_comment(row->get_string(8));  // COLUMN_COMMENT
+#endif  // HAVE_HEATWAVE
     column.collation = row->get_string(9, "");         // COLLATION_NAME
 
     DBUG_EXECUTE_IF("dumper_unsupported_collation",
@@ -902,19 +906,23 @@ void Instance_cache_builder::fetch_columns() {
 
     for (auto &table : schema.second) {
       auto &t = s.tables.at(table.first);
+#ifdef HAVE_HEATWAVE
       const auto vector_store_table =
           "InnoDB" == t.engine && "RAPID" == t.secondary_engine;
+#endif  // HAVE_HEATWAVE
 
       t.all_columns.reserve(table.second.size());
 
       for (auto &column : table.second) {
         auto &c = column.second;
 
+#ifdef HAVE_HEATWAVE
         if (vector_store_table && c.is_innodb_vector_store_column) {
           t.is_innodb_vector_store_table = true;
           ++m_cache.innodb_vector_store_tables;
         }
 
+#endif  // HAVE_HEATWAVE
         if (c.masking_policy) {
           t.has_masking_policy = true;
           ++m_cache.masking_policy_tables;
@@ -929,7 +937,9 @@ void Instance_cache_builder::fetch_columns() {
     }
   }
 
+#ifdef HAVE_HEATWAVE
   m_cache.has_innodb_vector_store_tables = m_cache.innodb_vector_store_tables;
+#endif  // HAVE_HEATWAVE
   m_cache.has_masking_policy_tables = m_cache.masking_policy_tables;
 
   for (auto &schema : view_columns) {

@@ -40,7 +40,7 @@ FUNCTIONS
             Returns the named Routing Guideline.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       importRoutingGuideline(file[, options])
             Imports a Routing Guideline from a JSON file into the ReplicaSet.
@@ -402,7 +402,7 @@ RETURNS
 
 //@<OUT> Help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       <ReplicaSet>.help([member])

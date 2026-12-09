@@ -17,7 +17,7 @@ FUNCTIONS
             Executes the update operation with all the configured options.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       limit(numberOfRows)
             Sets the maximum number of rows to be updated by the operation.
@@ -69,7 +69,7 @@ RETURNS
 
 //@<OUT> Help on help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       <TableUpdate>.help([member])

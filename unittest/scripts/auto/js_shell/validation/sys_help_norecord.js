@@ -15,7 +15,7 @@ PROPERTIES
 
 FUNCTIONS
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
 //@<OUT> Help on argv
 NAME

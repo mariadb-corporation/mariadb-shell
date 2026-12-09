@@ -77,7 +77,7 @@ FUNCTIONS
             Retrieves the URI for the current session.
 
       help([member])
-            Provides help about this class and it's members
+            Provides help about this class and its members
 
       is_open()
             Returns true if session is known to be open.
@@ -254,7 +254,7 @@ RETURNS
 
 #@<OUT> session.help
 NAME
-      help - Provides help about this class and it's members
+      help - Provides help about this class and its members
 
 SYNTAX
       <Session>.help([member])

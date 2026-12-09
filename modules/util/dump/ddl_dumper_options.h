@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2020, 2026, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -69,7 +70,9 @@ class Ddl_dumper_options : public Dump_options {
     return m_skip_consistency_checks;
   }
 
+#ifdef HAVE_UPGRADE_CHECKER
   bool skip_upgrade_checks() const override { return m_skip_upgrade_checks; }
+#endif
 
   bool dump_triggers() const override { return m_dump_triggers; }
 
@@ -81,10 +84,12 @@ class Ddl_dumper_options : public Dump_options {
 
   bool checksum() const override { return m_checksum; }
 
+#ifdef HAVE_HEATWAVE
   void enable_mds_compatibility_checks();
 
   using Dump_options::set_compatibility_option;
 
+#endif  // HAVE_HEATWAVE
   using Dump_options::set_target_version;
 
   using Storage_options::set_storage_config;
@@ -98,11 +103,15 @@ class Ddl_dumper_options : public Dump_options {
   void on_set_url(const std::string &url, Storage_type storage,
                   const mysqlshdk::storage::Config_ptr &config) override;
 
+#ifdef HAVE_HEATWAVE
   void on_configure() override;
 
+#endif  // HAVE_HEATWAVE
   void set_bytes_per_chunk(const std::string &value);
+#ifdef HAVE_HEATWAVE
   void set_ocimds(bool value);
   void set_compatibility_options(const std::vector<std::string> &options);
+#endif  // HAVE_HEATWAVE
   void set_target_version_str(const std::string &value);
   void set_dry_run(bool dry_run);
   void set_threads(uint64_t threads);
@@ -124,7 +133,9 @@ class Ddl_dumper_options : public Dump_options {
   bool m_data_only = false;
   bool m_consistent_dump = true;
   bool m_skip_consistency_checks = false;
+#ifdef HAVE_UPGRADE_CHECKER
   bool m_skip_upgrade_checks = false;
+#endif
   bool m_checksum = false;
 };
 

@@ -70,19 +70,18 @@ file(GLOB api_module_SOURCES
 )
 
 # The dump/load utilities are supported against both MySQL and MariaDB servers.
-# MySQL-only sub-features inside them (HeatWave/MDS, InnoDB vector store, BULK
-# LOAD) are turned off by vendor-aware feature predicates at run time rather than
-# excluded from the build. See MARIADB_DUMP_LOAD.md section 1.3.
+# MySQL-only sub-features inside them (BULK LOAD and the like) are turned off by
+# vendor-aware feature predicates at run time; migration to MySQL HeatWave
+# Service is left out of MariaDB builds (HAVE_HEATWAVE below). See
+# MARIADB_DUMP_LOAD.md section 1.3.
 list(APPEND api_module_SOURCES
       "util/common/dump/basenames.cc"
       "util/common/dump/checksums.cc"
       "util/common/dump/dump_info.cc"
       "util/common/dump/dump_version.cc"
-      "util/common/dump/resource_principals_info.cc"
       "util/common/dump/server_features.cc"
       "util/common/dump/server_info.cc"
       "util/common/dump/utils.cc"
-      "util/common/dump/vector_store_info.cc"
       "util/copy/copy_instance_options.cc"
       "util/copy/copy_operation.cc"
       "util/copy/copy_schemas_options.cc"
@@ -91,7 +90,6 @@ list(APPEND api_module_SOURCES
       "util/dump/common_errors.cc"
       "util/dump/compatibility.cc"
       "util/dump/compatibility_issue.cc"
-      "util/dump/compatibility_option.cc"
       "util/dump/console_with_progress.cc"
       "util/dump/ddl_dumper.cc"
       "util/dump/ddl_dumper_options.cc"
@@ -106,15 +104,11 @@ list(APPEND api_module_SOURCES
       "util/dump/export_table_options.cc"
       "util/dump/indexes.cc"
       "util/dump/instance_cache.cc"
-      "util/dump/lakehouse_target_option.cc"
       "util/dump/progress_thread.cc"
       "util/dump/schema_dumper.cc"
       "util/dump/text_dump_writer.cc"
-      "util/load/convert_vector_store.cc"
       "util/load/dump_loader.cc"
       "util/load/dump_reader.cc"
-      "util/load/heatwave_load.cc"
-      "util/load/lakehouse_source_option.cc"
       "util/load/load_dump_options.cc")
 
 # util.dumpBinlogs()/loadBinlogs() still need MySQL's client binlog API and
@@ -128,6 +122,20 @@ IF(HAVE_BINLOG_UTILS)
       "util/binlog/dump_binlogs_options.cc"
       "util/binlog/load_binlogs_options.cc"
       "util/binlog/utils.cc")
+ENDIF()
+
+# Migration to MySQL HeatWave Service (HeatWave target handling of load and copy,
+# the ocimds/compatibility/lakehouseTarget dump options); excluded from MariaDB
+# builds (HAVE_HEATWAVE is unset there).
+IF(HAVE_HEATWAVE)
+  list(APPEND api_module_SOURCES
+      "util/common/dump/resource_principals_info.cc"
+      "util/common/dump/vector_store_info.cc"
+      "util/dump/compatibility_option.cc"
+      "util/dump/lakehouse_target_option.cc"
+      "util/load/convert_vector_store.cc"
+      "util/load/heatwave_load.cc"
+      "util/load/lakehouse_source_option.cc")
 ENDIF()
 
 # The Upgrade Checker is MySQL-server specific; it is excluded from MariaDB

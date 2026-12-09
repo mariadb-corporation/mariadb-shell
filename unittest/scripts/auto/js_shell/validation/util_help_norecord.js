@@ -53,7 +53,7 @@ FUNCTIONS
             Exports the specified table to the data dump file.
 
       help([member])
-            Provides help about this object and it's members
+            Provides help about this object and its members
 
       importJson(file[, options])
             Import JSON documents from file to collection or table in MySQL
@@ -3068,9 +3068,9 @@ value is used.
 Other environment variables
 
 It is possible to override values specified in the OCI configuration file using
-envinronment variables. When an environment variable is set, it takes
-precedence over the corresponding configuration file entry. This only applies
-to the following authentication methods:
+environment variables. When an environment variable is set, it takes precedence
+over the corresponding configuration file entry. This only applies to the
+following authentication methods:
 
 1. API Key-Based Authentication
 
@@ -3285,7 +3285,7 @@ The request may optionally be sent with an 'Authorization' header. If the
 AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE environment variable is set, its value
 should specify an absolute file path to a file that contains the authorization
 token. Alternatively, the AWS_CONTAINER_AUTHORIZATION_TOKEN environment
-variable should be used to explicilty specify that authorization token. If
+variable should be used to explicitly specify that authorization token. If
 neither of these environment variables are set, the 'Authorization' header is
 not sent with the request.
 

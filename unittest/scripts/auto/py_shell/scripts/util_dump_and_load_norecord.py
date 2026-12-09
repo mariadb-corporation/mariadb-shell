@@ -128,7 +128,7 @@ mhs_excluded_users = [
 
 ## Tests to ensure restricted users dumped with strip_restricted_grants can be loaded with a restricted user and not just with root
 
-#@<> ensure accounts dumped in compat mode can be loaded {VER(>=8.0.16) and __dbug and not __server_is_maria_db} (1)
+#@<> ensure accounts dumped in compat mode can be loaded {__have_heatwave and VER(>=8.0.16) and __dbug and not __server_is_maria_db} (1)
 testutil.dbug_set("+d,dump_loader_force_mds")
 session2.run_sql("SET global partial_revokes=1")
 
@@ -748,7 +748,7 @@ EXPECT_INCLUDE_EXCLUDE({ "ignoreExistingObjects": True }, [], [])
 EXPECT_STDOUT_CONTAINS("NOTE: Skipping CREATE/ALTER USER statements for user 'mysql.sys'@'localhost'")
 EXPECT_STDOUT_CONTAINS("NOTE: Skipping GRANT/REVOKE statements for user 'mysql.sys'@'localhost'")
 
-#@<> BUG#36159820 - don't include or exclude anything when loading into MHS, some accounts are always excluded {VER(>=8.0.16) and __dbug and not __server_is_maria_db} (1)
+#@<> BUG#36159820 - don't include or exclude anything when loading into MHS, some accounts are always excluded {__have_heatwave and VER(>=8.0.16) and __dbug and not __server_is_maria_db} (1)
 testutil.dbug_set("+d,dump_loader_force_mds")
 session2.run_sql("SET global partial_revokes=1")
 
@@ -815,7 +815,7 @@ else:
 session.run_sql("DROP user wolodia@localhost;")
 session.run_sql("DROP user zenon@localhost;")
 
-#@<> BUG#31748786 {__dbug and not __server_is_maria_db} (2)
+#@<> BUG#31748786 {__have_heatwave and __dbug and not __server_is_maria_db} (2)
 # create a MDS-compatible dump
 shell.connect(__sandbox_uri1)
 
@@ -847,7 +847,7 @@ EXPECT_THROWS(lambda: util.load_dump(dump_dir, { "skipBinlog": True, "showProgre
 
 testutil.dbug_set("")
 
-#@<> BUG#32140970 {__dbug and not __server_is_maria_db} (2)
+#@<> BUG#32140970 {__have_heatwave and __dbug and not __server_is_maria_db} (2)
 # create a MDS-compatible dump but without 'ocimds' option
 shell.connect(__sandbox_uri1)
 
@@ -899,7 +899,8 @@ session.run_sql("ANALYZE TABLE !.!;", [ schema_name, pk_table_name ])
 session.run_sql("ANALYZE TABLE !.!;", [ schema_name, no_pk_table_name ])
 
 # small 'bytesPerChunk' value to force chunking
-if not __server_is_maria_db:
+# a build without HeatWave support has no 'compatibility' option either
+if __have_heatwave and not __server_is_maria_db:
     # the 'compatibility' option only resolves MySQL HeatWave Service
     # restrictions, none of which apply to a MariaDB source, so
     # Dump_options::on_validate() refuses it outright when dumping from
@@ -954,19 +955,19 @@ EXPECT_PK(dump_no_pks_dir, { "createInvisiblePKs": False }, False)
 # WL14506-TSFR_4_8
 EXPECT_PK(dump_no_pks_dir, { "createInvisiblePKs": True }, True)
 
-#@<> dump created with 'create_invisible_pks', 'createInvisiblePKs' not given, primary key should be created {VER(>= 8.0.24) and not __server_is_maria_db} (2)
+#@<> dump created with 'create_invisible_pks', 'createInvisiblePKs' not given, primary key should be created {__have_heatwave and VER(>= 8.0.24) and not __server_is_maria_db} (2)
 # WL14506-TSFR_4_1
 EXPECT_PK(dump_pks_dir, {}, True)
 
-#@<> dump created with 'create_invisible_pks', 'createInvisiblePKs' is false, primary key should not be created {VER(>= 8.0.24) and not __server_is_maria_db} (2)
+#@<> dump created with 'create_invisible_pks', 'createInvisiblePKs' is false, primary key should not be created {__have_heatwave and VER(>= 8.0.24) and not __server_is_maria_db} (2)
 # WL14506-TSFR_4_6
 EXPECT_PK(dump_pks_dir, { "createInvisiblePKs": False }, False)
 
-#@<> dump created with 'create_invisible_pks', 'createInvisiblePKs' is true, primary key should be created {VER(>= 8.0.24) and not __server_is_maria_db} (2)
+#@<> dump created with 'create_invisible_pks', 'createInvisiblePKs' is true, primary key should be created {__have_heatwave and VER(>= 8.0.24) and not __server_is_maria_db} (2)
 # WL14506-TSFR_4_1
 EXPECT_PK(dump_pks_dir, { "createInvisiblePKs": True }, True)
 
-#@<> WL14506-FR4.2 - If the createInvisiblePKs option is set to true and the loadDdl option is set to false, a warning must be printed, the value of createInvisiblePks must be ignored and the load process must continue. {VER(>= 8.0.24) and not __server_is_maria_db} (2)
+#@<> WL14506-FR4.2 - If the createInvisiblePKs option is set to true and the loadDdl option is set to false, a warning must be printed, the value of createInvisiblePks must be ignored and the load process must continue. {__have_heatwave and VER(>= 8.0.24) and not __server_is_maria_db} (2)
 # WL14506-TSFR_4_4
 # first load just DDL
 EXPECT_PK(dump_pks_dir, { "createInvisiblePKs": False, "loadData": False }, False)
@@ -974,7 +975,7 @@ EXPECT_PK(dump_pks_dir, { "createInvisiblePKs": False, "loadData": False }, Fals
 EXPECT_PK(dump_pks_dir, { "loadDdl": False }, False, wipeout=False)
 EXPECT_STDOUT_CONTAINS("WARNING: The 'createInvisiblePKs' option is set to true, but the 'loadDdl' option is false, Primary Keys are not going to be created.")
 
-#@<> WL14506-TSFR_4_4 {VER(>= 8.0.24) and not __server_is_maria_db} (2)
+#@<> WL14506-TSFR_4_4 {__have_heatwave and VER(>= 8.0.24) and not __server_is_maria_db} (2)
 # first load just DDL
 EXPECT_PK(dump_pks_dir, { "createInvisiblePKs": False, "loadData": False }, False)
 # then load data with 'createInvisiblePKs' set to true
@@ -984,7 +985,7 @@ EXPECT_STDOUT_CONTAINS("WARNING: The 'createInvisiblePKs' option is set to true,
 #@<> WL14506-FR4.3 - If the createInvisiblePKs option is set to true and the target instance has version lower than 8.0.24, an error must be reported and the load process must be aborted. {VER(< 8.0.24)} (2)
 # 'createInvisiblePKs' is true implicitly
 # WL14506-TSFR_4.3_1
-if not __server_is_maria_db:
+if __have_heatwave and not __server_is_maria_db:
     # dump_pks_dir does not exist on MariaDB, see the 'not __server_is_maria_db'
     # guard around its creation above
     EXPECT_PK(dump_pks_dir, {}, False, "The 'createInvisiblePKs' option requires MySQL 8.0.24+ or MariaDB 10.3+.")
@@ -992,7 +993,7 @@ if not __server_is_maria_db:
 # 'createInvisiblePKs' is true explicitly
 EXPECT_PK(dump_no_pks_dir, { "createInvisiblePKs": True }, False, "The 'createInvisiblePKs' option requires MySQL 8.0.24+ or MariaDB 10.3+.")
 
-#@<> WL14506-FR4.4 - If the createInvisiblePKs option is set to false and the dump which contains tables without primary keys is loaded into MDS, a warning must be reported stating that MDS HA cannot be used with this dump and the load process must continue. {VER(>= 8.0.24) and __dbug and not __server_is_maria_db} (2)
+#@<> WL14506-FR4.4 - If the createInvisiblePKs option is set to false and the dump which contains tables without primary keys is loaded into MDS, a warning must be reported stating that MDS HA cannot be used with this dump and the load process must continue. {__have_heatwave and VER(>= 8.0.24) and __dbug and not __server_is_maria_db} (2)
 # WL14506-TSFR_4_5
 testutil.dbug_set("+d,dump_loader_force_mds")
 
@@ -1005,7 +1006,7 @@ EXPECT_STDOUT_NOT_CONTAINS("createInvisiblePKs")
 
 testutil.dbug_set("")
 
-#@<> WL14506-FR4.5 - If the createInvisiblePKs option is set to true and the dump which contains tables without primary keys is loaded into MDS, a warning must be reported stating that Inbound Replication into an MDS HA instance cannot be used with this dump and the load process must continue. {VER(>= 8.0.24) and __dbug and not __server_is_maria_db} (2)
+#@<> WL14506-FR4.5 - If the createInvisiblePKs option is set to true and the dump which contains tables without primary keys is loaded into MDS, a warning must be reported stating that Inbound Replication into an MDS HA instance cannot be used with this dump and the load process must continue. {__have_heatwave and VER(>= 8.0.24) and __dbug and not __server_is_maria_db} (2)
 # WL14506-TSFR_4_7
 testutil.dbug_set("+d,dump_loader_force_mds")
 
@@ -1021,7 +1022,7 @@ EXPECT_STDOUT_NOT_CONTAINS("createInvisiblePKs")
 
 testutil.dbug_set("")
 
-#@<> if SQL_GENERATE_INVISIBLE_PRIMARY_KEY is globally ON and createInvisiblePKs is false, primary key should not be created {VER(>= 8.0.24)} (2)
+#@<> if SQL_GENERATE_INVISIBLE_PRIMARY_KEY is globally ON and createInvisiblePKs is false, primary key should not be created {(__have_heatwave or __server_is_maria_db) and VER(>= 8.0.24)} (2)
 try:
     session.run_sql("SET @@GLOBAL.SQL_GENERATE_INVISIBLE_PRIMARY_KEY = ON")
     EXPECT_PK(dump_pks_dir, { "createInvisiblePKs": False }, False)
@@ -3160,7 +3161,7 @@ EXPECT_NO_THROWS(lambda: util.load_dump(dump_dir, { "loadUsers": True, "showProg
 compare_schema(session1, session2, tested_schema, check_rows=True)
 compare_user_grants(session1, session2, tested_user)
 
-#@<> BUG#34764157 - dumper should detect invalid grants - table/view {not __server_is_maria_db} (7)
+#@<> BUG#34764157 - dumper should detect invalid grants - table/view {__have_heatwave and not __server_is_maria_db} (7)
 # NOTE: it's not possible to test routine, as when routine is removed, grant is removed as well
 shell.connect(__sandbox_uri1)
 session.run_sql("DROP VIEW !.!", [ tested_schema, tested_view ])
@@ -3195,6 +3196,22 @@ shell.connect(__sandbox_uri2)
 wipeout_server(session)
 WIPE_OUTPUT()
 EXPECT_NO_THROWS(lambda: util.load_dump(dump_dir, { "loadUsers": True, "showProgress": False }), "Load should not fail")
+
+#@<> BUG#34764157 - dumper should detect invalid grants - table/view, no compatibility option to fix them {not __have_heatwave} (7)
+shell.connect(__sandbox_uri1)
+session.run_sql("DROP VIEW !.!", [ tested_schema, tested_view ])
+invalid_grant = f"""GRANT SELECT ON `{tested_schema}`.`{tested_view}` TO {get_user_account_for_output(tested_user)}"""
+
+WIPE_OUTPUT()
+wipe_dir(dump_dir)
+EXPECT_THROWS(lambda: util.dump_instance(dump_dir, { "includeSchemas": [tested_schema], "users": True, "excludeUsers": ["root"], "showProgress": False }), "Fatal error during dump")
+EXPECT_STDOUT_CONTAINS(f"ERROR: User {tested_user} has grant statement on a non-existent table ({invalid_grant}) (this issue needs to be fixed manually)")
+EXPECT_STDOUT_CONTAINS("ERROR: Dump contains an invalid grant statement. Fix or revoke the grant, or exclude the account with the 'excludeUsers' option.")
+
+# excluding the account lets the dump through
+WIPE_OUTPUT()
+wipe_dir(dump_dir)
+EXPECT_NO_THROWS(lambda: util.dump_instance(dump_dir, { "includeSchemas": [tested_schema], "users": True, "excludeUsers": ["root", tested_user], "showProgress": False }), "Dump should not fail")
 
 #@<> BUG#34764157 - dumper should detect invalid grants - view is missing but grant is valid (7)
 shell.connect(__sandbox_uri1)
@@ -3317,7 +3334,7 @@ EXPECT_STDOUT_CONTAINS("1 rows were replaced")
 shell.connect(__sandbox_uri1)
 session.run_sql("DROP SCHEMA IF EXISTS !", [tested_schema])
 
-#@<> WL#15887 - warning when loading to a different version than requested during dump {__dbug} (7)
+#@<> WL#15887 - warning when loading to a different version than requested during dump {__have_heatwave and __dbug} (7)
 # constants
 dump_dir = os.path.join(outdir, "wl_15887")
 
@@ -3598,7 +3615,7 @@ EXPECT_NO_THROWS(lambda: util.load_dump(dump_dir, { "includeSchemas": [schema_na
 shell.connect(__sandbox_uri1)
 session.run_sql("DROP SCHEMA IF EXISTS !;", [schema_name])
 
-#@<> BUG#35830920 mysql_audit and mysql_firewall schemas should be automatically excluded when loading a dump into MHS - setup {__dbug} (8)
+#@<> BUG#35830920 mysql_audit and mysql_firewall schemas should be automatically excluded when loading a dump into MHS - setup {__have_heatwave and __dbug} (8)
 # BUG#37023079 - exclude mysql_option schema
 # BUG#37278169 - exclude mysql_autopilot schema
 # BUG#37637843 - exclude `mysql_rest_service_metadata` and `mysql_tasks` schemas
@@ -3620,7 +3637,7 @@ shell.connect(__sandbox_uri1)
 dump_dir = os.path.join(outdir, "bug_35830920")
 EXPECT_NO_THROWS(lambda: util.dump_schemas(schema_names, dump_dir, { "ddlOnly": True, "showProgress": False }), "Dumping the instance should not fail")
 
-#@<> BUG#35830920 - test {__dbug} (8)
+#@<> BUG#35830920 - test {__have_heatwave and __dbug} (8)
 shell.connect(__sandbox_uri2)
 
 # loading into non-MHS should fail, because schemas already exist
@@ -3632,7 +3649,7 @@ testutil.dbug_set("+d,dump_loader_force_mds")
 EXPECT_NO_THROWS(lambda: util.load_dump(dump_dir, { "ignoreVersion": True, "showProgress": False }), "Loading should not fail")
 testutil.dbug_set("")
 
-#@<> BUG#35830920 - cleanup {__dbug} (8)
+#@<> BUG#35830920 - cleanup {__have_heatwave and __dbug} (8)
 for schema_name in schema_names:
     session.run_sql("DROP SCHEMA !;", [schema_name])
 
@@ -3647,13 +3664,13 @@ session1.run_sql("DROP SCHEMA IF EXISTS !", [ tested_schema ])
 session1.run_sql("CREATE SCHEMA !", [ tested_schema ])
 session1.run_sql("CREATE TABLE !.! (a date GENERATED ALWAYS AS (50399) STORED)", [ tested_schema, tested_table ])
 
-#@<> BUG#35860654 - dumping with ocimds should fail, complaining that table doesn't have a PK {not __server_is_maria_db} (8)
+#@<> BUG#35860654 - dumping with ocimds should fail, complaining that table doesn't have a PK {__have_heatwave and not __server_is_maria_db} (8)
 shell.connect(__sandbox_uri1)
 EXPECT_THROWS(lambda: util.dump_schemas([ tested_schema ], dump_dir, { "ocimds": True, "showProgress": False }), "Compatibility issues were found")
 EXPECT_STDOUT_CONTAINS(create_invisible_pks(tested_schema, tested_table).error())
 wipe_dir(dump_dir)
 
-#@<> BUG#35860654 - test {not __server_is_maria_db} (8)
+#@<> BUG#35860654 - test {__have_heatwave and not __server_is_maria_db} (8)
 shell.connect(__sandbox_uri1)
 EXPECT_NO_THROWS(lambda: util.dump_schemas([ tested_schema ], dump_dir, { "ocimds": True, "compatibility": [ "create_invisible_pks" ], "showProgress": False }), "dump should not throw")
 EXPECT_STDOUT_CONTAINS(create_invisible_pks(tested_schema, tested_table).fixed())
@@ -4468,7 +4485,7 @@ session1.run_sql("CREATE TABLE !.t2 (id INT NOT NULL AUTO_INCREMENT UNIQUE)", [t
 session1.run_sql("CREATE TABLE !.t3 (id INT)", [tested_schema])
 session1.run_sql("/*80030 SET @@SESSION.sql_generate_invisible_primary_key = ON */")
 
-#@<> BUG#38907890 - 'targetVersion' is 9.6.0, table with PKE is reported as an error {not __server_is_maria_db} (8)
+#@<> BUG#38907890 - 'targetVersion' is 9.6.0, table with PKE is reported as an error {__have_heatwave and not __server_is_maria_db} (8)
 wipe_dir(dump_dir)
 shell.connect(__sandbox_uri1)
 
@@ -4477,7 +4494,7 @@ EXPECT_THROWS(lambda: util.dump_schemas([tested_schema], dump_dir, { "targetVers
 EXPECT_STDOUT_CONTAINS(create_invisible_pks(tested_schema, "t2", False).error())
 EXPECT_STDOUT_CONTAINS(create_invisible_pks(tested_schema, "t3", False).error())
 
-#@<> BUG#38907890 - 'targetVersion' is 9.7.0, table with PKE is not reported as an error {not __server_is_maria_db} (8)
+#@<> BUG#38907890 - 'targetVersion' is 9.7.0, table with PKE is not reported as an error {__have_heatwave and not __server_is_maria_db} (8)
 wipe_dir(dump_dir)
 shell.connect(__sandbox_uri1)
 
@@ -4507,7 +4524,7 @@ ERROR: One or more tables without Primary Keys were found.
          It will not be possible to load the dump in an HA enabled DB System instance.
 """)
 
-#@<> BUG#38907890 - 'targetVersion' defaults to mysqlsh version, PK errors are fixed {not __server_is_maria_db} (8)
+#@<> BUG#38907890 - 'targetVersion' defaults to mysqlsh version, PK errors are fixed {__have_heatwave and not __server_is_maria_db} (8)
 wipe_dir(dump_dir)
 shell.connect(__sandbox_uri1)
 
@@ -4546,7 +4563,7 @@ EXPECT_FALSE(has_primary_key(tested_schema, "t2"))
 # PK is created
 EXPECT_TRUE(has_primary_key(tested_schema, "t3"))
 
-#@<> BUG#38907890 - load the dump with 'createInvisiblePKs':False, check the output {__dbug and VER(>=9.7.0) and not __server_is_maria_db} (8)
+#@<> BUG#38907890 - load the dump with 'createInvisiblePKs':False, check the output {__have_heatwave and __dbug and VER(>=9.7.0) and not __server_is_maria_db} (8)
 testutil.dbug_set("+d,dump_loader_force_mds")
 
 EXPECT_THROWS(lambda: util.load_dump(dump_dir, {"createInvisiblePKs": False, "dropExistingObjects": True, "showProgress": False}), "sql_require_primary_key enabled at destination server")

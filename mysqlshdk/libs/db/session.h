@@ -49,7 +49,9 @@ using socket_t = int;
 
 #include "mysqlshdk/libs/db/connection_options.h"
 #include "mysqlshdk/libs/utils/error.h"
+#ifndef MARIADB_BUILD
 #include "mysqlshdk/libs/utils/option_tracker.h"
+#endif
 #include "mysqlshdk/libs/utils/shared_resource.h"
 #include "mysqlshdk/libs/utils/utils_sqlstring.h"
 #include "mysqlshdk/libs/utils/version.h"
@@ -67,6 +69,8 @@ inline bool is_mysql_server_error(int code) {
   return !is_mysql_client_error(code) && code > 0 && code < 50000;
 }
 
+// Query attributes need mysql_bind_param, which Connector/C does not have
+#ifndef MARIADB_BUILD
 /**
  * @brief Base interface for query attribute values.
  *
@@ -91,6 +95,7 @@ struct Query_attribute {
   std::string name;
   std::unique_ptr<IQuery_attribute_value> value;
 };
+#endif
 
 class Error : public shcore::Error {
  public:
@@ -144,15 +149,26 @@ class SHCORE_PUBLIC ISession {
 
   // Execution
   virtual std::shared_ptr<IResult> querys(
-      const char *sql, size_t len, bool buffered = false,
-      const std::vector<Query_attribute> &query_attributes = {}) = 0;
+      const char *sql, size_t len, bool buffered = false
+#ifndef MARIADB_BUILD
+      ,
+      const std::vector<Query_attribute> &query_attributes = {}
+#endif
+      ) = 0;
 
+#ifndef MARIADB_BUILD
   inline std::shared_ptr<IResult> query(
       std::string_view sql, bool buffered = false,
       const std::vector<mysqlshdk::db::Query_attribute> &query_attributes =
           {}) {
     return querys(sql.data(), sql.length(), buffered, query_attributes);
   }
+#else
+  inline std::shared_ptr<IResult> query(std::string_view sql,
+                                        bool buffered = false) {
+    return querys(sql.data(), sql.length(), buffered);
+  }
+#endif
 
   /**
    * Executes a query with a user-defined function (UDF)
@@ -245,11 +261,15 @@ class SHCORE_PUBLIC ISession {
   virtual std::string track_system_variable(const std::string &) = 0;
 
   void refresh_sql_mode();
+#ifndef MARIADB_BUILD
+  // Option tracking is reported in a query attribute, which Connector/C cannot
+  // send (no mysql_bind_param)
   virtual void set_option_tracker_feature_id(
       [[maybe_unused]] const std::string &feature_id) {}
 
   virtual void set_option_tracker_feature_id(
       [[maybe_unused]] shcore::option_tracker::Shell_feature feature_id) {}
+#endif
 
   [[nodiscard]] virtual bool is_mysql_native_password() const;
 

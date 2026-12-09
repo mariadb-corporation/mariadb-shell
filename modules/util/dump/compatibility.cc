@@ -40,6 +40,7 @@
 namespace mysqlsh {
 namespace compatibility {
 
+#ifdef HAVE_HEATWAVE
 const std::set<std::string> k_mysqlaas_allowed_privileges = {
     // each account has USAGE
     "USAGE",
@@ -95,18 +96,21 @@ const std::unordered_set<std::string> k_mds_users_with_system_user_priv = {
     "mysql.infoschema", "mysql.session", "mysql.sys",
     "ociadmin",         "ocidbm",        "ocirpl",
 };
+#endif  // HAVE_HEATWAVE
 
 namespace {
 using Offset = std::pair<std::size_t, std::size_t>;
 using Offsets = std::vector<Offset>;
 using SQL_iterator = mysqlshdk::utils::SQL_iterator;
 
+#ifdef HAVE_HEATWAVE
 struct Comment_offset {
   Offset offset;
   bool inside_hint;
 };
 
 using Coffsets = std::vector<Comment_offset>;
+#endif  // HAVE_HEATWAVE
 
 std::string replace_at_offsets(std::string_view s, const Offsets &offsets,
                                std::string_view target) {
@@ -128,6 +132,7 @@ std::string replace_at_offsets(std::string_view s, const Offsets &offsets,
   return out;
 }
 
+#ifdef HAVE_HEATWAVE
 std::string comment_out_offsets(const std::string &s, const Coffsets &offsets) {
   if (offsets.empty()) return s;
 
@@ -156,6 +161,7 @@ std::size_t eat_string_val(const std::string &s, std::size_t i) {
   if (s[i] == '"') return mysqlshdk::utils::span_quoted_string_dq(s, i);
   return std::string::npos;
 }
+#endif  // HAVE_HEATWAVE
 
 void skip_columns_definition(SQL_iterator *it) {
   if (!shcore::str_caseeq(it->next_token(), "CREATE") ||
@@ -170,6 +176,7 @@ void skip_columns_definition(SQL_iterator *it) {
         "Malformed create table statement - columns definition not found");
 }
 
+#ifdef HAVE_HEATWAVE
 bool comment_out_option_with_string(
     const std::string &s, std::string *rewritten,
     std::function<bool(std::string_view *token, SQL_iterator *it)>
@@ -211,14 +218,19 @@ bool comment_out_option_with_string(
   if (rewritten) *rewritten = comment_out_offsets(s, offsets);
   return !offsets.empty();
 }
+#endif  // HAVE_HEATWAVE
 
+#ifdef HAVE_HEATWAVE
 inline bool is_quote(char c) { return '\'' == c || '"' == c || '`' == c; }
+#endif  // HAVE_HEATWAVE
 
+#ifdef HAVE_HEATWAVE
 void unquote_string(std::string *s) {
   if (!s->empty() && is_quote((*s)[0])) {
     *s = shcore::unquote_string(*s, (*s)[0]);
   }
 }
+#endif  // HAVE_HEATWAVE
 
 std::string get_account(SQL_iterator *it) {
   auto user = it->next_token();  // IF or user
@@ -248,6 +260,7 @@ std::string get_account(SQL_iterator *it) {
  *
  * @returns account parsed from the CREATE USER statement
  */
+#ifdef HAVE_HEATWAVE
 std::string create_user_parse_account(SQL_iterator *it) {
   if (!shcore::str_caseeq(it->next_token(), "CREATE") ||
       !shcore::str_caseeq(it->next_token(), "USER")) {
@@ -257,9 +270,11 @@ std::string create_user_parse_account(SQL_iterator *it) {
 
   return get_account(it);
 }
+#endif  // HAVE_HEATWAVE
 
 }  // namespace
 
+#ifdef HAVE_HEATWAVE
 std::vector<std::string> check_privileges(
     const std::string &grant, std::string *out_rewritten_grant,
     const std::set<std::string> &privileges) {
@@ -710,6 +725,7 @@ bool check_create_table_for_fixed_row_format(const std::string &create_table,
 
   return !offsets.empty();
 }
+#endif  // HAVE_HEATWAVE
 
 std::vector<std::string> check_statement_for_charset_option(
     const std::string &statement, std::string *rewritten,
@@ -779,6 +795,7 @@ std::vector<std::string> check_statement_for_charset_option(
   return res;
 }
 
+#ifdef HAVE_HEATWAVE
 std::string check_statement_for_definer_clause(const std::string &statement,
                                                std::string *rewritten) {
   std::string user;
@@ -1010,6 +1027,7 @@ bool check_statement_for_sqlsecurity_clause(const std::string &statement,
 
   return false;
 }
+#endif  // HAVE_HEATWAVE
 
 Deferred_statements check_create_table_for_indexes(
     std::string_view statement, const std::string &table_name,
@@ -1170,6 +1188,7 @@ Deferred_statements check_create_table_for_indexes(
   return ret;
 }
 
+#ifdef HAVE_HEATWAVE
 std::set<std::string> check_create_user_for_authentication_plugins(
     std::string_view create_user) {
   SQL_iterator it(create_user, 0, false);
@@ -1500,6 +1519,7 @@ std::string convert_create_user_to_create_role(const std::string &create_user) {
 
   return sql;
 }
+#endif  // HAVE_HEATWAVE
 
 void add_pk_to_create_table(std::string_view statement,
                             std::string *rewritten) {
@@ -2228,6 +2248,7 @@ bool parse_grant_statement(std::string_view statement,
   return true;
 }
 
+#ifdef HAVE_HEATWAVE
 std::string to_grant_statement(const Privilege_level_info &info) {
   assert(Privilege_level_info::Level::SCHEMA == info.level);
 
@@ -2248,6 +2269,7 @@ std::string to_grant_statement(const Privilege_level_info &info) {
 
   return result;
 }
+#endif  // HAVE_HEATWAVE
 
 bool replace_keyword(std::string_view stmt, std::string_view from,
                      std::string_view to, std::string *result) {
@@ -2274,6 +2296,7 @@ bool replace_keyword(std::string_view stmt, std::string_view from,
   return false;
 }
 
+#ifdef HAVE_HEATWAVE
 std::string lock_account(std::string_view create_user) {
   SQL_iterator it(create_user, 0, false);
 
@@ -2322,6 +2345,7 @@ std::string lock_account(std::string_view create_user) {
 
   return result;
 }
+#endif  // HAVE_HEATWAVE
 
 std::unordered_set<std::string> list_data_masking_policies(
     std::string_view create_table) {

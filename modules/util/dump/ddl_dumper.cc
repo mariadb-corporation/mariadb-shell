@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2020, 2026, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -30,9 +31,15 @@
 namespace mysqlsh {
 namespace dump {
 
+#ifdef HAVE_HEATWAVE
 Ddl_dumper::Ddl_dumper(const Ddl_dumper_options &options)
     : Dumper(options), m_options(options) {}
+#else
+Ddl_dumper::Ddl_dumper(const Ddl_dumper_options &options) : Dumper(options) {}
+#endif  // HAVE_HEATWAVE
 
+// Maps the 'compatibility' dump option onto the schema dumper
+#ifdef HAVE_HEATWAVE
 std::unique_ptr<Schema_dumper> Ddl_dumper::schema_dumper(
     const std::shared_ptr<mysqlshdk::db::ISession> &session) const {
   auto dumper = Dumper::schema_dumper(session);
@@ -65,6 +72,7 @@ std::unique_ptr<Schema_dumper> Ddl_dumper::schema_dumper(
 
   return dumper;
 }
+#endif  // HAVE_HEATWAVE
 
 }  // namespace dump
 }  // namespace mysqlsh

@@ -1,0 +1,18 @@
+# The plugins of mariadb-corporation/mariadb-shell-plugins that MariaDB Shell
+# bundles: the release packages ship them and the API Reference in docs-ref/
+# documents them.
+#
+# One plugin folder name per line. To exclude a plugin, comment its line out
+# and say why; to include a new one, add its folder name. A listed plugin that
+# is missing from the plugins repository fails the release build.
+#
+# Read by scripts/stage_external_plugins.sh (the release workflows) and
+# docs-ref/scripts/api_reference.py.
+
+rest_plugin
+msm_plugin
+mcp_plugin
+
+# A plugin group: dba_core and the vendor plugins are its subfolders, so
+# listing the folder ships all of them.
+dba_plugin

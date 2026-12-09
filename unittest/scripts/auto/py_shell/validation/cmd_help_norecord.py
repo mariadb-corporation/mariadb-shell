@@ -20,7 +20,7 @@ The following are the main help categories:
  - Shell Commands Provides details about the available built-in shell commands.
  - ShellAPI       Contains information about the shell and util global objects
                   as well as the mysql module that enables executing SQL on
-                  MySQL Servers.
+                  MariaDB servers.
  - SQL Syntax     Entry point to retrieve syntax help on SQL statements.
 ?{__have_x_protocol}
  - X DevAPI       Details the mysqlx module as well as the capabilities of the
@@ -54,11 +54,11 @@ Each command can also be written with a / in place of the \, e.g. /quit or
 The following shell commands are available:
 
  - \                   Start multi-line input when in SQL mode.
- - \connect    (\c)    Connects the shell to a MySQL server and assigns the
+ - \connect    (\c)    Connects the shell to a MariaDB server and assigns the
                        global session.
  - \disconnect         Disconnects the global session.
  - \edit       (\e)    Launch a system editor to edit a command to be executed.
- - \exit               Exits the MySQL Shell, same as \quit.
+ - \exit               Exits the MariaDB Shell, same as \quit.
  - \help       (\?,\h) Prints help information about a specific topic.
  - \history            View and edit command line history.
 ?{__have_js}
@@ -69,7 +69,7 @@ The following shell commands are available:
  - \option             Allows working with the available shell options.
  - \pager      (\P)    Sets the current pager.
  - \py                 Switches to Python processing mode.
- - \quit       (\q)    Exits the MySQL Shell.
+ - \quit       (\q)    Exits the MariaDB Shell.
  - \reconnect          Reconnects the global session.
  - \rehash             Refresh the autocompletion cache.
  - \show               Executes the given report with provided options and
@@ -90,16 +90,14 @@ The following modules and objects are ready for use when the shell starts:
 
 ?{__have_admin_api and __have_x_protocol}
  - dba    Used for InnoDB Cluster, ReplicaSet, and ClusterSet administration.
- - mysql  Support for connecting to MySQL servers using the classic MySQL
-          protocol.
+ - mysql  Support for connecting to MariaDB servers.
  - mysqlx Used to work with X Protocol sessions using the MySQL X DevAPI.
  - shell  Gives access to general purpose functions and properties.
  - util   Global object that groups miscellaneous tools like upgrade checker
           and JSON import.
 ?{}
 ?{not __have_admin_api and not __have_x_protocol}
- - mysql Support for connecting to MySQL servers using the classic MySQL
-         protocol.
+ - mysql Support for connecting to MariaDB servers.
  - shell Gives access to general purpose functions and properties.
 ?{}
 ?{not __have_admin_api and not __have_x_protocol and __have_upgrade_checker}
@@ -161,7 +159,7 @@ The following are the main help categories:
  - Shell Commands Provides details about the available built-in shell commands.
  - ShellAPI       Contains information about the shell and util global objects
                   as well as the mysql module that enables executing SQL on
-                  MySQL Servers.
+                  MariaDB servers.
  - SQL Syntax     Entry point to retrieve syntax help on SQL statements.
 ?{__have_x_protocol}
  - X DevAPI       Details the mysqlx module as well as the capabilities of the
@@ -205,21 +203,36 @@ Each command can also be written with a / in place of the \, e.g. /quit or
 
 The following shell commands are available:
 
+?{not __mariadb_build}
  - \                         Start multi-line input when in SQL mode.
- - \connect          (\c)    Connects the shell to a MySQL server and assigns
+ - \connect          (\c)    Connects the shell to a MariaDB server and assigns
                              the global session.
  - \disconnect               Disconnects the global session.
  - \edit             (\e)    Launch a system editor to edit a command to be
                              executed.
- - \exit                     Exits the MySQL Shell, same as \quit.
+ - \exit                     Exits the MariaDB Shell, same as \quit.
  - \G                        Send command to mysql server, display result
                              vertically.
  - \g                        Send command to mysql server.
  - \help             (\?,\h) Prints help information about a specific topic.
  - \history                  View and edit command line history.
+?{}
+?{__mariadb_build}
+ - \                   Start multi-line input when in SQL mode.
+ - \connect    (\c)    Connects the shell to a MariaDB server and assigns the
+                       global session.
+ - \disconnect         Disconnects the global session.
+ - \edit       (\e)    Launch a system editor to edit a command to be executed.
+ - \exit               Exits the MariaDB Shell, same as \quit.
+ - \G                  Send command to mysql server, display result vertically.
+ - \g                  Send command to mysql server.
+ - \help       (\?,\h) Prints help information about a specific topic.
+ - \history            View and edit command line history.
+?{}
 ?{__have_js}
  - \js                       Switches to JavaScript processing mode.
 ?{}
+?{not __mariadb_build}
  - \nopager                  Disables the current pager.
  - \nowarnings       (\w)    Don't show warnings after every statement.
  - \option                   Allows working with the available shell options.
@@ -227,7 +240,7 @@ The following shell commands are available:
  - \py                       Switches to Python processing mode.
  - \query_attributes         Defines query attributes that apply to the next
                              statement sent to the server for execution.
- - \quit             (\q)    Exits the MySQL Shell.
+ - \quit             (\q)    Exits the MariaDB Shell.
  - \reconnect                Reconnects the global session.
  - \rehash                   Refresh the autocompletion cache.
  - \show                     Executes the given report with provided options
@@ -243,6 +256,29 @@ The following shell commands are available:
  - \watch                    Executes the given report with provided options
                              and arguments in a loop.
 
+?{}
+?{__mariadb_build}
+ - \nopager            Disables the current pager.
+ - \nowarnings (\w)    Don't show warnings after every statement.
+ - \option             Allows working with the available shell options.
+ - \pager      (\P)    Sets the current pager.
+ - \py                 Switches to Python processing mode.
+ - \quit       (\q)    Exits the MariaDB Shell.
+ - \reconnect          Reconnects the global session.
+ - \rehash             Refresh the autocompletion cache.
+ - \show               Executes the given report with provided options and
+                       arguments.
+ - \source     (\.)    Loads and executes a script from a file.
+ - \sql                Executes SQL statement or switches to SQL processing
+                       mode when no statement is given.
+ - \status     (\s)    Print information about the current global session.
+ - \system     (\!)    Execute a system shell command.
+ - \use        (\u)    Sets the active schema.
+ - \warnings   (\W)    Show warnings after every statement.
+ - \watch              Executes the given report with provided options and
+                       arguments in a loop.
+
+?{}
 EXAMPLES
 \? sql syntax
       Displays the main SQL help categories.
@@ -380,11 +416,11 @@ Each command can also be written with a / in place of the \, e.g. /quit or
 The following shell commands are available:
 
  - \                   Start multi-line input when in SQL mode.
- - \connect    (\c)    Connects the shell to a MySQL server and assigns the
+ - \connect    (\c)    Connects the shell to a MariaDB server and assigns the
                        global session.
  - \disconnect         Disconnects the global session.
  - \edit       (\e)    Launch a system editor to edit a command to be executed.
- - \exit               Exits the MySQL Shell, same as \quit.
+ - \exit               Exits the MariaDB Shell, same as \quit.
  - \help       (\?,\h) Prints help information about a specific topic.
  - \history            View and edit command line history.
 ?{__have_js}
@@ -395,7 +431,7 @@ The following shell commands are available:
  - \option             Allows working with the available shell options.
  - \pager      (\P)    Sets the current pager.
  - \py                 Switches to Python processing mode.
- - \quit       (\q)    Exits the MySQL Shell.
+ - \quit       (\q)    Exits the MariaDB Shell.
  - \reconnect          Reconnects the global session.
  - \rehash             Refresh the autocompletion cache.
  - \show               Executes the given report with provided options and
@@ -418,7 +454,7 @@ EXAMPLE
 
 #@<OUT> Help on ShellAPI Category
 Contains information about the shell and util global objects as well as the
-mysql module that enables executing SQL on MySQL Servers.
+mysql module that enables executing SQL on MariaDB servers.
 
 OBJECTS
  - shell Gives access to general purpose functions and properties.
@@ -431,13 +467,15 @@ OBJECTS
          and table import and export.
 ?{}
 
+?{__have_x_protocol}
 CLASSES
  - Column Represents the metadata for a column in a result.
- - Row    Represents the a Row in a Result.
+ - Row    Represents a Row in a Result.
 
+?{}
 MODULES
- - mysql Encloses the functions and classes available to interact with a MySQL
-         Server using the traditional MySQL Protocol.
+ - mysql Encloses the functions and classes available to interact with a
+         MariaDB server.
 
 #@<OUT> Help on X DevAPI Category
 The X DevAPI allows working with MySQL databases through a modern and fluent
@@ -603,7 +641,7 @@ e.g.: \? sandbox.delete
 |e.g.: \? |
 
 #@<OUT> Help for SQL Syntax, no connection
-SQL help requires the Shell to be connected to a MySQL server.
+SQL help requires the Shell to be connected to a server.
 
 
 #@<OUT> Help for API Command Line Integration

@@ -6,6 +6,13 @@ description: >-
 
 # Checking for NULL Column Values
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 MariaDB Server supports `NOT NULL` constraints, which ensure that a column cannot hold a `NULL` value. By default, a column can hold `NULL` values. With the MariaDB REST Service (MRS), you include records with `NULL` columns in, or exclude them from, the result set with the `$null` and `$notnull` operators.
 
 The MRS TypeScript SDK has a special syntax to filter records by whether a field contains a `NULL` value. With the sakila sample database available under a REST service called `myService`, filter records by `NULL` column values as follows:
@@ -51,3 +58,5 @@ myService.sakila.address.findFirst({ where: { address: null } })
 ```text
 Type 'null' is not assignable to type 'string | DataFilterField<IMyServiceSakilaAddressParams, string | undefined> | ComparisonOpExpr<string | undefined>[] | undefined'.
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

@@ -7,6 +7,13 @@ description: >-
 
 # REST Services
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 A REST service is the top-level object of the MariaDB REST Service (MRS). It has a request path, its own options and authentication apps, and holds the [REST schemas](rest-schemas.md) and [content sets](rest-content.md) that make up the REST endpoints of an application.
 
 ## CREATE REST SERVICE
@@ -665,3 +672,5 @@ rest.dump.service_project(
 ```python
 rest.load.service_project(source="~/myServiceProject.zip")
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

@@ -58,7 +58,9 @@
 #include "modules/util/common/dump/basenames.h"
 #include "modules/util/common/dump/checksums.h"
 #include "modules/util/common/dump/server_info.h"
+#ifdef HAVE_HEATWAVE
 #include "modules/util/common/dump/vector_store_info.h"
+#endif  // HAVE_HEATWAVE
 #include "modules/util/dump/capability.h"
 #include "modules/util/dump/compatibility_issue.h"
 #include "modules/util/dump/dump_options.h"
@@ -73,21 +75,34 @@ namespace issues {
 
 enum class Status {
   FIXED,
+#ifdef HAVE_HEATWAVE
   FIXED_CREATE_PKS,
   FIXED_IGNORE_PKS,
+#endif  // HAVE_HEATWAVE
   WARNING,
+#ifdef HAVE_HEATWAVE
   WARNING_DEPRECATED_DEFINERS,
   WARNING_ESCAPED_WILDCARDS,
+#endif  // HAVE_HEATWAVE
   WARNING_HAS_MISMATCHED_VIEW_REFERENCES,
   ERROR,
+#ifdef HAVE_HEATWAVE
   ERROR_MISSING_PKS,
+#endif  // HAVE_HEATWAVE
   ERROR_HAS_INVALID_GRANTS,
+#ifdef HAVE_HEATWAVE
   ERROR_HAS_WILDCARD_GRANTS,
   ERROR_HAS_NON_STANDARD_FKS,
+#endif  // HAVE_HEATWAVE
 };
 
+#ifdef HAVE_HEATWAVE
 using Status_set =
     mysqlshdk::utils::Enum_set<Status, Status::ERROR_HAS_NON_STANDARD_FKS>;
+#else   // !HAVE_HEATWAVE
+using Status_set =
+    mysqlshdk::utils::Enum_set<Status, Status::ERROR_HAS_INVALID_GRANTS>;
+#endif  // !HAVE_HEATWAVE
 
 }  // namespace issues
 
@@ -308,8 +323,10 @@ class Dumper {
 
   void create_schema_tasks();
 
+#ifdef HAVE_HEATWAVE
   void validate_mds();
 
+#endif  // HAVE_HEATWAVE
   void validate_data_masking();
 
   void warn_about_system_versioned_tables() const;
@@ -332,10 +349,12 @@ class Dumper {
 
   void close_output_directory();
 
+#ifdef HAVE_HEATWAVE
   void setup_vector_store_directory();
 
   void close_vector_store_directory();
 
+#endif  // HAVE_HEATWAVE
   void create_worker_sessions();
 
   void create_worker_threads();
@@ -443,8 +462,10 @@ class Dumper {
   void finish_writing(const std::string &schema, const std::string &table,
                       const Dump_writer_controller *controller);
 
+#ifdef HAVE_HEATWAVE
   void write_dump_redirected_metadata() const;
 
+#endif  // HAVE_HEATWAVE
   void write_dump_started_metadata() const;
 
   void write_dump_finished_metadata() const;
@@ -481,10 +502,12 @@ class Dumper {
     return m_dump_config.dir.get();
   }
 
+#ifdef HAVE_HEATWAVE
   inline mysqlshdk::storage::IDirectory *vector_store_dir() const noexcept {
     return m_vector_store_config.dir.get();
   }
 
+#endif  // HAVE_HEATWAVE
   std::unique_ptr<mysqlshdk::storage::IFile> make_dump_file(
       const std::string &filename) const;
 
@@ -522,8 +545,10 @@ class Dumper {
 
   void fetch_server_information();
 
+#if defined(HAVE_HEATWAVE) && defined(HAVE_UPGRADE_CHECKER)
   // returns true in case of errors
   issues::Status_set check_for_upgrade_errors() const;
+#endif
 
   void throw_if_cannot_dump_users() const;
 
@@ -553,6 +578,7 @@ class Dumper {
     return m_capability_set.is_set(Capability::MULTIFILE_SCHEMA_DDL);
   }
 
+#ifdef HAVE_HEATWAVE
   bool uses_dump_dir_redirection() const noexcept {
     return !m_redirected_dump_dir.empty();
   }
@@ -561,6 +587,7 @@ class Dumper {
     return m_capability_set.is_set(Capability::INNODB_VECTOR_STORE);
   }
 
+#endif  // HAVE_HEATWAVE
   bool uses_dynamic_data_masking() const noexcept {
     return m_capability_set.is_set(Capability::DYNAMIC_DATA_MASKING);
   }
@@ -623,12 +650,14 @@ class Dumper {
   mysqlshdk::storage::File_options m_mmap_options;
   Output_config m_dump_config;
 
+#ifdef HAVE_HEATWAVE
   Output_config m_vector_store_config;
   std::string m_vector_store_output_description;
 
   std::string m_redirected_dump_dir;
   std::string m_redirected_output_url;
 
+#endif  // HAVE_HEATWAVE
   std::unique_ptr<mysqlshdk::storage::IFile> m_output_file;
   Instance_cache m_cache;
   bool m_cache_initialized = false;
@@ -700,7 +729,9 @@ class Dumper {
   Progress_thread::Duration m_checksum_duration;
   std::atomic<bool> m_main_thread_finished_producing_chunking_tasks;
   shcore::atomic_flag m_worker_interrupt;
+#ifdef HAVE_HEATWAVE
   mutable std::atomic_bool m_users_not_dumped_shown = false;
+#endif  // HAVE_HEATWAVE
 
   // progress thread needs to be placed after any of the fields it uses, in
   // order to ensure that it is destroyed (and stopped) before any of those
@@ -714,7 +745,9 @@ class Dumper {
   std::mutex m_checksums_mutex;
   std::unique_ptr<common::Checksums> m_checksum;
 
+#ifdef HAVE_HEATWAVE
   common::Vector_store_info m_vector_store_info;
+#endif  // HAVE_HEATWAVE
 };
 
 }  // namespace dump

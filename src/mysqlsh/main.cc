@@ -34,6 +34,7 @@
 #include "mysqlshdk/include/shellcore/base_session.h"
 #include "mysqlshdk/include/shellcore/interrupt_helper.h"
 #include "mysqlshdk/include/shellcore/shell_init.h"
+#include "mysqlshdk/include/shellcore/utils_help.h"
 #include "mysqlshdk/libs/textui/textui.h"
 #include "mysqlshdk/libs/utils/atomic_flag.h"
 #include "mysqlshdk/libs/utils/debug.h"
@@ -321,6 +322,62 @@ static std::shared_ptr<mysqlsh::Shell_options> process_args(int *argc,
     shell_options->set_result_format("tabbed");
 
   return shell_options;
+}
+
+// The objects that command line integration exposes and their operations,
+// as {"type": "cli", "objects": [{"name": "util debug", "operations":
+// ["collect-diagnostics", ...]}, ...]}, so the docs can check what they list.
+static shcore::Value export_cli(mysqlsh::Mysql_shell *shell) {
+  shcore::cli::Provider root;
+  shell->register_cli_providers(&root);
+
+  auto objects = shcore::make_array();
+  std::function<void(const std::string &, shcore::cli::Provider *)> walk =
+      [&](const std::string &name, shcore::cli::Provider *provider) {
+        if (const auto object = provider->get_object(true)) {
+          auto operations = shcore::make_array();
+          for (const auto &member : object->get_cli_members()) {
+            if (const auto md = object->get_function_metadata(member, true)) {
+              operations->emplace_back(shcore::from_camel_case_to_dashes(
+                  md->name[shcore::LowerCamelCase]));
+            }
+          }
+          if (!operations->empty()) {
+            auto entry = shcore::make_dict();
+            entry->emplace("name", name);
+            entry->emplace("operations", std::move(operations));
+            objects->emplace_back(std::move(entry));
+          }
+        }
+        for (const auto &child : provider->get_providers()) {
+          walk(name.empty() ? child.first : name + " " + child.first,
+               child.second.get());
+        }
+      };
+  walk("", &root);
+
+  auto cli = shcore::make_dict();
+  cli->emplace("type", "cli");
+  cli->emplace("objects", std::move(objects));
+  return shcore::Value(std::move(cli));
+}
+
+// --export-help: writes the help of the Python API, plugins included, as JSON
+static int export_help(mysqlsh::Mysql_shell *shell, const std::string &path) {
+  shcore::Help_manager help;
+  help.set_mode(shcore::IShell_core::Mode::Python);
+
+  auto roots = shcore::Value::parse(help.export_json()).as_array();
+  roots->emplace_back(export_cli(shell));
+
+  if (!shcore::create_file(path, shcore::Value(roots).json(true), true)) {
+    mysqlsh::current_console()->print_error(
+        shcore::str_format("Unable to write the help to '%s': %s", path.c_str(),
+                           shcore::errno_to_string(errno).c_str()));
+    return 1;
+  }
+
+  return 0;
 }
 
 static void init_shell(std::shared_ptr<mysqlsh::Command_line_shell> shell) {
@@ -644,6 +701,9 @@ int main(int argc, char **argv) {
       // a startup script's sys.exit(): the shell ends with its code, without
       // connecting or running what the command line asked for
       ret_val = *startup_exit;
+    } else if (!shell_options->action_export_help().empty()) {
+      shell->restore_print();
+      ret_val = export_help(shell.get(), shell_options->action_export_help());
     } else {
       // The banner is printed only when in a real interactive session.
       if (options.interactive) {

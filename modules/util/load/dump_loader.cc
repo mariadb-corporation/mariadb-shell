@@ -531,6 +531,7 @@ double add_index_progress(const Session_ptr &session, uint64_t statements,
   return progress;
 }
 
+#ifdef HAVE_HEATWAVE
 std::function<bool(std::string_view, std::string *)> convert_vector_store_table(
     std::string &&engine_attribute) {
   return [engine_attribute = std::move(engine_attribute)](
@@ -577,6 +578,7 @@ std::function<bool(std::string_view, std::string *)> convert_vector_store_table(
     return true;
   };
 }
+#endif  // HAVE_HEATWAVE
 
 }  // namespace
 
@@ -2058,6 +2060,7 @@ bool Dump_loader::Worker::Checksum_task::execute(Worker *worker,
   return true;
 }
 
+#ifdef HAVE_HEATWAVE
 bool Dump_loader::Worker::Secondary_load_task::execute(Worker *worker,
                                                        Dump_loader *loader) {
   log_debug("%swill execute secondary load for table: %s", log_id(),
@@ -2113,6 +2116,7 @@ bool Dump_loader::Worker::Secondary_load_task::execute(Worker *worker,
 
   return true;
 }
+#endif  // HAVE_HEATWAVE
 
 Dump_loader::Worker::Worker(size_t id, Dump_loader *owner)
     : m_id(id), m_owner(owner) {}
@@ -2357,6 +2361,7 @@ Session_ptr Dump_loader::create_session() {
   return session;
 }
 
+#ifdef HAVE_HEATWAVE
 std::function<bool(const std::string &, const std::string &)>
 Dump_loader::filter_user_script_for_mds() const {
   // In MDS, the list of grants that a service user can have is restricted,
@@ -2444,6 +2449,7 @@ Dump_loader::filter_user_script_for_mds() const {
     return false;
   };
 }
+#endif  // HAVE_HEATWAVE
 
 std::function<bool(std::string_view, const std::string &)>
 Dump_loader::filter_schema_objects(const std::string &schema) const {
@@ -2531,8 +2537,12 @@ void Dump_loader::on_dump_end() {
         if (m_options.target_server().is_maria_db) {
           update_maria_db_gtid_position();
         } else {
+#ifdef HAVE_HEATWAVE
           const auto query = m_options.is_mds() ? "CALL sys.set_gtid_purged(?)"
                                                 : "SET GLOBAL GTID_PURGED=?";
+#else
+          const auto query = "SET GLOBAL GTID_PURGED=?";
+#endif  // HAVE_HEATWAVE
 
           if (m_options.update_gtid_set() ==
               Load_dump_options::Update_gtid_set::REPLACE) {
@@ -2821,12 +2831,14 @@ size_t Dump_loader::handle_worker_events(
         return "BULK_LOAD_PROGRESS";
       case Worker_event::Event::BULK_LOAD_END:
         return "BULK_LOAD_END";
+#ifdef HAVE_HEATWAVE
       case Worker_event::Event::SECONDARY_LOAD_START:
         return "SECONDARY_LOAD_START";
       case Worker_event::Event::SECONDARY_LOAD_ERROR:
         return "SECONDARY_LOAD_ERROR";
       case Worker_event::Event::SECONDARY_LOAD_END:
         return "SECONDARY_LOAD_END";
+#endif  // HAVE_HEATWAVE
     }
     return "";
   };
@@ -2963,6 +2975,7 @@ size_t Dump_loader::handle_worker_events(
         break;
       }
 
+#ifdef HAVE_HEATWAVE
       case Worker_event::SECONDARY_LOAD_START:
         on_secondary_load_start(
             event.worker->id(),
@@ -2982,6 +2995,7 @@ size_t Dump_loader::handle_worker_events(
                               static_cast<const Worker::Secondary_load_task *>(
                                   event.worker->current_task()));
         break;
+#endif  // HAVE_HEATWAVE
 
       case Worker_event::READY:
         if (const auto task = event.worker->current_task()) {
@@ -3059,6 +3073,7 @@ bool Dump_loader::schedule_next_task() {
     std::string schema;
     std::string table;
 
+#ifdef HAVE_HEATWAVE
     // WL16802-FR2.3.4: heatwaveLoad is set to 'none', skip secondary load
     if (load::Heatwave_load::NONE != m_options.heatwave_load() &&
         is_dump_complete()) {
@@ -3069,6 +3084,7 @@ bool Dump_loader::schedule_next_task() {
       }
     }
 
+#endif  // HAVE_HEATWAVE
     if (m_options.load_deferred_indexes()) {
       compatibility::Deferred_statements::Index_info *indexes = nullptr;
 
@@ -3245,6 +3261,7 @@ void Dump_loader::show_summary() {
             .c_str()));
   }
 
+#ifdef HAVE_HEATWAVE
   if (m_dump->has_innodb_vector_store()) {
     uint64_t vector_store_tables = 0;
 
@@ -3334,6 +3351,7 @@ void Dump_loader::show_summary() {
       console->print_info(msg);
     }
   }
+#endif  // HAVE_HEATWAVE
 
   if (m_total_ddl_executed) {
     console->print_info(shcore::str_format(
@@ -3461,16 +3479,41 @@ void Dump_loader::open_dump(
 
     status = m_dump->open();
 
+#ifdef HAVE_HEATWAVE
     if (m_dump->redirect_dump_dir()) {
       m_dump = std::make_unique<Dump_reader>(m_dump->redirected_dump_dir(),
                                              m_options);
 
       status = m_dump->open();
     }
+#endif  // HAVE_HEATWAVE
   }
 
   dump::common::validate_dumper_version(m_dump->dump_version(),
                                         m_dump->created_by_maria_db_shell());
+
+#ifndef HAVE_HEATWAVE
+  // Dumps that MySQL Shell made for MySQL HeatWave Service: refused by name,
+  // before the generic check below, whose minimum version would be one of
+  // MySQL Shell's
+  for (const auto &capability : m_dump->capabilities()) {
+    const char *reason = nullptr;
+
+    if ("innodb_vector_store" == capability.id) {
+      reason = "contains InnoDB vector store tables";
+    } else if ("dump_dir_redirection" == capability.id) {
+      reason = "redirects to another directory";
+    }
+
+    if (reason) {
+      current_console()->print_error(
+          std::string{"The dump was made for MySQL HeatWave Service: it "} +
+          reason + ", which " + shcore::k_shell_product_name +
+          " does not support.");
+      THROW_ERROR(SHERR_LOAD_UNSUPPORTED_DUMP_CAPABILITIES);
+    }
+  }
+#endif  // HAVE_HEATWAVE
 
   std::string missing_capabilities;
   // 8.0.27 is the version where capabilities were added
@@ -3636,7 +3679,9 @@ void Dump_loader::check_server_version() {
   const auto &target = m_options.target_server();
   const auto &source_server = source.number;
   const auto &target_server = target.number;
+#ifdef HAVE_HEATWAVE
   const auto mds = m_options.is_mds();
+#endif  // HAVE_HEATWAVE
 
   const auto vendor_name = [](const dump::common::Server_version &v) {
     return v.is_maria_db ? "MariaDB" : "MySQL";
@@ -3647,7 +3692,9 @@ void Dump_loader::check_server_version() {
 
   std::string msg = std::string{"Target is "} + vendor_name(target) + " " +
                     target_server.get_full();
+#ifdef HAVE_HEATWAVE
   if (mds) msg += " (MySQL HeatWave Service)";
+#endif  // HAVE_HEATWAVE
   msg += ". Dump was produced from ";
   msg += vendor_name(source);
   msg += " " + source_server.get_full();
@@ -3682,6 +3729,7 @@ void Dump_loader::check_server_version() {
     m_default_sql_transforms.add_strip_removed_sql_modes();
   }
 
+#ifdef HAVE_HEATWAVE
   if (mds) {
     if (!source_server.is_mds() && !m_dump->mds_compatibility()) {
       msg =
@@ -3715,6 +3763,7 @@ void Dump_loader::check_server_version() {
           target_version->get_base());
     }
   }
+#endif  // HAVE_HEATWAVE
 
   // BUG#35359364 - we allow for migration between consecutive major versions.
   const auto diff =
@@ -3849,10 +3898,17 @@ void Dump_loader::check_server_version() {
       assert(!*create_pks);
       msg = "The 'createInvisiblePKs' load option is set to false";
     } else {
+#ifdef HAVE_HEATWAVE
       // option was not given, so dump was created without compatibility option
       msg =
           "The dump was created without the 'create_invisible_pks' "
           "compatibility option";
+#else
+      // option was not given, and the dump does not ask for invisible PKs
+      msg =
+          "The dump was created without requesting the creation of invisible "
+          "primary keys";
+#endif  // HAVE_HEATWAVE
     }
 
     msg +=
@@ -3928,6 +3984,7 @@ void Dump_loader::check_tables_without_primary_key() {
     return;
   }
 
+#ifdef HAVE_HEATWAVE
   if (m_options.is_mds() && m_dump->has_tables_without_pk()) {
     bool warning = true;
     std::string msg = "The dump contains tables without Primary Keys";
@@ -3963,6 +4020,7 @@ void Dump_loader::check_tables_without_primary_key() {
       current_console()->print_note(msg);
     }
   }
+#endif  // HAVE_HEATWAVE
 
   if (!dump::common::supports_require_primary_key(m_options.target_server()) ||
       should_create_pks()) {
@@ -5036,6 +5094,7 @@ void Dump_loader::execute_table_ddl_tasks() {
         // if there's work, schedule it
         if (work) {
           if (!work->placeholder()) {
+#ifdef HAVE_HEATWAVE
             // check if engine needs to be converted to Lakehouse
             if (auto engine_attribute =
                     m_dump->get_vector_store_engine_attribute(work->schema(),
@@ -5044,6 +5103,7 @@ void Dump_loader::execute_table_ddl_tasks() {
               work->add_sql_transform(
                   convert_vector_store_table(std::move(engine_attribute)));
             }
+#endif  // HAVE_HEATWAVE
           }
 
           push_pending_task(std::move(work));
@@ -5225,7 +5285,9 @@ void Dump_loader::execute_tasks(bool testing) {
   // before this as possible
   wait_for_metadata();
 
+#ifdef HAVE_HEATWAVE
   handle_vector_store_dump();
+#endif  // HAVE_HEATWAVE
   handle_schema_option();
 
   if (!m_resuming && m_options.load_ddl()) check_existing_objects();
@@ -5615,6 +5677,7 @@ void Dump_loader::on_bulk_load_end(std::size_t,
             std::to_string(file_bytes_loaded).c_str());
 }
 
+#ifdef HAVE_HEATWAVE
 void Dump_loader::on_secondary_load_start(
     std::size_t worker_id, const Worker::Secondary_load_task *task) {
   // WL16802-FR2.3.5.1: write status to the log
@@ -5636,6 +5699,7 @@ void Dump_loader::on_secondary_load_end(
   // WL16802-FR2.3.5.1: write status to the log
   m_load_log->log(progress::end::Secondary_load{task->schema(), task->table()});
 }
+#endif  // HAVE_HEATWAVE
 
 void Dump_loader::on_index_start(std::size_t worker_id,
                                  const Worker::Index_recreation_task *task) {
@@ -5935,10 +5999,12 @@ void Dump_loader::handle_schema_option() {
   }
 }
 
+#ifdef HAVE_HEATWAVE
 void Dump_loader::handle_vector_store_dump() {
   m_dump->handle_vector_store_dump();
 }
 
+#endif  // HAVE_HEATWAVE
 bool Dump_loader::should_create_pks() const {
   return m_dump->should_create_pks();
 }
@@ -6366,6 +6432,11 @@ void Dump_loader::read_users_sql() {
   const auto stage = m_progress_thread.start_stage("Reading user accounts SQL");
   shcore::on_leave_scope finish_stage([stage]() { stage->finish(); });
 
+  const auto include_user = [this](const std::string &account) {
+    return m_options.filters().users().is_included(account);
+  };
+
+#ifdef HAVE_HEATWAVE
   std::function<bool(const std::string &, const std::string &)>
       strip_revoked_privilege;
 
@@ -6374,11 +6445,11 @@ void Dump_loader::read_users_sql() {
   }
 
   m_users.statements = Schema_dumper::preprocess_users_script(
-      m_dump->users_script(),
-      [this](const std::string &account) {
-        return m_options.filters().users().is_included(account);
-      },
-      strip_revoked_privilege);
+      m_dump->users_script(), include_user, strip_revoked_privilege);
+#else   // !HAVE_HEATWAVE
+  m_users.statements = Schema_dumper::preprocess_users_script(
+      m_dump->users_script(), include_user);
+#endif  // !HAVE_HEATWAVE
 
   std::string new_stmt;
 
@@ -6525,12 +6596,15 @@ void Dump_loader::create_accounts() {
         } catch (const mysqlshdk::db::Error &e) {
           // BUG#36552764 - if target is MHS, ignore errors about missing
           // plugins and continue
+#ifdef HAVE_HEATWAVE
           if (!m_options.is_mds() || ER_PLUGIN_IS_NOT_LOADED != e.code()) {
+#endif  // HAVE_HEATWAVE
             if (ER_PLUGIN_IS_NOT_LOADED == e.code()) {
               explain_missing_auth_plugin(e, group.account, created);
             }
 
             throw;
+#ifdef HAVE_HEATWAVE
           }
 
           current_console()->print_warning(
@@ -6538,6 +6612,7 @@ void Dump_loader::create_accounts() {
               " was not created, the load operation will continue.");
           m_users.ignored_accounts.emplace(group.account);
           ++m_users.ignored_plugin_errors;
+#endif  // HAVE_HEATWAVE
         }
       }
 
@@ -6863,6 +6938,7 @@ void Dump_loader::on_add_index_result(bool success, uint64_t count) {
   }
 }
 
+#ifdef HAVE_HEATWAVE
 bool Dump_loader::handle_secondary_load() {
   bool scheduled = false;
   std::string schema;
@@ -6939,6 +7015,7 @@ void Dump_loader::setup_secondary_load_progress() {
   m_secondary_load_stage = m_progress_thread.start_stage(
       "Loading tables into HeatWave", std::move(config));
 }
+#endif  // HAVE_HEATWAVE
 
 void Dump_loader::update_dump_status(Dump_reader::Status current_status) {
   if (current_status == m_dump_status) {

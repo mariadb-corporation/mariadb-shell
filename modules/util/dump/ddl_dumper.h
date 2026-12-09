@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2020, 2024, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -45,11 +46,13 @@ class Ddl_dumper : public Dumper {
 
   ~Ddl_dumper() override = default;
 
+#ifdef HAVE_HEATWAVE
  private:
   std::unique_ptr<Schema_dumper> schema_dumper(
       const std::shared_ptr<mysqlshdk::db::ISession> &session) const override;
 
   const Ddl_dumper_options &m_options;
+#endif  // HAVE_HEATWAVE
 };
 
 }  // namespace dump

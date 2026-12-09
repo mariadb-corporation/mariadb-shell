@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2021, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -33,9 +34,11 @@
 namespace mysqlshdk {
 namespace db {
 
+#ifndef MARIADB_BUILD
 Query_attribute::Query_attribute(
     std::string n, std::unique_ptr<IQuery_attribute_value> v) noexcept
     : name(std::move(n)), value(std::move(v)) {}
+#endif
 
 void ISession::connect(const mysqlshdk::db::Connection_options &data) {
   do_connect(data);

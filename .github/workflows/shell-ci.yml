@@ -226,6 +226,7 @@ jobs:
       # ============
       - name: Build MariaDB Shell
         if: env.RUN_BUILD == 'true'
+        id: build
         run: |
           cd ${{ env.MARIADB_SHELL_BUILD_DIR }}
 
@@ -277,6 +278,33 @@ jobs:
       - name: Cache Test Timings
         if: always() && runner.environment == 'self-hosted' && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure')
         run: cp test-execution-times.txt ~/.cache/ci
+
+      # =====================
+      # 5b. API REFERENCE
+      # =====================
+      # docs-ref/content/community/mariadb-shell/api-reference/ is generated from the
+      # help built into the shell (docs-ref/scripts/api_reference.py), so a
+      # change to any help text has to come with the regenerated pages. The
+      # bundled plugins are documented as the release bundles them, from
+      # release/candidate of the plugins repo.
+      #
+      # After the tests, so stale pages never cost the test results; on any
+      # successful build, whatever the tests did, so both problems surface in
+      # one run.
+      - name: Checkout Shell Plugins (release/candidate)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: actions/checkout@v4
+        with:
+          repository: mariadb-corporation/mariadb-shell-plugins
+          ref: release/candidate
+          path: _shell-plugins-src
+
+      - name: Check the API Reference is up to date
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 docs-ref/scripts/api_reference.py --check \
+            --shell ${{ env.MARIADB_SHELL_BUILD_DIR }}/bin/mariadb-shell \
+            --plugins-dir _shell-plugins-src
 
       # =====================
       # 6. PACKAGE AND CACHE

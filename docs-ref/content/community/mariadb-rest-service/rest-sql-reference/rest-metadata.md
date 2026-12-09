@@ -7,6 +7,13 @@ description: >-
 
 # REST Metadata
 
+<!--
+  SYNCED: this page is maintained in mariadb-corporation/mariadb-shell, under docs-ref/content/,
+  and copied one way into mariadb-docs (tools/community/mariadb-rest-service/).
+  Make every change in mariadb-corporation/mariadb-shell. A change made in mariadb-docs or in the
+  GitBook editor is overwritten by the next sync.
+-->
+
 The MariaDB REST Service (MRS) stores its configuration and all REST objects in the metadata schema `mariadb_rest_service`. A server can also hold several metadata schemas whose names add a prefix or a postfix, for example one per customer of a cloud provider; see [Choosing the Metadata Schema](#choosing-the-metadata-schema). The statements on this page create and update the metadata schema, choose the one a session works with, report its status, and work across all object types.
 
 ## CONFIGURE REST METADATA
@@ -468,3 +475,5 @@ The statements that list REST objects take the same `FORMAT` clause: `SHOW REST 
 ```sql
 SHOW REST VIEWS ON SERVICE /myService SCHEMA /sakila FORMAT=JSON;
 ```
+
+<sub>_This page is licensed: GPLv2_</sub>

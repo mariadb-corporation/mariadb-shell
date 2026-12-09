@@ -7,7 +7,7 @@ SYNTAX
 
 //@<OUT> Connect Command
 NAME
-      \connect - Connects the shell to a MySQL server and assigns the global
+      \connect - Connects the shell to a MariaDB server and assigns the global
       session.
 
 SYNTAX
@@ -18,8 +18,8 @@ DESCRIPTION
       TYPE is an optional parameter to specify the session type. Accepts the
       following values:
 
-      - --mc, --mysql: create a classic MySQL protocol session (default port
-        3306)
+      - --mc, --mysql: create a session with the MariaDB client/server protocol
+        (default port 3306)
       - --mx, --mysqlx: create an X protocol session (default port 33060)
       - --ssh <SSHURI>: create an SSH tunnel to use as a gateway for db
         connection. This requires that db port is specified in advance.
@@ -66,7 +66,7 @@ EXAMPLES
 
 //@<OUT> Exit Command
 NAME
-      \exit - Exits the MySQL Shell, same as \quit.
+      \exit - Exits the MariaDB Shell, same as \quit.
 
 SYNTAX
       \exit
@@ -100,7 +100,7 @@ The following are the main help categories:
  - Shell Commands Provides details about the available built-in shell commands.
  - ShellAPI       Contains information about the shell and util global objects
                   as well as the mysql module that enables executing SQL on
-                  MySQL Servers.
+                  MariaDB servers.
  - SQL Syntax     Entry point to retrieve syntax help on SQL statements.
  - X DevAPI       Details the mysqlx module as well as the capabilities of the
                   X DevAPI which enable working with MySQL as a Document Store
@@ -255,7 +255,7 @@ SYNTAX
 
 //@<OUT> Quit Command
 NAME
-      \quit - Exits the MySQL Shell.
+      \quit - Exits the MariaDB Shell.
 
 SYNTAX
       \quit

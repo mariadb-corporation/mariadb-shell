@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2015, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -44,7 +45,12 @@
 using namespace mysqlsh;
 using namespace shcore;
 
+#ifdef HAVE_X_PROTOCOL
 REGISTER_HELP_CLASS(Column, shellapi);
+#else
+// Without X DevAPI only the mysql module's results return it.
+REGISTER_HELP_CLASS(Column, mysql);
+#endif
 REGISTER_HELP(COLUMN_BRIEF,
               "Represents the metadata for a column in a result.");
 
@@ -241,9 +247,14 @@ shcore::Value Column::get_member(const std::string &prop) const {
   return shcore::Cpp_object_bridge::get_member(prop);
 }
 
+#ifdef HAVE_X_PROTOCOL
 REGISTER_HELP_CLASS(Row, shellapi);
+#else
+// Without X DevAPI only the mysql module's results return it.
+REGISTER_HELP_CLASS(Row, mysql);
+#endif
 REGISTER_HELP_CLASS_TEXT(ROW, R"*(
-Represents the a Row in a Result.
+Represents a Row in a Result.
 
 When a row object is created, its fields are exposed as properties of the Row
 object if two conditions are met:
