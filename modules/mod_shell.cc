@@ -445,7 +445,7 @@ displayed on the screen.
 <b>Confirm Prompts</b>
 
 The default behaviour of these prompts if to allow the user answering Yes/No
-questions, however, the default '&Yes' and '&No' options can be overriden
+questions, however, the default '&Yes' and '&No' options can be overridden
 through the 'yes' and 'no' options.
 
 An additional option can be added to the prompt by defining the 'alt' option.
@@ -1338,7 +1338,7 @@ dict, dict).
 shell function will need to ask user for input, this should return a tuple
 where first arguments is boolean indicating if user did input anything, and
 second is a user input string, expected signature: tuple<bool,str> passwordDelegate(str).
-@li logFile string which spcifies the location for the log file for new context.
+@li logFile string which specifies the location for the log file for new context.
 If this is not specified, logs from all threads will be stored in the mariadb-shell.log
 file. If the file cannot be created, and exception will be thrown.
 )*");

@@ -13,7 +13,7 @@ Use plugins.about() to get more information about writing MariaDB Shell plugins.
 
 | Name | Description |
 | --- | --- |
-| [`plugins.repositories`](plugins-repositories.md) | Manages the registry of plugin repositories. |
+| [`plugins.repositories`](plugins/plugins-repositories.md) | Manages the registry of plugin repositories. |
 
 ## Functions
 

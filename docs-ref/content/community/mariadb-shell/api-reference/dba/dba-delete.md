@@ -9,4 +9,4 @@ description: >-
 
 | Name | Description |
 | --- | --- |
-| [`dba.delete.vendor`](dba-delete-vendor.md) | Deletes an object at a vendor. |
+| [`dba.delete.vendor`](dba-delete/dba-delete-vendor.md) | Deletes an object at a vendor. |

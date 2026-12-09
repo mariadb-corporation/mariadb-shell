@@ -265,8 +265,12 @@ class Generator:
                         "no guide places or marks <!-- help-skipped: ... -->: "
                         + ", ".join(missing))
 
-    def object_page(self, topic):
-        page = Page(self.slug(topic["path"]) + ".md", topic["path"], topic)
+    def object_page(self, topic, folder=""):
+        # GitBook builds a page's URL from its nesting in SUMMARY.md, so a
+        # child page goes in a folder named after its parent: the file path
+        # then matches the URL, which the docs repo's urlcheck gate requires.
+        page = Page(posixpath.join(folder, self.slug(topic["path"]) + ".md"),
+                    topic["path"], topic)
         self.links[topic["path"].lower()] = (page.path, topic["path"])
 
         for child in topic["children"]:
@@ -277,7 +281,8 @@ class Generator:
                 # Unqualified names, as in "\? create_extension_object"
                 self.links.setdefault(child["name"].lower(), target)
             elif child["type"] in API_TYPES:
-                page.children.append(self.object_page(child))
+                page.children.append(
+                    self.object_page(child, page.path[:-len(".md")]))
 
         return page
 
@@ -937,7 +942,12 @@ def export_help(shell, stage):
         stage(os.path.join(home, "plugins"))
 
         output = os.path.join(home, "help.json")
-        env = dict(os.environ, MARIADB_SHELL_USER_CONFIG_HOME=home)
+        # Only the staged plugins and the build's own: a plugin path or a
+        # disabled built-in set by the developer would change the pages.
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("MARIADB_SHELL_PLUGINS_PATH",
+                            "MARIADB_SHELL_DISABLE_BUILTIN_PLUGINS")}
+        env["MARIADB_SHELL_USER_CONFIG_HOME"] = home
         result = subprocess.run([shell, "--export-help=" + output], env=env,
                                 capture_output=True, text=True)
         if result.returncode != 0 or result.stderr.strip():

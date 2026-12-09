@@ -56,7 +56,7 @@ MariaDB localhost:3306 ssl  Py > session.run_sql("SELECT name, population FROM w
 
 The variable changes when you connect, reconnect, call `shell.set_session()`, or disconnect.
 
-For every property and method, see [`mysql.ClassicSession`](../api-reference/mysql-classic-session.md) in the API Reference.
+For every property and method, see [`mysql.ClassicSession`](../api-reference/mysql/mysql-classic-session.md) in the API Reference.
 
 ## mysql
 

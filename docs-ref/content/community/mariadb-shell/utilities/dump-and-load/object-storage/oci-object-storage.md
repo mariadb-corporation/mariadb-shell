@@ -68,7 +68,7 @@ The OCI options are evaluated in the order of precedence, the first available va
 
 ### Other environment variables
 
-It is possible to override values specified in the OCI configuration file using envinronment variables. When an environment variable is set, it takes precedence over the corresponding configuration file entry. This only applies to the following authentication methods:
+It is possible to override values specified in the OCI configuration file using environment variables. When an environment variable is set, it takes precedence over the corresponding configuration file entry. This only applies to the following authentication methods:
 
 1. API Key-Based Authentication
 * `OCI_CLI_USER` environment variable - `user` entry

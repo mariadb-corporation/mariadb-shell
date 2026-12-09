@@ -162,12 +162,12 @@ def add_plugin_repository(url=None, **kwargs):
     """Adds a new plugin repository
 
     By calling this function a new plugin repository can be added. The url
-    parameter allows for shortcuts.
+    parameter allows for the following shortcuts.
 
-    'domain.com' expands to https://domain.com/mariadb-shell-plugins-manifest.json
-    'domain.com/plugins' expands to https://domain.com/plugins/mariadb-shell-plugins-manifest.json
-    'github/username' expands to https://raw.githubusercontent.com/username/mariadb-shell-plugins/master/mariadb-shell-plugins-manifest.json
-    'github/username/repo' expands to https://raw.githubusercontent.com/username/repo/master/mariadb-shell-plugins-manifest.json
+    * 'example.com' expands to <b>https://example.com/mariadb-shell-plugins-manifest.json</b>
+    * 'example.com/plugins' expands to <b>https://example.com/plugins/mariadb-shell-plugins-manifest.json</b>
+    * 'github/username' expands to <b>https://raw.githubusercontent.com/username/mariadb-shell-plugins/master/mariadb-shell-plugins-manifest.json</b>
+    * 'github/username/repo' expands to <b>https://raw.githubusercontent.com/username/repo/master/mariadb-shell-plugins-manifest.json</b>
 
     Args:
         url (str): The url of a MariaDB Shell plugins repository.
@@ -187,8 +187,8 @@ def add_plugin_repository(url=None, **kwargs):
         print("To add a new MariaDB Shell plugin repository the URL of the "
               "repository manifest file\nneeds to be specified.\n\n"
               "Examples:\n"
-              "    domain.com\n"
-              "    domain.com/plugins\n"
+              "    example.com\n"
+              "    example.com/plugins\n"
               "    github/username\n"
               "    github/username/repository\n")
         url = mysqlsh.globals.shell.prompt(

@@ -9,7 +9,7 @@ description: >-
 
 | Name | Description |
 | --- | --- |
-| [`util.debug`](util-debug.md) | Debugging and diagnostic utilities. |
+| [`util.debug`](util/util-debug.md) | Debugging and diagnostic utilities. |
 
 ## Functions
 

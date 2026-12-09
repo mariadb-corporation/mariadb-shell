@@ -129,9 +129,9 @@ The process/command line specified by the `credential_process` setting must writ
 }
 ```
 
-The Amazon ECS credentials are fetched from a URI specified by an environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` (its value is appended to 'http://169.254.170.2'). If this environment variable is not set, the value of `AWS_CONTAINER_CREDENTIALS_FULL_URI` environment variable is used instead. If neither of these environment variables are set, ECS credentials are not used.
+The Amazon ECS credentials are fetched from a URI specified by an environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` (its value is appended to '`http://169.254.170.2`'). If this environment variable is not set, the value of `AWS_CONTAINER_CREDENTIALS_FULL_URI` environment variable is used instead. If neither of these environment variables are set, ECS credentials are not used.
 
-The request may optionally be sent with an 'Authorization' header. If the `AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE` environment variable is set, its value should specify an absolute file path to a file that contains the authorization token. Alternatively, the `AWS_CONTAINER_AUTHORIZATION_TOKEN` environment variable should be used to explicilty specify that authorization token. If neither of these environment variables are set, the 'Authorization' header is not sent with the request.
+The request may optionally be sent with an 'Authorization' header. If the `AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE` environment variable is set, its value should specify an absolute file path to a file that contains the authorization token. Alternatively, the `AWS_CONTAINER_AUTHORIZATION_TOKEN` environment variable should be used to explicitly specify that authorization token. If neither of these environment variables are set, the 'Authorization' header is not sent with the request.
 
 The reply is expected to be a JSON object in the following form:
 

@@ -9,4 +9,4 @@ description: >-
 
 | Name | Description |
 | --- | --- |
-| [`dba.get.vendor`](dba-get-vendor.md) | Gets what a vendor offers and the status of its objects. |
+| [`dba.get.vendor`](dba-get/dba-get-vendor.md) | Gets what a vendor offers and the status of its objects. |

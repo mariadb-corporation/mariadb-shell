@@ -11,8 +11,8 @@ This global object is used to manage database schemas.
 
 | Name | Description |
 | --- | --- |
-| [`msm.get`](msm-get.md) | Used to get detailed information about the database schema project. |
-| [`msm.set`](msm-set.md) | Used to set database schemas project values. |
+| [`msm.get`](msm/msm-get.md) | Used to get detailed information about the database schema project. |
+| [`msm.set`](msm/msm-set.md) | Used to set database schemas project values. |
 
 ## Functions
 
