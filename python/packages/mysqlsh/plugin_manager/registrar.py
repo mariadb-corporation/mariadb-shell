@@ -496,7 +496,10 @@ class PluginRegistrar:
                             # If this is the first thing added to the section,
                             # then it was not a real section but the
                             # description of a list of items. Remove the <b>
-                            if section_index == len(details) - 2:
+                            # A global section has no header to remove: its
+                            # index is that of the paragraph before it.
+                            if (not section_name.startswith("global") and
+                                    section_index == len(details) - 2):
                                 details[section_index] = section_name
                             details.append(line.replace("* ", "@li "))
                         else:

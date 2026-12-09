@@ -942,7 +942,12 @@ def export_help(shell, stage):
         stage(os.path.join(home, "plugins"))
 
         output = os.path.join(home, "help.json")
-        env = dict(os.environ, MARIADB_SHELL_USER_CONFIG_HOME=home)
+        # Only the staged plugins and the build's own: a plugin path or a
+        # disabled built-in set by the developer would change the pages.
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("MARIADB_SHELL_PLUGINS_PATH",
+                            "MARIADB_SHELL_DISABLE_BUILTIN_PLUGINS")}
+        env["MARIADB_SHELL_USER_CONFIG_HOME"] = home
         result = subprocess.run([shell, "--export-help=" + output], env=env,
                                 capture_output=True, text=True)
         if result.returncode != 0 or result.stderr.strip():

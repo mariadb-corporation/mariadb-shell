@@ -26,7 +26,7 @@ plugins.repositories.add([url][, kwargs])
 | `url` | String - The url of a MariaDB Shell plugins repository. |
 | `kwargs` | Dictionary - Optional parameters. |
 
-global
+By calling this function a new plugin repository can be added. The url parameter allows for the following shortcuts.
 
 * 'example.com' expands to `https://example.com/mariadb-shell-plugins-manifest.json`
 * 'example.com/plugins' expands to `https://example.com/plugins/mariadb-shell-plugins-manifest.json`
