@@ -293,6 +293,7 @@ DESCRIPTION
       - partitions: dictionary (default: not set) - A key-value pair of a table
         name in the format of schema.table and a list of valid partition names
         used to limit the data copy to just the specified partitions.
+?{__have_heatwave}
       - compatibility: list of strings (default: empty) - Apply MySQL HeatWave
         Service compatibility modifications when copying the DDL. Supported
         values: "create_invisible_pks", "force_innodb",
@@ -301,6 +302,7 @@ DESCRIPTION
         "skip_invalid_accounts", "strip_definers", "strip_invalid_grants",
         "strip_restricted_grants", "strip_tablespaces",
         "unescape_wildcard_grants".
+?{}
       - tzUtc: bool (default: true) - Convert TIMESTAMP data to UTC.
       - consistent: bool (default: true) - Enable or disable consistent data
         copies. When enabled, produces a transactionally consistent copy at a
@@ -459,6 +461,7 @@ DESCRIPTION
       - partitions: dictionary (default: not set) - A key-value pair of a table
         name in the format of schema.table and a list of valid partition names
         used to limit the data copy to just the specified partitions.
+?{__have_heatwave}
       - compatibility: list of strings (default: empty) - Apply MySQL HeatWave
         Service compatibility modifications when copying the DDL. Supported
         values: "create_invisible_pks", "force_innodb",
@@ -467,6 +470,7 @@ DESCRIPTION
         "skip_invalid_accounts", "strip_definers", "strip_invalid_grants",
         "strip_restricted_grants", "strip_tablespaces",
         "unescape_wildcard_grants".
+?{}
       - tzUtc: bool (default: true) - Convert TIMESTAMP data to UTC.
       - consistent: bool (default: true) - Enable or disable consistent data
         copies. When enabled, produces a transactionally consistent copy at a
@@ -608,6 +612,7 @@ DESCRIPTION
       - partitions: dictionary (default: not set) - A key-value pair of a table
         name in the format of schema.table and a list of valid partition names
         used to limit the data copy to just the specified partitions.
+?{__have_heatwave}
       - compatibility: list of strings (default: empty) - Apply MySQL HeatWave
         Service compatibility modifications when copying the DDL. Supported
         values: "create_invisible_pks", "force_innodb",
@@ -616,6 +621,7 @@ DESCRIPTION
         "skip_invalid_accounts", "strip_definers", "strip_invalid_grants",
         "strip_restricted_grants", "strip_tablespaces",
         "unescape_wildcard_grants".
+?{}
       - tzUtc: bool (default: true) - Convert TIMESTAMP data to UTC.
       - consistent: bool (default: true) - Enable or disable consistent data
         copies. When enabled, produces a transactionally consistent copy at a
@@ -850,6 +856,7 @@ DESCRIPTION
 
       The following options are supported:
 
+?{__have_heatwave}
       - ocimds: bool (default: false) - Enable checks for compatibility with
         MySQL HeatWave Service.
       - compatibility: list of strings (default: empty) - Apply MySQL HeatWave
@@ -860,6 +867,7 @@ DESCRIPTION
         "skip_invalid_accounts", "strip_definers", "strip_invalid_grants",
         "strip_restricted_grants", "strip_tablespaces",
         "target_has_mysql_native_password", "unescape_wildcard_grants".
+?{}
       - targetVersion: string (default: the MariaDB version Shell was built
         against) - Specifies the version of the destination MariaDB server.
 ?{__have_upgrade_checker}
@@ -868,8 +876,10 @@ DESCRIPTION
         will not be checked. Use this option only when executing the Upgrade
         Checker separately.
 ?{}
+?{__have_heatwave}
       - lakehouseTarget: dictionary (default: not set) - Specifies where the
         data of InnoDB based vector store tables will be written.
+?{}
       - dataMaskingPolicies: bool (default: true) - Include data masking
         policies in the dump file.
       - users: bool (default: true) - Include users, roles and grants in the
@@ -936,8 +946,13 @@ DESCRIPTION
       - checksum: bool (default: false) - Compute and include checksum of the
         dumped data.
       - dryRun: bool (default: false) - Print information about what would be
+?{__have_heatwave}
         dumped, but do not dump anything. If ocimds is enabled, also checks for
         compatibility issues with MySQL HeatWave Service.
+?{}
+?{not __have_heatwave}
+        dumped, but do not dump anything.
+?{}
       - chunking: bool (default: true) - Enable chunking of the tables.
       - bytesPerChunk: string (default: "64M") - Sets average estimated number
         of bytes to be written to each chunk file, enables chunking.
@@ -1119,6 +1134,7 @@ DESCRIPTION
       i.e. maxRate="2k" - limit throughput to 2000 bytes per second.
 
       The value of the bytesPerChunk option cannot be smaller than "128k".
+?{__have_heatwave}
 
       MySQL HeatWave Service Compatibility
 
@@ -1301,6 +1317,7 @@ DESCRIPTION
       of outputUrl sub-option specifies a location in the same storage as the
       rest of the dump, i.e. if the outputUrl parameter is set to a PAR, the
       outputUrl sub-option specifies a different prefix in that PAR.
+?{}
 
 #@<OUT> util dump_schemas help
 NAME
@@ -1341,6 +1358,7 @@ DESCRIPTION
 
       The following options are supported:
 
+?{__have_heatwave}
       - ocimds: bool (default: false) - Enable checks for compatibility with
         MySQL HeatWave Service.
       - compatibility: list of strings (default: empty) - Apply MySQL HeatWave
@@ -1351,6 +1369,7 @@ DESCRIPTION
         "skip_invalid_accounts", "strip_definers", "strip_invalid_grants",
         "strip_restricted_grants", "strip_tablespaces",
         "target_has_mysql_native_password", "unescape_wildcard_grants".
+?{}
       - targetVersion: string (default: the MariaDB version Shell was built
         against) - Specifies the version of the destination MariaDB server.
 ?{__have_upgrade_checker}
@@ -1359,8 +1378,10 @@ DESCRIPTION
         will not be checked. Use this option only when executing the Upgrade
         Checker separately.
 ?{}
+?{__have_heatwave}
       - lakehouseTarget: dictionary (default: not set) - Specifies where the
         data of InnoDB based vector store tables will be written.
+?{}
       - excludeTables: list of strings (default: empty) - List of tables or
         views to be excluded from the dump in the format of schema.table.
       - includeTables: list of strings (default: empty) - List of tables or
@@ -1411,8 +1432,13 @@ DESCRIPTION
       - checksum: bool (default: false) - Compute and include checksum of the
         dumped data.
       - dryRun: bool (default: false) - Print information about what would be
+?{__have_heatwave}
         dumped, but do not dump anything. If ocimds is enabled, also checks for
         compatibility issues with MySQL HeatWave Service.
+?{}
+?{not __have_heatwave}
+        dumped, but do not dump anything.
+?{}
       - chunking: bool (default: true) - Enable chunking of the tables.
       - bytesPerChunk: string (default: "64M") - Sets average estimated number
         of bytes to be written to each chunk file, enables chunking.
@@ -1583,6 +1609,7 @@ DESCRIPTION
       i.e. maxRate="2k" - limit throughput to 2000 bytes per second.
 
       The value of the bytesPerChunk option cannot be smaller than "128k".
+?{__have_heatwave}
 
       MySQL HeatWave Service Compatibility
 
@@ -1765,6 +1792,7 @@ DESCRIPTION
       of outputUrl sub-option specifies a location in the same storage as the
       rest of the dump, i.e. if the outputUrl parameter is set to a PAR, the
       outputUrl sub-option specifies a different prefix in that PAR.
+?{}
 
 #@<OUT> util dump_tables help
 NAME
@@ -1806,6 +1834,7 @@ DESCRIPTION
 
       The following options are supported:
 
+?{__have_heatwave}
       - ocimds: bool (default: false) - Enable checks for compatibility with
         MySQL HeatWave Service.
       - compatibility: list of strings (default: empty) - Apply MySQL HeatWave
@@ -1816,6 +1845,7 @@ DESCRIPTION
         "skip_invalid_accounts", "strip_definers", "strip_invalid_grants",
         "strip_restricted_grants", "strip_tablespaces",
         "target_has_mysql_native_password", "unescape_wildcard_grants".
+?{}
       - targetVersion: string (default: the MariaDB version Shell was built
         against) - Specifies the version of the destination MariaDB server.
 ?{__have_upgrade_checker}
@@ -1824,8 +1854,10 @@ DESCRIPTION
         will not be checked. Use this option only when executing the Upgrade
         Checker separately.
 ?{}
+?{__have_heatwave}
       - lakehouseTarget: dictionary (default: not set) - Specifies where the
         data of InnoDB based vector store tables will be written.
+?{}
       - all: bool (default: false) - Dump all views and tables from the
         specified schema.
       - triggers: bool (default: true) - Include triggers for each dumped
@@ -1857,8 +1889,13 @@ DESCRIPTION
       - checksum: bool (default: false) - Compute and include checksum of the
         dumped data.
       - dryRun: bool (default: false) - Print information about what would be
+?{__have_heatwave}
         dumped, but do not dump anything. If ocimds is enabled, also checks for
         compatibility issues with MySQL HeatWave Service.
+?{}
+?{not __have_heatwave}
+        dumped, but do not dump anything.
+?{}
       - chunking: bool (default: true) - Enable chunking of the tables.
       - bytesPerChunk: string (default: "64M") - Sets average estimated number
         of bytes to be written to each chunk file, enables chunking.
@@ -2034,6 +2071,7 @@ DESCRIPTION
       i.e. maxRate="2k" - limit throughput to 2000 bytes per second.
 
       The value of the bytesPerChunk option cannot be smaller than "128k".
+?{__have_heatwave}
 
       MySQL HeatWave Service Compatibility
 
@@ -2216,6 +2254,7 @@ DESCRIPTION
       of outputUrl sub-option specifies a location in the same storage as the
       rest of the dump, i.e. if the outputUrl parameter is set to a PAR, the
       outputUrl sub-option specifies a different prefix in that PAR.
+?{}
 
 #@<OUT> util export_table help
 NAME

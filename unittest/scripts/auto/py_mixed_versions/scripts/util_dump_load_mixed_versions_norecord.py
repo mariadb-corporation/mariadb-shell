@@ -132,14 +132,14 @@ session.run_sql(f"CREATE USER {sha256_password_account} IDENTIFIED WITH sha256_p
 
 EXPECT_NO_THROWS(lambda: util.dump_instance(dump_dir, { "users": True, "includeSchemas": [ "sakila" ], "includeUsers": [ mysql_native_password_account, sha256_password_account ] }), "dump should not fail")
 
-#@<> BUG#36552764 - mysql_native_password and sha256_password should be reported as deprecated
+#@<> BUG#36552764 - mysql_native_password and sha256_password should be reported as deprecated {__have_heatwave}
 shell.connect(__sandbox_uri1)
 shutil.rmtree(dump_dir_ocimds, True)
 EXPECT_NO_THROWS(lambda: util.dump_instance(dump_dir_ocimds, { "compatibility": ["strip_definers"], "targetVersion": "8.0.34", "ocimds": True, "users": True, "includeSchemas": [ "sakila" ], "includeUsers": [ mysql_native_password_account, sha256_password_account ], "ddlOnly": True }), "dump should not fail")
 EXPECT_STDOUT_CONTAINS(deprecated_authentication_plugin(mysql_native_password_account, "mysql_native_password").warning())
 EXPECT_STDOUT_CONTAINS(deprecated_authentication_plugin(sha256_password_account, "sha256_password").warning())
 
-#@<> BUG#36552764 - sha256_password should be reported as deprecated, mysql_native_password with an extra message {__mysh_version_num >= 80400}
+#@<> BUG#36552764 - sha256_password should be reported as deprecated, mysql_native_password with an extra message {__have_heatwave and __mysh_version_num >= 80400}
 # BUG#38852692 - mysql_native_password generates an error
 shell.connect(__sandbox_uri1)
 shutil.rmtree(dump_dir_ocimds, True)
@@ -150,7 +150,7 @@ EXPECT_STDOUT_CONTAINS(deprecated_authentication_plugin(sha256_password_account,
 #@<> users file
 users_file = os.path.join(dump_dir_ocimds, "@.users.sql")
 
-#@<> BUG#38852692 - target_has_mysql_native_password allows to dump this account {__mysh_version_num >= 80400}
+#@<> BUG#38852692 - target_has_mysql_native_password allows to dump this account {__have_heatwave and __mysh_version_num >= 80400}
 shell.connect(__sandbox_uri1)
 shutil.rmtree(dump_dir_ocimds, True)
 EXPECT_NO_THROWS(lambda: util.dump_instance(dump_dir_ocimds, { "compatibility": [ "target_has_mysql_native_password", "skip_invalid_accounts" ], "targetVersion": "8.4.0", "ocimds": True, "users": True, "includeSchemas": [ "sakila" ], "includeUsers": [ mysql_native_password_account, sha256_password_account ], "ddlOnly": True }), "dump should not fail")
@@ -159,7 +159,7 @@ EXPECT_STDOUT_CONTAINS(dump_invalid_accounts_mysql_native_password(mysql_native_
 EXPECT_STDOUT_NOT_CONTAINS(skip_invalid_accounts_mysql_native_password(mysql_native_password_account).fixed())
 EXPECT_FILE_CONTAINS(f"{mysql_native_password_account} IDENTIFIED WITH 'mysql_native_password'", users_file)
 
-#@<> BUG#38852692 - target_has_mysql_native_password allows to dump this account + lock_invalid_accounts {__mysh_version_num >= 80400}
+#@<> BUG#38852692 - target_has_mysql_native_password allows to dump this account + lock_invalid_accounts {__have_heatwave and __mysh_version_num >= 80400}
 shell.connect(__sandbox_uri1)
 shutil.rmtree(dump_dir_ocimds, True)
 EXPECT_NO_THROWS(lambda: util.dump_instance(dump_dir_ocimds, { "compatibility": [ "target_has_mysql_native_password", "lock_invalid_accounts" ], "targetVersion": "8.4.0", "ocimds": True, "users": True, "includeSchemas": [ "sakila" ], "includeUsers": [ mysql_native_password_account, sha256_password_account ], "ddlOnly": True }), "dump should not fail")
@@ -168,28 +168,28 @@ EXPECT_STDOUT_CONTAINS(dump_invalid_accounts_mysql_native_password(mysql_native_
 EXPECT_STDOUT_NOT_CONTAINS(lock_invalid_accounts_mysql_native_password(mysql_native_password_account).fixed())
 EXPECT_FILE_CONTAINS(f"{mysql_native_password_account} IDENTIFIED WITH 'mysql_native_password'", users_file)
 
-#@<> BUG#38852692 - skip_invalid_accounts excludes this account {__mysh_version_num >= 80400}
+#@<> BUG#38852692 - skip_invalid_accounts excludes this account {__have_heatwave and __mysh_version_num >= 80400}
 shell.connect(__sandbox_uri1)
 shutil.rmtree(dump_dir_ocimds, True)
 EXPECT_NO_THROWS(lambda: util.dump_instance(dump_dir_ocimds, { "compatibility": [ "skip_invalid_accounts" ], "targetVersion": "8.4.0", "ocimds": True, "users": True, "includeSchemas": [ "sakila" ], "includeUsers": [ mysql_native_password_account, sha256_password_account ], "ddlOnly": True }), "dump should not fail")
 EXPECT_STDOUT_CONTAINS(skip_invalid_accounts_mysql_native_password(mysql_native_password_account).fixed())
 EXPECT_FILE_NOT_CONTAINS(mysql_native_password_account, users_file)
 
-#@<> BUG#38852692 - lock_invalid_accounts excludes this account {__mysh_version_num >= 80400}
+#@<> BUG#38852692 - lock_invalid_accounts excludes this account {__have_heatwave and __mysh_version_num >= 80400}
 shell.connect(__sandbox_uri1)
 shutil.rmtree(dump_dir_ocimds, True)
 EXPECT_NO_THROWS(lambda: util.dump_instance(dump_dir_ocimds, { "compatibility": [ "lock_invalid_accounts" ], "targetVersion": "8.4.0", "ocimds": True, "users": True, "includeSchemas": [ "sakila" ], "includeUsers": [ mysql_native_password_account, sha256_password_account ], "ddlOnly": True }), "dump should not fail")
 EXPECT_STDOUT_CONTAINS(lock_invalid_accounts_mysql_native_password(mysql_native_password_account).fixed())
 EXPECT_FILE_CONTAINS(f"CREATE USER IF NOT EXISTS {mysql_native_password_account} IDENTIFIED WITH 'caching_sha2_password' AS '$A$005$THISISACOMBINATIONOFINVALIDSALTANDPASSWORDTHATMUSTNEVERBRBEUSED' REQUIRE NONE PASSWORD EXPIRE DEFAULT ACCOUNT LOCK", users_file)
 
-#@<> BUG#36552764 - sha256_password should be reported as deprecated, mysql_native_password as an error {__mysh_version_num >= 90000}
+#@<> BUG#36552764 - sha256_password should be reported as deprecated, mysql_native_password as an error {__have_heatwave and __mysh_version_num >= 90000}
 shell.connect(__sandbox_uri1)
 shutil.rmtree(dump_dir_ocimds, True)
 EXPECT_THROWS(lambda: util.dump_instance(dump_dir_ocimds, { "targetVersion": "9.0.0", "ocimds": True, "users": True, "includeSchemas": [ "sakila" ], "includeUsers": [ mysql_native_password_account, sha256_password_account ], "ddlOnly": True }), "Compatibility issues were found")
 EXPECT_STDOUT_CONTAINS(skip_invalid_accounts_plugin(mysql_native_password_account, "mysql_native_password").error())
 EXPECT_STDOUT_CONTAINS(deprecated_authentication_plugin(sha256_password_account, "sha256_password").warning())
 
-#@<> BUG#36552764 - sha256_password should be reported as deprecated, mysql_native_password is fixed {__mysh_version_num >= 90000}
+#@<> BUG#36552764 - sha256_password should be reported as deprecated, mysql_native_password is fixed {__have_heatwave and __mysh_version_num >= 90000}
 shell.connect(__sandbox_uri1)
 shutil.rmtree(dump_dir_ocimds, True)
 EXPECT_NO_THROWS(lambda: util.dump_instance(dump_dir_ocimds, { "compatibility": ["skip_invalid_accounts"], "targetVersion": "9.0.0", "ocimds": True, "users": True, "includeSchemas": [ "sakila" ], "includeUsers": [ mysql_native_password_account, sha256_password_account ], "ddlOnly": True }), "dump should not fail")
@@ -242,12 +242,12 @@ session.run_sql(f"""CREATE TABLE !.! (
 )
 ENGINE=InnoDB""", [ tested_schema, tested_table ])
 
-#@<> BUG#36553849 - target server does not reject non-standard foreign keys
+#@<> BUG#36553849 - target server does not reject non-standard foreign keys {__have_heatwave}
 EXPECT_NO_THROWS(lambda: util.dump_schemas([tested_schema], dump_dir, { "ocimds": True, "targetVersion": "8.3.99", "showProgress": False }), "dump should not fail")
 
 shutil.rmtree(dump_dir, True)
 
-#@<> BUG#36553849 - target server rejects non-standard foreign keys
+#@<> BUG#36553849 - target server rejects non-standard foreign keys {__have_heatwave}
 EXPECT_THROWS(lambda: util.dump_schemas([tested_schema], dump_dir, { "ocimds": True, "targetVersion": "8.4.0", "showProgress": False }), "Compatibility issues were found")
 EXPECT_STDOUT_CONTAINS("""
 ERROR: One or more tables with non-standard foreign keys (that reference non-unique keys or partial fields of composite keys) were found.
@@ -262,7 +262,7 @@ ERROR: One or more tables with non-standard foreign keys (that reference non-uni
 
 shutil.rmtree(dump_dir, True)
 
-#@<> BUG#36553849 - target server rejects non-standard foreign keys - compatibility option
+#@<> BUG#36553849 - target server rejects non-standard foreign keys - compatibility option {__have_heatwave}
 EXPECT_NO_THROWS(lambda: util.dump_schemas([tested_schema], dump_dir, { "compatibility": ["force_non_standard_fks"], "ocimds": True, "targetVersion": "8.4.0", "showProgress": False }), "dump should not fail")
 
 #@<> BUG#36553849 - target server rejects non-standard foreign keys - load the dump {VER(>=8.4.0)}

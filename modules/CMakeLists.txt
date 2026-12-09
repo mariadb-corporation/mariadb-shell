@@ -79,11 +79,9 @@ list(APPEND api_module_SOURCES
       "util/common/dump/checksums.cc"
       "util/common/dump/dump_info.cc"
       "util/common/dump/dump_version.cc"
-      "util/common/dump/resource_principals_info.cc"
       "util/common/dump/server_features.cc"
       "util/common/dump/server_info.cc"
       "util/common/dump/utils.cc"
-      "util/common/dump/vector_store_info.cc"
       "util/copy/copy_instance_options.cc"
       "util/copy/copy_operation.cc"
       "util/copy/copy_schemas_options.cc"
@@ -107,7 +105,6 @@ list(APPEND api_module_SOURCES
       "util/dump/export_table_options.cc"
       "util/dump/indexes.cc"
       "util/dump/instance_cache.cc"
-      "util/dump/lakehouse_target_option.cc"
       "util/dump/progress_thread.cc"
       "util/dump/schema_dumper.cc"
       "util/dump/text_dump_writer.cc"
@@ -133,6 +130,9 @@ ENDIF()
 # builds (HAVE_HEATWAVE is unset there).
 IF(HAVE_HEATWAVE)
   list(APPEND api_module_SOURCES
+      "util/common/dump/resource_principals_info.cc"
+      "util/common/dump/vector_store_info.cc"
+      "util/dump/lakehouse_target_option.cc"
       "util/load/convert_vector_store.cc"
       "util/load/heatwave_load.cc"
       "util/load/lakehouse_source_option.cc")

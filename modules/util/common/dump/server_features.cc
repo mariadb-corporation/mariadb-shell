@@ -241,9 +241,11 @@ bool supports_dynamic_data_masking(const Server_version &v) {
   return mysql_only(v, 90700);
 }
 
+#ifdef HAVE_HEATWAVE
 bool supports_vector_store_conversion(const Server_version &v) {
   return mysql_only(v, 90401);
 }
+#endif  // HAVE_HEATWAVE
 
 bool supports_mle_component(const Server_version &v) { return !v.is_maria_db; }
 

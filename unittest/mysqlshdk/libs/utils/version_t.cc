@@ -172,7 +172,9 @@ TEST(Version, update_parsing_and_formatting) {
         EXPECT_EQ(full, v.get_full_with_update());
         EXPECT_EQ(base, v.get_base());
         EXPECT_EQ(std::string(base) + extra, v.get_full());
+#ifdef HAVE_HEATWAVE
         EXPECT_EQ(Version(std::string(base) + extra).is_mds(), v.is_mds());
+#endif  // HAVE_HEATWAVE
       }
     }
   }

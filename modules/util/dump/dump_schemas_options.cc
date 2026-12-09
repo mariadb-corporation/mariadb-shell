@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2020, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -63,11 +64,13 @@ Dump_schemas_options::Dump_schemas_options(const char *name)
     : Ddl_dumper_options(name) {}
 
 void Dump_schemas_options::on_unpacked_options() {
+#ifdef HAVE_HEATWAVE
   if (mds_compatibility()) {
     // if MDS compatibility option is set, mysql schema should not be dumped
     filters().schemas().exclude("mysql");
   }
 
+#endif  // HAVE_HEATWAVE
   m_filter_conflicts |= filters().tables().error_on_conflicts();
   m_filter_conflicts |= filters().events().error_on_conflicts();
   m_filter_conflicts |= filters().routines().error_on_conflicts();

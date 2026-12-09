@@ -1604,6 +1604,10 @@ void Util::load_dump(const std::string &url, Load_dump_options &&options) {
   loader.run();
 }
 
+// MySQL HeatWave Service compatibility of the dump utilities; left out of
+// MariaDB builds, where ${TOPIC_UTIL_DUMP_COMPATIBILITY_OPTION} expands to
+// nothing.
+#ifdef HAVE_HEATWAVE
 REGISTER_HELP_TOPIC_TEXT(TOPIC_UTIL_DUMP_COMPATIBILITY_OPTION, R"*(
 <b>MySQL HeatWave Service Compatibility</b>
 
@@ -1783,6 +1787,42 @@ same storage as the rest of the dump, i.e. if the <b>outputUrl</b> parameter is
 set to a PAR, the <b>outputUrl</b> sub-option specifies a different prefix in
 that PAR.
 )*");
+#endif  // HAVE_HEATWAVE
+
+// The dump and copy options of MySQL HeatWave Service, left out of MariaDB
+// builds (HAVE_HEATWAVE unset). Adjacent string literals, not raw strings: see
+// the note at UTIL_DUMP_SKIP_UPGRADE_CHECKS_HELP.
+#ifdef HAVE_HEATWAVE
+#define UTIL_DUMP_OCIMDS_DRY_RUN \
+  " If <b>ocimds</b> is enabled, also checks for\n" \
+  "compatibility issues with MySQL HeatWave Service."
+#define UTIL_DUMP_OCIMDS_COMPATIBILITY_HELP \
+  "@li <b>ocimds</b>: bool (default: false) - Enable checks for compatibility with\n" \
+  "MySQL HeatWave Service.\n" \
+  "@li <b>compatibility</b>: list of strings (default: empty) - Apply MySQL\n" \
+  "HeatWave Service compatibility modifications when writing dump files. Supported\n" \
+  "values: \"create_invisible_pks\", \"force_innodb\", \"force_non_standard_fks\",\n" \
+  "\"ignore_missing_pks\", \"ignore_wildcard_grants\", \"lock_invalid_accounts\",\n" \
+  "\"skip_invalid_accounts\", \"strip_definers\", \"strip_invalid_grants\",\n" \
+  "\"strip_restricted_grants\", \"strip_tablespaces\",\n" \
+  "\"target_has_mysql_native_password\", \"unescape_wildcard_grants\".\n"
+#define UTIL_DUMP_LAKEHOUSE_TARGET_HELP \
+  "@li <b>lakehouseTarget</b>: dictionary (default: not set) - Specifies where the\n" \
+  "data of InnoDB based vector store tables will be written."
+#define UTIL_COPY_COMPATIBILITY_HELP \
+  "@li <b>compatibility</b>: list of strings (default: empty) - Apply MySQL\n" \
+  "HeatWave Service compatibility modifications when copying the DDL. Supported\n" \
+  "values: \"create_invisible_pks\", \"force_innodb\", \"force_non_standard_fks\",\n" \
+  "\"ignore_missing_pks\", \"ignore_wildcard_grants\", \"lock_invalid_accounts\",\n" \
+  "\"skip_invalid_accounts\", \"strip_definers\", \"strip_invalid_grants\",\n" \
+  "\"strip_restricted_grants\", \"strip_tablespaces\", \"unescape_wildcard_grants\".\n" \
+  "\n"
+#else
+#define UTIL_DUMP_OCIMDS_DRY_RUN ""
+#define UTIL_DUMP_OCIMDS_COMPATIBILITY_HELP ""
+#define UTIL_DUMP_LAKEHOUSE_TARGET_HELP ""
+#define UTIL_COPY_COMPATIBILITY_HELP ""
+#endif  // HAVE_HEATWAVE
 
 REGISTER_HELP_DETAIL_TEXT(TOPIC_UTIL_DUMP_DDL_COMMON_PARAMETERS, R"*(
 The <b>outputUrl</b> specifies URL to a directory where the dump is going to be
@@ -1865,8 +1905,7 @@ backup lock cannot not be acquired.
 @li <b>checksum</b>: bool (default: false) - Compute and include checksum of the
 dumped data.
 @li <b>dryRun</b>: bool (default: false) - Print information about what would be
-dumped, but do not dump anything. If <b>ocimds</b> is enabled, also checks for
-compatibility issues with MySQL HeatWave Service.
+dumped, but do not dump anything.)*" UTIL_DUMP_OCIMDS_DRY_RUN R"*(
 
 @li <b>chunking</b>: bool (default: true) - Enable chunking of the tables.
 @li <b>bytesPerChunk</b>: string (default: "64M") - Sets average estimated
@@ -1905,20 +1944,10 @@ specified as "gzip;level=8" or "zstd;level=8".
 REGISTER_HELP_DETAIL_TEXT(
     TOPIC_UTIL_DUMP_MDS_COMMON_OPTIONS,
     R"*(
-@li <b>ocimds</b>: bool (default: false) - Enable checks for compatibility with
-MySQL HeatWave Service.
-@li <b>compatibility</b>: list of strings (default: empty) - Apply MySQL
-HeatWave Service compatibility modifications when writing dump files. Supported
-values: "create_invisible_pks", "force_innodb", "force_non_standard_fks",
-"ignore_missing_pks", "ignore_wildcard_grants", "lock_invalid_accounts",
-"skip_invalid_accounts", "strip_definers", "strip_invalid_grants",
-"strip_restricted_grants", "strip_tablespaces",
-"target_has_mysql_native_password", "unescape_wildcard_grants".
-@li <b>targetVersion</b>: string (default: the MariaDB version %Shell was built
+)*" UTIL_DUMP_OCIMDS_COMPATIBILITY_HELP R"*(@li <b>targetVersion</b>: string (default: the MariaDB version %Shell was built
 against) - Specifies the version of the destination MariaDB server.
 )*" UTIL_DUMP_SKIP_UPGRADE_CHECKS_HELP
-    R"*(@li <b>lakehouseTarget</b>: dictionary (default: not set) - Specifies where the
-data of InnoDB based vector store tables will be written.)*");
+    UTIL_DUMP_LAKEHOUSE_TARGET_HELP);
 
 #undef UTIL_DUMP_SKIP_UPGRADE_CHECKS_HELP
 
@@ -2502,14 +2531,7 @@ used to filter the data being copied.
 table name in the format of <b>schema.table</b> and a list of valid partition
 names used to limit the data copy to just the specified partitions.
 
-@li <b>compatibility</b>: list of strings (default: empty) - Apply MySQL
-HeatWave Service compatibility modifications when copying the DDL. Supported
-values: "create_invisible_pks", "force_innodb", "force_non_standard_fks",
-"ignore_missing_pks", "ignore_wildcard_grants", "lock_invalid_accounts",
-"skip_invalid_accounts", "strip_definers", "strip_invalid_grants",
-"strip_restricted_grants", "strip_tablespaces", "unescape_wildcard_grants".
-
-@li <b>tzUtc</b>: bool (default: true) - Convert TIMESTAMP data to UTC.
+)*" UTIL_COPY_COMPATIBILITY_HELP R"*(@li <b>tzUtc</b>: bool (default: true) - Convert TIMESTAMP data to UTC.
 
 @li <b>consistent</b>: bool (default: true) - Enable or disable consistent data
 copies. When enabled, produces a transactionally consistent copy at a specific
@@ -2590,6 +2612,10 @@ while it is not replicating.
 
 #undef UTIL_COPY_HEATWAVE_DESCRIPTION
 #undef UTIL_COPY_HEATWAVE_DRY_RUN
+#undef UTIL_DUMP_OCIMDS_DRY_RUN
+#undef UTIL_DUMP_OCIMDS_COMPATIBILITY_HELP
+#undef UTIL_DUMP_LAKEHOUSE_TARGET_HELP
+#undef UTIL_COPY_COMPATIBILITY_HELP
 
 REGISTER_HELP_FUNCTION(copyInstance, util);
 REGISTER_HELP_FUNCTION_TEXT(UTIL_COPYINSTANCE, R"*(

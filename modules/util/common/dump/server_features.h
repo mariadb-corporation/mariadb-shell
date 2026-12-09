@@ -446,10 +446,12 @@ bool supports_bulk_load(const Server_version &v);
  */
 bool supports_dynamic_data_masking(const Server_version &v);
 
+#ifdef HAVE_HEATWAVE
 /**
  * Conversion of InnoDB-based vector store tables to Lakehouse.
  */
 bool supports_vector_store_conversion(const Server_version &v);
+#endif  // HAVE_HEATWAVE
 
 /**
  * The MLE (JavaScript) component, and hence the mle.memory_max variable.

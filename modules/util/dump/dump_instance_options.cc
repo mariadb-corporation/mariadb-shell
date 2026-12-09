@@ -79,6 +79,7 @@ void Dump_instance_options::on_unpacked_options() {
     }
   }
 
+#ifdef HAVE_HEATWAVE
   if (mds_compatibility()) {
     // if MHS compatibility option is set, some users and schemas should be
     // excluded automatically
@@ -86,6 +87,7 @@ void Dump_instance_options::on_unpacked_options() {
     filters().schemas().exclude(common::k_mhs_excluded_schemas);
   }
 
+#endif  // HAVE_HEATWAVE
   m_filter_conflicts |= filters().schemas().error_on_conflicts();
   m_filter_conflicts |= filters().users().error_on_conflicts();
 }

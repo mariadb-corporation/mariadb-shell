@@ -91,10 +91,9 @@ The utilities handle MariaDB's own objects and semantics:
   option writes it to `gtid_slave_pos` on the target
 
 A dump taken from a MariaDB server loads into a MariaDB server; loading it into
-a server of another vendor is refused before any DDL runs. The `ocimds` and
-`compatibility` options, which adapt a dump for MySQL HeatWave Service, are not
-available for MariaDB sources. See [MARIADB_DUMP_LOAD.md](MARIADB_DUMP_LOAD.md)
-for the full behaviour and the reasons behind it.
+a server of another vendor is refused before any DDL runs. See
+[MARIADB_DUMP_LOAD.md](MARIADB_DUMP_LOAD.md) for the full behaviour and the
+reasons behind it.
 
 ### Local Server Sandboxes
 
@@ -178,8 +177,8 @@ were MySQL-specific still exist but raise a "not supported" error. Either way,
 | **JavaScript mode** (`--js`) | Requires the GraalVM/Truffle JIT executor, which is not shipped |
 | **X Protocol / X DevAPI** | `mysqlx://` URIs, X sessions, collections and the document store (including `util.importJson`) depend on MySQL's `libmysqlxclient` |
 | **AdminAPI** (`dba`, InnoDB Cluster / ReplicaSet / ClusterSet) | Built on MySQL Group Replication and the MySQL metadata schema |
-| **Upgrade Checker** (`util.checkForServerUpgrade`), and with it dump's `skipUpgradeChecks` option and the upgrade checks of an `ocimds` dump | Encodes MySQL Server upgrade rules |
-| **MySQL HeatWave Service migration**: `util.loadDump`'s `heatwaveLoad`, `convertInnoDbVectorStore` and `lakehouseSource` options, and the handling of a HeatWave target by the load and copy utilities | HeatWave is a MySQL cloud service |
+| **Upgrade Checker** (`util.checkForServerUpgrade`), and with it dump's `skipUpgradeChecks` option | Encodes MySQL Server upgrade rules |
+| **MySQL HeatWave Service migration**: the dump utilities' `ocimds`, `compatibility` and `lakehouseTarget` options, `util.loadDump`'s `heatwaveLoad`, `convertInnoDbVectorStore` and `lakehouseSource` options, and the handling of a HeatWave target by the load and copy utilities | HeatWave is a MySQL cloud service |
 | **Binlog utilities** (`util.dumpBinlogs`, `util.loadBinlogs`) | Built on MySQL's client binlog API and binlog event library |
 | **`util.upgradeAuthMethod`**, and the `random`, `dual` and `discardOld` options of `util.changePassword` | Migrate off, or rely on, MySQL 8.0 account features MariaDB does not have |
 | **MySQL REST Service (MRS) management** | MySQL Router plugin specific |
