@@ -9,4 +9,4 @@ description: >-
 
 | Name | Description |
 | --- | --- |
-| [`dba.update.vendor`](dba-update-vendor.md) | Updates an object at a vendor. |
+| [`dba.update.vendor`](dba-update/dba-update-vendor.md) | Updates an object at a vendor. |

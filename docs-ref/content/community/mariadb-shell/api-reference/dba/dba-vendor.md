@@ -11,6 +11,6 @@ Each installed vendor plugin adds an object here, named after the vendor, with t
 
 | Name | Description |
 | --- | --- |
-| [`dba.vendor.hetzner`](dba-vendor-hetzner.md) | Hetzner Cloud: CoreCompute. |
-| [`dba.vendor.mariadb_cloud`](dba-vendor-mariadb-cloud.md) | MariaDB Cloud: ManagedService. |
-| [`dba.vendor.upcloud`](dba-vendor-upcloud.md) | UpCloud: CoreCompute. |
+| [`dba.vendor.hetzner`](dba-vendor/dba-vendor-hetzner.md) | Hetzner Cloud: CoreCompute. |
+| [`dba.vendor.mariadb_cloud`](dba-vendor/dba-vendor-mariadb-cloud.md) | MariaDB Cloud: ManagedService. |
+| [`dba.vendor.upcloud`](dba-vendor/dba-vendor-upcloud.md) | UpCloud: CoreCompute. |

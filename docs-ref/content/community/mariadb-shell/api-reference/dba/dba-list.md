@@ -9,7 +9,7 @@ description: >-
 
 | Name | Description |
 | --- | --- |
-| [`dba.list.vendor`](dba-list-vendor.md) | Lists what a vendor supports and has deployed. |
+| [`dba.list.vendor`](dba-list/dba-list-vendor.md) | Lists what a vendor supports and has deployed. |
 
 ## Functions
 

@@ -14,7 +14,7 @@ Names follow the Python convention: functions and properties use snake\_case. Ke
 | Name | Description |
 | --- | --- |
 | [`shell`](shell.md) | Gives access to general purpose functions and properties. |
-| [`session`](mysql-classic-session.md) | The global session, a `mysql.ClassicSession`, or `None` when the shell is not connected. |
+| [`session`](mysql/mysql-classic-session.md) | The global session, a `mysql.ClassicSession`, or `None` when the shell is not connected. |
 | [`util`](util.md) | Global object that groups miscellaneous tools like dump, load, copy, and table import and export. |
 | [`sandbox`](sandbox.md) | Deploy and manage local MariaDB and MySQL server sandbox instances. |
 | [`plugins`](plugins.md) | Plugin to manage MariaDB Shell plugins |

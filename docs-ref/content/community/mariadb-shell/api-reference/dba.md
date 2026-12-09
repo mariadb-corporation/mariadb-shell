@@ -11,14 +11,14 @@ The dba global object deploys MariaDB on cloud vendors: managed MariaDB services
 
 | Name | Description |
 | --- | --- |
-| [`dba.create`](dba-create.md) | Creates vendor objects. |
-| [`dba.delete`](dba-delete.md) | Deletes vendor objects. |
-| [`dba.get`](dba-get.md) | Gets information about vendor objects. |
-| [`dba.list`](dba-list.md) | Lists vendors and their objects. |
-| [`dba.set`](dba-set.md) | Sets the dba plugin's configuration. |
-| [`dba.update`](dba-update.md) | Updates vendor objects. |
-| [`dba.validate`](dba-validate.md) | Validates what vendor objects are created with. |
-| [`dba.vendor`](dba-vendor.md) | The cloud vendor plugins. |
+| [`dba.create`](dba/dba-create.md) | Creates vendor objects. |
+| [`dba.delete`](dba/dba-delete.md) | Deletes vendor objects. |
+| [`dba.get`](dba/dba-get.md) | Gets information about vendor objects. |
+| [`dba.list`](dba/dba-list.md) | Lists vendors and their objects. |
+| [`dba.set`](dba/dba-set.md) | Sets the dba plugin's configuration. |
+| [`dba.update`](dba/dba-update.md) | Updates vendor objects. |
+| [`dba.validate`](dba/dba-validate.md) | Validates what vendor objects are created with. |
+| [`dba.vendor`](dba/dba-vendor.md) | The cloud vendor plugins. |
 
 ## Functions
 

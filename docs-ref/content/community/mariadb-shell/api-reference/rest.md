@@ -13,9 +13,9 @@ This object adds what REST SQL does not cover: the generation of the MRS SDK fil
 
 | Name | Description |
 | --- | --- |
-| [`rest.dump`](rest-dump.md) | Used to dump MRS SDK files, services, projects and the audit log. |
-| [`rest.get`](rest-get.md) | Used to get MRS SDK code and MRS script definitions. |
-| [`rest.load`](rest-load.md) | Used to load REST services, content sets and MRS projects. |
+| [`rest.dump`](rest/rest-dump.md) | Used to dump MRS SDK files, services, projects and the audit log. |
+| [`rest.get`](rest/rest-get.md) | Used to get MRS SDK code and MRS script definitions. |
+| [`rest.load`](rest/rest-load.md) | Used to load REST services, content sets and MRS projects. |
 
 ## Functions
 

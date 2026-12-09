@@ -9,9 +9,9 @@ description: >-
 
 | Name | Description |
 | --- | --- |
-| [`shell.options`](shell-options.md) | Gives access to options impacting shell behavior. |
-| [`shell.reports`](shell-reports.md) | Gives access to built-in and user-defined reports. |
-| [`shell.ShellContextWrapper`](shell-shell-context-wrapper.md) | Holds shell context which is used by a thread, gives access to the shell context object through get\_shell(). |
+| [`shell.options`](shell/shell-options.md) | Gives access to options impacting shell behavior. |
+| [`shell.reports`](shell/shell-reports.md) | Gives access to built-in and user-defined reports. |
+| [`shell.ShellContextWrapper`](shell/shell-shell-context-wrapper.md) | Holds shell context which is used by a thread, gives access to the shell context object through get\_shell(). |
 
 ## Functions
 
@@ -274,7 +274,7 @@ This function is meant to be used only inside of the Python in new thread. It's 
 * diagDelegate: function (default not set) which will be called when shell function will need to print something diagnostics, expected signature: None diagDelegate(str, dict).
 * promptDelegate: function (default not set) which will be called when shell function will need to ask user for input, this should return a tuple where first arguments is boolean indicating if user did input something, and second is a user input string, expected signature: tuple&lt;bool,str&gt; promptDelegate(str, dict, dict).
 * passwordDelegate: function (default not set) which will be called when shell function will need to ask user for input, this should return a tuple where first arguments is boolean indicating if user did input anything, and second is a user input string, expected signature: tuple&lt;bool,str&gt; passwordDelegate(str).
-* logFile string which spcifies the location for the log file for new context. If this is not specified, logs from all threads will be stored in the mariadb-shell.log file. If the file cannot be created, and exception will be thrown.
+* logFile string which specifies the location for the log file for new context. If this is not specified, logs from all threads will be stored in the mariadb-shell.log file. If the file cannot be created, and exception will be thrown.
 
 ## create_extension_object()
 
@@ -716,7 +716,7 @@ In the case of password type prompts, the data entered by the user will not be d
 
 ### Confirm Prompts
 
-The default behaviour of these prompts if to allow the user answering Yes/No questions, however, the default '&Yes' and '&No' options can be overriden through the 'yes' and 'no' options.
+The default behaviour of these prompts if to allow the user answering Yes/No questions, however, the default '&Yes' and '&No' options can be overridden through the 'yes' and 'no' options.
 
 An additional option can be added to the prompt by defining the 'alt' option.
 

@@ -9,4 +9,4 @@ description: >-
 
 | Name | Description |
 | --- | --- |
-| [`dba.validate.vendor`](dba-validate-vendor.md) | Validates the settings of an object at a vendor. |
+| [`dba.validate.vendor`](dba-validate/dba-validate-vendor.md) | Validates the settings of an object at a vendor. |

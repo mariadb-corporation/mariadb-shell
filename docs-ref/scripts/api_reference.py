@@ -265,8 +265,12 @@ class Generator:
                         "no guide places or marks <!-- help-skipped: ... -->: "
                         + ", ".join(missing))
 
-    def object_page(self, topic):
-        page = Page(self.slug(topic["path"]) + ".md", topic["path"], topic)
+    def object_page(self, topic, folder=""):
+        # GitBook builds a page's URL from its nesting in SUMMARY.md, so a
+        # child page goes in a folder named after its parent: the file path
+        # then matches the URL, which the docs repo's urlcheck gate requires.
+        page = Page(posixpath.join(folder, self.slug(topic["path"]) + ".md"),
+                    topic["path"], topic)
         self.links[topic["path"].lower()] = (page.path, topic["path"])
 
         for child in topic["children"]:
@@ -277,7 +281,8 @@ class Generator:
                 # Unqualified names, as in "\? create_extension_object"
                 self.links.setdefault(child["name"].lower(), target)
             elif child["type"] in API_TYPES:
-                page.children.append(self.object_page(child))
+                page.children.append(
+                    self.object_page(child, page.path[:-len(".md")]))
 
         return page
 

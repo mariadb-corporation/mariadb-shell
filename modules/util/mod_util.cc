@@ -727,7 +727,7 @@ write a JSON object to the standard output in the following form:
 
 The Amazon ECS credentials are fetched from a URI specified by an environment
 variable <b>AWS_CONTAINER_CREDENTIALS_RELATIVE_URI</b> (its value is appended to
-'%http://169.254.170.2'). If this environment variable is not set, the value of
+'<b>%http://169.254.170.2</b>'). If this environment variable is not set, the value of
 <b>AWS_CONTAINER_CREDENTIALS_FULL_URI</b> environment variable is used instead.
 If neither of these environment variables are set, ECS credentials are not used.
 
@@ -735,7 +735,7 @@ The request may optionally be sent with an 'Authorization' header. If the
 <b>AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE</b> environment variable is set, its
 value should specify an absolute file path to a file that contains the
 authorization token. Alternatively, the <b>AWS_CONTAINER_AUTHORIZATION_TOKEN</b>
-environment variable should be used to explicilty specify that authorization
+environment variable should be used to explicitly specify that authorization
 token. If neither of these environment variables are set, the 'Authorization'
 header is not sent with the request.
 
@@ -843,7 +843,7 @@ value is used.
 <b>Other environment variables</b>
 
 It is possible to override values specified in the OCI configuration file using
-envinronment variables. When an environment variable is set, it takes precedence
+environment variables. When an environment variable is set, it takes precedence
 over the corresponding configuration file entry. This only applies to the
 following authentication methods:
 

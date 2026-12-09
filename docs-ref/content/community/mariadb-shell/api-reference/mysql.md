@@ -19,12 +19,12 @@ When running the shell in interactive mode, this module is automatically importe
 
 | Name | Description |
 | --- | --- |
-| [`mysql.ClassicResult`](mysql-classic-result.md) | Allows browsing through the result information after performing an operation on the database. |
-| [`mysql.ClassicSession`](mysql-classic-session.md) | Enables interaction with a MariaDB server. |
-| [`mysql.Column`](mysql-column.md) | Represents the metadata for a column in a result. |
-| [`mysql.ErrorCode`](mysql-error-code.md) | MariaDB server error codes. |
-| [`mysql.Row`](mysql-row.md) | Represents a Row in a Result. |
-| [`mysql.ShellResult`](mysql-shell-result.md) | Encapsulates custom query result and metadata. |
+| [`mysql.ClassicResult`](mysql/mysql-classic-result.md) | Allows browsing through the result information after performing an operation on the database. |
+| [`mysql.ClassicSession`](mysql/mysql-classic-session.md) | Enables interaction with a MariaDB server. |
+| [`mysql.Column`](mysql/mysql-column.md) | Represents the metadata for a column in a result. |
+| [`mysql.ErrorCode`](mysql/mysql-error-code.md) | MariaDB server error codes. |
+| [`mysql.Row`](mysql/mysql-row.md) | Represents a Row in a Result. |
+| [`mysql.ShellResult`](mysql/mysql-shell-result.md) | Encapsulates custom query result and metadata. |
 
 ## Functions
 

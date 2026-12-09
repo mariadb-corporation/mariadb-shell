@@ -1041,7 +1041,7 @@ DESCRIPTION
 
       The default behaviour of these prompts if to allow the user answering
       Yes/No questions, however, the default '&Yes' and '&No' options can be
-      overriden through the 'yes' and 'no' options.
+      overridden through the 'yes' and 'no' options.
 
       An additional option can be added to the prompt by defining the 'alt'
       option.

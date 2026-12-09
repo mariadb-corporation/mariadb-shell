@@ -9,4 +9,4 @@ description: >-
 
 | Name | Description |
 | --- | --- |
-| [`dba.create.vendor`](dba-create-vendor.md) | Creates an object at a vendor. |
+| [`dba.create.vendor`](dba-create/dba-create-vendor.md) | Creates an object at a vendor. |
