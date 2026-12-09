@@ -41,9 +41,11 @@
 namespace mysqlsh {
 namespace compatibility {
 
+#ifdef HAVE_HEATWAVE
 extern const std::set<std::string> k_mysqlaas_allowed_privileges;
 
 extern const std::unordered_set<std::string> k_mds_users_with_system_user_priv;
+#endif  // HAVE_HEATWAVE
 
 struct Deferred_statements {
   struct Index_info {
@@ -73,6 +75,7 @@ struct Deferred_statements {
   bool empty() const { return !has_alters() && secondary_engine.empty(); }
 };
 
+#ifdef HAVE_HEATWAVE
 /// Checks grant statement for presence of privileges, returns found ones.
 std::vector<std::string> check_privileges(
     const std::string &grant, std::string *out_rewritten_grant = nullptr,
@@ -105,21 +108,25 @@ bool check_create_table_for_tablespace_option(
 
 bool check_create_table_for_fixed_row_format(const std::string &create_table,
                                              std::string *rewritten = nullptr);
+#endif  // HAVE_HEATWAVE
 
 std::vector<std::string> check_statement_for_charset_option(
     const std::string &statement, std::string *rewritten = nullptr,
     const std::vector<std::string> &whitelist = {"utf8mb4"});
 
+#ifdef HAVE_HEATWAVE
 std::string check_statement_for_definer_clause(
     const std::string &statement, std::string *rewritten = nullptr);
 
 bool check_statement_for_sqlsecurity_clause(const std::string &statement,
                                             std::string *rewritten = nullptr);
+#endif  // HAVE_HEATWAVE
 
 Deferred_statements check_create_table_for_indexes(
     std::string_view statement, const std::string &table_name,
     bool fulltext_only);
 
+#ifdef HAVE_HEATWAVE
 std::set<std::string> check_create_user_for_authentication_plugins(
     std::string_view create_user);
 
@@ -139,6 +146,7 @@ bool check_create_user_for_empty_password(const std::string &create_user);
 std::string replace_empty_passwords(std::string_view create_user);
 
 std::string convert_create_user_to_create_role(const std::string &create_user);
+#endif  // HAVE_HEATWAVE
 
 void add_pk_to_create_table(std::string_view statement, std::string *rewritten);
 
@@ -248,6 +256,7 @@ struct Privilege_level_info {
 bool parse_grant_statement(std::string_view statement,
                            Privilege_level_info *info);
 
+#ifdef HAVE_HEATWAVE
 /**
  * Constructs a grant/revoke statement using provided information about
  * privileges.
@@ -260,6 +269,7 @@ bool parse_grant_statement(std::string_view statement,
  * @returns Corresponding grant/revoke statement.
  */
 std::string to_grant_statement(const Privilege_level_info &info);
+#endif  // HAVE_HEATWAVE
 
 // The supports_*() feature predicates upstream keeps here are in
 // modules/util/common/dump/server_features.h, where they take a
@@ -280,10 +290,12 @@ std::string to_grant_statement(const Privilege_level_info &info);
 bool replace_keyword(std::string_view stmt, std::string_view keyword,
                      std::string_view value, std::string *result = nullptr);
 
+#ifdef HAVE_HEATWAVE
 /**
  * Modifies the given CREATE USER statement to set the account as locked.
  */
 std::string lock_account(std::string_view create_user);
+#endif  // HAVE_HEATWAVE
 
 /**
  * Lists data masking policies which are used by the given CREATE TABLE

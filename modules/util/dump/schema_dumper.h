@@ -76,11 +76,17 @@ class Schema_dumper {
   Schema_dumper(const std::shared_ptr<mysqlshdk::db::ISession> &mysql,
                 const Instance_cache &cache);
 
+#ifdef HAVE_HEATWAVE
   static std::vector<User_statements> preprocess_users_script(
       const std::string &script,
       const std::function<bool(const std::string &)> &include_user_cb,
       const std::function<bool(const std::string &, const std::string &)>
           &strip_revoked_privilege_cb = {});
+#else   // !HAVE_HEATWAVE
+  static std::vector<User_statements> preprocess_users_script(
+      const std::string &script,
+      const std::function<bool(const std::string &)> &include_user_cb);
+#endif  // !HAVE_HEATWAVE
 
   void dump_all_tablespaces_ddl(IFile *file);
   void dump_tablespaces_ddl_for_dbs(IFile *file,
@@ -147,7 +153,9 @@ class Schema_dumper {
 
  public:
   // Config options
+#ifdef HAVE_HEATWAVE
   void set_target_version(const mysqlshdk::utils::Version &target_version);
+#endif  // HAVE_HEATWAVE
 
   bool opt_force = false;
   bool opt_flush_privileges = false;
@@ -171,6 +179,8 @@ class Schema_dumper {
   bool opt_tz_utc = true;
   bool opt_ansi_mode = false;  ///< Force the "ANSI" SQL_MODE.
   bool opt_column_statistics = false;
+#ifdef HAVE_HEATWAVE
+  // MySQL HeatWave Service compatibility checks and the "compatibility" option
   bool opt_mysqlaas = false;
   bool opt_report_deprecated_errors_as_warnings = false;
   bool opt_force_innodb = false;
@@ -186,18 +196,22 @@ class Schema_dumper {
   bool opt_ignore_wildcard_grants = false;
   bool opt_unescape_wildcard_grants = false;
   bool opt_target_has_mysql_native_password = false;
+#endif  // HAVE_HEATWAVE
   std::string opt_character_set_results = "utf8mb4";
 
  private:
 #ifdef FRIEND_TEST
+#ifdef HAVE_HEATWAVE
   FRIEND_TEST(Schema_dumper_test, check_object_for_definer);
   FRIEND_TEST(Schema_dumper_test, check_object_for_definer_set_any_definer);
   FRIEND_TEST(Schema_dumper_test,
               check_object_for_definer_set_any_definer_issues);
   FRIEND_TEST(Schema_dumper_test, strip_restricted_grants_set_any_definer);
+#endif  // HAVE_HEATWAVE
   FRIEND_TEST(Schema_dumper_test, include_grant);
 #endif  // FRIEND_TEST
 
+#ifdef HAVE_HEATWAVE
   struct Version_dependent_check {
     bool supported = false;
 
@@ -206,6 +220,7 @@ class Schema_dumper {
       bool downgrade_errors = false;
     } deprecated;
   };
+#endif  // HAVE_HEATWAVE
 
   int execute_no_throw(const std::string &s,
                        mysqlshdk::db::Error *out_error = nullptr);
@@ -264,6 +279,7 @@ class Schema_dumper {
                                  const std::string &db,
                                  const std::string &table);
 
+#ifdef HAVE_HEATWAVE
   std::vector<Compatibility_issue> check_ct_for_mysqlaas(
       const std::string &db, const std::string &table,
       std::string *create_table);
@@ -272,6 +288,7 @@ class Schema_dumper {
                                 const std::string &qualified_name,
                                 std::string *ddl,
                                 std::vector<Compatibility_issue> *issues);
+#endif  // HAVE_HEATWAVE
 
   std::vector<Compatibility_issue> get_table_structure(
       IFile *sql_file, const std::string &table, const std::string &db,
@@ -324,11 +341,13 @@ class Schema_dumper {
                                     const std::string &grantee,
                                     std::string *out_schema);
 
+#ifdef HAVE_HEATWAVE
   Version_dependent_check set_any_definer_check() const;
 
   std::vector<std::string> strip_restricted_grants(
       const std::string &user, std::string *ddl,
       std::vector<Compatibility_issue> *issues) const;
+#endif  // HAVE_HEATWAVE
 
   void check_view_for_table_references(
       const std::string &db, const std::string &name,
@@ -343,8 +362,10 @@ class Schema_dumper {
   bool is_library_included(const std::string &schema,
                            const std::string &library) const;
 
+#ifdef HAVE_HEATWAVE
   std::size_t column_count(const std::string &schema,
                            const std::string &table) const;
+#endif  // HAVE_HEATWAVE
 
   // connections to the instance
   std::shared_ptr<mysqlshdk::db::ISession> m_mysql;
@@ -354,6 +375,7 @@ class Schema_dumper {
   const Instance_cache &m_cache;
   const Filtering_options *m_filters = nullptr;
 
+#ifdef HAVE_HEATWAVE
   // whether a warning that users are not being dumped has been reported
   bool m_users_not_dumped_reported = false;
 
@@ -361,6 +383,7 @@ class Schema_dumper {
   common::Server_version m_target_version;
   bool m_supports_set_any_definer_privilege = false;
   bool m_supports_pke_as_pk = false;
+#endif  // HAVE_HEATWAVE
 
   // leftovers from original code
   bool stats_tables_included = false;

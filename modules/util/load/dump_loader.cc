@@ -6432,21 +6432,24 @@ void Dump_loader::read_users_sql() {
   const auto stage = m_progress_thread.start_stage("Reading user accounts SQL");
   shcore::on_leave_scope finish_stage([stage]() { stage->finish(); });
 
+  const auto include_user = [this](const std::string &account) {
+    return m_options.filters().users().is_included(account);
+  };
+
+#ifdef HAVE_HEATWAVE
   std::function<bool(const std::string &, const std::string &)>
       strip_revoked_privilege;
 
-#ifdef HAVE_HEATWAVE
   if (m_options.is_mds()) {
     strip_revoked_privilege = filter_user_script_for_mds();
   }
-#endif  // HAVE_HEATWAVE
 
   m_users.statements = Schema_dumper::preprocess_users_script(
-      m_dump->users_script(),
-      [this](const std::string &account) {
-        return m_options.filters().users().is_included(account);
-      },
-      strip_revoked_privilege);
+      m_dump->users_script(), include_user, strip_revoked_privilege);
+#else   // !HAVE_HEATWAVE
+  m_users.statements = Schema_dumper::preprocess_users_script(
+      m_dump->users_script(), include_user);
+#endif  // !HAVE_HEATWAVE
 
   std::string new_stmt;
 

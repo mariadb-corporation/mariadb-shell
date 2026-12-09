@@ -90,7 +90,6 @@ list(APPEND api_module_SOURCES
       "util/dump/common_errors.cc"
       "util/dump/compatibility.cc"
       "util/dump/compatibility_issue.cc"
-      "util/dump/compatibility_option.cc"
       "util/dump/console_with_progress.cc"
       "util/dump/ddl_dumper.cc"
       "util/dump/ddl_dumper_options.cc"
@@ -132,6 +131,7 @@ IF(HAVE_HEATWAVE)
   list(APPEND api_module_SOURCES
       "util/common/dump/resource_principals_info.cc"
       "util/common/dump/vector_store_info.cc"
+      "util/dump/compatibility_option.cc"
       "util/dump/lakehouse_target_option.cc"
       "util/load/convert_vector_store.cc"
       "util/load/heatwave_load.cc"

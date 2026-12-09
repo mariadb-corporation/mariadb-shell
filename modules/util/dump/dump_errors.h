@@ -158,9 +158,15 @@
   "'users' option to false to continue."
 
 #define SHERR_DUMP_INVALID_GRANT_STATEMENT 52038
+#ifdef HAVE_HEATWAVE
 #define SHERR_DUMP_INVALID_GRANT_STATEMENT_MSG                                \
   "Dump contains an invalid grant statement. Use the 'strip_invalid_grants' " \
   "compatibility option to fix this."
+#else  // !HAVE_HEATWAVE
+#define SHERR_DUMP_INVALID_GRANT_STATEMENT_MSG                              \
+  "Dump contains an invalid grant statement. Fix or revoke the grant, or " \
+  "exclude the account with the 'excludeUsers' option."
+#endif  // !HAVE_HEATWAVE
 
 #define SHERR_DUMP_SD_LIBRARY_DDL_ERROR 52040
 #define SHERR_DUMP_SD_LIBRARY_DDL_ERROR_MSG \

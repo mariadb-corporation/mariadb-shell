@@ -91,7 +91,9 @@
 #include "modules/util/common/dump/utils.h"
 #include "modules/util/common/utils.h"
 #include "modules/util/dump/compatibility_issue.h"
+#ifdef HAVE_HEATWAVE
 #include "modules/util/dump/compatibility_option.h"
+#endif  // HAVE_HEATWAVE
 #include "modules/util/dump/console_with_progress.h"
 #include "modules/util/dump/decimal.h"
 #include "modules/util/dump/dialect_dump_writer.h"
@@ -3121,9 +3123,7 @@ std::unique_ptr<Schema_dumper> Dumper::schema_dumper(
   dumper->opt_tz_utc = m_options.use_timezone_utc();
 #ifdef HAVE_HEATWAVE
   dumper->opt_mysqlaas = m_options.mds_compatibility();
-#endif  // HAVE_HEATWAVE
   dumper->set_target_version(m_options.target_version());
-#ifdef HAVE_HEATWAVE
   dumper->opt_report_deprecated_errors_as_warnings =
       m_options.implicit_target_version();
 #endif  // HAVE_HEATWAVE
@@ -7291,6 +7291,7 @@ issues::Status_set Dumper::show_issues(
     ocimds_issue->emplace("objectName", issue.object_name);
     ocimds_issue->emplace("description", issue.description);
 
+#ifdef HAVE_HEATWAVE
     if (!issue.compatibility_options.empty()) {
       auto array = shcore::make_array();
 
@@ -7300,6 +7301,7 @@ issues::Status_set Dumper::show_issues(
 
       ocimds_issue->emplace("compatibilityOptions", std::move(array));
     }
+#endif  // HAVE_HEATWAVE
 
     return shcore::make_dict("compatibilityIssue", std::move(ocimds_issue));
   };
@@ -7309,6 +7311,7 @@ issues::Status_set Dumper::show_issues(
       case Compatibility_issue::Status::FIXED: {
         status.set(issues::Status::FIXED);
 
+#ifdef HAVE_HEATWAVE
         if (Compatibility_check::TABLE_MISSING_PK == issue.check) {
           if (issue.compatibility_options.is_set(
                   Compatibility_option::CREATE_INVISIBLE_PKS)) {
@@ -7318,6 +7321,7 @@ issues::Status_set Dumper::show_issues(
             status.set(issues::Status::FIXED_IGNORE_PKS);
           }
         }
+#endif  // HAVE_HEATWAVE
 
         console->print_note(issue.description, issue_attribs(issue));
         break;
@@ -7333,6 +7337,7 @@ issues::Status_set Dumper::show_issues(
 
         bool show_issue = true;
 
+#ifdef HAVE_HEATWAVE
         if (Compatibility_check::OBJECT_INVALID_DEFINER == issue.check ||
             Compatibility_check::OBJECT_MISSING_SQL_SECURITY == issue.check) {
           status.set(issues::Status::WARNING_DEPRECATED_DEFINERS);
@@ -7351,6 +7356,11 @@ issues::Status_set Dumper::show_issues(
             show_issue = false;
           }
         }
+#else   // !HAVE_HEATWAVE
+        if (Compatibility_check::VIEW_MISMATCHED_REFERENCE == issue.check) {
+          status.set(issues::Status::WARNING_HAS_MISMATCHED_VIEW_REFERENCES);
+        }
+#endif  // !HAVE_HEATWAVE
 
         if (show_issue) {
           console->print_warning(issue.description, issue_attribs(issue));
@@ -7363,6 +7373,7 @@ issues::Status_set Dumper::show_issues(
 
         std::string hint;
 
+#ifdef HAVE_HEATWAVE
         if (issue.compatibility_options.empty()) {
           hint = "this issue needs to be fixed manually";
         }
@@ -7408,6 +7419,14 @@ issues::Status_set Dumper::show_issues(
             hint = "fix this with " + hint + " compatibility option";
           }
         }
+#else   // !HAVE_HEATWAVE
+        // no option fixes these
+        hint = "this issue needs to be fixed manually";
+
+        if (Compatibility_check::USER_INVALID_GRANTS == issue.check) {
+          status.set(issues::Status::ERROR_HAS_INVALID_GRANTS);
+        }
+#endif  // !HAVE_HEATWAVE
 
         console->print_error(
             issue.description + (hint.empty() ? "" : " (" + hint + ")"),
