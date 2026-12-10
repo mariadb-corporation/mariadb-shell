@@ -61,7 +61,8 @@ endif()
 # Auto-detect the packaging platform string when it was not supplied explicitly
 # on the configure line. Official builds pass -DMYSH_PLATFORM=... ; this keeps a
 # plain `cpack` naming the tarball/zip correctly:
-#   macOS   -> macos<major>-<arch>          (e.g. macos26-x86-64bit)
+#   macOS   -> macos<major>-<arch>          (e.g. macos15-x86-64bit; the
+#              deployment target's major version)
 #   Windows -> windows-<arch>               (e.g. windows-x86-64bit)
 #   Linux   -> linux-glibc<ver>-<arch>      (portable/vcpkg builds only)
 # System-dependency Linux builds leave MYSH_PLATFORM empty; their native
@@ -80,11 +81,9 @@ endif()
 
 if(NOT MYSH_PLATFORM)
   if(APPLE)
-    execute_process(COMMAND sw_vers -productVersion
-                    OUTPUT_VARIABLE _macos_ver
-                    OUTPUT_STRIP_TRAILING_WHITESPACE)
-    string(REGEX MATCH "^[0-9]+" _macos_major "${_macos_ver}")
-    set(MYSH_PLATFORM "macos${_macos_major}-${_pkg_arch}")
+    # The oldest macOS the package supports, not the build machine's: see
+    # cmake/macos_deployment_target.cmake.
+    set(MYSH_PLATFORM "macos${MYSH_MACOS_TARGET_MAJOR}-${_pkg_arch}")
   elseif(WIN32)
     set(MYSH_PLATFORM "windows-${_pkg_arch}")
   elseif(CMAKE_SYSTEM_NAME MATCHES "Linux" AND _shell_portable_build)
