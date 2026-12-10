@@ -253,4 +253,4 @@ Appends the given system variable name to the session\_track\_system\_variables 
 
 The only variable accepted is sql\_mode, written in lower case. Any other name raises an error.
 
-On MariaDB Server, sql\_mode is added to session\_track\_system\_variables, but the server does not report changes to sql\_mode back to the client, so the shell keeps reading sql\_mode from the server: get\_sql\_mode() always queries it.
+On MariaDB Server, sql\_mode is added to session\_track\_system\_variables too, but the server does not report a change made with SET @@sql\_mode, without SESSION or LOCAL (MDEV-43079), so the shell does not rely on tracking: get\_sql\_mode() always queries the server.
