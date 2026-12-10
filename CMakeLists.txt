@@ -46,6 +46,11 @@ IF(WITH_TESTS)
   LIST(APPEND VCPKG_MANIFEST_FEATURES "tests")
 ENDIF()
 
+# The oldest macOS the build supports. Set before the bootstraps below, which
+# build vcpkg's ports, Python and the MariaDB libraries before project(). See
+# cmake/macos_deployment_target.cmake.
+INCLUDE(${CMAKE_CURRENT_SOURCE_DIR}/cmake/macos_deployment_target.cmake)
+
 # When the caller asks for vcpkg-managed dependencies via -DWITH_VCPKG_TRIPLET,
 # fetch and bootstrap vcpkg and derive CMAKE_TOOLCHAIN_FILE / VCPKG_TARGET_TRIPLET
 # (and VCPKG_ROOT). This must run before the first project() call (CMake reads

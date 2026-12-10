@@ -193,15 +193,14 @@ SET(_mdb_configure_args
 
 # SYSTEM_TYPE, the platform `mariadb-shell --version` and the dump headers
 # name. On macOS the server derives "osx10.<Darwin major - 4>", meaningless
-# since macOS 11 ("osx10.21" on macOS 26): name it by its major version, as
-# the package name does (cmake/packaging.cmake). Elsewhere the server's own
-# ("Linux", "Win64") is right.
+# since macOS 11 ("osx10.21" on macOS 26): name it by the oldest macOS the
+# build supports, as the package name does (cmake/packaging.cmake), and build
+# the libraries for that macOS (cmake/macos_deployment_target.cmake).
+# Elsewhere the server's own ("Linux", "Win64") is right.
 IF(APPLE)
-  EXECUTE_PROCESS(COMMAND sw_vers -productVersion
-                  OUTPUT_VARIABLE _mdb_macos_ver
-                  OUTPUT_STRIP_TRAILING_WHITESPACE)
-  STRING(REGEX MATCH "^[0-9]+" _mdb_macos_major "${_mdb_macos_ver}")
-  LIST(APPEND _mdb_configure_args "-DSYSTEM_TYPE=macos${_mdb_macos_major}")
+  LIST(APPEND _mdb_configure_args
+       "-DSYSTEM_TYPE=macos${MYSH_MACOS_TARGET_MAJOR}"
+       "-DCMAKE_OSX_DEPLOYMENT_TARGET=${CMAKE_OSX_DEPLOYMENT_TARGET}")
 ENDIF()
 
 # Propagate the OpenSSL location the caller chose for the shell, so the server

@@ -101,6 +101,22 @@ MACRO(_PY_INSTALL_IS_BUILT dir mm out_var)
   ELSE()
     SET(${out_var} FALSE)
   ENDIF()
+  # On macOS a Python built for another deployment target is not reused: it
+  # would ship with that target, and pip would build source packages for it.
+  IF(${out_var} AND CMAKE_HOST_APPLE AND CMAKE_OSX_DEPLOYMENT_TARGET)
+    EXECUTE_PROCESS(
+      COMMAND "${_py_exe_probe}" -c
+              "import sysconfig; print(sysconfig.get_config_var('MACOSX_DEPLOYMENT_TARGET') or '')"
+      OUTPUT_VARIABLE _py_osx_target
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+      RESULT_VARIABLE _py_osx_rc)
+    IF(NOT _py_osx_rc EQUAL 0
+       OR NOT _py_osx_target STREQUAL CMAKE_OSX_DEPLOYMENT_TARGET)
+      MESSAGE(STATUS "Python at ${dir} was built for macOS "
+        "'${_py_osx_target}', not ${CMAKE_OSX_DEPLOYMENT_TARGET}: rebuilding it.")
+      SET(${out_var} FALSE)
+    ENDIF()
+  ENDIF()
 ENDMACRO()
 
 # Hand a built interpreter to the rest of the build. On Unix/macOS that is
@@ -493,9 +509,27 @@ ENDIF()
 #    own optimization flags). --enable-shared produces libpython<ver>.{so,dylib},
 #    which is the layout the bundling logic (BUNDLED_SHARED_PYTHON) expects.
 ##############################################################################
+# An earlier in-tree build would leave its objects behind, and make would keep
+# them even if they were compiled for another macOS deployment target.
+IF(EXISTS "${_py_src}/Makefile")
+  MESSAGE(STATUS "Cleaning the previous Python build in ${_py_src}...")
+  EXECUTE_PROCESS(COMMAND make distclean
+                  WORKING_DIRECTORY "${_py_src}"
+                  OUTPUT_QUIET ERROR_QUIET)
+ENDIF()
+
+# macOS: CPython's configure takes the deployment target from the environment
+# (cmake/macos_deployment_target.cmake), otherwise it uses the build machine's
+# version, and records it for pip's source builds. Passed explicitly here too.
+SET(_py_env_extra "")
+IF(CMAKE_HOST_APPLE AND CMAKE_OSX_DEPLOYMENT_TARGET)
+  SET(_py_env_extra "MACOSX_DEPLOYMENT_TARGET=${CMAKE_OSX_DEPLOYMENT_TARGET}")
+ENDIF()
+
 MESSAGE(STATUS "Configuring Python ${_py_version}...")
 EXECUTE_PROCESS(
   COMMAND "${CMAKE_COMMAND}" -E env
+          ${_py_env_extra}
           "CPPFLAGS=${_cppflags}"
           "LDFLAGS=${_ldflags}"
           "PKG_CONFIG_LIBDIR=${_pkg_config_libdir}"

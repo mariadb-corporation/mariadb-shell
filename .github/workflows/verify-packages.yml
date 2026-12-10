@@ -161,11 +161,21 @@ jobs:
           - name: linux-arm
             os-runner: ubuntu-24.04-arm
             pkg-glob: "*-linux-glibc*-arm-64bit.tar.gz"
-          - name: macos-x64
+          # macOS: each package on every macOS release it supports -- the two
+          # latest, the older of which is the deployment target in
+          # cmake/macos_deployment_target.cmake (the package's macos<N>).
+          # Named images, not macos-latest, so a new macOS is added here on
+          # purpose rather than replacing the one verified so far. When a new
+          # macOS ships, add its runner, drop the oldest and raise the target.
+          # Intel Macs do not run macOS 27, so the x86-64 package ends there.
+          - name: macos-x64-15
             os-runner: macos-15-intel
             pkg-glob: "*-macos*-x86-64bit.tar.gz"
-          - name: macos-arm
-            os-runner: macos-latest
+          - name: macos-arm-15
+            os-runner: macos-15
+            pkg-glob: "*-macos*-arm-64bit.tar.gz"
+          - name: macos-arm-26
+            os-runner: macos-26
             pkg-glob: "*-macos*-arm-64bit.tar.gz"
           - name: windows-x64
             os-runner: windows-2022

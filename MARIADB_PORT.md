@@ -209,6 +209,17 @@ tracked in [AIPL-24](https://jira.mariadb.org/browse/AIPL-24).
   built (they need MySQL's `sql_yacc.yy`). Syntax-check upgrade checks therefore
   have no parser plugin to load at runtime.
 - **adminapi_modules** removed from the `api_modules` / `mysqlsh` link.
+- **macOS deployment target** ([cmake/macos_deployment_target.cmake](cmake/macos_deployment_target.cmake)):
+  `CMAKE_OSX_DEPLOYMENT_TARGET` defaults to the older of the two latest macOS
+  releases (15.0), set before the bootstraps, which build before `project()`.
+  Each component needs it its own way: vcpkg only from the triplet (an overlay
+  copy with `VCPKG_OSX_DEPLOYMENT_TARGET`, generated in the build dir by
+  `bootstrap_vcpkg.cmake`, which also puts it in each port's ABI hash), CPython's
+  configure from `MACOSX_DEPLOYMENT_TARGET` (a cached Python built for another
+  target is rebuilt), the MariaDB client libraries and `mariadb-lsp` as a CMake
+  argument. Without it each takes the build machine's version. The package tag
+  and the server's `SYSTEM_TYPE` are `macos<major>` of the target, and
+  `scripts/verify_package.sh` fails a package with any binary stamped newer.
 - **Linux RPATH of bundled binaries** ([cmake/exeutils.cmake](cmake/exeutils.cmake)):
   upstream's `get_linux_rpath_command()` removes the RPATH from bundled shared
   libraries and gives a bundled executable the relative `$ORIGIN` RPATH only
@@ -290,10 +301,11 @@ growth instead of scanning for `----args-separator----`).
 
 ## 7. Verified working
 
-- `mariadb-shell --version` → `Ver <version> for macos26 on arm64 - for MariaDB
+- `mariadb-shell --version` → `Ver <version> for macos15 on arm64 - for MariaDB
   13.1.2-MariaDB (MariaDB Server)` (exit 0). The platform and the comment come
   from the linked server build (`SYSTEM_TYPE`, `COMPILATION_COMMENT`), which
-  `cmake/bootstrap_mariadb.cmake` sets to `macos<major>` on macOS (the server's
+  `cmake/bootstrap_mariadb.cmake` sets to `macos<major>` of the deployment
+  target on macOS (the server's
   own reads `osx10.21`) and `MariaDB Server`; a build against a server tree of
   one's own keeps that tree's values
 - `mysqlsh --help`

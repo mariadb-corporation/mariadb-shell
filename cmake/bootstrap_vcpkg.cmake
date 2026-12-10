@@ -411,6 +411,52 @@ MESSAGE(STATUS "vcpkg: building both debug and release for every port "
                "(triplet default).")
 
 ##############################################################################
+# 2.6 macOS: build the ports for the shell's deployment target.
+#
+#     vcpkg takes the minimum macOS of its ports only from the triplet
+#     (VCPKG_OSX_DEPLOYMENT_TARGET); without it each port gets the build
+#     machine's version. So the triplet is overlaid by a copy of vcpkg's own
+#     with the target added (cmake/macos_deployment_target.cmake). Being in
+#     the triplet, the target is part of each port's ABI hash, so vcpkg's binary
+#     cache never hands back a port built for another macOS.
+#
+#     Generated rather than tracked: the copy follows vcpkg's triplet at the
+#     baseline in use, and the target lives in one place.
+##############################################################################
+IF(CMAKE_HOST_APPLE AND CMAKE_OSX_DEPLOYMENT_TARGET
+   AND VCPKG_TARGET_TRIPLET MATCHES "osx")
+  SET(_osx_triplet_src "")
+  FOREACH(_dir "triplets" "triplets/community")
+    IF(EXISTS "${_vcpkg_root}/${_dir}/${VCPKG_TARGET_TRIPLET}.cmake")
+      SET(_osx_triplet_src "${_vcpkg_root}/${_dir}/${VCPKG_TARGET_TRIPLET}.cmake")
+      BREAK()
+    ENDIF()
+  ENDFOREACH()
+  IF(NOT _osx_triplet_src)
+    MESSAGE(FATAL_ERROR "vcpkg has no triplet '${VCPKG_TARGET_TRIPLET}' to add "
+                        "the macOS deployment target to")
+  ENDIF()
+  SET(_osx_triplet_dir "${CMAKE_BINARY_DIR}/vcpkg-osx-triplets")
+  FILE(READ "${_osx_triplet_src}" _osx_triplet)
+  STRING(APPEND _osx_triplet
+    "\n# Added by MariaDB Shell's cmake/bootstrap_vcpkg.cmake\n"
+    "set(VCPKG_OSX_DEPLOYMENT_TARGET \"${CMAKE_OSX_DEPLOYMENT_TARGET}\")\n")
+  # Written only when it changes, so its timestamp does not trigger vcpkg work.
+  FILE(CONFIGURE OUTPUT "${_osx_triplet_dir}/${VCPKG_TARGET_TRIPLET}.cmake"
+       CONTENT "${_osx_triplet}" @ONLY)
+  # Read by the vcpkg toolchain at project(), and passed to the install below.
+  SET(VCPKG_OVERLAY_TRIPLETS "${_osx_triplet_dir}"
+    CACHE STRING "vcpkg overlay triplets" FORCE)
+  MESSAGE(STATUS "vcpkg: ${VCPKG_TARGET_TRIPLET} overlaid with "
+                 "VCPKG_OSX_DEPLOYMENT_TARGET=${CMAKE_OSX_DEPLOYMENT_TARGET}")
+ENDIF()
+
+SET(_vcpkg_overlay_args "")
+FOREACH(_overlay ${VCPKG_OVERLAY_TRIPLETS})
+  LIST(APPEND _vcpkg_overlay_args "--overlay-triplets=${_overlay}")
+ENDFOREACH()
+
+##############################################################################
 # 3. Install the manifest dependencies NOW, before any consumer that runs at
 #    configure time (notably the MariaDB server bootstrap) needs them.
 #
@@ -440,6 +486,7 @@ EXECUTE_PROCESS(
           --triplet "${VCPKG_TARGET_TRIPLET}"
           --x-manifest-root "${CMAKE_CURRENT_SOURCE_DIR}"
           --x-install-root "${VCPKG_INSTALLED_DIR}"
+          ${_vcpkg_overlay_args}
           ${_vcpkg_feature_args}
   RESULT_VARIABLE _rc)
 IF(NOT _rc EQUAL 0)

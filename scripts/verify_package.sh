@@ -660,6 +660,64 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# Minimum macOS. The package is named after the oldest macOS it supports
+# ("macos15"), and every binary in it must ask for no newer one: macOS will not
+# start a program stamped with a newer minimum, and a library stamped newer was
+# built against a newer system, so it may need functions an older one lacks.
+# Each component takes its stamp from its own build settings, the build
+# machine's version when it has none (cmake/macos_deployment_target.cmake), so
+# one missed component shows up here rather than on a user's older Mac.
+# ---------------------------------------------------------------------------
+if [ "$(uname -s)" = "Darwin" ]; then
+  section "Minimum macOS"
+  PKG_MACOS="$(basename "$ROOT" | sed -n 's/.*-macos\([0-9][0-9]*\)-.*/\1/p')"
+  if [ -z "$PKG_MACOS" ]; then
+    skip "binaries ask for macOS <= the package's" "no macos<N> in the package name"
+  else
+    MINOS_BAD="$(mktemp)"
+    CHECKED=0
+    while IFS= read -r bin; do
+      [ -n "$bin" ] || continue
+      # LC_BUILD_VERSION gives "minos X"; binaries built before it was
+      # introduced carry LC_VERSION_MIN_MACOSX's "version X" instead.
+      minos="$(otool -l "$bin" 2>/dev/null | awk '
+        $1 == "cmd" { cmd = $2 }
+        cmd == "LC_BUILD_VERSION"      && $1 == "minos"   { print $2; exit }
+        cmd == "LC_VERSION_MIN_MACOSX" && $1 == "version" { print $2; exit }')"
+      [ -n "$minos" ] || continue
+      CHECKED=$((CHECKED + 1))
+      # The target is always <N>.0, so anything that sorts after it is newer:
+      # a library stamped 26.7 in a "macos26" package fails on 26.0 to 26.6.
+      if [ "$minos" != "$PKG_MACOS.0" ] \
+         && [ "$(printf '%s\n%s\n' "$minos" "$PKG_MACOS.0" | sort -V | tail -1)" = "$minos" ]; then
+        printf '%s\t%s\n' "${bin#$ROOT/}" "$minos" >> "$MINOS_BAD"
+      fi
+    done < <(list_binaries)
+
+    if [ "$CHECKED" -eq 0 ]; then
+      fail "binaries ask for macOS <= $PKG_MACOS.0" "found no Mach-O files under $ROOT"
+    elif [ ! -s "$MINOS_BAD" ]; then
+      pass "all $CHECKED binaries ask for macOS $PKG_MACOS.0 or older"
+    else
+      # Grouped by version: a component built without the target usually
+      # leaves many files with its build machine's version.
+      while IFS='|' read -r ver label examples; do
+        fail "binaries ask for macOS <= $PKG_MACOS.0: $label ask for $ver" "$examples"
+      done < <(sort -k2 "$MINOS_BAD" | awk -F'\t' '
+        { n[$2]++; if (n[$2] <= 3) ex[$2] = ex[$2] (ex[$2] == "" ? "" : ", ") $1 }
+        END {
+          for (v in n) {
+            more = (n[v] > 3) ? sprintf(", +%d more", n[v] - 3) : ""
+            label = (n[v] == 1) ? "1 binary" : sprintf("%d binaries", n[v])
+            printf "%s|%s|%s%s\n", v, label, ex[v], more
+          }
+        }' | sort)
+    fi
+    rm -f "$MINOS_BAD"
+  fi
+fi
+
+# ---------------------------------------------------------------------------
 # Code signatures, for a signed macOS package (EXPECT_TEAM_ID set).
 #
 # Everything but object files must be signed by the expected team with the
