@@ -3,7 +3,7 @@
 .\"    Manual: MariaDB Database System
 .\"  Language: English
 .\"
-.TH "MARIADB\-SHELL" "1" "" "MariaDB" "MariaDB Database System"
+.TH "MARIADB\-SHELL" "1" "@MAN_PAGE_DATE@" "MariaDB Shell @MYSH_VERSION@" "MariaDB Database System"
 .\" -----------------------------------------------------------------
 .\" * Define some portability stuff
 .\" -----------------------------------------------------------------
@@ -102,11 +102,6 @@ to the script\&.
 .RS 4
 Run a Python library module as a script; remaining arguments are forwarded to
 it\&.
-.RE
-.PP
-\fB\-\-execution\-context=\fR\fIid\fR
-.RS 4
-Define a custom shell execution context for option reporting\&.
 .RE
 .PP
 \fB\-i\fR, \fB\-\-interactive\fR[=full]
@@ -222,10 +217,11 @@ mysql:// connection\&.
 Directory holding client\-side authentication plugins\&.
 .RE
 .PP
-\fB\-\-get\-server\-public\-key\fR, \fB\-\-server\-public\-key\-path=\fR\fIpath\fR
+\fB\-\-server\-public\-key\-path=\fR\fIpath\fR
 .RS 4
-Request, or supply a local copy of, the server public key used for RSA key
-pair\-based password exchange\&.
+A local copy of the server's public key, used for RSA key pair\-based password
+exchange by the sha256_password and caching_sha2_password plugins on a
+connection without TLS\&.
 .RE
 .PP
 \fB\-\-ssh=\fR\fIvalue\fR, \fB\-\-ssh\-identity\-file=\fR\fIfile\fR, \fB\-\-ssh\-config\-file=\fR\fIfile\fR
@@ -271,11 +267,6 @@ TLSv1\&.2\&.
 \fB\-\-tls\-version=\fR\fIversion\fR
 .RS 4
 TLS version to use\&. Allowed values are TLSv1\&.2 and TLSv1\&.3\&.
-.RE
-.PP
-\fB\-\-tls\-ciphersuites=\fR\fIname\fR
-.RS 4
-TLS v1\&.3 ciphersuite to use\&.
 .RE
 .SS "Language and Output Options"
 .PP
@@ -540,7 +531,7 @@ inside the shell, for example
 .PP
 Copyright \(co 2016, 2026, Oracle and/or its affiliates\&.
 .br
-Copyright \(co 2026, MariaDB Corporation\&.
+Copyright \(co 2026, MariaDB plc\&.
 .PP
 This documentation is free software; you can redistribute it and/or modify it
 only under the terms of the GNU General Public License as published by the Free

@@ -1,0 +1,4 @@
+MariaDB Shell is an interactive client and scripting environment for
+MariaDB servers. It offers SQL and Python modes, parallel dump, load and
+copy utilities, local server sandboxes, a credential store, plugins, and
+a command line interface to its scripting API.

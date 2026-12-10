@@ -22,12 +22,14 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301  USA
 
-# Copy man pages
-SET(MAN1_SHELL
-  mariadb-shell.1
-)
+# The man page's .TH line carries the version and the configure date
+# (SOURCE_DATE_EPOCH, when set, gives a reproducible date).
+STRING(TIMESTAMP MAN_PAGE_DATE "%Y-%m-%d" UTC)
+CONFIGURE_FILE(mariadb-shell.1.in
+  "${CMAKE_CURRENT_BINARY_DIR}/mariadb-shell.1" @ONLY)
 
-INSTALL(FILES ${MAN1_SHELL} DESTINATION ${INSTALL_MANDIR}/man1 COMPONENT ManPages)
+INSTALL(FILES "${CMAKE_CURRENT_BINARY_DIR}/mariadb-shell.1"
+  DESTINATION ${INSTALL_MANDIR}/man1 COMPONENT ManPages)
 
 # One-line .so stubs for the binary aliases installed by src/CMakeLists.txt, so
 # `man msh` resolves to the real page. Plain files rather than symlinks: they

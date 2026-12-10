@@ -2,4 +2,4 @@ mariadb-shell@PRODUCT_SUFFIX@ (@VERSION@@ID_RELEASE@) @CODENAME@; urgency=low
 
   * New Release.
 
- -- MariaDB Corporation <info@mariadb.com>  @DEB_CHANGELOG_TIMESTAMP@
+ -- MariaDB plc <info@mariadb.com>  @DEB_CHANGELOG_TIMESTAMP@
