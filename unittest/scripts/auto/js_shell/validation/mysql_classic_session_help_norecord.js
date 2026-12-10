@@ -95,7 +95,8 @@ RETURNS
 
 DESCRIPTION
       Queries the value of the SQL_MODE session variable. If session tracking
-      of SQL_MODE is enabled, it will fetch its cached value.
+      of SQL_MODE is enabled with trackSystemVariable(), it returns the cached
+      value instead. On MariaDB Server, it always queries the server.
 
 //@<OUT> Help on close
 NAME

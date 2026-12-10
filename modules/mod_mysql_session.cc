@@ -480,7 +480,8 @@ Retrieves the SQL_MODE for the current session.
 @returns Value of the SQL_MODE session variable.
 
 Queries the value of the SQL_MODE session variable. If session tracking of
-SQL_MODE is enabled, it will fetch its cached value.
+SQL_MODE is enabled with <<<trackSystemVariable>>>(), it returns the cached
+value instead. On MariaDB Server, it always queries the server.
 )*");
 /**
  * $(CLASSICSESSION_GETSQLMODE_BRIEF)
@@ -932,10 +933,15 @@ Enables session tracking of the given system variable.
 @param variable Name of the system variable to track.
 @returns The new value of the session_track_system_variables session variable.
 
-Appends the given system variable name to the session_track_system_variables,
-session variable enabling session tracking of changes to it.
-Currently supported variables:
-@li SQL_MODE
+Appends the given system variable name to the session_track_system_variables
+session variable, enabling session tracking of changes to it.
+
+The only variable accepted is sql_mode, written in lower case. Any other name
+raises an error.
+
+On MariaDB Server, sql_mode is added to session_track_system_variables, but the
+server does not report changes to sql_mode back to the client, so the shell
+keeps reading sql_mode from the server: <<<getSqlMode>>>() always queries it.
 )*");
 /**
  * $(CLASSICSESSION_TRACKSYSTEMVARIABLE_BRIEF)
