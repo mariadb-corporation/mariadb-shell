@@ -41,7 +41,7 @@ These were found by testing a 26.9.5 build (osx, arm64, for MariaDB 13.1.0) agai
 - **`--pym pip install` from PyPI timed out** in the bundled Python, while curl reached pypi.org. Installing a local wheel with `--user` or `--target` works. On Windows, pip may be missing from the vcpkg Python (MARIADB_PORT.md §11.1). [customizing/python-module-search-paths.md]
 - **An empty or invalid prompt theme** falls back to the prompt `mysql-py>` (`base_shell.cc:235`). [customizing/prompt.md]
 - **The shell starts in SQL mode**, and `-e` runs SQL unless `--py` is given, while the help says the default mode is py. `defaultMode` also accepts `js`. [using-mariadb-shell/sql-and-python-modes.md]
-- **`track_system_variable`** accepts only `sql_mode`, which MariaDB never reports through session tracking (MARIADB_PORT.md §13.2). It is left out of the docs.
+- **`track_system_variable`** accepts only `sql_mode`, and on MariaDB the shell ignores what tracking reports, since the server misses a bare `SET @@sql_mode` (MDEV-43079, MARIADB_PORT.md §13.2). It is left out of the guides.
 - **Syslog records a `/command` as the `\command` it ran as** (`/source f` is logged as `\source f`), while the history keeps what was typed. [logging-and-debugging.md]
 - **`shell.create_result()` cannot declare `Decimal` or `Float` columns** (`custom_result.cc` `db_type()` maps "float" to Double and knows no "decimal"), although `\? create_result` doesn't say so.
 - **Tab doesn't complete a command after leading whitespace**, for either prefix: `  \co` and `  /co` stay as typed. [using-mariadb-shell/autocompletion.md]

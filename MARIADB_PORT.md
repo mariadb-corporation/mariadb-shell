@@ -1115,37 +1115,33 @@ Checker. Dump/load is now built for MariaDB too, so this code is live there; the
 Upgrade Checker remains MySQL-only (`HAVE_UPGRADE_CHECKER`). The 66 SQL-literal expectations in the (MySQL-only)
 Upgrade-Checker tests were updated to match the generated SQL.
 
-### 13.2 `sql_mode` is never reported via session state tracking
+### 13.2 `SET @@sql_mode` is not reported via session state tracking
 
-MariaDB lists `sql_mode` in the default `session_track_system_variables`, but it
-never emits an `sql_mode` entry in the OK packet's session-state tracker. Dumping
-the tracker in `Session_impl::check_session_track_system_variables` against
-MariaDB 13.1 shows the complete set it does emit:
+On connect, the shell appends `sql_mode` to `session_track_system_variables`
+(`track_system_variable("sql_mode")` in
+[src/mysqlsh/mysql_shell.cc](src/mysqlsh/mysql_shell.cc)), and on MySQL it then
+trusts the OK packet's tracker for the cached `sql_mode` the SQL splitter and
+auto-completion use (`ANSI_QUOTES`, `NO_BACKSLASH_ESCAPES`): it never queries
+the server again.
 
-```
-autocommit, time_zone, character_set_client, character_set_connection,
-character_set_results, redirect_url
-```
+MariaDB reports the change for `SET sql_mode=`, `SET SESSION|LOCAL sql_mode=`,
+`SET @@session.|@@local.sql_mode=` and multi-variable `SET`s, but not for a bare
+`SET @@sql_mode=` without a scope, and the same goes for every tracked variable
+(MDEV-43079: the bare `@@` form keeps `OPT_DEFAULT`, and `sys_var::update()` in
+`sql/set_var.cc` reports a change only for `OPT_SESSION`). Trusting the tracker
+would leave the cache stale after that form, with nothing to show it was missed,
+which broke `SELECT "acte` + TAB completing to `"actest"` after
+`SET @@sql_mode='ANSI_QUOTES'`.
 
-`SET @@sql_mode = ...` produces no tracker at all. MySQL emits one, and the shell
-relied on it.
-
-The consequence is a silently stale cache. `ShellBaseSession::m_tracking_sql_mode`
-was set from the variable *list*, so it became true, `is_sql_mode_tracking_enabled()`
-returned true, and the shell trusted a tracker that never fires — leaving the cached
-`m_sql_mode` stale after `SET @@sql_mode='ANSI_QUOTES'`. That broke the SQL splitter's
-ANSI_QUOTES handling and auto-completion: `SELECT "acte` + TAB no longer completed to
-`"actest"`, because `provider_sql`'s `update_completion_context` reads
-`session->get_sql_mode()`, which re-queries only when the cache is empty.
-
-Fix: in `ShellBaseSession::track_system_variable`
-([mysqlshdk/shellcore/base_session.cc](mysqlshdk/shellcore/base_session.cc)), force
-`m_tracking_sql_mode = false` when the peer is MariaDB. Note this is a **runtime
-vendor check** (`get_core_session()->get_server_vendor() == ServerVendor::MariaDB`),
-not a `#ifdef MARIADB_BUILD` — a MySQL-linked build can connect to a MariaDB server,
-so the compile-time gate would be wrong. Callers then fall back to the explicit
-refresh path: `shell_sql.cc` detects `SET ... SQL_MODE` and calls
-`refresh_sql_mode()` (`SELECT @@sql_mode`), keeping splitter and completer in sync.
+So `ShellBaseSession::track_system_variable()`
+([mysqlshdk/shellcore/base_session.cc](mysqlshdk/shellcore/base_session.cc))
+sets `m_tracking_sql_mode = false` when the server is MariaDB, a runtime vendor
+check rather than `MARIADB_BUILD`, since either build can connect to either
+server. The shell then refreshes as it does without tracking:
+`ShellBaseSession::get_sql_mode()` queries `@@sql_mode` each time, and
+`shell_sql.cc` queries it after a `SET ... sql_mode` statement in SQL mode. Once
+a release with MDEV-43079 fixed exists, the shell can trust tracking from that
+version on.
 
 ### 13.3 libmariadb dereferences a NULL `MYSQL*` where libmysqlclient does not
 

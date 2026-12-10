@@ -939,9 +939,10 @@ session variable, enabling session tracking of changes to it.
 The only variable accepted is sql_mode, written in lower case. Any other name
 raises an error.
 
-On MariaDB Server, sql_mode is added to session_track_system_variables, but the
-server does not report changes to sql_mode back to the client, so the shell
-keeps reading sql_mode from the server: <<<getSqlMode>>>() always queries it.
+On MariaDB Server, sql_mode is added to session_track_system_variables too,
+but the server does not report a change made with SET @@@@sql_mode, without
+SESSION or LOCAL (MDEV-43079), so the shell does not rely on tracking:
+<<<getSqlMode>>>() always queries the server.
 )*");
 /**
  * $(CLASSICSESSION_TRACKSYSTEMVARIABLE_BRIEF)
