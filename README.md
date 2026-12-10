@@ -11,7 +11,7 @@ License information can be found in the [LICENSE](LICENSE) file.
 This distribution may include materials developed by third parties. For license
 and attribution notices for these materials, please refer to the [LICENSE](LICENSE) file.
 
-Contributing information  be found in the [CONTRIBUTING.md](CONTRIBUTING.md) file.
+Contributing information can be found in the [CONTRIBUTING.md](https://github.com/mariadb-corporation/mariadb-shell/blob/main/CONTRIBUTING.md) file.
 
 The shell installs as `mariadb-shell`; `msh` is provided as a short alias.
 
@@ -19,6 +19,32 @@ The shell installs as `mariadb-shell`; `msh` is provided as a short alias.
 $ mariadb-shell root@localhost
 MariaDB localhost:3306 ssl  SQL > SELECT VERSION();
 ```
+
+## Installation
+
+Self-contained packages for Linux (glibc 2.34 or later), macOS and Windows, on
+x86-64 and ARM64, are on the
+[releases page](https://github.com/mariadb-corporation/mariadb-shell/releases).
+Each includes the Python runtime and the built-in plugins, and installs into
+your home directory without administrator privileges. The installation scripts
+pick the package for your platform, verify its checksum, and create the
+`mariadb-shell` and `msh` commands.
+
+Linux and macOS:
+
+```sh
+curl -fsSL https://github.com/mariadb-corporation/mariadb-shell/raw/main/install.sh | bash
+```
+
+Windows (PowerShell):
+
+```powershell
+irm https://github.com/mariadb-corporation/mariadb-shell/raw/main/install.ps1 | iex
+```
+
+The scripts install the latest release and skip prereleases. To install a
+prerelease, see the [installation guide](https://mariadb.com/docs/tools/community/mariadb-shell/installation), which also covers
+upgrades, removal, and downloading and unpacking a package yourself.
 
 ## Key Features
 
@@ -92,7 +118,7 @@ The utilities handle MariaDB's own objects and semantics:
 
 A dump taken from a MariaDB server loads into a MariaDB server; loading it into
 a server of another vendor is refused before any DDL runs. See
-[MARIADB_DUMP_LOAD.md](MARIADB_DUMP_LOAD.md) for the full behaviour and the
+[MARIADB_DUMP_LOAD.md](https://github.com/mariadb-corporation/mariadb-shell/blob/main/MARIADB_DUMP_LOAD.md) for the full behaviour and the
 reasons behind it.
 
 ### Local Server Sandboxes
@@ -137,7 +163,7 @@ group they use the default group, `generic`, and `shell.listSecrets({allGroups:
 true})` lists every group. Groups separate secrets, they do not protect them:
 anyone who can read one group can read all of them.
 
-See [docs/CREDENTIAL_STORE.md](docs/CREDENTIAL_STORE.md) for details, and
+See [docs/CREDENTIAL_STORE.md](https://github.com/mariadb-corporation/mariadb-shell/blob/main/docs/CREDENTIAL_STORE.md) for details, and
 `shell.storeCredential` / `shell.listCredentials` for the API.
 
 ### Plugins
@@ -186,7 +212,7 @@ were MySQL-specific still exist but raise a "not supported" error. Either way,
 | **Connection options with no Connector/C setting**: `password2`/`password3` (multi-factor authentication), `compression-algorithms`, `compression-level`, `tls-ciphersuites`, `get-server-public-key`, `tls-kex`, `force-pqc`, `use-pqc-sign` | Not offered on the command line, in URIs or in dictionaries, rather than accepted and ignored |
 
 For the engineering detail behind each exclusion, and the macros that gate them,
-see [MARIADB_PORT.md](MARIADB_PORT.md).
+see [MARIADB_PORT.md](https://github.com/mariadb-corporation/mariadb-shell/blob/main/MARIADB_PORT.md).
 
 ## Server Compatibility
 
@@ -201,9 +227,9 @@ self-signed certificate is accepted when the login proves it). To connect to a
 server without TLS, or to a MySQL server with its auto-generated certificate,
 use a `mysql://` URI, which behaves like MySQL Shell, or give `ssl-ca` or
 `ssl-mode`. See
-[Encrypted Connections](docs-ref/content/community/mariadb-shell/connecting/encrypted-connections.md).
+[Encrypted Connections](https://mariadb.com/docs/tools/community/mariadb-shell/connecting/encrypted-connections).
 
-See [MARIADB_PORT.md](MARIADB_PORT.md) for the current list of items under
+See [MARIADB_PORT.md](https://github.com/mariadb-corporation/mariadb-shell/blob/main/MARIADB_PORT.md) for the current list of items under
 validation.
 
 ## Files and Environment
@@ -223,10 +249,15 @@ pre-rename `MYSQLSH_` names are still accepted, and are consulted only when the
 
 ## Compiling from Source
 
-See [INSTALL.md](INSTALL.md) for platform-by-platform build instructions, and
-[MARIADB_PORT.md](MARIADB_PORT.md) for the build wiring of the MariaDB port.
+See [INSTALL.md](https://github.com/mariadb-corporation/mariadb-shell/blob/main/INSTALL.md) for platform-by-platform build instructions, and
+[MARIADB_PORT.md](https://github.com/mariadb-corporation/mariadb-shell/blob/main/MARIADB_PORT.md) for the build wiring of the MariaDB port.
 
 ## Documentation
+
+The MariaDB Shell documentation is at
+https://mariadb.com/docs/tools/community/mariadb-shell. It covers installation,
+connecting, the dump, load and copy utilities, sandboxes, plugins, and the API
+reference.
 
 ### Built-in Help
 
@@ -256,8 +287,7 @@ environment variables.
 
 ### Upstream Documentation
 
-Because MariaDB Shell is derived from MySQL Shell, the upstream documentation
-remains a useful reference for the shared functionality — bearing in mind that
-it also covers the features listed as unavailable above:
+The MySQL Shell documentation also describes the functionality the two shells
+share, along with the features listed as unavailable above:
 
 https://dev.mysql.com/doc/mysql-shell/en/

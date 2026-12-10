@@ -1,7 +1,7 @@
 Source: mariadb-shell@PRODUCT_SUFFIX@
 Section: database
 Priority: optional
-Maintainer: MariaDB Corporation <info@mariadb.com>
+Maintainer: MariaDB plc <info@mariadb.com>
 Standards-Version: 3.9.2
 Build-Depends: debhelper (>= 11), cmake (>= 2.8.5), @DEB_BUILD_DEPS@
 Homepage: https://mariadb.com/

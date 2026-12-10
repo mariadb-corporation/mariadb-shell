@@ -1,10 +1,10 @@
 Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: @PRODUCT@
-Upstream-Contact: MariaDB Corporation <info@mariadb.com>
+Upstream-Contact: MariaDB plc <info@mariadb.com>
 Source: https://mariadb.com/
 Files: *
 Copyright: 2016, @DEB_COPYRIGHT_YEAR@, Oracle and/or its affiliates.
-           2026, @DEB_COPYRIGHT_YEAR@, MariaDB Corporation.
+           2026, @DEB_COPYRIGHT_YEAR@, MariaDB plc.
 License:
  License information can be found in the `/usr/share/mariadb-shell/LICENSE' file.
  .

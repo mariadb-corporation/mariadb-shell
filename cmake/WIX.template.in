@@ -34,7 +34,7 @@
         Name="MariaDB Shell"
         Language="1033"
         Version="$(var.CPACK_PACKAGE_VERSION)"
-        Manufacturer="MariaDB Corporation"
+        Manufacturer="MariaDB plc"
         UpgradeCode="$(var.CPACK_WIX_UPGRADE_GUID)"
         InstallerVersion="301"
         Scope="perMachine">
