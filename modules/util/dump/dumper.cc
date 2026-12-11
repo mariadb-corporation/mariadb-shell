@@ -5613,7 +5613,8 @@ void Dumper::write_dump_redirected_metadata() const {
 
   json.start_object();
 
-  json.append("dumper", std::string("mysqlsh ") + shcore::get_long_version());
+  json.append("dumper", std::string{shcore::k_shell_binary_name} + " " +
+                            shcore::get_long_version());
   json.append("version", common::k_dumper_version);
   json.append("origin", name());
 
@@ -5650,7 +5651,8 @@ void Dumper::write_dump_started_metadata() const {
 
   json.start_object();
 
-  json.append("dumper", std::string("mysqlsh ") + shcore::get_long_version());
+  json.append("dumper", std::string{shcore::k_shell_binary_name} + " " +
+                            shcore::get_long_version());
   json.append("version", common::k_dumper_version);
   json.append("origin", name());
 
@@ -6507,8 +6509,8 @@ bool Dumper::compressed() const {
 std::string Dumper::get_query_comment(const std::string &quoted_name,
                                       const std::string &id,
                                       const char *context) const {
-  return "/* mysqlsh " + mysqlsh::common::member_name(name()) + ", " + context +
-         " table " +
+  return std::string{"/* "} + shcore::k_shell_binary_name + " " +
+         mysqlsh::common::member_name(name()) + ", " + context + " table " +
          // sanitize schema/table names in case they contain a '*/'
          // *\/ isn't really a valid escape, but it doesn't matter because we
          // just want the lexer to not see */

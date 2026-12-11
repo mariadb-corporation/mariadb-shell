@@ -38,6 +38,7 @@
 #include "mysqlshdk/libs/rest/rest_service.h"
 #include "mysqlshdk/libs/rest/retry_strategy.h"
 #include "mysqlshdk/libs/utils/profiling.h"
+#include "mysqlshdk/libs/utils/shell_naming.h"
 
 namespace mysqlshdk {
 namespace rest {
@@ -325,7 +326,7 @@ TEST_F(Rest_service_test, user_agent) {
   const auto response = m_service.get(&request);
   EXPECT_EQ(Response::Status_code::OK, response.status);
   EXPECT_EQ(
-      "mysqlsh/" MYSH_VERSION,
+      std::string{shcore::k_shell_binary_name} + "/" MYSH_VERSION,
       response.json().as_map()->get_map("headers")->get_string("user-agent"));
 }
 

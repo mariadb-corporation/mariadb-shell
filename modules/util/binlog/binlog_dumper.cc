@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2024, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -42,6 +43,7 @@
 #include "mysqlshdk/libs/db/mysql/session.h"
 #include "mysqlshdk/libs/textui/text_progress.h"
 #include "mysqlshdk/libs/utils/logger.h"
+#include "mysqlshdk/libs/utils/shell_naming.h"
 #include "mysqlshdk/libs/utils/strformat.h"
 #include "mysqlshdk/libs/utils/thread_pool.h"
 #include "mysqlshdk/libs/utils/utils_general.h"
@@ -450,7 +452,8 @@ void Binlog_dumper::write_begin_metadata() const {
 
   const auto header = [this](shcore::JSON_dumper *json, bool full) {
     json->append("dumper",
-                 shcore::str_format("mysqlsh %s", shcore::get_long_version()));
+                 shcore::str_format("%s %s", shcore::k_shell_binary_name,
+                                    shcore::get_long_version()));
     json->append("version", dump::common::k_dumper_version);
     json->append("origin", "dumpBinlogs");
     json->append("timestamp", m_progress_thread.duration().started_at());
