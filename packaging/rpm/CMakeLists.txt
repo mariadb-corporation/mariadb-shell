@@ -54,38 +54,6 @@ if(NOT RPM_RELEASE)
 endif()
 
 
-# Distinguish between community and non-community builds, with the
-# default being a community build. This does not impact the feature
-# set that will be compiled in; it's merely provided as a hint to
-# custom packaging steps.
-option(COMMUNITY_BUILD "Set to true if this is a community build" ON)
-
-# Distinguish cloud builds from commercial/gpl
-option(CLOUD_BUILD "Set to true if this is a cloud build" OFF)
-
-# These options are only turned ON when needed
-set(CLOUD_VER "0")
-set(COMMERCIAL_VER "0")
-
-if (CLOUD_BUILD)
-  set(PRODUCT_SUFFIX "-cloud")
-  set(LICENSE_TYPE   "Cloud")
-  set(CLOUD_VER          "1")
-  # We add ".2" to RPM release if commercial
-  set(RPM_RELEASE "${RPM_RELEASE}.2")
-else()
-  if(NOT COMMUNITY_BUILD)
-    set(PRODUCT_SUFFIX "-commercial")
-    set(LICENSE_TYPE   "Commercial")
-    set(COMMERCIAL_VER     "1")
-    # We add ".1" to RPM release if commercial
-    set(RPM_RELEASE "${RPM_RELEASE}.1")
-  else()
-    set(PRODUCT_SUFFIX "")
-    set(LICENSE_TYPE   "GPLv2")
-  endif()
-endif()
-
 # ----------------------------------------------------------------------
 # Process and copy the spec file to the top directory
 # ----------------------------------------------------------------------

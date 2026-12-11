@@ -67,23 +67,7 @@ if(NOT DEBIAN_REVISION)
   set(DEBIAN_REVISION 1)
 endif()
 
-# Distinguish between community and non-community builds, with the
-# default being a community build. This does not impact the feature
-# set that will be compiled in; it's merely provided as a hint to
-# custom packaging steps.
-option(COMMUNITY_BUILD "Set to true if this is a community build" ON)
-
-option(BUNDLE_FIDO "Include bundled libfido2 in the package" ON)
-
-if(NOT COMMUNITY_BUILD)
-  set(PRODUCT_SUFFIX "-commercial")
-  set(CONFLICTING_PRODUCT_SUFFIX "")
-  set(VERSION "${MYSH_VERSION}+commercial-${DEBIAN_REVISION}")
-else()
-  set(PRODUCT_SUFFIX "")
-  set(CONFLICTING_PRODUCT_SUFFIX "-commercial")
-  set(VERSION "${MYSH_VERSION}-${DEBIAN_REVISION}")
-endif()
+set(VERSION "${MYSH_VERSION}-${DEBIAN_REVISION}")
 
 # ----------------------------------------------------------------------
 # Find out if Debian/Ubuntu, the codename, distribution and version
@@ -136,7 +120,6 @@ message(STATUS "OS code name    : ${CODENAME}")
 
 set(EXTRA_CMAKE_OPTS)
 set(DEB_BUILD_DEPS)
-set(DEB_DEPS)
 
 # Always required: mysqlshdk/libs/yparser generates its parsers with bison and
 # drives the generation from a python3 interpreter
@@ -164,22 +147,6 @@ if(MYSQLCLIENT_STATIC_LINKING OR ENV{MYSQLCLIENT_STATIC_LINKING})
   list(APPEND EXTRA_CMAKE_OPTS "-DMYSQLCLIENT_STATIC_LINKING=ON")
 endif()
 
-if(NOT MYSQL_DIR AND NOT MYSQL_INCLUDE_DIR AND NOT MYSQL_LIB_DIR AND
-   "$ENV{MYSQL_DIR}" AND NOT "$ENV{MYSQL_INCLUDE_DIR}" AND NOT "$ENV{MYSQL_LIB_DIR}")
-  list(APPEND DEB_BUILD_DEPS "libmysqlclient-dev")
-endif()
-
-IF (NOT MARIADB_SOURCE_DIR)
-  if(WITH_PROTOBUF)
-    list(APPEND EXTRA_CMAKE_OPTS "-DWITH_PROTOBUF=${WITH_PROTOBUF}")
-  else()
-    if (NOT MYSQL_SOURCE_DIR)
-      list(APPEND DEB_BUILD_DEPS "libprotobuf-dev")
-      list(APPEND DEB_BUILD_DEPS "protobuf-compiler")
-    endif()
-  endif()
-ENDIF()
-
 if(JIT_EXECUTOR_LIB)
   list(APPEND EXTRA_CMAKE_OPTS "-DJIT_EXECUTOR_LIB=${JIT_EXECUTOR_LIB}")
 endif()
@@ -191,14 +158,6 @@ if(HAVE_PYTHON)
   else()
     list(APPEND DEB_BUILD_DEPS "python3-dev (>= 3.8)")
   endif()
-endif()
-
-if(MYSQL_SOURCE_DIR)
-  list(APPEND EXTRA_CMAKE_OPTS "-DMYSQL_SOURCE_DIR=\"${MYSQL_SOURCE_DIR}\"")
-  if(NOT MYSQL_BUILD_DIR)
-    set(MYSQL_BUILD_DIR "${MYSQL_SOURCE_DIR}/bld")
-  endif()
-  list(APPEND EXTRA_CMAKE_OPTS "-DMYSQL_BUILD_DIR=\"${MYSQL_BUILD_DIR}\"")
 endif()
 
 if(MARIADB_SOURCE_DIR)
@@ -213,14 +172,6 @@ if(PYTHON_DEPS)
   list(APPEND EXTRA_CMAKE_OPTS "-DPYTHON_DEPS=${PYTHON_DEPS}")
 endif()
 
-if (BUNDLED_MYSQL_CONFIG_EDITOR)
-  list(APPEND EXTRA_CMAKE_OPTS "-DBUNDLED_MYSQL_CONFIG_EDITOR=${BUNDLED_MYSQL_CONFIG_EDITOR}")
-endif()
-
-if (BUNDLED_MYSQLBINLOG)
-  list(APPEND EXTRA_CMAKE_OPTS "-DBUNDLED_MYSQLBINLOG=${BUNDLED_MYSQLBINLOG}")
-endif()
-
 if(BUNDLED_ANTLR_DIR)
   list(APPEND EXTRA_CMAKE_OPTS "-DBUNDLED_ANTLR_DIR=${BUNDLED_ANTLR_DIR}")
 else()
@@ -230,7 +181,6 @@ endif()
 
 string(REPLACE ";" " "  EXTRA_CMAKE_OPTS "${EXTRA_CMAKE_OPTS}")
 string(REPLACE ";" ", " DEB_BUILD_DEPS   "${DEB_BUILD_DEPS}")
-string(REPLACE ";" ", " DEB_DEPS         "${DEB_DEPS}")
 
 # ----------------------------------------------------------------------
 # Copy this directory and process the .in files
@@ -254,10 +204,9 @@ set(in_files
 )
 
 foreach(_in_file ${in_files})
-  string(REPLACE "PRODUCTSUFFIX" "${PRODUCT_SUFFIX}" _out_file "${_in_file}")
   configure_file(
     ${CMAKE_SOURCE_DIR}/${_in_file}.in
-    ${DEST_DIR}/${_out_file}
+    ${DEST_DIR}/${_in_file}
     @ONLY
   )
 endforeach()
@@ -265,7 +214,7 @@ endforeach()
 # We need the .install file to be dynamic depending on BUNDLED_PYTHON_DIR
 # option, and configure_file() does not have control statements, therefore we
 # are creating this file in following way.
-set(INSTALL_FILE "${DEST_DIR}/mariadb-shell${PRODUCT_SUFFIX}.install")
+set(INSTALL_FILE "${DEST_DIR}/mariadb-shell.install")
 
 file(WRITE "${INSTALL_FILE}"
 "usr/bin/mariadb-shell
@@ -277,33 +226,14 @@ usr/share/mariadb-shell/README.md     usr/share/doc/mariadb-shell
 usr/share/mariadb-shell/Docs/INFO_SRC     usr/share/mariadb-shell/Docs
 usr/share/mariadb-shell/Docs/INFO_BIN     usr/share/mariadb-shell/Docs
 usr/share/mariadb-shell/prompt/*   usr/share/mariadb-shell/prompt
+usr/share/mariadb-shell/mrs
 usr/lib/mariadb-shell/plugins
 usr/lib/mariadb-shell/python-packages
 usr/share/man/man1/mariadb-shell.1
 usr/share/man/man1/msh.1
+# Connector/C client authentication plugins
+usr/lib/mariadb/plugins/*.so
 ")
-
-# The following are MySQL-server specific and are not built for MariaDB. This
-# project only sees the cache variables passed in (it is configured standalone,
-# see project() above), not the top-level HAVE_ADMIN_API / HAVE_UPGRADE_CHECKER,
-# so key off MARIADB_SOURCE_DIR the same way the top-level CMakeLists.txt derives
-# those flags.
-if (NOT MARIADB_SOURCE_DIR)
-file(APPEND "${INSTALL_FILE}"
-"# AdminAPI metadata scripts
-usr/share/mariadb-shell/adminapi-metadata/* usr/share/mariadb-shell/adminapi-metadata
-# Upgrade Checker resources
-usr/share/mariadb-shell/upgrade_checker.msg
-usr/share/mariadb-shell/sysvars.json
-")
-endif()
-
-# Bundled mysqlbinlog, used by util.dumpBinlogs/loadBinlogs.
-if (BUNDLED_MYSQLBINLOG)
-file(APPEND "${INSTALL_FILE}"
-"usr/libexec/mariadb-shell/mysqlbinlog
-")
-endif()
 
 if (BUNDLED_PYTHON_DIR OR PYTHON_DEPS)
 file(APPEND "${INSTALL_FILE}"
@@ -324,36 +254,6 @@ if (BUNDLED_SSH_DIR)
 file(APPEND "${INSTALL_FILE}"
 "# For libssh bundle
 usr/lib/mariadb-shell/libssh*.so*
-")
-endif()
-
-if (MYSQL_SOURCE_DIR)
-file(APPEND "${INSTALL_FILE}"
-"# For client authentication plugins
-usr/lib/mariadb/plugins/*.so
-# For protobuf library
-usr/lib/mariadb-shell/libprotobuf*.so*
-usr/lib/mariadb-shell/libabsl_*.so
-")
-if (BUNDLE_FIDO)
-file(APPEND "${INSTALL_FILE}"
-"# dependency of client authentication plugins
-usr/lib/mariadb-shell/libfido2.so*
-")
-endif()
-endif()
-
-if (MARIADB_SOURCE_DIR)
-file(APPEND "${INSTALL_FILE}"
-"# For client authentication plugins
-usr/lib/mariadb/plugins/*.so
-")
-endif()
-
-if (BUNDLED_MYSQL_CONFIG_EDITOR OR MYSQL_DIR)
-file(APPEND "${INSTALL_FILE}"
-"
-usr/libexec/mariadb-shell/mysql_config_editor
 ")
 endif()
 
