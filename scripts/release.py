@@ -80,6 +80,7 @@ SANDBOX_PACKAGING_FILES = (
     "docker/entrypoint-sandbox-server.sh",
     "scripts/prune_sandbox_server.sh",
     "scripts/check_sandbox_server_deps.sh",
+    "cmake/macos_deployment_target.cmake",
 )
 
 # A row of publish-release.yml's "Sandbox server packages" table in the release

@@ -39,7 +39,11 @@
 #            and OpenSSL, has changed name or gone missing on some target.
 #   macOS    /usr/lib and /System. Bundled libraries must be referenced as
 #            @executable_path/../lib/private/<name>, where the packaging step
-#            puts them, and be there.
+#            puts them, and be there. Every binary, bundled ones included, must
+#            also ask for no macOS newer than MACOSX_DEPLOYMENT_TARGET, which
+#            must be set: macOS will not start a program stamped with a newer
+#            minimum, and a library stamped newer was built against a newer
+#            system, so it may need functions an older one lacks.
 #   Windows  DLLs in System32 and API sets (api-ms-win-*, ext-ms-win-*),
 #            except the VC++ runtime and OpenSSL, which a build machine has
 #            installed and a user's machine need not. Bundled DLLs must sit in
@@ -140,6 +144,20 @@ check_macos() {
         ;;
     esac
   done <<<"$refs"
+
+  # The minimum macOS. LC_BUILD_VERSION gives "minos X"; binaries built before
+  # it was introduced carry LC_VERSION_MIN_MACOSX's "version X" instead.
+  local minos
+  minos="$(otool -l "$f" 2>/dev/null | awk '
+    $1 == "cmd" { cmd = $2 }
+    cmd == "LC_BUILD_VERSION"      && $1 == "minos"   { print $2; exit }
+    cmd == "LC_VERSION_MIN_MACOSX" && $1 == "version" { print $2; exit }')"
+  if [ -z "$minos" ]; then
+    fail "$rel: otool shows no minimum macOS"
+  elif [ "$minos" != "$MACOS_TARGET" ] \
+       && [ "$(printf '%s\n%s\n' "$minos" "$MACOS_TARGET" | sort -V | tail -1)" = "$minos" ]; then
+    fail "$rel asks for macOS $minos, newer than the deployment target $MACOS_TARGET"
+  fi
 }
 
 # ---------------------------------------------------------------------------
@@ -193,6 +211,14 @@ case "$(uname -s)" in
   *) echo "check_sandbox_server_deps: unsupported platform $(uname -s)" >&2; exit 1 ;;
 esac
 
+if [ "$platform" = macos ]; then
+  MACOS_TARGET="${MACOSX_DEPLOYMENT_TARGET:-}"
+  if ! [[ "$MACOS_TARGET" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+    echo "check_sandbox_server_deps: set MACOSX_DEPLOYMENT_TARGET to the oldest macOS the package supports (got '$MACOS_TARGET')" >&2
+    exit 1
+  fi
+fi
+
 while IFS= read -r -d '' f; do
   m="$(magic "$f")"
   rel="${f#"$ROOT"/}"
@@ -213,4 +239,6 @@ if [ "$failures" -ne 0 ]; then
   echo "check_sandbox_server_deps: $failures problem(s) in $checked binaries" >&2
   exit 1
 fi
-echo "==> check_sandbox_server_deps ($platform): $checked binaries, every dependency is part of the OS or shipped in the package"
+extra=""
+[ "$platform" = macos ] && extra=", all for macOS $MACOS_TARGET or older"
+echo "==> check_sandbox_server_deps ($platform): $checked binaries, every dependency is part of the OS or shipped in the package$extra"

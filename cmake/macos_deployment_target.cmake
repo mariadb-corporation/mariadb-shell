@@ -21,8 +21,10 @@
 #
 # MariaDB Shell supports the two latest macOS releases, so this is the older of
 # the two. Raise it when a new macOS ships, together with the macOS runners of
-# .github/workflows/verify-packages.yml, which test the packages on each
-# supported release.
+# .github/workflows/verify-packages.yml and sandbox-verification.yml, which test
+# the packages on each supported release. The sandbox server packages
+# (.github/workflows/sandbox-server.yml) are built for the same target, read
+# from the SET below.
 #
 # It must be settled before anything is built: bootstrap_vcpkg.cmake,
 # bootstrap_python.cmake and bootstrap_mariadb.cmake all build before the first
