@@ -238,7 +238,8 @@ There are two exceptions, both reported as `refresh`:
 - **Outdated packaging, detected.** The release notes record the commit that
   built each published server package. When any of the packaging files
   (`SANDBOX_PACKAGING_FILES` in `release.py`: the sandbox build workflows, the
-  Linux builder, the prune and dependency-check scripts) differs between that
+  Linux builder, the prune and dependency-check scripts, the macOS deployment
+  target in `cmake/macos_deployment_target.cmake`) differs between that
   commit and main, the published packages were made with an older recipe, and
   rebuilding the same version gives different packages on purpose (in
   2026-11, the packages started shipping their own OpenSSL). The reason names

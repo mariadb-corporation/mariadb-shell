@@ -220,6 +220,11 @@ tracked in [AIPL-24](https://jira.mariadb.org/browse/AIPL-24).
   argument. Without it each takes the build machine's version. The package tag
   and the server's `SYSTEM_TYPE` are `macos<major>` of the target, and
   `scripts/verify_package.sh` fails a package with any binary stamped newer.
+  The macOS sandbox server packages (`sandbox-server.yml`) read the same target
+  from that file: their OpenSSL is the shell's vcpkg port built through an
+  overlay triplet with it, the server gets it as `CMAKE_OSX_DEPLOYMENT_TARGET`,
+  the tag is its major, and `scripts/check_sandbox_server_deps.sh` fails any
+  binary stamped newer.
 - **Linux RPATH of bundled binaries** ([cmake/exeutils.cmake](cmake/exeutils.cmake)):
   upstream's `get_linux_rpath_command()` removes the RPATH from bundled shared
   libraries and gives a bundled executable the relative `$ORIGIN` RPATH only
@@ -451,7 +456,7 @@ default config lacks it.
 Stock MariaDB Windows builds bundle **wolfSSL** (`WITH_SSL=bundled`). The
 sandbox server packages this project publishes do not: `sandbox-server.yml` builds
 them with the default `WITH_SSL=yes` and `OPENSSL_ROOT_DIR` pinned to the shell's
-OpenSSL, so `server.dll` imports `libssl-3-<arch>.dll`, which the package ships in
+OpenSSL (its vcpkg port, on macOS too), so `server.dll` imports `libssl-3-<arch>.dll`, which the package ships in
 `bin/`. They serve TLS like any other platform (measured on Windows ARM64 with the
 11.8.10 and 13.1.1 packages: `version_ssl_library` OpenSSL, TLS with generated and
 with self-made certificates). The rest of this section is about stock builds.

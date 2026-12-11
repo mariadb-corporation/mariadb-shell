@@ -24,7 +24,7 @@ name: Sandbox Verification
 
 on:
   # No push trigger: this verifies published build artifacts, not a commit, and
-  # every run costs twelve machines. It is started by hand, or by the build that
+  # every run costs thirteen machines. It is started by hand, or by the build that
   # produced the packages (see sandbox-server.yml).
   workflow_dispatch:
     inputs:
@@ -247,13 +247,25 @@ jobs:
       matrix:
         include:
           # --- MACOS ---
-          - name: macos-x64
+          # Each pair of packages on every macOS release it supports -- the two
+          # latest, the older of which is the deployment target in
+          # cmake/macos_deployment_target.cmake (the packages' macos<N>) -- as
+          # in verify-packages.yml. A runner of the newer release alone would
+          # never notice a binary that needs it. Named images, not
+          # macos-latest, so a new macOS is added here on purpose. Intel Macs
+          # do not run macOS 27, so the x86-64 packages end there.
+          - name: macos-x64-15
             os-runner: macos-15-intel
             image: ''
             shell-glob: "*-macos*-x86-64bit.tar.gz"
             server-glob: "mariadb-*-macos*-x86-64bit-sandbox.tar.gz"
-          - name: macos-arm64
-            os-runner: macos-latest
+          - name: macos-arm64-15
+            os-runner: macos-15
+            image: ''
+            shell-glob: "*-macos*-arm-64bit.tar.gz"
+            server-glob: "mariadb-*-macos*-arm-64bit-sandbox.tar.gz"
+          - name: macos-arm64-26
+            os-runner: macos-26
             image: ''
             shell-glob: "*-macos*-arm-64bit.tar.gz"
             server-glob: "mariadb-*-macos*-arm-64bit-sandbox.tar.gz"
