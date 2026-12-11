@@ -35,6 +35,7 @@
 #ifdef _WIN32
 #include "mysqlshdk/libs/utils/process_launcher.h"
 #endif  // _WIN32
+#include "mysqlshdk/libs/utils/shell_naming.h"
 #include "mysqlshdk/libs/utils/utils_file.h"
 #include "mysqlshdk/libs/utils/utils_general.h"
 #include "mysqlshdk/libs/utils/utils_path.h"
@@ -138,7 +139,8 @@ bool Command_edit::execute(const std::string &command) {
   const auto final_command = get_command(command);
 
   const auto temp_dir = shcore::create_temporary_folder();
-  const auto temp_file = shcore::path::join_path(temp_dir, "mysqlsh.edit");
+  const auto temp_file = shcore::path::join_path(
+      temp_dir, std::string{shcore::k_shell_binary_name} + ".edit");
 
   const auto finally = shcore::on_leave_scope([&temp_dir]() {
     if (shcore::is_folder(temp_dir)) {

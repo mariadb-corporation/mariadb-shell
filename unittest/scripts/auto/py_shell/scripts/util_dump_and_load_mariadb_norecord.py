@@ -1036,6 +1036,46 @@ session1.run_sql("DROP SCHEMA pfid")
 session1.run_sql("DROP SCHEMA pfid_copy")
 wipeout_server(session2)
 
+#@<> names other programs see - setup
+# The general log records the counting queries too: each pattern is built with
+# CONCAT so that its own text never matches it.
+session1.run_sql("CREATE SCHEMA shnames")
+session1.run_sql("CREATE TABLE shnames.t (id INT PRIMARY KEY, v VARCHAR(10))")
+session1.run_sql("INSERT INTO shnames.t VALUES (1, 'a'), (2, 'b')")
+for s in [session1, session2]:
+    s.run_sql("SET GLOBAL log_output = 'TABLE'")
+    s.run_sql("TRUNCATE mysql.general_log")
+    s.run_sql("SET GLOBAL general_log = ON")
+shnames_dir = dump_dir_for("shnames")
+dump_schema("shnames", shnames_dir)
+
+#@<> names other programs see - the dump's queries carry the shell's name
+EXPECT_TRUE(fetch_value(session1, "SELECT COUNT(*) FROM mysql.general_log WHERE argument LIKE CONCAT('%/', '* mariadb-shell dump%schemas, %')") > 0)
+EXPECT_EQ(0, fetch_value(session1, "SELECT COUNT(*) FROM mysql.general_log WHERE argument LIKE CONCAT('%/', '* mysqlsh %')"))
+
+#@<> names other programs see - the manifest names the dumper
+EXPECT_TRUE(read_manifest(shnames_dir)["dumper"].startswith("mariadb-shell Ver "), read_manifest(shnames_dir)["dumper"])
+
+#@<> names other programs see - a load drops temporary tables left behind, both markers
+session2.run_sql("CREATE SCHEMA leftovers")
+session2.run_sql("CREATE TABLE leftovers.mariadb_shell_tmp_0_1 (a INT) COMMENT='mariadb-shell-tmp-218ffeec-b67b-4886-9a8c-d7812a1f93eb'")
+session2.run_sql("CREATE TABLE leftovers.mysqlsh_tmp_0_1 (a INT) COMMENT='mysqlsh-tmp-218ffeec-b67b-4886-9a8c-d7812a1f93eb'")
+session2.run_sql("CREATE TABLE leftovers.kept (a INT) COMMENT='mysqlsh-tmp-not-a-marker'")
+load(shnames_dir)
+EXPECT_EQ([["kept"]], [list(r) for r in session2.run_sql("SELECT TABLE_NAME FROM information_schema.tables WHERE TABLE_SCHEMA = 'leftovers'").fetch_all()])
+
+#@<> names other programs see - the load's queries carry the shell's name
+EXPECT_TRUE(fetch_value(session2, "SELECT COUNT(*) FROM mysql.general_log WHERE argument LIKE CONCAT('%/', '* mariadb-shell loadDump(), thread %')") > 0)
+EXPECT_EQ(0, fetch_value(session2, "SELECT COUNT(*) FROM mysql.general_log WHERE argument LIKE CONCAT('%/', '* mysqlsh %')"))
+
+#@<> names other programs see - cleanup
+for s in [session1, session2]:
+    s.run_sql("SET GLOBAL general_log = OFF")
+    s.run_sql("SET GLOBAL log_output = 'FILE'")
+    s.run_sql("TRUNCATE mysql.general_log")
+session1.run_sql("DROP SCHEMA shnames")
+wipeout_server(session2)
+
 #@<> Cleanup
 testutil.destroy_sandbox(__mysql_sandbox_port1)
 testutil.destroy_sandbox(__mysql_sandbox_port2)

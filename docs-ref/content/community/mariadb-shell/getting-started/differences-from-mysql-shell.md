@@ -83,6 +83,7 @@ MariaDB Connector/C replaces the MySQL client library, and some MySQL 8.0 client
 | `~/mysql-sandboxes` | `~/.mariadb-shell/sandboxes` | On Windows, `%USERPROFILE%\MariaDB\mariadb-shell\sandboxes`. |
 | `mysql-secret-store-*` helper executables | `mariadb-secret-store-*` | The `credentialStore.helper` values (`login-path`, `keychain`, `windows-credential`, `secret-service`) are unchanged. |
 | `lib/mysql/plugins` (client authentication plugins) | `lib/mariadb/plugins` | The `mysqlPluginDir` option and `--mysql-plugin-dir` keep their names. |
+| `mysqlsh` in the names other programs see | `mariadb-shell` | The HTTP `User-Agent` sent to object storage, the comments on the queries of dumps and loads (shown in the server's process list and logs), the `dumper` field of a dump's metadata, the default AWS session name of an assumed role, and the temporary tables a load creates (`mariadb_shell_tmp_…`). A load still drops temporary tables left behind by an older version. |
 | `mysql-shell-plugins-manifest.json` (plugin repository manifest) | `mariadb-shell-plugins-manifest.json` | `plugins.repositories.add()` looks only for the new name, and a `github/<user>` repository defaults to `mariadb-shell-plugins`, so MySQL Shell plugin repositories are not found. See [Plugins](../extending-mariadb-shell/plugins.md). |
 
 The Python module that plugins and scripts import from is still named `mysqlsh` (for example, `from mysqlsh import globals`), so existing Python plugins keep working.
@@ -90,6 +91,8 @@ The Python module that plugins and scripts import from is still named `mysqlsh` 
 ## Coexistence with MySQL Shell
 
 Every file that MariaDB Shell installs uses a MariaDB-specific name or path, and its configuration lives in its own directory. You can install MariaDB Shell and MySQL Shell on the same system and use them side by side.
+
+One thing is shared: the `keychain` and `login-path` credential helpers store passwords under the same names as MySQL Shell's, so each shell finds, lists, and can overwrite the passwords the other one saved. The `secret-service` and `windows-credential` helpers keep their passwords apart.
 
 <sub>_This page is licensed: GPLv2_</sub>
 

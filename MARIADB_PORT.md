@@ -1284,7 +1284,8 @@ Every user-visible name derived from the product name lives in
 
 | Constant | Value |
 |---|---|
-| `k_shell_binary_name` | `mariadb-shell` |
+| `k_shell_binary_name` | `mariadb-shell` (also the name other programs see: HTTP `User-Agent`, dump/load query comments, the manifest's `dumper`, the default AWS assumed-role session, the `\edit` temp file, the load's temporary table marker) |
+| `k_shell_identifier_name` | `mariadb_shell` (SQL identifier form: the `mariadb_shell_tmp_` temporary tables of a load) |
 | `k_shell_vendor_name` | `MariaDB` (vendor named while no session is open, see §14.11) |
 | `k_shell_user_config_dir_unix` | `.mariadb-shell` |
 | `k_shell_config_dir_win_vendor` / `k_shell_config_dir_win` | `MariaDB` / `mariadb-shell` |
@@ -1547,6 +1548,15 @@ JavaScript-enabled text.
   renamed (§14.4).
 - Test-harness-only variables: `MYSQLSH_TEST_HOME`, `MYSQLSH_S3_*`,
   `MYSQLSH_AWS_*`.
+- The names of stored secrets: the keychain helper's service `mysqlsh:/<type>`,
+  creator `MYSH` and kind `mysql <type>`, the login-path helper's
+  `mysqlsh+<type>` scheme, and the shell's internal secret IDs `mysqlsh:` and
+  `mysqlsh:mfa-password:`. Renaming them would orphan every password saved
+  before; the price is that the keychain and login-path stores are shared with
+  MySQL Shell. (The secret-service and windows-credential helpers took the new
+  helper prefix in their stored names in 26.8.0.)
+- A load still drops temporary tables marked with MySQL Shell's comment
+  `mysqlsh-tmp-218ffeec-…`, left by an interrupted load of an older version.
 
 Note that the Windows installer GUIDs *were* changed
 ([cmake/packaging.cmake](cmake/packaging.cmake),

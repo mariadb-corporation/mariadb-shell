@@ -45,6 +45,7 @@
 
 #include "mysqlshdk/libs/rest/retry_strategy.h"
 #include "mysqlshdk/libs/rest/signed/credentials_error.h"
+#include "mysqlshdk/libs/utils/shell_naming.h"
 
 #ifdef _WIN32
 #include <openssl/ssl.h>
@@ -60,7 +61,11 @@ namespace {
 static constexpr auto k_content_type = "Content-Type";
 static constexpr auto k_application_json = "application/json";
 
-constexpr const char *get_user_agent() { return "mysqlsh/" MYSH_VERSION; }
+const char *get_user_agent() {
+  static const std::string user_agent =
+      std::string{shcore::k_shell_binary_name} + "/" MYSH_VERSION;
+  return user_agent.c_str();
+}
 
 void configure_allowed_protocols(CURL *handle) {
 #if LIBCURL_VERSION_NUM >= 0x075500

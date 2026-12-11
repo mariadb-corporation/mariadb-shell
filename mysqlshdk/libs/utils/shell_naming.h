@@ -31,8 +31,18 @@
 
 namespace shcore {
 
-/** Name of the shell executable, without any platform suffix. */
+/**
+ * Name of the shell executable, without any platform suffix. It also names the
+ * shell to other programs: the HTTP User-Agent, the comments on the queries of
+ * dumps and loads, the AWS session of an assumed role, the dump manifest.
+ */
 constexpr const char k_shell_binary_name[] = "mariadb-shell";
+
+/**
+ * k_shell_binary_name as an unquoted SQL identifier, e.g. for the temporary
+ * tables a load creates on the target server.
+ */
+constexpr const char k_shell_identifier_name[] = "mariadb_shell";
 
 /**
  * Display name of the database vendor this shell is built for. It names the

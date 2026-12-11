@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2024, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -32,6 +33,7 @@
 #include <vector>
 
 #include "mysqlshdk/libs/utils/logger.h"
+#include "mysqlshdk/libs/utils/shell_naming.h"
 #include "mysqlshdk/libs/utils/utils_string.h"
 
 #include "mysqlshdk/libs/aws/aws_profiles.h"
@@ -285,7 +287,8 @@ Assume_role_credentials_provider::assume_role() {
     if (const auto name = m_profile->get(k_role_session_name)) {
       request.session_name = *name;
     } else {
-      request.session_name = "mysqlsh-session-";
+      request.session_name = shcore::k_shell_binary_name;
+      request.session_name += "-session-";
       request.session_name += std::to_string(
           std::chrono::duration_cast<std::chrono::seconds>(
               std::chrono::system_clock::now().time_since_epoch())

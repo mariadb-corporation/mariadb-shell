@@ -110,7 +110,13 @@ using Session_ptr = std::shared_ptr<mysqlshdk::db::mysql::Session>;
 using Reconnect = Dump_loader::Reconnect;
 using dump::Schema_dumper;
 
-constexpr auto k_temp_table_comment =
+// Marks the temporary tables a load creates, so that the next load drops what
+// an interrupted one left behind. The second marker is the one versions before
+// 26.12.1 used (MySQL Shell's), still dropped.
+const std::string k_temp_table_comment =
+    std::string{shcore::k_shell_binary_name} +
+    "-tmp-218ffeec-b67b-4886-9a8c-d7812a1f93eb";
+constexpr auto k_legacy_temp_table_comment =
     "mysqlsh-tmp-218ffeec-b67b-4886-9a8c-d7812a1f93eb";
 
 constexpr std::string_view k_applying_grants_context =
@@ -1141,7 +1147,9 @@ void Dump_loader::Worker::Task::handle_current_exception(
 }
 
 std::string Dump_loader::Worker::Task::query_comment() const {
-  std::string comment = "/* mysqlsh loadDump(), thread ";
+  std::string comment = "/* ";
+  comment += shcore::k_shell_binary_name;
+  comment += " loadDump(), thread ";
   comment += std::to_string(id());
 
   if (table().empty()) {
@@ -6863,8 +6871,8 @@ void Dump_loader::setup_temp_tables() {
     const auto result = sql::ar::queryf(
         m_reconnect_callback, m_session,
         "SELECT TABLE_SCHEMA, TABLE_NAME FROM information_schema.tables WHERE "
-        "TABLE_COMMENT=?",
-        k_temp_table_comment);
+        "TABLE_COMMENT IN (?, ?)",
+        k_temp_table_comment, k_legacy_temp_table_comment);
 
     std::vector<std::pair<std::string, std::string>> tables;
 
@@ -6883,7 +6891,8 @@ void Dump_loader::setup_temp_tables() {
 
   {
     // find a unique prefix
-    m_temp_table_prefix = "mysqlsh_tmp_";
+    m_temp_table_prefix = shcore::k_shell_identifier_name;
+    m_temp_table_prefix += "_tmp_";
     std::string suffix;
 
     do {
