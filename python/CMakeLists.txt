@@ -24,6 +24,22 @@
 
 add_custom_target(python_extensions ALL)
 
+# The build tree gets complete copies (the unit tests run from there); these
+# patterns only keep tests and Python caches out of the installed packages.
+set(PYTHON_INSTALL_EXCLUDES
+    PATTERN "__pycache__" EXCLUDE
+    PATTERN ".pytest_cache" EXCLUDE
+)
+
+set(PYTHON_PACKAGES_INSTALL_EXCLUDES
+    ${PYTHON_INSTALL_EXCLUDES}
+    PATTERN "tests" EXCLUDE
+)
+if(NOT HAVE_ADMIN_API)
+  # mysql_gadgets backs only the AdminAPI's mysqlprovision.
+  list(APPEND PYTHON_PACKAGES_INSTALL_EXCLUDES PATTERN "mysql_gadgets" EXCLUDE)
+endif()
+
 install_bundled_directory(
     DESCRIPTION "Shell Python packages"
     CONTENTS "${CMAKE_CURRENT_SOURCE_DIR}/packages"
@@ -31,10 +47,15 @@ install_bundled_directory(
     TARGET python_extensions
     # depend on every (nested) file so editing any package source re-copies it
     DEPS_ON_ALL
+    EXTRA_INSTALL_COMMANDS ${PYTHON_PACKAGES_INSTALL_EXCLUDES}
 )
 
 install_bundled_plugins(
     DESCRIPTION "Shell plugin"
     DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/plugins"
     TARGET python_extensions
+    EXTRA_INSTALL_COMMANDS
+        ${PYTHON_INSTALL_EXCLUDES}
+        PATTERN "test" EXCLUDE
+        PATTERN "runtests.py" EXCLUDE
 )

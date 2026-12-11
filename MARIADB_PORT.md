@@ -1483,8 +1483,10 @@ The AdminAPI `dba.*Sandbox*` help text still documents `~/mysql-sandboxes`
 ([mod_dba.cc](modules/adminapi/mod_dba.cc)), as does
 `DEFAULT_SANDBOX_DIR` in
 [mysql_gadgets/command/sandbox.py](python/packages/mysql_gadgets/command/sandbox.py);
-both are excluded from MariaDB builds by `HAVE_ADMIN_API` and were left untouched
-to keep the upstream diff small.
+both are left out of MariaDB builds and were left untouched to keep the upstream
+diff small: the AdminAPI is compiled out by `HAVE_ADMIN_API`, and the
+`mysql_gadgets` package, which only the AdminAPI uses, is copied to the build
+tree but not installed ([python/CMakeLists.txt](python/CMakeLists.txt)).
 
 ### 14.8 Help text
 

@@ -641,7 +641,7 @@ endfunction()
 function(install_bundled_plugins)
   set(options)
   set(oneValueArgs DESCRIPTION DIRECTORY TARGET)
-  set(multiValueArgs)
+  set(multiValueArgs EXTRA_INSTALL_COMMANDS)
   cmake_parse_arguments(ARG "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
 
   file(TO_CMAKE_PATH "${ARG_DIRECTORY}" ARG_DIRECTORY)
@@ -658,6 +658,7 @@ function(install_bundled_plugins)
           DESTINATION "${INSTALL_LIBDIR}/plugins"
           TARGET "${ARG_TARGET}"
           DEPS_ON_ALL
+          EXTRA_INSTALL_COMMANDS ${ARG_EXTRA_INSTALL_COMMANDS}
       )
     endif()
   endforeach()
