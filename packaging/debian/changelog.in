@@ -1,4 +1,4 @@
-mariadb-shell@PRODUCT_SUFFIX@ (@VERSION@@ID_RELEASE@) @CODENAME@; urgency=low
+mariadb-shell (@VERSION@@ID_RELEASE@) @CODENAME@; urgency=low
 
   * New Release.
 
