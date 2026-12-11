@@ -22,6 +22,7 @@
  along with this program; if not, write to the Free Software Foundation, Inc.,
  51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA */
 
+#include <cstring>
 #include <string>
 
 #include "mysqlshdk/libs/utils/utils_general.h"
@@ -883,6 +884,20 @@ TEST_F(Command_line_connection_test, kerberos_auth_mode) {
       "unknown option --plugin-authentication-kerberos-client-mod");
 #endif
 }
+
+#ifdef MARIADB_BUILD
+TEST_F(Command_line_connection_test, no_mfa_password_options) {
+  // --password1 to --password3 name the factors of MySQL's multi-factor
+  // authentication, which MariaDB builds do not offer.
+  for (const char *option : {"--password1=secret", "--password2=secret",
+                             "--password3=secret"}) {
+    SCOPED_TRACE(option);
+    execute({_mysqlsh, _uri.c_str(), option, NULL});
+    const std::string name(option, std::strchr(option, '=') - option);
+    MY_EXPECT_CMD_OUTPUT_CONTAINS("unknown option " + name);
+  }
+}
+#endif
 
 TEST_F(Command_line_connection_test, local_infile) {
 #ifdef HAVE_X_PROTOCOL

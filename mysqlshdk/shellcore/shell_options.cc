@@ -1634,11 +1634,12 @@ bool Shell_options::custom_cmdline_handler(Iterator *iterator) {
     }
 
     iterator->next();
-  } else if ("--password" == option || "-p" == option ||
-             "--password1" == option
+  } else if ("--password" == option || "-p" == option
 #ifndef MARIADB_BUILD
-             // No multi-factor authentication in MariaDB Connector/C.
-             || "--password2" == option || "--password3" == option
+             // No multi-factor authentication in MariaDB Connector/C, nor
+             // --password1, its name for the first factor's password.
+             || "--password1" == option || "--password2" == option ||
+             "--password3" == option
 #endif
   ) {
     int mfa_password = 0;

@@ -71,10 +71,10 @@ inline constexpr const char kPath[] = "schema";
 inline constexpr const char kSchema[] = "schema";
 inline constexpr const char kUser[] = "user";
 inline constexpr const char kPassword[] = "password";
-inline constexpr const char kPassword1[] = "password1";
 #ifndef MARIADB_BUILD
 // Multi-factor authentication: MariaDB Connector/C has none, so MariaDB builds
-// do not offer it.
+// do not offer it, nor password1, its name for the first factor's password.
+inline constexpr const char kPassword1[] = "password1";
 inline constexpr const char kPassword2[] = "password2";
 inline constexpr const char kPassword3[] = "password3";
 inline constexpr const char kRegisterFactor[] = "register-factor";

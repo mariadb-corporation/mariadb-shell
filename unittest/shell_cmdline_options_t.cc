@@ -897,21 +897,21 @@ TEST_F(Shell_cmdline_options, app) {
   test_option_with_no_value("-p", "prompt_password", "1");
 
   test_option_with_no_value("--password", "prompt_password", "1");
-  test_option_with_no_value("--password1", "prompt_password", "1");
 #ifndef MARIADB_BUILD
+  test_option_with_no_value("--password1", "prompt_password", "1");
   test_option_with_no_value("--password2", "prompt_password2", "1");
   test_option_with_no_value("--password3", "prompt_password3", "1");
 #endif
 
-  test_option_equal_value("password1", "mypwd", IS_CONNECTION_DATA, "password");
 #ifndef MARIADB_BUILD
+  test_option_equal_value("password1", "mypwd", IS_CONNECTION_DATA, "password");
   test_option_equal_value("password2", "mypwd", IS_CONNECTION_DATA);
   test_option_equal_value("password3", "mypwd", IS_CONNECTION_DATA);
 #endif
 
+#ifndef MARIADB_BUILD
   test_option_space_value("password1", "mypwd", IS_CONNECTION_DATA,
                           "prompt_password", "1");
-#ifndef MARIADB_BUILD
   test_option_space_value("password2", "mypwd", IS_CONNECTION_DATA,
                           "prompt_password2", "1");
   test_option_space_value("password3", "mypwd", IS_CONNECTION_DATA,

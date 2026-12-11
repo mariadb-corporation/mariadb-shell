@@ -62,6 +62,7 @@ TEST(modules_mod_utils, get_connection_data_dictionary) {
   }
 }
 
+#ifndef MARIADB_BUILD
 TEST(
     modules_mod_utils,
     get_connection_data_dictionary_password1_precedes_case_insensitive_password) {
@@ -75,7 +76,6 @@ TEST(
   EXPECT_EQ("correct", options.get_password());
 }
 
-#ifndef MARIADB_BUILD
 TEST(modules_mod_utils, get_connection_data_dictionary_mfa_null_passwords) {
   const auto map = shcore::make_dict();
   (*map)[mysqlshdk::db::kUser] = shcore::Value("root");
@@ -89,6 +89,21 @@ TEST(modules_mod_utils, get_connection_data_dictionary_mfa_null_passwords) {
     EXPECT_FALSE(options.has_mfa_password(factor));
     EXPECT_EQ(mysqlshdk::db::Password_requirement::kRequired,
               options.password_requirement(factor));
+  }
+}
+#else
+// password1, password2 and password3 name the factors of MySQL's multi-factor
+// authentication, which MariaDB builds do not offer.
+TEST(modules_mod_utils, get_connection_data_dictionary_no_mfa_passwords) {
+  for (const char *name : {"password1", "password2", "password3"}) {
+    SCOPED_TRACE(name);
+    const auto map = shcore::make_dict();
+    (*map)[mysqlshdk::db::kUser] = shcore::Value("root");
+    (*map)[name] = shcore::Value("secret");
+
+    EXPECT_THROW_MSG_CONTAINS(
+        mysqlsh::get_connection_options(shcore::Value(map)),
+        shcore::Exception, name);
   }
 }
 #endif
