@@ -36,7 +36,7 @@ The following MySQL Shell features depend on MySQL-only server functionality or 
 | The `random`, `dual`, and `discardOld` options of `util.change_password` | Use MySQL 8.0 account statements that MariaDB Server does not have. See [Password Change Utility](../utilities/password-change-utility.md). |
 | MySQL REST Service management | Specific to MySQL Router. |
 | `--register-factor` and FIDO/WebAuthn authentication | Use a MySQL authentication plugin. |
-| Multi-factor authentication: the `password2` and `password3` connection options and the `--password2` and `--password3` command-line options | MariaDB Connector/C has no multi-factor authentication. `password1` and `--password1` remain as aliases for the password. |
+| Multi-factor authentication: the `password1`, `password2` and `password3` connection options and the `--password1`, `--password2` and `--password3` command-line options | MariaDB Connector/C has no multi-factor authentication. Use `password` and `--password` (or `-p`) for the password. |
 | The `compression-algorithms` and `compression-level` connection options | MariaDB Connector/C compresses with zlib only and has no level setting. See [Compressed Connections](../connecting/compressed-connections.md). |
 | The `tls-ciphersuites` connection option and `--tls-ciphersuites` | MariaDB Connector/C has no setting for the TLS 1.3 cipher suites. With OpenSSL, `ssl-cipher` selects them too. |
 | The `get-server-public-key` connection option and `--get-server-public-key` | MariaDB Connector/C always asks the server for its RSA public key when it needs one, so the option has nothing to turn on. |

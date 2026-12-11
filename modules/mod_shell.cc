@@ -634,7 +634,7 @@ REGISTER_HELP(TOPIC_CONNECTION_OPTION_PASSWORDS4,
 // suites: its OpenSSL backend applies the ssl-cipher list to both TLS v1.3 and
 // older versions. The options MariaDB builds do not have (tls-ciphersuites,
 // get-server-public-key, compression-algorithms/-level, the MySQL client
-// authentication plugins' options, password2/3) are left out, so their
+// authentication plugins' options, password1/2/3) are left out, so their
 // ${} lines below expand to nothing.
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_SSL_CIPHER,
               "@li ssl-cipher: The list of permissible encryption ciphers. "
@@ -647,9 +647,6 @@ REGISTER_HELP(TOPIC_CONNECTION_OPTION_PASSWORDS,
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_PASSWORDS1,
               "@li no-password: if <b>true</b>, sets an empty password and "
               "prevents prompting for it.");
-REGISTER_HELP(TOPIC_CONNECTION_OPTION_PASSWORDS2,
-              "@li password1: alias for password. Takes precedence over "
-              "password.");
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_ENABLE_CLEARTEXT_PLUGIN,
               "@li enable-cleartext-plugin: Allow mysql_clear_password, which "
               "sends the password unencrypted, on a mysql:// connection. "
@@ -1646,8 +1643,7 @@ REGISTER_HELP(SHELL_STORECREDENTIAL_DETAIL1,
               "overwritten.");
 REGISTER_HELP(SHELL_STORECREDENTIAL_DETAIL2,
               "The URL must have the form <b>user@(host[:port]|socket)</b>. "
-              "A password dictionary may contain <b>password</b> or "
-              "<b>password1</b>.");
+              "A password dictionary may contain <b>password</b>.");
 #endif
 
 /**
@@ -1700,12 +1696,12 @@ void Shell::store_credential(const std::string &url,
   const mysqlshdk::db::Connection_options password_option_names;
   for (const auto &entry : *password_data) {
     if (password_option_names.compare(entry.first, mysqlshdk::db::kPassword) !=
-            0 &&
-        password_option_names.compare(entry.first, mysqlshdk::db::kPassword1) !=
             0
 #ifndef MARIADB_BUILD
         && password_option_names.compare(entry.first,
-                                         mysqlshdk::db::kPassword2) != 0 &&
+                                         mysqlshdk::db::kPassword1) != 0 &&
+        password_option_names.compare(entry.first,
+                                      mysqlshdk::db::kPassword2) != 0 &&
         password_option_names.compare(entry.first, mysqlshdk::db::kPassword3) !=
             0
 #endif

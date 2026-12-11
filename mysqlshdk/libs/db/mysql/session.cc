@@ -595,18 +595,7 @@ void Session_impl::connect(
 
   DBUG_LOG("sqlall", "CONNECT: " << _connection_options.uri_endpoint());
 
-#ifdef MARIADB_BUILD
-  // libmariadb has no multi-factor authentication. The primary password
-  // (factor 1 == the regular password) is passed to mysql_real_connect()
-  // directly below; warn if extra factors were supplied.
-  if (_connection_options.has_mfa_password(1) ||
-      _connection_options.has_mfa_password(2)) {
-    log_warning(
-        "Multi-factor authentication (2nd/3rd factor passwords) is not "
-        "supported by the MariaDB client library; only the first password "
-        "will be used.");
-  }
-#else
+#ifndef MARIADB_BUILD
   // If this fails Mfa_passwords definition has to be changed
   static_assert(MAX_AUTH_FACTORS == 3);
   for (int factor = 1; factor <= 3; factor++) {

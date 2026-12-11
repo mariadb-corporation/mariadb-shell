@@ -182,7 +182,6 @@ The following options are also valid when a dictionary is used:
 * user: the user name to be used on the connection.
 * password: the password. If omitted or set to `null`, a stored password is used if available; otherwise, it is prompted for.
 * no-password: if `true`, sets an empty password and prevents prompting for it.
-* password1: alias for password. Takes precedence over password.
 * host: the hostname or IP address to be used on the connection.
 * port: the port to be used in a TCP connection.
 * socket: the socket file name to be used on a connection through unix sockets.

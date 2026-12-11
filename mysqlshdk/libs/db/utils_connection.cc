@@ -43,8 +43,8 @@ const std::set<std::string> db_connection_attributes = {
     kSchema,
     kUser,
     kPassword,
-    kPassword1,
 #ifndef MARIADB_BUILD
+    kPassword1,
     kPassword2,
     kPassword3,
     kRegisterFactor,

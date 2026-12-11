@@ -137,7 +137,9 @@ Connection_options get_connection_options(
                              "connection options", case_sensitive);
 
   bool suppress_password_prompt = false;
+#ifndef MARIADB_BUILD
   const shcore::Value::Map_type::value_type *password1_option = nullptr;
+#endif
 
   // First we load uri if possible, so we can override it later with explicit
   // options.
@@ -158,10 +160,10 @@ Connection_options get_connection_options(
       continue;  // those were already handled
     } else if (ret_val.compare(option.first, mysqlshdk::db::kNoPassword) == 0) {
       suppress_password_prompt = connection_map.bool_at(option.first);
+#ifndef MARIADB_BUILD
     } else if (ret_val.compare(option.first, mysqlshdk::db::kPassword1) == 0) {
       // Apply password1 after all other options, including password.
       password1_option = &option;
-#ifndef MARIADB_BUILD
     } else if (ret_val.compare(option.first, mysqlshdk::db::kPassword2) == 0) {
       if (option.second.get_type() == shcore::Null) {
         ret_val.clear_mfa_password(1);
@@ -285,6 +287,7 @@ Connection_options get_connection_options(
     }
   }
 
+#ifndef MARIADB_BUILD
   if (password1_option != nullptr) {
     if (password1_option->second.get_type() == shcore::Null) {
       ret_val.clear_password();
@@ -293,6 +296,7 @@ Connection_options get_connection_options(
       ret_val.set_password(connection_map.string_at(password1_option->first));
     }
   }
+#endif
 
   if (suppress_password_prompt) {
     ret_val.set_needs_password(0, false);

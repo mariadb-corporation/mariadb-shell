@@ -509,8 +509,11 @@ TEST_F(Shell_history, connect_password_history) {
   shell.process_line("\\connect -p*** root@127.0.0.1:1");
   EXPECT_EQ("\\connect -p root@127.0.0.1:1", last_history_line());
 
+#ifndef MARIADB_BUILD
+  // MariaDB builds reject --password1, so the line is a temporary entry
   shell.process_line("\\connect --password1=*** root@127.0.0.1:1");
   EXPECT_EQ("\\connect --password1 root@127.0.0.1:1", last_history_line());
+#endif
 
   // the option parser takes a --loose- prefix on any option
   shell.process_line("\\connect --loose-password=secret root@127.0.0.1:1");
