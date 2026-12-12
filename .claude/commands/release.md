@@ -1,5 +1,5 @@
 ---
-description: Run the MariaDB Shell release end to end -- version bump, plugins version and sandbox server index, release/candidate build and verification, publish. Usage: /release [--official] [--dry-run] [--refresh <major>]... [--help]
+description: Run the MariaDB Shell release end to end -- version bump, lsp-server pin, plugins version and sandbox server index, release/candidate build and verification, publish. Usage: /release [--official] [--dry-run] [--refresh <major>]... [--help]
 argument-hint: "[--official] [--dry-run] [--refresh <major>]... [--help]"
 ---
 
@@ -16,7 +16,7 @@ two repos:
 | `mariadb-corporation/mariadb-shell-plugins` (`PLUGINS`) | `VERSION`, the sandbox server index and `npm run update-version` (in `tools/`). Its release/candidate is what the build bundles; a push to it starts nothing |
 
 `scripts/release.py` does the checks and the waiting:
-`preflight`, `shell-bump-pr`, `push-rc`, `start-build`, `find-run`,
+`preflight`, `shell-bump-pr`, `lsp-pin-pr`, `push-rc`, `start-build`, `find-run`,
 `approve-build`, `watch` and `tag-sources`. Run it as
 `python3 scripts/release.py <subcommand>`. Run `--help` on a
 subcommand for its flags.
@@ -60,12 +60,14 @@ across mariadb-shell and mariadb-shell-plugins.
 Steps, in order. Each one checks first and does only what is missing, so
 running /release again resumes where the last run stopped.
 
-  0 Preflight   report versions, release/candidate branches and sandbox
-                server tags
-  1 Shell       main's MYSQL_VERSION must be newer than the last published
-    version     release and in the current month (yy.mm.p); otherwise open
-                and merge a [bypass-ci] bump PR, then wait for
-                MariaDB-Shell-CI-Publish on main
+  0 Preflight   report versions, the lsp-server pin, release/candidate
+                branches and sandbox server tags
+  1 Shell main  main's MYSQL_VERSION must be newer than the last published
+                release and in the current month (yy.mm.p); otherwise open
+                and merge a [bypass-ci] bump PR. When lsp-server's main has
+                commits the pin lacks, list them and ask whether to move the
+                pin; on yes, open and merge the pin PR. Wait for
+                MariaDB-Shell-CI-Publish on main after each merge
   2 Plugins &   newest MariaDB/server 11.x/12.x/13.x tags vs the sandbox
     sandboxes   index: build only new or pending tags, and published ones
                 built with packaging files that have changed since (or named
@@ -85,12 +87,14 @@ running /release again resumes where the last run stopped.
                 links); run publish-release and report the release
 
 It asks you before: a real publish, an index that disagrees with its
-release (rebuild or stop), a version that skips ahead, a release/candidate
+release (rebuild or stop), a version that skips ahead, lsp-server commits
+the pin does not have (move the pin or keep it), a release/candidate
 that cannot fast-forward, commits on main that a release/candidate at the
 same version doesn't have (include or ignore them), and a build that main
 has moved past.
 
-It changes: PRs on both repos (version bump, plugins version/index), both
+It changes: PRs on both repos (version bump, lsp-server pin, plugins
+version/index), both
 release/candidate branches (fast-forward only, never forced), workflow runs
 (including the environment approval of the build), the source tags in
 mariadb-shell-plugins and lsp-server (created, never moved), and the release
@@ -165,11 +169,14 @@ Pass every `--refresh` given to `/release` to this and to every later
 `preflight` run, so all of them decide the same way.
 
 Show the summary to the user. It gives the last published version, the
-version for this release, both repos' versions on main and on
-release/candidate, and the state of each sandbox server tag. Steps 1–3 take
+version for this release, the lsp-server pin against lsp-server's main,
+both repos' versions on main and on release/candidate, and the state of
+each sandbox server tag. Steps 1–3 take
 their decisions from it.
 
-## Step 1: Shell version bumped on main
+## Step 1: Shell main: version and lsp-server pin
+
+### 1.1 Version bumped
 
 Versions are `yy.mm.p`. The month is written without a leading zero, as
 `MYSQL_VERSION_MINOR` and every tag so far write it (`26.9.5`, `26.10.0`).
@@ -213,6 +220,68 @@ The report must show, on lines of their own:
      `find-run --workflow shell-ci-publish.yml --event push --sha <merge sha>`
      and watch it. **Do not go on until it completes successfully.**
   4. Re-run `preflight` and confirm that main now has `<v>`.
+
+### 1.2 lsp-server pin
+
+The packages bundle `mariadb-lsp`, built from the lsp-server commit that
+main's `src/lsp-server` submodule pins, and the release notes point at that
+commit's tag. `step1_lsp_pin` compares the pin (`pin`) with lsp-server's
+`main` (`main_sha`). A release that goes out with an old pin can't be fixed
+afterwards without a new version, so the pin is checked on every run.
+
+The report must show the pin and lsp-server's main, each as `<sha 9>`, and
+what was decided.
+
+- **`status` is `identical`:** the pin is the latest. **Done.**
+- **`status` is `behind`:** the pin is ahead of lsp-server's main (a commit
+  not merged there). Show both and ask whether to go on with it or stop;
+  never move a pin backwards here.
+- **`status` is `ahead` or `diverged`:** lsp-server's main has `ahead_by`
+  commits the pin doesn't. `diverged` means the pin is not on main at all,
+  which is expected when it was the head of an lsp-server pull request that
+  was since squash-merged: say so. Show the commits one per line as
+  `<sha 9> <subject>` (with `... and N more` when `ahead_by` exceeds the
+  list), whether they change only LICENSE and Markdown files (`non_build`),
+  and each `vcpkg_mismatches` entry. Then ask with AskUserQuestion, naming
+  the number of commits:
+  - **Move the pin (Recommended)** to `main_sha`.
+  - **Keep the current pin**: the release bundles `pin`. Record the commits
+    as `IGNORED` for the report and the final summary. The choice lives only
+    in this run: a later `/release` asks again.
+
+  When `vcpkg_mismatches` is not empty, the shell's configure would refuse
+  that commit, so moving the pin needs a change in one of the two repos
+  first: offer only **Keep the current pin** and **Stop**, and say what
+  differs.
+
+  On *Move the pin*:
+  1. Open the PR:
+
+     ```
+     python3 scripts/release.py lsp-pin-pr <main_sha>
+     ```
+
+     It commits the new gitlink on top of main through the API, on branch
+     `wip/lsp-server-<sha 12>`, and opens the PR. When the commits only
+     change LICENSE and Markdown files it titles it `[bypass-ci] …`;
+     otherwise MariaDB-Shell-CI runs on it in full, since the pin changes
+     what is built. If a previous run already opened it, it reuses it.
+  2. Wait in the background for its required checks:
+     `gh pr checks <N> -R mariadb-corporation/mariadb-shell --required --watch --fail-fast --interval 60`.
+     A failure stops the release as any other does: report it, with the
+     PR, and leave the PR open.
+  3. Merge it with
+     `gh pr merge <N> -R mariadb-corporation/mariadb-shell --rebase --delete-branch`:
+     it is one commit, and main keeps it without a `(#N)` suffix.
+  4. As in 1.1, get the merge commit, find the MariaDB-Shell-CI-Publish
+     run it started and watch it. **Do not go on until it completes
+     successfully.**
+  5. Re-run `preflight` and confirm that `step1_lsp_pin.status` is now
+     `identical`.
+
+The report must show the PR (number, link), whether it skipped CI, its
+checks, the merge commit and the MariaDB-Shell-CI-Publish run, or the
+commits kept out.
 
 ## Step 2: Plugins version and sandbox server index
 
@@ -386,6 +455,10 @@ From a fresh `preflight`:
      move, since main carries this release's version. `TARGET` is
      `main_sha`, and every commit comes with it. List them in the report as
      included; no question.
+   - **This run moved the lsp-server pin (1.2):** the same, for the shell.
+     The user already chose the new pin, and leaving release/candidate
+     behind would build the old one. `TARGET` is `main_sha`; list the
+     commits as included, with no question for the shell.
    - **Same version on both, but main is ahead:** ask. Show the commits of
      each such repo, one per line as `<sha 9> <subject>` (with `... and N
      more` when `ahead_by` exceeds the list), then ask with AskUserQuestion,
@@ -612,6 +685,7 @@ read on its own. Use one row per item, and `—` when a step had nothing to do:
 | Last published version | version, pre-release or not, date |
 | Version for this release | the version, and whether main had to be bumped |
 | Shell version bump | the PR (number, link) and the MariaDB-Shell-CI-Publish run after its merge, or "already bumped" |
+| lsp-server pin | the pin before → after; the pin PR (number, link), whether it skipped CI, and the MariaDB-Shell-CI-Publish run after its merge; or "already the latest"; or the lsp-server commits kept out by the user's choice |
 | MariaDB/server tags | the newest tag found for 11.x, 12.x and 13.x |
 | Sandbox server builds | per tag: its `series_status` (for `refresh`, its reason), then not needed (unchanged), reused or built, with its MariaDB-Sandbox-Server run and result; any inconsistency and the user's answer |
 | Plugins version | before → after |

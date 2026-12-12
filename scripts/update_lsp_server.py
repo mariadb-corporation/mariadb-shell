@@ -91,17 +91,31 @@ def pinned_versions(manifest, read):
     return pins
 
 
+def manifest_mismatches(ours, read_ours, theirs, read_theirs):
+    """How lsp-server's vcpkg manifest `theirs` differs from the shell's `ours`
+    in the ways cmake/lsp_server.cmake refuses. read_* return the text of a
+    file relative to each manifest, or None; scripts/release.py passes readers
+    that fetch from GitHub."""
+    problems = []
+    if ours.get("builtin-baseline") != theirs.get("builtin-baseline"):
+        problems.append(f"builtin-baseline: this tree {ours.get('builtin-baseline')}, "
+                        f"lsp-server {theirs.get('builtin-baseline')}")
+    a = pinned_versions(ours, read_ours)
+    b = pinned_versions(theirs, read_theirs)
+    for port in SHARED_PORTS:
+        if a.get(port) != b.get(port):
+            problems.append(f"{port}: this tree {a.get(port) or 'none'}, "
+                            f"lsp-server {b.get(port) or 'none'}")
+    return problems
+
+
 def vcpkg_mismatches(sha):
     with open(os.path.join(ROOT, "vcpkg.json"), encoding="utf-8") as f:
         ours = json.load(f)
     text = git("show", f"{sha}:vcpkg.json", check=False)
     if text is None:
         return []
-    theirs = json.loads(text)
-    problems = []
-    if ours.get("builtin-baseline") != theirs.get("builtin-baseline"):
-        problems.append(f"builtin-baseline: this tree {ours.get('builtin-baseline')}, "
-                        f"lsp-server {theirs.get('builtin-baseline')}")
+
     def read_ours(path):
         try:
             with open(os.path.join(ROOT, path), encoding="utf-8") as f:
@@ -109,13 +123,8 @@ def vcpkg_mismatches(sha):
         except OSError:
             return None
 
-    a = pinned_versions(ours, read_ours)
-    b = pinned_versions(theirs, lambda path: git("show", f"{sha}:{path}", check=False))
-    for port in SHARED_PORTS:
-        if a.get(port) != b.get(port):
-            problems.append(f"{port}: this tree {a.get(port) or 'none'}, "
-                            f"lsp-server {b.get(port) or 'none'}")
-    return problems
+    return manifest_mismatches(ours, read_ours, json.loads(text),
+                               lambda path: git("show", f"{sha}:{path}", check=False))
 
 
 def main():
