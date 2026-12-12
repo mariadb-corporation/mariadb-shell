@@ -9,12 +9,15 @@
 # Subcommands:
 #   preflight            Versions on both repos, the last release, the
 #                        release/candidate branches and the sandbox server
-#                        builds, with the decision each one leads to. A
+#                        builds, with the decision each one leads to, and
+#                        the lsp-server pin against lsp-server's main. A
 #                        published server built with packaging files that
 #                        have changed since is reported as "refresh", as is
 #                        one named with --refresh MAJOR.
 #   shell-bump-pr V      Opens the PR that sets MYSQL_VERSION on main to V (or
 #                        finds the one already open).
+#   lsp-pin-pr SHA       Opens the PR that moves main's src/lsp-server pin to
+#                        an lsp-server commit (or finds the one already open).
 #   push-rc REPO SHA     Fast-forwards release/candidate. Starts no build:
 #                        MariaDB-Shell-Release only runs when started by hand.
 #   start-build          Starts MariaDB-Shell-Release on the shell's
@@ -43,7 +46,10 @@ import json
 import re
 import subprocess
 import sys
+import textwrap
 import time
+
+import update_lsp_server  # this directory: the vcpkg manifest check
 
 SHELL_REPO = "mariadb-corporation/mariadb-shell"
 PLUGINS_REPO = "mariadb-corporation/mariadb-shell-plugins"
@@ -51,6 +57,12 @@ LSP_REPO = "mariadb-corporation/lsp-server"
 LSP_SUBMODULE = "src/lsp-server"
 SERVER_SOURCE_REPO = "https://github.com/MariaDB/server"
 RC_BRANCH = "release/candidate"
+
+# Files whose change cannot affect a build: when a pin move only brings in
+# changes to these, its PR skips CI ([bypass-ci]).
+LSP_NON_BUILD_FILES = re.compile(r"(^|/)(LICENSE[^/]*|[^/]*\.md)$")
+# The compare API lists at most this many files; a longer list is incomplete.
+COMPARE_FILES_LIMIT = 300
 
 # Kept in step with SERVER_MAJORS, SERVER_TAG_PATTERN, RUN_SEARCH_LIMIT,
 # EXPECTED_PLATFORMS and classify_series() in the plugins repo's
@@ -297,6 +309,83 @@ def rc_state(repo):
             # The compare API lists at most 250 commits; ahead_by is the count.
             "ahead_by": compare.get("ahead_by", 0) if status == "ahead" else 0,
             "ahead_commits": ahead}
+
+
+# ---------------------------------------------------------------------------
+# lsp-server pin
+# ---------------------------------------------------------------------------
+
+def lsp_pin(shell_ref):
+    """The lsp-server commit the shell pins at a ref: the submodule entry's sha."""
+    return gh("api", f"repos/{SHELL_REPO}/contents/{LSP_SUBMODULE}?ref={shell_ref}", "--jq", ".sha").strip()
+
+
+def repo_reader(repo, ref):
+    """read(path): a file's text in a repo at a ref, or None when it has none."""
+    def read(path):
+        return gh_lookup("api", f"repos/{repo}/contents/{path}?ref={ref}",
+                         "-H", "Accept: application/vnd.github.raw", missing=GH_CONTENT_MISSING)
+    return read
+
+
+def lsp_vcpkg_mismatches(shell_sha, lsp_sha):
+    """How lsp-server's vcpkg.json at lsp_sha differs from the shell's at
+    shell_sha in the ways the shell's configure refuses (cmake/lsp_server.cmake)."""
+    read_ours, read_theirs = repo_reader(SHELL_REPO, shell_sha), repo_reader(LSP_REPO, lsp_sha)
+    ours, theirs = read_ours("vcpkg.json"), read_theirs("vcpkg.json")
+    if ours is None or theirs is None:
+        return []
+    return update_lsp_server.manifest_mismatches(json.loads(ours), read_ours, json.loads(theirs), read_theirs)
+
+
+def lsp_move(pin, target, shell_sha):
+    """What moving the pin from `pin` to `target` brings in.
+
+    status is the compare API's, of target against pin: "ahead" when target
+    has commits the pin lacks (a fast-forward), "diverged" when both have some
+    (expected when the pin is the head of an lsp-server pull request that was
+    since squash-merged), "behind" when target is older than the pin. commits
+    are those target has and the pin lacks, oldest first; files the paths they
+    change. non_build is true when every one of those files is a LICENSE or
+    Markdown file, so the PR can skip CI."""
+    if pin == target:
+        return {"status": "identical", "ahead_by": 0, "commits": [], "files": [],
+                "non_build": False, "vcpkg_mismatches": []}
+    compare = gh_json("api", f"repos/{LSP_REPO}/compare/{pin}...{target}")
+    commits = [{"sha": c["sha"], "subject": c["commit"]["message"].split("\n", 1)[0]}
+               for c in compare.get("commits", [])]
+    files = [f["filename"] for f in compare.get("files", [])]
+    return {
+        "status": compare["status"],
+        "ahead_by": compare.get("ahead_by", 0),
+        "commits": commits,
+        "files": files,
+        "non_build": (0 < len(files) < COMPARE_FILES_LIMIT
+                      and all(LSP_NON_BUILD_FILES.search(f) for f in files)),
+        "vcpkg_mismatches": lsp_vcpkg_mismatches(shell_sha, target),
+    }
+
+
+def lsp_pin_state(shell_sha):
+    """The shell's pin at shell_sha against lsp-server's main."""
+    pin = lsp_pin(shell_sha)
+    main_sha = branch_sha(LSP_REPO, "main")
+    state = {"pin": pin, "main_sha": main_sha}
+    state.update(lsp_move(pin, main_sha, shell_sha))
+    return state
+
+
+LSP_PR_REF = re.compile(r"(?<![\w/])#(\d+)\b")
+BYPASS_CI_TAG = re.compile(r"\s*\[bypass-ci\]\s*", re.IGNORECASE)
+
+
+def lsp_subject(subject):
+    """An lsp-server commit subject as the shell repo quotes it: every #N
+    pointed at lsp-server's pull request (written bare, GitHub links it to
+    the shell's), and no [bypass-ci], which belongs in a PR title only."""
+    subject = BYPASS_CI_TAG.sub(" ", subject).strip()
+    return LSP_PR_REF.sub(lambda m: f"{LSP_REPO}#{m.group(1)}", subject)
+
 
 
 # ---------------------------------------------------------------------------
@@ -596,6 +685,7 @@ def cmd_preflight(args):
     plugins["rc_version"] = plugins_version(plugins["rc_sha"])
     last = last_release()
     version_check = check_shell_version(shell["main_version"], last, today)
+    lsp = lsp_pin_state(shell["main_sha"])
     index = json.loads(raw_file(PLUGINS_REPO, SERVER_INDEX_FILE, plugins["main_sha"]))
     servers = sandbox_status(latest_server_tags(), index, shell["main_sha"], set(args.refresh))
 
@@ -605,6 +695,7 @@ def cmd_preflight(args):
         "shell": shell,
         "plugins": plugins,
         "step1_shell_version": version_check,
+        "step1_lsp_pin": lsp,
         "step2_plugins_in_sync": plugins["main_version"] == shell["main_version"],
         "step2_servers": servers,
     }
@@ -625,6 +716,26 @@ def cmd_preflight(args):
           f"{'' if version_check['bumped'] else '  (main needs a bump PR to it)'}")
     for note in version_check["notes"]:
         print(f"  note: {note}")
+    print()
+    print("Step 1 - lsp-server pin")
+    print(f"  main pins {short(lsp['pin'])}, lsp-server main is {short(lsp['main_sha'])}: ", end="")
+    if lsp["status"] == "identical":
+        print("the latest")
+    elif lsp["status"] == "behind":
+        print("the pin is AHEAD of lsp-server's main -- ask")
+    else:
+        print(f"{lsp['ahead_by']} newer commit(s) on lsp-server's main"
+              + (" (diverged: the pin is not on main, likely a squash-merged pull request's head)"
+                 if lsp["status"] == "diverged" else "")
+              + " -- ask whether to move the pin:")
+        for commit in lsp["commits"]:
+            print(f"    {short(commit['sha'])} {commit['subject']}")
+        if lsp["ahead_by"] > len(lsp["commits"]):
+            print(f"    ... and {lsp['ahead_by'] - len(lsp['commits'])} more")
+        print(f"  changes: {len(lsp['files'])} file(s)"
+              + (", LICENSE/Markdown only: the pin PR skips CI" if lsp["non_build"] else ""))
+        for problem in lsp["vcpkg_mismatches"]:
+            print(f"  vcpkg.json mismatch, the configure would fail: {problem}")
     print()
     print("Step 2 - plugins version and sandbox servers")
     print(f"  plugins main VERSION: {plugins['main_version']}  -> "
@@ -697,6 +808,84 @@ def cmd_shell_bump_pr(args):
              "--body", f"Sets MYSQL_VERSION to {args.version} for the next release "
                        f"(last release: {args.last or 'none'}).").strip()
     print(f"{url.rstrip('/').rpartition('/')[2]}\t{url}\t(created)")
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# lsp-pin-pr
+# ---------------------------------------------------------------------------
+
+def cmd_lsp_pin_pr(args):
+    """Opens the PR that moves main's lsp-server pin to a commit, or finds the
+    one a previous attempt opened. Done through the API (a tree with the new
+    gitlink on top of main), so no checkout is touched. The PR skips CI when
+    the move only changes LICENSE and Markdown files, and is refused when
+    lsp-server's vcpkg.json at the target would fail the shell's configure."""
+    target = args.sha
+    if re.fullmatch(r"[0-9a-f]{40}", target) is None:
+        raise SystemExit(f"'{target}' must be a full commit SHA")
+    branch = f"wip/lsp-server-{target[:12]}"
+
+    existing = gh_json("pr", "list", "-R", SHELL_REPO, "--head", branch, "--state", "open",
+                       "--json", "number,url")
+    if existing:
+        print(f"{existing[0]['number']}\t{existing[0]['url']}\t(already open)")
+        return 0
+
+    main_sha = branch_sha(SHELL_REPO, "main")
+    pin = lsp_pin(main_sha)
+    if pin == target:
+        raise SystemExit(f"main already pins {LSP_SUBMODULE} at {target}")
+    move = lsp_move(pin, target, main_sha)
+    if move["vcpkg_mismatches"]:
+        raise SystemExit(f"lsp-server's vcpkg.json at {target[:12]} would fail the shell's configure:\n  "
+                         + "\n  ".join(move["vcpkg_mismatches"])
+                         + "\nThat needs a change on one side or the other, not just a pin move.")
+    if move["status"] == "behind":
+        raise SystemExit(f"{target[:12]} is older than the current pin {pin[:12]}")
+
+    latest = target == branch_sha(LSP_REPO, "main")
+    title = "lsp-server: pin the latest main" if latest else f"lsp-server: pin {target[:12]}"
+    subjects = [lsp_subject(c["subject"]) for c in move["commits"]]
+    more = move["ahead_by"] - len(subjects)
+
+    def bullets(width):
+        lines = []
+        for subject in subjects:
+            lines += textwrap.wrap(subject, width, initial_indent="- ", subsequent_indent="  ",
+                                   break_on_hyphens=False)
+        if more > 0:
+            lines.append(f"- ... and {more} more")
+        return "\n".join(lines)
+
+    message = f"{title}\n\nBrings in these lsp-server commits:\n\n{bullets(72)}\n"
+    body = (f"Moves the `{LSP_SUBMODULE}` pin from `{pin[:9]}` to `{target[:9]}`"
+            f"{', lsp-server' + chr(39) + 's latest `main`' if latest else ''}, for the release. "
+            f"It brings in:\n\n{bullets(1000)}\n")
+    if move["status"] == "diverged":
+        body += ("\nThe current pin is not on lsp-server's `main` (the head of a pull request "
+                 "since squash-merged), so this is not a fast-forward.\n")
+    if move["non_build"]:
+        body += "\n`[bypass-ci]`: only LICENSE and Markdown files change in lsp-server.\n"
+    title = ("[bypass-ci] " if move["non_build"] else "") + title
+    if args.dry_run:
+        print(f"Would open, on branch {branch} from main {main_sha[:12]}:\n\nPR title: {title}\n\n"
+              f"Commit message:\n{message}\nPR body:\n{body}")
+        return 0
+
+    tree = gh_json("api", f"repos/{SHELL_REPO}/git/commits/{main_sha}")["tree"]["sha"]
+    new_tree = json.loads(run(
+        ["gh", "api", "-X", "POST", f"repos/{SHELL_REPO}/git/trees", "--input", "-"],
+        stdin=json.dumps({"base_tree": tree, "tree": [
+            {"path": LSP_SUBMODULE, "mode": "160000", "type": "commit", "sha": target}]})).stdout)["sha"]
+    commit = json.loads(run(
+        ["gh", "api", "-X", "POST", f"repos/{SHELL_REPO}/git/commits", "--input", "-"],
+        stdin=json.dumps({"message": message, "tree": new_tree, "parents": [main_sha]})).stdout)["sha"]
+    gh("api", f"repos/{SHELL_REPO}/git/refs", "-f", f"ref=refs/heads/{branch}", "-f", f"sha={commit}")
+
+    url = gh("pr", "create", "-R", SHELL_REPO, "--base", "main", "--head", branch,
+             "--title", title, "--body", body).strip()
+    print(f"{url.rstrip('/').rpartition('/')[2]}\t{url}\t(created{', bypass-ci' if move['non_build'] else ''})")
     return 0
 
 
@@ -961,8 +1150,7 @@ def cmd_tag_sources(args):
         raise SystemExit(f"{BUILD_WORKFLOW_NAME} run {args.build} built {built}, not {args.version}")
     if re.fullmatch(r"[0-9a-f]{40}", args.plugins_sha) is None:
         raise SystemExit(f"--plugins-sha must be a full commit SHA, not '{args.plugins_sha}'")
-    # The submodule entry's sha is the commit it pins.
-    lsp_sha = gh("api", f"repos/{SHELL_REPO}/contents/{LSP_SUBMODULE}?ref={shell_sha}", "--jq", ".sha").strip()
+    lsp_sha = lsp_pin(shell_sha)
 
     tag = source_tag(args.version)
     failed = False
@@ -996,6 +1184,11 @@ def main():
     p.add_argument("version", help="The new version, yy.mm.p.")
     p.add_argument("--last", help="The last released version, for the PR description.")
     p.set_defaults(func=cmd_shell_bump_pr)
+
+    p = sub.add_parser("lsp-pin-pr", help="Open (or find) the PR moving main's lsp-server pin.")
+    p.add_argument("sha", help="The lsp-server commit to pin, in full: preflight's step1_lsp_pin.main_sha.")
+    p.add_argument("--dry-run", action="store_true", help="Make every check and print the PR, but create nothing.")
+    p.set_defaults(func=cmd_lsp_pin_pr)
 
     p = sub.add_parser("push-rc", help="Fast-forward release/candidate (starts no build).")
     p.add_argument("repo", choices=("shell", "plugins"))
