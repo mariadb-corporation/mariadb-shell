@@ -365,9 +365,14 @@ _release_info_cache = {}
 
 def release_info(tag):
     """(published_at, {server tag: {build commits}}) of a published release,
-    the commits from its notes' sandbox server table."""
+    the commits from its notes' sandbox server table; (None, {}) for one that
+    does not exist yet. A --refresh preflight run after step 2.3 asks about
+    this release's own tag: the index already points there, and the release
+    is published only in step 4."""
     if tag not in _release_info_cache:
-        info = gh_json("release", "view", tag, "-R", SHELL_REPO, "--json", "publishedAt,body")
+        found = gh_lookup("release", "view", tag, "-R", SHELL_REPO, "--json", "publishedAt,body",
+                          missing=GH_RELEASE_MISSING)
+        info = json.loads(found) if found is not None else {}
         commits = {}
         for line in (info.get("body") or "").splitlines():
             match = SERVER_NOTES_ROW.match(line.strip())
