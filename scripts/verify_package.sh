@@ -736,8 +736,8 @@ if [ -n "$EXPECT_TEAM_ID" ]; then
     SIGNED=0
     while IFS= read -r bin; do
       [ -n "$bin" ] || continue
-      # python.o in the bundled Python's config dir: object files cannot be
-      # signed, and the notary service does not ask for them to be.
+      # Object files cannot be signed, and the notary service does not ask
+      # for them to be.
       case "$(file -b "$bin")" in *object*) continue ;; esac
       SIGNED=$((SIGNED + 1))
       rel="${bin#$ROOT/}"

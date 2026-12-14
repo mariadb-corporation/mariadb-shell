@@ -1910,6 +1910,21 @@ IF(PYTHON_DEPS_PACKAGES)
     MESSAGE(STATUS "Bundled Python packages already installed: ${_py_pkg_list}")
   ENDIF()
 
+  # Drop what pip installs besides the importable packages. Outside the stamp
+  # cache and idempotent, like the pywin32 prune below, so an existing staging
+  # directory is trimmed too.
+  #
+  # - bin/: the console scripts (mcp, uvicorn, jsonschema, ... and pywin32's
+  #   helpers). pip has no option to skip them, and they cannot work in the
+  #   package: each hard-codes the interpreter that ran pip, i.e. the build
+  #   machine's (a #! line on Unix, an .exe launcher with that path baked in on
+  #   Windows). The shell and its plugins import these packages as modules and
+  #   never run the scripts.
+  # - <package>/tests: the packages' own test suites (jsonschema, referencing,
+  #   certifi, ...), which nothing imports at run time.
+  FILE(GLOB _py_deps_tests LIST_DIRECTORIES true "${_py_deps_staging}/*/tests")
+  FILE(REMOVE_RECURSE "${_py_deps_staging}/bin" ${_py_deps_tests})
+
   # Cut pywin32 down to the modules mcp actually imports.
   #
   # pywin32 is here for one reason: mcp's Windows stdio transport imports
@@ -1981,8 +1996,7 @@ IF(PYTHON_DEPS_PACKAGES)
     ENDFOREACH()
 
     # pywin32's own top-level entries, from its wheel manifest. GLOB drops the
-    # ones this pywin32 does not have, and the pip-generated console scripts
-    # for its post-install/test helpers go with them.
+    # ones this pywin32 does not have.
     FILE(GLOB _pywin32_owned
          "${_py_deps_staging}/PyWin32.chm"
          "${_py_deps_staging}/adodbapi"
@@ -1995,9 +2009,7 @@ IF(PYTHON_DEPS_PACKAGES)
          "${_py_deps_staging}/pywin32-*.dist-info"
          "${_py_deps_staging}/win32"
          "${_py_deps_staging}/win32com"
-         "${_py_deps_staging}/win32comext"
-         "${_py_deps_staging}/bin/pywin32_postinstall.py"
-         "${_py_deps_staging}/bin/pywin32_testall.py")
+         "${_py_deps_staging}/win32comext")
     FILE(REMOVE_RECURSE ${_pywin32_owned})
 
     FILE(COPY "${_pywin32_stash}/" DESTINATION "${_py_deps_staging}")

@@ -50,9 +50,8 @@
 #   Mach-O file rather than nested code, so the order does not matter, and the
 #   signature lives inside the file: the tree gains no files and repacking is a
 #   plain tar.
-# - Object files (the bundled Python's config-3.x-darwin/python.o) cannot be
-#   signed and are not checked by the notary service. python.org ships the same
-#   file unsigned in its notarized installer.
+# - Object files cannot be signed and are not checked by the notary service,
+#   so any that reach the package are skipped.
 # - mariadb-shell and python3.x get com.apple.security.cs.disable-library-validation.
 #   With the hardened runtime, a process only loads libraries signed by its own
 #   team or by Apple, and plugins pip-install third-party wheels whose
