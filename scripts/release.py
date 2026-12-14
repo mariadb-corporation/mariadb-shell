@@ -21,7 +21,8 @@
 #   push-rc REPO SHA     Fast-forwards release/candidate. Starts no build:
 #                        MariaDB-Shell-Release only runs when started by hand.
 #   start-build          Starts MariaDB-Shell-Release on the shell's
-#                        release/candidate with the macOS packages signed, and
+#                        release/candidate with the macOS and Windows packages
+#                        signed, and
 #                        prints the run it started.
 #   find-run             Waits for a workflow run matching some filters to
 #                        appear, and prints its id.
@@ -105,8 +106,9 @@ SANDBOX_WORKFLOW_NAME = "MariaDB-Sandbox-Server"
 
 BUILD_WORKFLOW = "shell-release.yml"
 BUILD_WORKFLOW_NAME = "MariaDB-Shell-Release"
-# The environment of shell-release.yml's first job, and of its sign-macos jobs.
-# Its required reviewers hold the run at each of them until one approves it.
+# The environment of shell-release.yml's first job, and of its sign-macos and
+# sign-windows approval jobs, which wait in it together after the builds. Its
+# required reviewers hold the run at each of them until one approves it.
 BUILD_ENVIRONMENT = "release-build"
 
 SHELL_VERSION_PATTERN = re.compile(r"^(\d{2})\.(\d{1,2})\.(\d+)$")

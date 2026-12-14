@@ -69,6 +69,8 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       # Empty unless the build run signed its macOS packages.
       macos_team_id: ${{ steps.signed.outputs.team_id }}
+      # Empty unless the build run signed its Windows packages.
+      windows_publisher: ${{ steps.signed.outputs.publisher }}
 
     steps:
       - name: Resolve Build Run
@@ -105,8 +107,10 @@ jobs:
       # sign-macos.yml leaves an artifact named macos-signed-<Team ID> in a run
       # whose macOS packages it signed. Its presence is what makes the macOS
       # legs require signatures from that team; without it they check none,
-      # since most builds are not signed.
-      - name: Detect Signed macOS Packages
+      # since most builds are not signed. sign-windows.yml likewise leaves
+      # windows-signed, whose signed.txt names the publisher the Windows legs
+      # then require.
+      - name: Detect Signed Packages
         id: signed
         env:
           GH_TOKEN: ${{ github.token }}
@@ -123,6 +127,17 @@ jobs:
             echo "team_id=$TEAM_ID" >> "$GITHUB_OUTPUT"
           else
             echo "==> macOS packages are not signed"
+          fi
+
+          if gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/artifacts" \
+               --jq '.artifacts[].name' | grep -qx windows-signed; then
+            gh run download "$RUN_ID" -R "$REPO" -n windows-signed -D _windows-signed
+            PUBLISHER=$(sed -n 's/^publisher=//p' _windows-signed/signed.txt)
+            [ -n "$PUBLISHER" ] || { echo "::error::windows-signed names no publisher"; exit 1; }
+            echo "==> Windows packages are signed by $PUBLISHER"
+            echo "publisher=$PUBLISHER" >> "$GITHUB_OUTPUT"
+          else
+            echo "==> Windows packages are not signed"
           fi
 
       - name: Read Version At That Commit
@@ -272,6 +287,7 @@ jobs:
         env:
           EXPECT_VERSION: ${{ needs.resolve.outputs.version }}
           EXPECT_TEAM_ID: ${{ runner.os == 'macOS' && needs.resolve.outputs.macos_team_id || '' }}
+          EXPECT_WINDOWS_PUBLISHER: ${{ runner.os == 'Windows' && needs.resolve.outputs.windows_publisher || '' }}
         # The step passes only if the script reached its last line. Git Bash on
         # the windows-11-arm runners (an x64 build, emulated) can die mid-run
         # and still hand the runner exit code 0, which once passed a package

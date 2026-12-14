@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       sign:
-        description: "Sign and notarize the macOS packages (needs a second release-build approval once the builds finish)"
+        description: "Sign the macOS and Windows packages and notarize the macOS ones (needs a second release-build approval once the builds finish)"
         type: boolean
         default: false
 jobs:
@@ -377,3 +377,22 @@ jobs:
     secrets: inherit
     with:
       artifacts: '["pkg-macos-x64", "pkg-macos-arm64"]'
+  # ==========================================================================
+  # SIGN THE WINDOWS PACKAGES (only when started with sign=true)
+  #
+  # Replaces pkg-windows-* with signed tarballs of the same names, like
+  # sign-macos above. Its approval job waits in release-build at the same time
+  # as sign-macos, so the one approval releases both and they sign in
+  # parallel. See sign-windows.yml.
+  # ==========================================================================
+  sign-windows:
+    needs: build
+    if: ${{ inputs.sign }}
+    uses: ./.github/workflows/sign-windows.yml
+    secrets: inherit
+    permissions:
+      id-token: write   # the signing job's Azure login (OIDC)
+      actions: read
+      contents: read
+    with:
+      artifacts: '["pkg-windows-x64", "pkg-windows-arm64"]'
