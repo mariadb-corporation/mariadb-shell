@@ -383,6 +383,13 @@ it is used in place of a python.org install rather than through
 `BUNDLED_PYTHON_DIR`. Without `-DWITH_PYTHON_SOURCE`, Windows builds bundle the
 python.org install they find.
 
+On **Linux and macOS** the package leaves out the parts of the installed Python
+that the shell cannot use: the test suite and test modules, IDLE, `tkinter` and
+`turtle` (no Tcl/Tk is built), the static `libpython` with `python.o`, and the
+`-O`/`-OO` bytecode (`*.opt-1.pyc`, `*.opt-2.pyc`). The excludes are in
+`src/CMakeLists.txt`, where the Python library is installed, so they apply to
+any `BUNDLED_PYTHON_DIR`, not only one built from source.
+
 ## 6.3. Third-party Python packages in the bundle
 
 To ship extra Python packages inside the bundle, have the bundled interpreter
@@ -423,6 +430,11 @@ Visual C++ redistributable component this package neither bundles nor requires,
 and which the `win_arm64` wheel does not ship at all. `import win32com` (or
 anything else outside that list) therefore fails in the bundled interpreter; the
 prune's keep list is in the top-level `CMakeLists.txt`, next to the pip install.
+
+On every platform the staging directory also loses what `pip` writes besides the
+packages: the console scripts in `bin/` (`mcp`, `uvicorn`, …), which point at
+the build machine's interpreter and could not run from the package, and each
+package's own `tests/` directory.
 
 ## 6.4. Additional Python modules
 

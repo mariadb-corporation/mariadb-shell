@@ -555,13 +555,40 @@ IF(HAVE_PYTHON)
       set(EXTRA_COPY_COMMANDS COMMAND ${_FORCE_RPATH_CMD})
     endif()
 
+    # The package leaves out the parts of a default CPython install that the
+    # shell cannot use. They are excluded here rather than with configure
+    # options, so this also holds for an interpreter built earlier (CI caches
+    # it) or passed in with -DBUNDLED_PYTHON_DIR. The Windows Python has none
+    # of them (bootstrap_python_windows.cmake builds it without Tk and tests).
+    # - test/ and lib-dynload's test modules (_testcapi, _ctypes_test,
+    #   xxlimited, ...): CPython's own test suite.
+    # - config-X.Y-*/libpythonX.Y.a and python.o: a static libpython for
+    #   embedding Python statically. The shell links the shared libpython, and
+    #   pip builds extension modules from the headers and sysconfig alone.
+    # - *.opt-1.pyc / *.opt-2.pyc: bytecode for `python -O` / `-OO`, which
+    #   nothing here runs.
+    # - idlelib, tkinter, turtle and turtledemo: all need _tkinter, which is not
+    #   built (no Tcl/Tk), so none of them can even be imported.
+    # - site-packages/bin and site-packages/<package>/tests: removed from the
+    #   PYTHON_DEPS_PACKAGES staging directory (top-level CMakeLists.txt), but
+    #   the build tree's site-packages is only ever added to, so a build
+    #   directory that copied them before keeps them.
+    set(_py_dir "/lib/python${PYTHONLIBS_MAJOR_MINOR}")
+    string(REPLACE "." "\\." _py_dir_re "${_py_dir}")
     install_bundled_directory(
         DESCRIPTION "Python library"
         DIRECTORY "${BUNDLED_PYTHON_DIR}/lib/python${PYTHONLIBS_MAJOR_MINOR}"
         DESTINATION "${INSTALL_LIBDIR}/lib"
         TARGET mariadb-shell
         EXTRA_COPY_COMMANDS ${EXTRA_COPY_COMMANDS}
-        EXTRA_INSTALL_COMMANDS PATTERN "lib/python${PYTHONLIBS_MAJOR_MINOR}/test" EXCLUDE
+        EXTRA_INSTALL_COMMANDS
+          PATTERN "lib/python${PYTHONLIBS_MAJOR_MINOR}/test" EXCLUDE
+          REGEX "${_py_dir_re}/lib-dynload/(_test|_ctypes_test|_xxtestfuzz|xxlimited|xxsubtype)[^/]*$" EXCLUDE
+          REGEX "${_py_dir_re}/config-[^/]+/(libpython[^/]*\\.a|python\\.o)$" EXCLUDE
+          REGEX "\\.opt-[12]\\.pyc$" EXCLUDE
+          REGEX "${_py_dir_re}/(idlelib|tkinter|turtledemo)(/|$)" EXCLUDE
+          REGEX "${_py_dir_re}/(__pycache__/)?turtle\\.[^/]*$" EXCLUDE
+          REGEX "${_py_dir_re}/site-packages/(bin|[^/]+/tests)(/|$)" EXCLUDE
     )
 
     # Python dependencies
