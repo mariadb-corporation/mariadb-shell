@@ -485,8 +485,8 @@ From a fresh `preflight`:
    commit, whose date is from
    `gh api repos/mariadb-corporation/mariadb-shell-plugins/commits/<plugins rc sha> --jq .commit.committer.date`.
    Only a signed build can be reused. A succeeded run is signed when it
-   carries a `macos-signed-<Team ID>` artifact:
-   `gh api repos/mariadb-corporation/mariadb-shell/actions/runs/<run>/artifacts --jq '.artifacts[].name' | grep '^macos-signed-'`.
+   carries both a `macos-signed-<Team ID>` and a `windows-signed` artifact:
+   `gh api repos/mariadb-corporation/mariadb-shell/actions/runs/<run>/artifacts --jq '.artifacts[].name' | grep -E '^(macos|windows)-signed'`.
    - If it succeeded and is signed, use it as `BUILD` and go to 7.
    - If it is still running, use it as `BUILD` and approve and watch it as
      in 6. If it then succeeds without the marker, it was started by hand
@@ -504,8 +504,8 @@ From a fresh `preflight`:
    ```
 
    A push starts nothing: the build is started in 6.
-6. **Start the build**, unless 4 found one to reuse. It always signs and
-   notarizes the macOS packages:
+6. **Start the build**, unless 4 found one to reuse. It always signs the
+   macOS and Windows packages, and notarizes the macOS ones:
 
    ```
    python3 scripts/release.py start-build --expect-sha <shell TARGET>
@@ -543,19 +543,20 @@ From a fresh `preflight`:
    If no run appears, start it by hand with
    `gh workflow run verify-packages.yml -R mariadb-corporation/mariadb-shell -f run_id=<BUILD>`.
    Watch it. Success alone is not enough: confirm that the build carries the
-   signing marker, which is what made Verify Packages check the macOS
-   signatures and Gatekeeper, and that the verification run carries the
+   signing markers, which are what made Verify Packages check the macOS
+   signatures and Gatekeeper and the Windows Authenticode signatures, and that the verification run carries the
    artifact publish-release gates on:
 
    ```
-   gh api repos/mariadb-corporation/mariadb-shell/actions/runs/<BUILD>/artifacts --jq '.artifacts[].name' | grep '^macos-signed-'
+   gh api repos/mariadb-corporation/mariadb-shell/actions/runs/<BUILD>/artifacts --jq '.artifacts[].name' | grep -E '^(macos|windows)-signed'
    gh api repos/mariadb-corporation/mariadb-shell/actions/runs/<VERIFY>/artifacts --jq '.artifacts[].name' | grep -x "verified-build-<BUILD>"
    ```
 
 The report must show each release/candidate as `<old sha> → <new sha>` (or
 `unchanged`), the commits included and ignored from 3, the build and verification runs with their workflow names, who
 approved each of the build's two environment reviews (`/release`, or a
-reviewer by hand), the signing marker (with its Team ID) and the
+reviewer by hand), the signing markers (the macOS one with its Team ID, the
+Windows one with the publisher from its `signed.txt`) and the
 verification marker artifact.
 
 ## Step 4: Publish
