@@ -33,15 +33,17 @@ The usual option-file syntax applies, including the `!include` and `!includedir`
 
 ## Groups
 
-MariaDB Shell reads options from three groups:
+MariaDB Shell reads options from five groups:
 
 | Group | Purpose |
 | --- | --- |
 | `[mariadb-shell]` | Options for MariaDB Shell only. |
 | `[mysqlsh]` | Options written for MySQL Shell. MariaDB Shell reads this group so that existing files keep working. |
 | `[client]` | Options shared by all MariaDB and MySQL clients. |
+| `[client-server]` | Options shared by MariaDB clients and the MariaDB server, such as `socket` and `port`. The `/etc/my.cnf` of the MariaDB RPM packages uses this group. |
+| `[client-mariadb]` | Options shared by MariaDB clients, which MySQL clients don't read. |
 
-Other client groups, such as `[mysql]`, `[mariadb-client]`, and `[client-server]`, are ignored.
+The last three are the client groups the `mariadb` client reads too. Groups for other programs, such as `[mysql]` and `[mariadb-client]`, are ignored.
 
 The groups don't have a priority over each other. MariaDB Shell applies the options in the order in which they appear, file by file, and a later setting overrides an earlier one. If `~/.my.cnf` sets `port` in `[client]` after `[mariadb-shell]`, the `[client]` value wins. To give a MariaDB Shell setting the last word, put the `[mariadb-shell]` group at the end of the file.
 
@@ -72,13 +74,13 @@ While processing defaults options:
 mariadb-shell: unknown option --default-character-set
 ```
 
-The `[client]` group is shared with every other client program, so there the shell ignores such options and starts with a warning:
+The client groups are shared with other programs, `[client-server]` even with the server, so there the shell ignores such options and starts with a warning:
 
 ```text
-WARNING: Some options from the [client] group of the option files are not supported by MariaDB Shell and were ignored. See the log file for details: /home/dba/.mariadb-shell/mariadb-shell.log
+WARNING: Some options from the [client], [client-server] or [client-mariadb] groups of the option files are not supported by MariaDB Shell and were ignored. See the log file for details: /home/dba/.mariadb-shell/mariadb-shell.log
 ```
 
-The log entry lists the ignored options. If logging is off, the warning lists them itself. To keep an option in `[client]` for other clients without the warning, prefix it with `loose-`, as in `loose-default-character-set = utf8mb4`. MariaDB Shell then ignores it silently.
+The log entry lists the ignored options. If logging is off, the warning lists them itself. To keep an option in a client group for other programs without the warning, prefix it with `loose-`, as in `loose-default-character-set = utf8mb4`. MariaDB Shell then ignores it silently.
 {% endhint %}
 
 When an option file supplies connection settings, and nothing else picks the session type, MariaDB Shell opens a classic session with them at startup.

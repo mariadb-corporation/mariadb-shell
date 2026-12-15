@@ -1315,8 +1315,12 @@ the same helper in
 [libs/utils/options.cc](mysqlshdk/libs/utils/options.cc) when the declared name
 carries the new prefix.
 
-The my.cnf reader likewise reads `[mariadb-shell]`, `[mysqlsh]` **and** `[client]`
-so existing option files keep working.
+The my.cnf reader likewise reads `[mariadb-shell]`, `[mysqlsh]` **and** the client
+groups (`k_client_option_groups` in `shell_options.h`) so existing option files keep
+working. MariaDB builds read `[client]`, `[client-server]` and `[client-mariadb]`, as
+the `mariadb` client does (RPM's `/etc/my.cnf` sets the socket in `[client-server]`);
+MySQL builds only `[client]`. Options in a client group that the shell lacks are
+skipped with a startup warning, never an error.
 
 ### 14.3 Compatibility aliases
 

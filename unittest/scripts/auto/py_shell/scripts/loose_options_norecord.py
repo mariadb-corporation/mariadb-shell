@@ -76,10 +76,11 @@ plugin_dir=/usr/lib/mariadb/plugin
 skip-unknown-flag
 character-sets-dir=/usr/share/mariadb/charsets
 """
-ignored_client_options = "These options from the [client] group of the option files are not supported by MariaDB Shell and were ignored: --character-sets-dir, --plugin-dir, --skip-unknown-flag. To avoid this warning, prefix them with loose- in the option file (e.g. loose-character-sets-dir)."
+client_groups = "[client], [client-server] or [client-mariadb] groups" if __mariadb_build else "[client] group"
+ignored_client_options = f"These options from the {client_groups} of the option files are not supported by MariaDB Shell and were ignored: --character-sets-dir, --plugin-dir, --skip-unknown-flag. To avoid this warning, prefix them with loose- in the option file (e.g. loose-character-sets-dir)."
 log = run_with_cnf_and_log(client_cnf)
 EXPECT_STDOUT_NOT_CONTAINS("unknown option")
-EXPECT_STDOUT_CONTAINS(f"WARNING: Some options from the [client] group of the option files are not supported by MariaDB Shell and were ignored. See the log file for details: {client_log_path}")
+EXPECT_STDOUT_CONTAINS(f"WARNING: Some options from the {client_groups} of the option files are not supported by MariaDB Shell and were ignored. See the log file for details: {client_log_path}")
 EXPECT_STDOUT_NOT_CONTAINS("character-sets-dir")
 EXPECT_STDOUT_CONTAINS("done")
 # Listed once, although character-sets-dir is set twice.
@@ -110,6 +111,23 @@ EXPECT_STDOUT_NOT_CONTAINS("WARNING")
 EXPECT_STDOUT_CONTAINS("done")
 EXPECT_FALSE("[client] group" in log, log)
 EXPECT_FALSE("character-set" in log, log)
+WIPE_OUTPUT()
+
+#@<> Unsupported options in [client-server] and [client-mariadb] are skipped with a warning too {__mariadb_build}
+# [client-server] is read by the server as well, so it can hold server options.
+run_with_cnf("""[client-server]
+innodb-buffer-pool-size=1G
+column-type-info
+[client-mariadb]
+skip-unknown-flag
+""", "print('column type info:', shell.options['showColumnTypeInfo'])", [f"--log-file={client_log_path}"])
+with open(client_log_path, encoding="utf-8") as f:
+    log = f.read()
+os.remove(client_log_path)
+EXPECT_STDOUT_NOT_CONTAINS("unknown option")
+EXPECT_STDOUT_CONTAINS(f"WARNING: Some options from the {client_groups} of the option files are not supported by MariaDB Shell and were ignored.")
+EXPECT_STDOUT_CONTAINS("column type info: True")
+EXPECT_EQ(1, log.count("were ignored: --innodb-buffer-pool-size, --skip-unknown-flag."), log)
 WIPE_OUTPUT()
 
 #@<> Unsupported options in the shell's groups of the options file still fail

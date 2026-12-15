@@ -188,7 +188,8 @@ file for support and troubleshooting.
 - **SSH tunneling** (`--ssh`), with identity and config file support
 - Protocol compression
 - Connection data from URIs, individual options, or option files
-  (`[mariadb-shell]`, `[mysqlsh]` and `[client]` groups)
+  (`[mariadb-shell]`, `[mysqlsh]`, `[client]`, `[client-server]` and
+  `[client-mariadb]` groups)
 
 ## Features Not Available in This Build
 

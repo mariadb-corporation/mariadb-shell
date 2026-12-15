@@ -79,7 +79,7 @@ MariaDB Connector/C replaces the MySQL client library, and some MySQL 8.0 client
 | `~/.mysqlsh` | `~/.mariadb-shell` | On Windows, `%AppData%\MariaDB\mariadb-shell`. Settings are not migrated from a MySQL Shell configuration directory. |
 | `mysqlsh.log` | `mariadb-shell.log` | |
 | `mysqlshrc.py` | `mariadb-shellrc.py` | See [Startup Scripts](../customizing/startup-scripts.md). |
-| `[mysqlsh]` option group | `[mariadb-shell]` | The shell reads `[mariadb-shell]`, `[mysqlsh]`, and `[client]`. See [Option Files and Login Paths](../connecting/option-files-and-login-paths.md). |
+| `[mysqlsh]` option group | `[mariadb-shell]` | The shell reads `[mariadb-shell]`, `[mysqlsh]`, and the client groups `[client]`, `[client-server]`, and `[client-mariadb]`. See [Option Files and Login Paths](../connecting/option-files-and-login-paths.md). |
 | `~/mysql-sandboxes` | `~/.mariadb-shell/sandboxes` | On Windows, `%USERPROFILE%\MariaDB\mariadb-shell\sandboxes`. |
 | `mysql-secret-store-*` helper executables | `mariadb-secret-store-*` | The `credentialStore.helper` values (`login-path`, `keychain`, `windows-credential`, `secret-service`) are unchanged. |
 | `lib/mysql/plugins` (client authentication plugins) | `lib/mariadb/plugins` | The `mysqlPluginDir` option and `--mysql-plugin-dir` keep their names. |

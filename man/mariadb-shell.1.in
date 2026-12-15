@@ -418,8 +418,11 @@ and
 The groups read are
 \fB[mariadb\-shell]\fR,
 \fB[mysqlsh]\fR
-(still read for compatibility with the pre\-rename binary name) and
-\fB[client]\fR\&.
+(still read for compatibility with the pre\-rename binary name),
+\fB[client]\fR,
+\fB[client\-server]\fR
+and
+\fB[client\-mariadb]\fR\&.
 .SH "FILES"
 .PP
 \fI~/\&.mariadb\-shell/\fR
