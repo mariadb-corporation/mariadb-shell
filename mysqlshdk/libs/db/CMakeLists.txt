@@ -78,6 +78,12 @@ IF(HAVE_X_PROTOCOL)
   )
 ENDIF()
 
+IF(MARIADB_BUILD)
+  list(APPEND db_SOURCE
+      mysql/auth_plugins/dialog.cc
+  )
+ENDIF()
+
 IF(MYSQL_SOURCE_DIR)
   list(APPEND db_SOURCE
       mysql/auth_plugins/mysql_event_handler_plugin.cc

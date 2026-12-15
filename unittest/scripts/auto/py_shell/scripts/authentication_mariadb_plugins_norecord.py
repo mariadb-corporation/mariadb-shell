@@ -2,8 +2,9 @@
 # -----------------------------------------------------------------------------
 # Logging in to accounts that use the authentication plugins whose client side
 # is a loadable plugin bundled in lib/mariadb/plugins (client_ed25519.so,
-# parsec.so, dialog.so, mysql_clear_password.so, caching_sha2_password.so);
-# without it the login fails with "Plugin <name> could not be loaded". Each
+# parsec.so, mysql_clear_password.so, caching_sha2_password.so), or, for
+# dialog (PAM), the shell's own; without it the login fails with
+# "Plugin <name> could not be loaded". Each
 # login is checked in-process and in a separate mariadb-shell, which resolves
 # the plugin dir from its own home the way an installed shell does.
 #
@@ -55,8 +56,10 @@ shell.connect(__sandbox_uri1)
 __have_ed25519 = load_server_plugin("ed25519")
 # parsec is new in MariaDB 11.6 (and built in from then on)
 __have_parsec = load_server_plugin("parsec")
-# three_attempts asks for the password through the dialog client plugin
+# three_attempts asks for the password through the dialog client plugin, up
+# to three times; two_questions asks for it and then asks an ordinary question
 __have_dialog = load_server_plugin("three_attempts")
+__have_dialog_questions = load_server_plugin("two_questions")
 # cleartext_plugin_server makes the client send the password with
 # mysql_clear_password
 __have_clear = load_server_plugin("cleartext_plugin_server")
@@ -76,11 +79,36 @@ check_login("parsec_user", "parsec_pwd")
 #@<> parsec, wrong password {__have_parsec}
 check_wrong_password("parsec_user")
 
-# A wrong password isn't checked for dialog: three_attempts then asks again,
-# and the dialog plugin would prompt on the terminal.
 #@<> dialog {__have_dialog}
 session.run_sql("CREATE USER dialog_user@'%' IDENTIFIED VIA three_attempts USING 'dialog_pwd'")
 check_login("dialog_user", "dialog_pwd")
+
+# The shell registers its own dialog client plugin, which answers a first
+# password question with the password given and asks the server's other
+# questions as console prompts, where Connector/C's would read the terminal
+# and corrupt --json output or a stdio MCP server.
+#@<> dialog, the password asked again after a wrong one {__have_dialog}
+testutil.expect_password("Password, please:", "dialog_pwd")
+s = mysql.get_classic_session(f"dialog_user:wrong@127.0.0.1:{__mysql_sandbox_port1}")
+EXPECT_EQ("dialog_user@%", s.run_sql("SELECT current_user()").fetch_one()[0])
+s.close()
+
+#@<> dialog, a question after the password {__have_dialog_questions}
+session.run_sql("CREATE USER questions_user@'%' IDENTIFIED VIA two_questions USING 'questions_pwd'")
+testutil.expect_prompt("Are you sure ?", "yes, of course")
+s = mysql.get_classic_session(f"questions_user:questions_pwd@127.0.0.1:{__mysql_sandbox_port1}")
+EXPECT_EQ("questions_user@%", s.run_sql("SELECT current_user()").fetch_one()[0])
+s.close()
+
+#@<> dialog, a question after the password, in JSON output {__have_dialog_questions}
+testutil.call_mysqlsh([f"questions_user:questions_pwd@127.0.0.1:{__mysql_sandbox_port1}", "--json=raw", "--sql", "-e", "SELECT concat('logged in as ', current_user())"], "yes, of course\n", ["MARIADB_SHELL_TERM_COLOR_MODE=nocolor"])
+EXPECT_STDOUT_CONTAINS('{"prompt":"Are you sure ?","type":"text"')
+EXPECT_STDOUT_CONTAINS("logged in as questions_user@%")
+WIPE_OUTPUT()
+
+#@<> dialog, a wrong answer fails the login {__have_dialog_questions}
+testutil.expect_prompt("Are you sure ?", "no")
+EXPECT_THROWS(lambda: mysql.get_classic_session(f"questions_user:questions_pwd@127.0.0.1:{__mysql_sandbox_port1}"), "Access denied for user 'questions_user'")
 
 #@<> mysql_clear_password {__have_clear}
 session.run_sql("CREATE USER clear_user@'%' IDENTIFIED VIA cleartext_plugin_server USING 'clear_pwd'")

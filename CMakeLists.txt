@@ -1491,15 +1491,16 @@ ELSEIF(MARIADB_BUILD)
   ENDIF()
   # The Connector/C's loadable auth plugins, as cmake/bootstrap_mariadb.cmake
   # builds them: client_ed25519 and parsec for MariaDB's own authentication,
-  # dialog and mysql_clear_password for PAM, auth_gssapi_client for Kerberos
+  # mysql_clear_password for PAM, auth_gssapi_client for Kerberos
   # (built only where the connector finds krb5-config, or on Windows), and the
   # two sha2 plugins for MySQL accounts. mysql_native_password is built into
-  # libmariadbclient. Also the zstd compression plugin, which --compress uses
+  # libmariadbclient, and dialog (PAM) into the shell
+  # (mysqlshdk/libs/db/mysql/auth_plugins/dialog.cc). Also the zstd compression plugin, which --compress uses
   # with MySQL servers that offer zstd (zlib is built in). Both kinds load from
   # the same directory. scripts/verify_package.sh checks a package has them
   # all.
   SET(MARIADB_AUTH_CLIENT_PLUGINS caching_sha2_password client_ed25519 parsec
-      dialog mysql_clear_password sha256_password auth_gssapi_client zstd)
+      mysql_clear_password sha256_password auth_gssapi_client zstd)
   FOREACH(_plugin ${MARIADB_AUTH_CLIENT_PLUGINS})
     IF(EXISTS "${_plugin_subdirs}/${_plugin}.${_plugin_ext}")
       LIST(APPEND AUTH_CLIENT_PLUGINS "${_plugin_subdirs}/${_plugin}.${_plugin_ext}")
