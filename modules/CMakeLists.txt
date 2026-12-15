@@ -52,14 +52,11 @@ file(GLOB api_module_SOURCES
       "mod_mysqlsh.cc"
       "mod_shell.cc"
       "mod_extensible_object.cc"
-      "mod_os.cc"
-      "mod_path.cc"
       "mod_shell.cc"
       "mod_shell_context.cc"
       "mod_shell_options.cc"
       "mod_shell_reports.cc"
       "mod_shell_result.cc"
-      "mod_sys.cc"
       "mod_utils.cc"
       "mod_mysql_constants.cc"
       "reports/native_report.cc"
@@ -155,6 +152,15 @@ IF(HAVE_UPGRADE_CHECKER)
       "util/upgrade_checker/upgrade_check_creators.cc"
       "util/upgrade_checker/upgrade_check_condition.cc"
       "util/upgrade_checker/sysvar_check.cc"
+  )
+ENDIF()
+
+IF(HAVE_JS)
+  # The os, os.path and sys global objects exist in JavaScript mode only.
+  list(APPEND api_module_SOURCES
+      "mod_os.cc"
+      "mod_path.cc"
+      "mod_sys.cc"
   )
 ENDIF()
 

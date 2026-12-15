@@ -323,10 +323,13 @@ void Base_shell::update_prompt_variables() {
       if (session->session_type() == mysqlsh::SessionType::Classic) {
         _prompt_variables["session"] = "c";
         if (socket.empty() && port.empty()) port = "3306";
-      } else {
+      }
+#ifdef HAVE_X_PROTOCOL
+      else {
         if (socket.empty() && port.empty()) port = "33060";
         _prompt_variables["session"] = "x";
       }
+#endif
       _prompt_variables["port"] = port;
       _prompt_variables["socket"] = socket;
       _prompt_variables["connection_id"] =
