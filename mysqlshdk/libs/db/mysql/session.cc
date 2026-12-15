@@ -43,6 +43,9 @@
 #include <vector>
 
 #include "mysqlshdk/libs/db/mysql/auth_plugins/common.h"
+#ifdef MARIADB_BUILD
+#include "mysqlshdk/libs/db/mysql/auth_plugins/dialog.h"
+#endif
 #include "mysqlshdk/libs/db/mysql/auth_plugins/fido.h"
 #include "mysqlshdk/libs/db/mysql/auth_plugins/mysql_event_handler_plugin.h"
 #include "mysqlshdk/libs/utils/debug.h"
@@ -75,7 +78,9 @@ namespace db {
 namespace mysql {
 
 namespace {
-#ifndef MARIADB_BUILD
+#ifdef MARIADB_BUILD
+std::once_flag dialog_register_flag;
+#else
 std::once_flag trace_register_flag;
 #endif
 #ifndef MARIADB_BUILD
@@ -390,8 +395,12 @@ void Session_impl::connect(
   // A tracer plugin needs to be enabled as soon as the first instance of MYSQL
   // is created in order to properly support pluggable authentication as it is
   // the tracer who can identify the authentication plugin is being used so
-  // plugin options can be defined.
-#ifndef MARIADB_BUILD
+  // plugin options can be defined. Connector/C has no tracer; there the shell
+  // replaces the dialog plugin (PAM), whose only way to ask a question is its
+  // own, with one that asks through the shell console.
+#ifdef MARIADB_BUILD
+  std::call_once(dialog_register_flag, dialog::register_plugin, _mysql);
+#else
   std::call_once(trace_register_flag, register_tracer_plugin, _mysql);
 #endif
 

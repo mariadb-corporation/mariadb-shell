@@ -344,8 +344,9 @@ ENDFOREACH()
 # a real build error. auth_gssapi_client is registered only where the
 # connector finds GSSAPI (always on Windows, where it uses SSPI; elsewhere
 # through krb5-config, see above), so it is best-effort: without it, only
-# Kerberos accounts can't log in.
-SET(_mdb_auth_plugins caching_sha2_password client_ed25519 parsec dialog
+# Kerberos accounts can't log in. dialog (PAM) is not among them: the shell
+# registers its own (mysqlshdk/libs/db/mysql/auth_plugins/dialog.cc).
+SET(_mdb_auth_plugins caching_sha2_password client_ed25519 parsec
     mysql_clear_password sha256_password)
 FOREACH(_tgt ${_mdb_auth_plugins})
   MESSAGE(STATUS "Building MariaDB client auth plugin: ${_tgt}")

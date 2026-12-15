@@ -284,7 +284,7 @@ required dependencies and pass the source and build paths to the configure
 cmake call
 
 ```bash
-my-mariadb-src/bld $ cmake --build . --target mariadbclient mysys mysys_ssl GenError caching_sha2_password client_ed25519 parsec dialog mysql_clear_password sha256_password auth_gssapi_client
+my-mariadb-src/bld $ cmake --build . --target mariadbclient mysys mysys_ssl GenError caching_sha2_password client_ed25519 parsec mysql_clear_password sha256_password auth_gssapi_client
 my-shell-src/bld $ cmake .. -DMARIADB_SOURCE_DIR=my-mariadb-src -DMARIADB_BUILD_DIR=my-mariadb-src/bld ....
 ```
 

@@ -125,7 +125,8 @@ fi
 # accounts that use it (or compresses with zlib only), so it is checked here.
 # The Windows packages once shipped none at all.
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) AUTH_EXT=dll ;; *) AUTH_EXT=so ;; esac
-for plugin in caching_sha2_password client_ed25519 parsec dialog \
+# dialog (PAM) is not one of them: the shell has its own, built in.
+for plugin in caching_sha2_password client_ed25519 parsec \
               mysql_clear_password sha256_password auth_gssapi_client zstd; do
   if [ -f "$ROOT/lib/mariadb/plugins/$plugin.$AUTH_EXT" ]; then
     pass "client plugin $plugin bundled"

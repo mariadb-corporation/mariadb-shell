@@ -1393,9 +1393,10 @@ at run time in `shcore::get_default_mysql_plugin_dir()`
 lists are the only other places that spell the path out.
 
 What goes in it is the Connector/C's loadable auth plugins, the ones MariaDB's
-own `mariadb` client ships: `client_ed25519`, `parsec`, `dialog`,
+own `mariadb` client ships: `client_ed25519`, `parsec`,
 `mysql_clear_password`, `caching_sha2_password`, `sha256_password` and
-`auth_gssapi_client`. `mysql_native_password` is built into libmariadbclient.
+`auth_gssapi_client`. `mysql_native_password` is built into libmariadbclient,
+and `dialog` into the shell (below).
 
 Connector/C lets the server switch the login to any of them, and ignores
 `MYSQL_ENABLE_CLEARTEXT_PLUGIN`, which is how libmysqlclient keeps
@@ -1407,6 +1408,20 @@ the refusal (`Session_impl::connect()`). On `mysql://`,
 `MARIADB_OPT_RESTRICTED_AUTH`: `mysql_clear_password` and `dialog` only when
 `auth-method` names them with `ssl-mode` REQUIRED or stricter (or a socket), or
 `enable-cleartext-plugin` (MySQL's option) allows `mysql_clear_password`.
+
+Connector/C's `dialog` asks every question of the server but a first password
+one (PAM one-time codes, a retry after a wrong password) on raw stdin/stdout,
+unless the executable exports `mariadb_auth_dialog()`. The shell exports
+nothing; it registers its own `dialog` plugin instead
+([auth_plugins/dialog.cc](mysqlshdk/libs/db/mysql/auth_plugins/dialog.cc)),
+once, before the first connection, where MySQL builds register their tracer.
+Connector/C keeps one plugin per name and looks there before loading a
+`dialog.so`, so the shell's is used, and `dialog.so` is not bundled; it asks
+through the console (proper prompts for `--json`, `shell.connect()` and the
+stdio MCP server). Keeping the name keeps Connector/C's guards on it
+(`restricted_auth`, the TLS check, which has no password hash from it).
+Its public `mysql/client_plugin.h` includes the internal `ma_compress.h`, which
+installs lack and C++ cannot compile, so `dialog.cc` skips it.
 
 `auth_gssapi_client` is built only where the connector finds `krb5-config`
 (on Windows it uses SSPI and needs nothing). Linux builds need `krb5-devel` /
