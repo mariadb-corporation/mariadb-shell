@@ -395,6 +395,10 @@ jobs:
           set -euo pipefail
           cd ${{ env.MARIADB_SERVER_BUILD_DIR }}
           DESTDIR="$(pwd)/install_root" cmake --install . --config Release --component Server
+          # The license files (COPYING, THIRDPARTY, CREDITS, README.md), at the
+          # top of the package: the server is GPLv2, so its binaries ship with
+          # them.
+          DESTDIR="$(pwd)/install_root" cmake --install . --config Release --component Readme
           # The VC++ runtime DLLs (vcruntime140.dll, msvcp140.dll, ...) the
           # binaries are linked against: the server's CMake installs them as
           # their own VCCRT component (cmake/os/Windows.cmake, through CMake's
@@ -417,6 +421,9 @@ jobs:
           for dll in libssl-3-${{ matrix.arch }}.dll libcrypto-3-${{ matrix.arch }}.dll; do
             cp "$OPENSSL_ROOT/bin/$dll" "$PKG_NAME/bin/$dll"
           done
+          # OpenSSL is Apache-2.0: its license goes with the DLLs (vcpkg installs
+          # it as share/openssl/copyright).
+          cp "$OPENSSL_ROOT/share/openssl/copyright" "$PKG_NAME/LICENSE.OpenSSL"
 
           # Drop everything a sandbox never touches before tarring -- see the
           # script for what "never touches" means and how it is verified.
@@ -437,6 +444,8 @@ jobs:
         run: |
           cd ${{ env.MARIADB_SERVER_BUILD_DIR }}
           DESTDIR="$(pwd)/install_root" cmake --install . --component Server
+          # The license files, as for Windows above.
+          DESTDIR="$(pwd)/install_root" cmake --install . --component Readme
           cp ./extra/my_print_defaults ./install_root/usr/local/mysql/bin
 
           ROOT="install_root/usr/local/mysql"
@@ -481,6 +490,9 @@ jobs:
               -p "@executable_path/../lib/private/" \
               -s "$SANDBOX_OPENSSL_ROOT/lib"
           done
+          # OpenSSL is Apache-2.0: its license goes with the dylibs bundled
+          # above (vcpkg installs it as share/openssl/copyright).
+          cp "$SANDBOX_OPENSSL_ROOT/share/openssl/copyright" "$ROOT/LICENSE.OpenSSL"
 
           # Fail the build if anything still loads a library from outside the
           # OS and lib/private, or asks for a macOS newer than the deployment

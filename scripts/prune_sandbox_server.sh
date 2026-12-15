@@ -219,6 +219,7 @@ fi
 # ---------------------------------------------------------------------------
 echo "==> docs & support files"
 drop "$ROOT/man" \
+     "$ROOT/INSTALL-BINARY" \
      "$ROOT/mysql-test" \
      "$ROOT/sql-bench" \
      "$ROOT/support-files" \
@@ -256,13 +257,18 @@ for sql in $REQUIRED_SQL; do
   have_one "$ROOT/share/$sql" || true
 done
 have_one "$ROOT/share/$KEEP_LANG/errmsg.sys" || true
+# Not for bootstrapping, but required all the same: the server is GPLv2, and
+# its binaries ship with the license and the third-party notices (the Readme
+# install component, installed next to Server by every caller).
+have_one "$ROOT/COPYING" || true
+have_one "$ROOT/THIRDPARTY" || true
 for plugin in $KEEP_PLUGINS; do
   have_one "$ROOT/lib/plugin/$plugin.so" "$ROOT/lib/plugin/$plugin.dll" \
            "$ROOT/lib/plugin/$plugin.dylib" || true
 done
 
 if [ -n "$missing" ] && [ "$DRY_RUN" != "1" ]; then
-  echo "ERROR: the pruned package is missing files the sandbox needs:$missing" >&2
+  echo "ERROR: the pruned package is missing files it must ship:$missing" >&2
   exit 1
 fi
 

@@ -115,8 +115,12 @@ echo "==> Build finished successfully."
 
 # 3. Install the Server component under a DESTDIR, then hand-copy the one
 #    binary the component omits (my_print_defaults), exactly as the tested
-#    procedure does on bare-metal Linux.
+#    procedure does on bare-metal Linux. The Readme component holds the
+#    license files (COPYING, THIRDPARTY, CREDITS, README.md), installed at the
+#    top of the package; the server is GPLv2, so its binaries must ship with
+#    them.
 DESTDIR="$BUILD_DIR/install_root" cmake --install "$BUILD_DIR" --component Server
+DESTDIR="$BUILD_DIR/install_root" cmake --install "$BUILD_DIR" --component Readme
 cp "$BUILD_DIR/extra/my_print_defaults" "$BUILD_DIR/install_root/usr/local/mysql/bin"
 
 mv "$BUILD_DIR/install_root/usr/local/mysql" "$BUILD_DIR/$PKG_NAME"
@@ -138,6 +142,9 @@ mv "$BUILD_DIR/install_root/usr/local/mysql" "$BUILD_DIR/$PKG_NAME"
 #     points at a system libssl.so.3.
 PKG_DIR="$BUILD_DIR/$PKG_NAME"
 mkdir -p "$PKG_DIR/lib"
+# OpenSSL is Apache-2.0: its license goes with the copy shipped here (the
+# Dockerfile keeps it, since `make install_sw` does not install it).
+cp /opt/sandbox-openssl/LICENSE.txt "$PKG_DIR/LICENSE.OpenSSL"
 for lib in libssl.so.3 libcrypto.so.3; do
   cp -L "/opt/sandbox-openssl/lib/$lib" "$PKG_DIR/lib/$lib"
   chmod 755 "$PKG_DIR/lib/$lib"
