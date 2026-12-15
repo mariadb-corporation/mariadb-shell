@@ -101,6 +101,20 @@ struct MEM_ROOT;
 
 namespace mysqlsh {
 
+/// The option-file groups the shell reads besides its own ([mariadb-shell] and
+/// [mysqlsh]): the ones shared with other client programs, the same ones the
+/// client library's own programs read. Options in them that the shell does not
+/// have are skipped (see Shell_options::get_ignored_client_options()).
+#ifdef MARIADB_BUILD
+// As the mariadb client: [client-server] is also read by the server, and
+// RPM packages put the socket and port there.
+inline constexpr std::array<const char *, 3> k_client_option_groups = {
+    "client", "client-server", "client-mariadb"};
+#else
+inline constexpr std::array<const char *, 1> k_client_option_groups = {
+    "client"};
+#endif
+
 class Shell_options final : public shcore::Options {
  public:
   enum class Quiet_start { NOT_SET, SUPRESS_BANNER, SUPRESS_INFO };
@@ -327,9 +341,10 @@ class Shell_options final : public shcore::Options {
 
   std::vector<std::string> get_named_options();
 
-  /// Options from the [client] group of the option files that the shell does
-  /// not have and skipped ("--name", once each, in the order first seen). A
-  /// loose- one is skipped without being listed here.
+  /// Options from the client groups of the option files
+  /// (k_client_option_groups) that the shell does not have and skipped
+  /// ("--name", once each, in the order first seen). A loose- one is skipped
+  /// without being listed here.
   const std::vector<std::string> &get_ignored_client_options() const {
     return m_ignored_client_options;
   }

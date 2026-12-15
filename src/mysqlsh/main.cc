@@ -645,18 +645,31 @@ int main(int argc, char **argv) {
     log_debug("Using color mode %i",
               static_cast<int>(mysqlshdk::textui::get_color_capability()));
 
-    // [client] options the shell does not have were skipped: the log lists
-    // them, the console only says so and points there. A loose- prefix in the
-    // option file silences both.
+    // Options from the client groups that the shell does not have were
+    // skipped: the log lists them, the console only says so and points there.
+    // A loose- prefix in the option file silences both.
     if (const auto &ignored = shell_options->get_ignored_client_options();
         !ignored.empty()) {
+      // "the [client] group", or "the [client], [client-server] or
+      // [client-mariadb] groups"
+      std::string client_groups;
+      for (size_t i = 0; i < mysqlsh::k_client_option_groups.size(); ++i) {
+        if (i > 0)
+          client_groups +=
+              i + 1 == mysqlsh::k_client_option_groups.size() ? " or " : ", ";
+        client_groups.append("[")
+            .append(mysqlsh::k_client_option_groups[i])
+            .append("]");
+      }
+      client_groups +=
+          mysqlsh::k_client_option_groups.size() > 1 ? " groups" : " group";
       // Names are recorded as "--name".
       const auto details = shcore::str_format(
-          "These options from the [client] group of the option files are not "
-          "supported by %s and were ignored: %s. To avoid this warning, "
-          "prefix them with loose- in the option file (e.g. loose-%s).",
-          shcore::k_shell_product_name, shcore::str_join(ignored, ", ").c_str(),
-          ignored.front().c_str() + 2);
+          "These options from the %s of the option files are not supported by "
+          "%s and were ignored: %s. To avoid this warning, prefix them with "
+          "loose- in the option file (e.g. loose-%s).",
+          client_groups.c_str(), shcore::k_shell_product_name,
+          shcore::str_join(ignored, ", ").c_str(), ignored.front().c_str() + 2);
       log_warning("%s", details.c_str());
 
       if (options.quiet_start !=
@@ -667,10 +680,10 @@ int main(int argc, char **argv) {
             logger->get_log_level() >= shcore::Logger::LOG_WARNING;
         mysqlsh::current_console()->print_warning(
             logged ? shcore::str_format(
-                         "Some options from the [client] group of the option "
-                         "files are not supported by %s and were ignored. See "
-                         "the log file for details: %s",
-                         shcore::k_shell_product_name,
+                         "Some options from the %s of the option files are "
+                         "not supported by %s and were ignored. See the log "
+                         "file for details: %s",
+                         client_groups.c_str(), shcore::k_shell_product_name,
                          logger->logfile_name().c_str())
                    : details);
       }

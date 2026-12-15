@@ -303,9 +303,15 @@ using std::placeholders::_2;
 void Shell_options::handle_mycnf_options(int *argc, char ***argv,
                                          MEM_ROOT *argv_alloc) {
   // Read both the current group and the pre-rename "mysqlsh" one, so option
-  // files written for the old binary name keep working.
-  const char *load_default_groups[] = {shcore::k_shell_option_group, "mysqlsh",
-                                       "client", nullptr};
+  // files written for the old binary name keep working, and the groups shared
+  // with other client programs.
+  std::vector<const char *> load_default_groups_list{
+      shcore::k_shell_option_group, "mysqlsh"};
+  load_default_groups_list.insert(load_default_groups_list.end(),
+                                  k_client_option_groups.begin(),
+                                  k_client_option_groups.end());
+  load_default_groups_list.push_back(nullptr);
+  const char **load_default_groups = load_default_groups_list.data();
 
   const char *shell_groups[] = {shcore::k_shell_option_group, "mysqlsh",
                                 nullptr};
@@ -314,10 +320,10 @@ void Shell_options::handle_mycnf_options(int *argc, char ***argv,
   const std::vector<char *> original_argv(*argv, *argv + *argc);
 
   // An option the shell does not have fails (or warns, as --loose-name) only
-  // if the shell's own groups set it. [client] is shared by every client
-  // program and routinely holds options the shell lacks (Gentoo's stock config
-  // sets character-sets-dir and loose-default-character-set there), so those
-  // are skipped: a loose- one quietly, any other one is recorded for a warning
+  // if the shell's own groups set it. The client groups are shared by every
+  // client program ([client-server] even with the server) and routinely hold
+  // options the shell lacks (Gentoo's stock config sets character-sets-dir and
+  // loose-default-character-set in [client]), so those are skipped: a loose- one quietly, any other one is recorded for a warning
   // at startup (see get_ignored_client_options()). my_load_defaults() does not
   // say which group an option came from; the shell's groups are read again,
   // only once an unknown option turns up, to find out. A name set in both

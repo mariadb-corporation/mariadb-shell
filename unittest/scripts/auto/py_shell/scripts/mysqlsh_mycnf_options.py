@@ -142,7 +142,7 @@ EXPECT_STDOUT_CONTAINS(f"root@localhost	{__mysql_port}")
 #@<> mysqlsh --help
 # TSFR_5
 testutil.call_mysqlsh(["--help"], "", ["MYSQL_HOME="+homedir])
-EXPECT_STDOUT_CONTAINS("The following groups are read: mariadb-shell mysqlsh client")
+EXPECT_STDOUT_CONTAINS("The following groups are read: mariadb-shell mysqlsh client client-server client-mariadb\n" if __mariadb_build else "The following groups are read: mariadb-shell mysqlsh client\n")
 EXPECT_STDOUT_CONTAINS("Default options are read from the following files in the given order")
 EXPECT_STDOUT_CONTAINS(homedir)
 
@@ -154,6 +154,28 @@ EXPECT_STDOUT_NOT_CONTAINS("except for login file")
 #@<> mysqlsh rejects --login-path {__mariadb_build}
 testutil.call_mysqlsh(["--login-path=lpathusr", "--sql", "-e", "select 1"], "", [myloginvar+"="+myloginfile])
 EXPECT_STDOUT_CONTAINS("unknown option --login-path")
+
+#@<> groups client-server and client-mariadb work too on MariaDB builds, as for the mariadb client {__mariadb_build}
+# RPM packages put the socket in [client-server] of /etc/my.cnf.
+for group in ["client-server", "client-mariadb"]:
+    make_cnf(f"""[{group}]
+user=mycnfusr
+password=testpwd
+host=localhost
+socket={socket}
+""")
+    testutil.call_mysqlsh(["--sql", "-e", "select concat('logged in as ', current_user())"], "", ["MYSQL_HOME="+homedir])
+    EXPECT_STDOUT_CONTAINS("logged in as mycnfusr@%")
+    WIPE_OUTPUT()
+
+#@<> groups client-server and client-mariadb are not read by MySQL builds {not __mariadb_build}
+for group in ["client-server", "client-mariadb"]:
+    make_cnf(f"""[{group}]
+user=mycnfusr
+""")
+    testutil.call_mysqlsh(["--print-defaults"], "", ["MYSQL_HOME="+homedir])
+    EXPECT_STDOUT_MATCHES(re.compile(".*the following arguments:\n\n", re.DOTALL))
+    WIPE_OUTPUT()
 
 #@<> cleanup
 session.run_sql("drop user if exists mycnfusr@'%'")

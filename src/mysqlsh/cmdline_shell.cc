@@ -1281,15 +1281,14 @@ void Command_line_shell::print_cmd_line_helper() {
 
   my_print_default_files("my");
   {
-    std::string groups;
+    std::vector<std::string> groups{shcore::k_shell_option_group, "mysqlsh"};
+    groups.insert(groups.end(), mysqlsh::k_client_option_groups.begin(),
+                  mysqlsh::k_client_option_groups.end());
     if (my_defaults_group_suffix) {
-      for (const auto *g :
-           {shcore::k_shell_option_group, "mysqlsh", "client"}) {
-        groups.append(" ").append(g).append(my_defaults_group_suffix);
-      }
+      for (size_t i = 0, n = groups.size(); i < n; ++i)
+        groups.push_back(groups[i] + my_defaults_group_suffix);
     }
-    println(std::string{"The following groups are read: "} +
-            shcore::k_shell_option_group + " mysqlsh client" + groups);
+    println("The following groups are read: " + shcore::str_join(groups, " "));
   }
 
   println("");
