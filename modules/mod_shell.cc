@@ -633,13 +633,17 @@ REGISTER_HELP(TOPIC_CONNECTION_OPTION_PASSWORDS4,
 // MariaDB Connector/C has no setting of its own for the TLS v1.3 cipher
 // suites: its OpenSSL backend applies the ssl-cipher list to both TLS v1.3 and
 // older versions. The options MariaDB builds do not have (tls-ciphersuites,
-// get-server-public-key, compression-algorithms, the MySQL client
-// authentication plugins' options, password1/2/3) are left out, so their
-// ${} lines below expand to nothing.
+// compression-algorithms, the MySQL client authentication plugins' options,
+// password1/2/3) are left out, so their ${} lines below expand to nothing.
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_SSL_CIPHER,
               "@li ssl-cipher: The list of permissible encryption ciphers. "
               "With OpenSSL, the list also selects the TLS v1.3 cipher "
               "suites.");
+REGISTER_HELP(TOPIC_CONNECTION_OPTION_GET_SERVER_PUBLIC_KEY,
+              "@li get-server-public-key: Accepted for compatibility. The "
+              "public key the server requires for RSA key pair-based password "
+              "exchange is always requested from the server, unless "
+              "server-public-key-path gives a copy of it.");
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_COMPRESSION_ALGORITHMS,
               "@li compression-level: Use this zstd compression level in the "
               "client/server protocol.");

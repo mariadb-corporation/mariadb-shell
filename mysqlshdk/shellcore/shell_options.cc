@@ -925,9 +925,18 @@ Shell_options::Shell_options(
         "Default: *IDENTIFIED*:*PASSWORD*");
 
   add_startup_options(true)
-#ifndef MARIADB_BUILD
-    // MariaDB Connector/C always asks the server for its public key when it
-    // needs one.
+#ifdef MARIADB_BUILD
+    // MariaDB Connector/C asks the server for its public key whenever it needs
+    // one and has no key file, so the option only keeps option files and
+    // scripts written for MySQL Shell working.
+    (cmdline("--get-server-public-key"), "Accepted for compatibility: the "
+        "public key the server requires for RSA key pair-based password "
+        "exchange is always requested from the server, unless "
+        "--server-public-key-path gives a copy of it.",
+        [this](const std::string&, const char*) {
+          storage.connection_data.set(mysqlshdk::db::kGetServerPublicKey, "true");
+        })
+#else
     (cmdline("--get-server-public-key"), "Request public key from the server "
         "required for RSA key pair-based password exchange. Use when connecting"
         " to MySQL 8.0 servers with classic sessions with SSL mode DISABLED.",

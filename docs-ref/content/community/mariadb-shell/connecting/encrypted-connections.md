@@ -105,7 +105,13 @@ If you set `ssl-ca` or `ssl-capath` without `ssl-mode`, the connection requires 
 MySQL Error 2026 (HY000): TLS/SSL error: SSL is required, but the server does not support it
 ```
 
-Without TLS, passwords never travel in clear text through `caching_sha2_password` or `sha256_password`: the shell encrypts them with the server's RSA key.
+Without TLS, passwords never travel in clear text through `caching_sha2_password` or `sha256_password`: the shell encrypts them with the server's RSA public key. It asks the server for that key, unless `server-public-key-path` (`--server-public-key-path`) names a file with a copy of it. A key received over a connection without TLS can be replaced by anyone in between, who can then read the password, so when you can't use TLS, give the key in a file:
+
+```sh
+mariadb-shell "mysql://app@db1.example.com?ssl-mode=DISABLED&server-public-key-path=(/etc/mysql/db1-public-key.pem)"
+```
+
+The server shows its key in the `Caching_sha2_password_rsa_public_key` and `Rsa_public_key` status variables. If the file can't be read, the connection fails rather than ask the server for the key. `get-server-public-key` is accepted for compatibility with MySQL Shell, but MariaDB Connector/C always asks for the key when no file is given, so `get-server-public-key=false` only gives a warning.
 
 {% hint style="warning" %}
 A mode that doesn't check the server certificate encrypts the connection but doesn't prove who is at the other end. To protect against a server impersonator, keep the `mariadb://` default or use `VERIFY_CA` or `VERIFY_IDENTITY`.

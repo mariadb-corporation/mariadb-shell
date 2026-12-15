@@ -162,6 +162,7 @@ The following options are valid for use either in a URI or in a dictionary:
 * tls-version: List of protocols permitted for secure connections.
 * auth-method: Authentication method.
 * enable-cleartext-plugin: Allow mysql\_clear\_password, which sends the password unencrypted, on a mysql:// connection. Boolean option, default value "false".
+* get-server-public-key: Accepted for compatibility. The public key the server requires for RSA key pair-based password exchange is always requested from the server, unless server-public-key-path gives a copy of it.
 * server-public-key-path: The path name to a file containing a client-side copy of the public key required by the server for RSA key pair-based password exchange. Used by the sha256\_password and caching\_sha2\_password authentication plugins on a connection without TLS.
 * connect-timeout: The connection timeout in milliseconds. If not provided a default timeout of 10 seconds will be used. Specifying a value of 0 disables the connection timeout.
 * compression: Enable compression in client/server protocol.
