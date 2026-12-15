@@ -35,7 +35,10 @@
 
 #include "modules/adminapi/mod_dba.h"
 #include "modules/adminapi/mod_dba_cluster_set.h"
+#ifdef HAVE_JS
+#include "modules/mod_os.h"
 #include "modules/mod_sys.h"
+#endif
 #include "mysqlshdk/include/scripting/plugin_definition.h"
 #include "mysqlshdk/libs/db/connection_options.h"
 #include "mysqlshdk/libs/ssh/ssh_manager.h"
@@ -201,13 +204,15 @@ class Mysql_shell : public mysqlsh::Base_shell {
 
   Scoped_console m_console_handler;
   std::shared_ptr<mysqlsh::Shell> _global_shell;
+#ifdef HAVE_JS
   std::shared_ptr<mysqlsh::Sys> _global_js_sys;
+  std::shared_ptr<mysqlsh::Os> m_global_js_os;
+#endif
 #ifdef HAVE_ADMIN_API
   std::shared_ptr<mysqlsh::dba::Dba> _global_dba;
 #endif
   std::shared_ptr<mysqlsh::Util> _global_util;
   std::shared_ptr<mysqlsh::mrs::Rest_sql_handler> m_rest_sql_handler;
-  std::shared_ptr<mysqlsh::Os> m_global_js_os;
 
 #ifdef HAVE_ADMIN_API
   std::shared_ptr<mysqlsh::dba::Cluster> m_default_cluster;

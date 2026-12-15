@@ -317,10 +317,18 @@ A global named 'session' already exists.
 A global named 'db' already exists.
 
 ?{}
+?{__have_js}
 A global named 'sys' already exists.
 
 A global named 'os' already exists.
 
+?{}
+?{not __have_js}
+The name 'sys' is reserved.
+
+The name 'os' is reserved.
+
+?{}
 A global named 'goodName' already exists.
 
 

@@ -50,7 +50,6 @@
 #endif
 #include "modules/mod_mysql.h"
 #include "modules/mod_mysqlsh.h"
-#include "modules/mod_os.h"
 #include "modules/mod_shell.h"
 #include "modules/mod_utils.h"
 #include "modules/util/mod_util.h"
@@ -773,9 +772,7 @@ Mysql_shell::Mysql_shell(const std::shared_ptr<Shell_options> &cmdline_options,
 
   // Registers the interactive objects if required
   _global_shell = std::make_shared<mysqlsh::Shell>(this);
-  _global_js_sys = std::make_shared<mysqlsh::Sys>(_shell.get());
   _global_util = std::make_shared<mysqlsh::Util>(_shell.get());
-  m_global_js_os = std::make_shared<mysqlsh::Os>();
 
   set_global_object("shell", _global_shell,
                     shcore::IShell_core::all_scripting_modes());
@@ -785,12 +782,16 @@ Mysql_shell::Mysql_shell(const std::shared_ptr<Shell_options> &cmdline_options,
                     shcore::IShell_core::all_scripting_modes());
 #endif
 
+#ifdef HAVE_JS
+  _global_js_sys = std::make_shared<mysqlsh::Sys>(_shell.get());
+  m_global_js_os = std::make_shared<mysqlsh::Os>();
   set_global_object(
       "os", m_global_js_os,
       shcore::IShell_core::Mode_mask(shcore::IShell_core::Mode::JavaScript));
   set_global_object(
       "sys", _global_js_sys,
       shcore::IShell_core::Mode_mask(shcore::IShell_core::Mode::JavaScript));
+#endif
   set_global_object("util", _global_util,
                     shcore::IShell_core::all_scripting_modes());
 
@@ -1688,7 +1689,9 @@ std::shared_ptr<mysqlsh::ShellBaseSession> Mysql_shell::connect(
 
     message +=
         "connection id is " + std::to_string(new_session->get_connection_id());
+#ifdef HAVE_X_PROTOCOL
     if (session_type == "Session") message += " (X protocol)";
+#endif
     try {
       const auto core_session = new_session->get_core_session();
       const auto result = core_session->query(shcore::str_format(

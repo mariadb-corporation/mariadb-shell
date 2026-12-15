@@ -119,6 +119,7 @@ int Instance::get_canonical_port() const {
   return m_port;
 }
 
+#ifdef HAVE_ADMIN_API
 std::optional<int> Instance::get_xport() const {
   if (!m_xport.has_value()) {
     try {
@@ -136,6 +137,7 @@ std::optional<int> Instance::get_xport() const {
 
   return m_xport;
 }
+#endif  // HAVE_ADMIN_API
 
 std::string Instance::get_canonical_address() const {
   // returns the canonical address that should be used to reach this instance in
