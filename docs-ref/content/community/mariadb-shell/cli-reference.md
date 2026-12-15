@@ -116,7 +116,8 @@ Without a mode option, the shell starts in the mode set by the `defaultMode` [co
 | `--no-password` | Connect with an empty password and don't prompt. |
 | `-D`, `--schema=<name>`, `--database=<name>` | Default schema of the session. |
 | `--connect-timeout=<ms>` | Connection timeout in milliseconds. |
-| `-C`, `--compress[=<value>]` | Compress the client/server protocol. The values are `REQUIRED`, `PREFERRED`, `DISABLED`, and the Booleans `true`, `false`, `1`, and `0`, which mean `REQUIRED` and `DISABLED`. Without a value, the option means `REQUIRED`. The default is `DISABLED`. See [Compressed Connections](connecting/compressed-connections.md). |
+| `-C`, `--compress[=<value>]` | Compress the client/server protocol. The values are `REQUIRED`, `PREFERRED`, `DISABLED`, and the Booleans `true`, `false`, `1`, and `0`, which mean `REQUIRED` and `DISABLED`. Without a value, the option means `REQUIRED`, which fails the connection if the server doesn't support compression. The default is `DISABLED`. See [Compressed Connections](connecting/compressed-connections.md). |
+| `--compression-level=<int>`, `--zstd-compression-level=<int>` | zstd compression level, from 1 to 20, for servers that support zstd (MySQL 8.0.18 and later). Turns compression on unless `--compress=DISABLED` is given. See [Algorithm and Level](connecting/compressed-connections.md#algorithm-and-level). |
 | `--local-infile[=<bool>]` | Allow `LOAD DATA LOCAL INFILE` statements in the session. |
 | `--auth-method=<plugin>` | Client authentication plugin to start with, such as `client_ed25519` or `caching_sha2_password`. The server can still switch the connection to another plugin. |
 | `--enable-cleartext-plugin` | Allow `mysql_clear_password`, which sends the password unencrypted, on a `mysql://` connection. See [Plugins That Send the Password Unencrypted](connecting/connection-uris-and-options.md#plugins-that-send-the-password-unencrypted). |

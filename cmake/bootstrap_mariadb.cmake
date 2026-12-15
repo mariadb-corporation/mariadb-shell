@@ -26,7 +26,8 @@
 #             <build>/libmariadb/include
 #   libs    : libmariadbclient, mysys, mysys_ssl, strings, dbug  (static)
 #   plugins : the client auth plugins (caching_sha2_password, client_ed25519,
-#             parsec, ...), see _mdb_auth_plugins below
+#             parsec, ...), see _mdb_auth_plugins below, and the zstd
+#             compression plugin
 #   cache   : <build>/CMakeCache.txt   (read to detect Debug/DBUG)
 #   version : <source>/VERSION
 #
@@ -231,6 +232,25 @@ IF(VCPKG_TARGET_TRIPLET AND CMAKE_TOOLCHAIN_FILE MATCHES "[Vv]cpkg")
   ENDIF()
 ENDIF()
 
+# The Connector/C's zstd compression plugin must link the zstd the shell
+# bundles (vcpkg's, in lib/mariadb-shell), or the packaged plugin would need
+# the build machine's (e.g. Homebrew's) at run time. Its FindZStd.cmake does a
+# plain search, which finds a system zstd before the prefix above, and keeps a
+# cached result from an earlier configure, so name the files.
+IF(VCPKG_INSTALLED_PREFIX AND EXISTS "${VCPKG_INSTALLED_PREFIX}/include/zstd.h")
+  FILE(GLOB _mdb_zstd_lib
+       "${VCPKG_INSTALLED_PREFIX}/lib/zstd.lib"
+       "${VCPKG_INSTALLED_PREFIX}/lib/libzstd.dylib"
+       "${VCPKG_INSTALLED_PREFIX}/lib/libzstd.so"
+       "${VCPKG_INSTALLED_PREFIX}/lib/libzstd.a")
+  IF(_mdb_zstd_lib)
+    LIST(GET _mdb_zstd_lib 0 _mdb_zstd_lib)
+    LIST(APPEND _mdb_configure_args
+         "-DZSTD_INCLUDE_DIRS=${VCPKG_INSTALLED_PREFIX}/include"
+         "-DZSTD_LIBRARIES=${_mdb_zstd_lib}")
+  ENDIF()
+ENDIF()
+
 # auth_gssapi_client: the Connector/C finds GSSAPI through krb5-config, but
 # searches for it with ONLY_CMAKE_FIND_ROOT_PATH, which on macOS means inside
 # the SDK, where there is none, so it never finds /usr/bin/krb5-config. Pass
@@ -338,6 +358,22 @@ FOREACH(_tgt ${_mdb_auth_plugins})
     MESSAGE(FATAL_ERROR "Failed to build MariaDB client auth plugin '${_tgt}'")
   ENDIF()
 ENDFOREACH()
+
+# The zstd compression plugin, which --compress uses with servers that offer
+# zstd (MySQL 8.0.18 and later); zlib is built into libmariadbclient. The
+# connector registers it only where it finds zstd, so it is best-effort:
+# without it, compressed connections use zlib.
+MESSAGE(STATUS "Building MariaDB client compression plugin: zstd")
+EXECUTE_PROCESS(
+  COMMAND ${_mdb_env_launcher} "${CMAKE_COMMAND}" --build "${_mdb_bld}"
+          --config "${_mdb_build_type}"
+          --target zstd ${_mdb_build_parallel}
+  RESULT_VARIABLE _rc)
+IF(NOT _rc EQUAL 0)
+  MESSAGE(WARNING "Could not build the 'zstd' compression plugin: the "
+    "Connector/C registers it only when it finds zstd. Compressed connections "
+    "will use zlib.")
+ENDIF()
 
 MESSAGE(STATUS "Building MariaDB client auth plugin: auth_gssapi_client")
 EXECUTE_PROCESS(

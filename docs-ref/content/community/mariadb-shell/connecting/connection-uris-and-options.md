@@ -165,6 +165,7 @@ The following options are valid for use either in a URI or in a dictionary:
 * server-public-key-path: The path name to a file containing a client-side copy of the public key required by the server for RSA key pair-based password exchange. Used by the sha256\_password and caching\_sha2\_password authentication plugins on a connection without TLS.
 * connect-timeout: The connection timeout in milliseconds. If not provided a default timeout of 10 seconds will be used. Specifying a value of 0 disables the connection timeout.
 * compression: Enable compression in client/server protocol.
+* compression-level: Use this zstd compression level in the client/server protocol.
 * connection-attributes: List of connection attributes to be registered at the PERFORMANCE\_SCHEMA connection attributes tables.
 * local-infile: Enable/disable LOAD DATA LOCAL INFILE.
 * net-buffer-length: The buffer size for TCP/IP and socket communication.

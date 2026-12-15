@@ -200,11 +200,9 @@ Connection_options get_connection_options(
 #else   // !_WIN32
       ret_val.set_socket(sock);
 #endif  // !_WIN32
-#ifndef MARIADB_BUILD
     } else if (ret_val.compare(option.first,
                                mysqlshdk::db::kCompressionLevel) == 0) {
       ret_val.set_compression_level(connection_map.int_at(option.first));
-#endif
     } else if (ret_val.compare(option.first, mysqlshdk::db::kConnectTimeout) ==
                0) {
       check_timeout_option(mysqlshdk::db::kConnectTimeout, connection_map,
@@ -571,12 +569,10 @@ shcore::Value::Map_type_ref get_connection_map(
     (*map)[mysqlshdk::db::kNetWriteTimeout] =
         shcore::Value(connection_options.get_net_write_timeout());
   }
-#ifndef MARIADB_BUILD
   if (connection_options.has_compression_level()) {
     (*map)[mysqlshdk::db::kCompressionLevel] =
         shcore::Value(connection_options.get_compression_level());
   }
-#endif
 
   if (connection_options.is_connection_attributes_enabled()) {
     auto conn_atts = connection_options.get_connection_attributes();

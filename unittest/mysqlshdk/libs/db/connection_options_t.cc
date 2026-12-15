@@ -81,8 +81,8 @@ TEST(Connection_options, default_initialization) {
   ASSERT_FALSE(options.has_compression());
 #ifndef MARIADB_BUILD
   ASSERT_FALSE(options.has_compression_algorithms());
-  ASSERT_FALSE(options.has_compression_level());
 #endif
+  ASSERT_FALSE(options.has_compression_level());
 
   // has verifies the existence of the option
   EXPECT_TRUE(options.has(mysqlshdk::db::kScheme));
@@ -689,7 +689,6 @@ TEST(Connection_options, compression) {
   }
 }
 
-#ifndef MARIADB_BUILD
 TEST(Connection_options, compression_level) {
   auto invalid_values = {"-1e", "-0.5", "10.0", "whatever"};
 
@@ -724,7 +723,6 @@ TEST(Connection_options, compression_level) {
     EXPECT_NO_THROW(sample.set(mysqlshdk::db::kCompressionLevel, {value}));
   }
 }
-#endif
 
 TEST(Connection_options, set_host) {
   // localhost defaults to socket for mysql, tcp for mysqlx

@@ -132,6 +132,10 @@ int reject_local_infile_error(void * /* userdata */, char * /* error_msg */,
 }
 
 #ifdef MARIADB_BUILD
+// MySQL's CR_COMPRESSION_WRONGLY_CONFIGURED, which Connector/C lacks: what a
+// MySQL client reports when compression is required and can't be negotiated.
+constexpr unsigned int kCrCompressionWronglyConfigured = 2066;
+
 // The handle mysql_real_connect() is connecting on this thread, for
 // accept_any_server_cert(), which Connector/C calls from inside that call.
 thread_local MYSQL *t_connecting = nullptr;
@@ -518,13 +522,35 @@ void Session_impl::connect(
     mysql_options(_mysql, MYSQL_OPT_WRITE_TIMEOUT, &write_timeout);
   }
 
+#ifdef MARIADB_BUILD
+  // Connector/C has one on/off compression option and picks the algorithm
+  // itself: zstd when the server offers it (MySQL 8.0.18 and later) and the
+  // zstd plugin loads, zlib otherwise. With no algorithm to choose, a level on
+  // its own asks for compression too, unless compression is DISABLED.
+  if (_connection_options.has_compression()
+          ? _connection_options.get_compression() != kCompressionDisabled
+          : _connection_options.has_compression_level())
+    mysql_options(_mysql, MYSQL_OPT_COMPRESS, nullptr);
+
+  if (_connection_options.has_compression_level()) {
+    // The level the server compresses its zstd replies with. Connector/C sends
+    // only 1-20 and replaces any other value with 3, so refuse the rest
+    // rather than let them change the level silently.
+    const auto level = _connection_options.get_compression_level();
+    if (level < 1 || level > 20)
+      throw std::invalid_argument(
+          "Valid range for zstd compression level in classic protocol is "
+          "1-20.");
+    const auto zcl = static_cast<unsigned char>(level);
+    mysql_options(_mysql, MYSQL_OPT_ZSTD_COMPRESSION_LEVEL, &zcl);
+  }
+#else
   if (_connection_options.has_compression()) {
     auto compress = _connection_options.get_compression();
     if (!compress.empty() && compress != kCompressionDisabled)
       mysql_options(_mysql, MYSQL_OPT_COMPRESS, nullptr);
   }
 
-#ifndef MARIADB_BUILD
   if (_connection_options.has_compression_algorithms()) {
     mysql_options(_mysql, MYSQL_OPT_COMPRESSION_ALGORITHMS,
                   _connection_options.get_compression_algorithms().c_str());
@@ -753,6 +779,20 @@ void Session_impl::connect(
 #endif
     throw_on_connection_fail();
   }
+
+#ifdef MARIADB_BUILD
+  // Connector/C turns compression off without an error when the server (or a
+  // proxy in front of it) does not offer it; REQUIRED means it must be on.
+  bool compressed = _mysql->net.compress;
+  DBUG_EXECUTE_IF("connection_not_compressed", { compressed = false; });
+  if (!compressed && _connection_options.has_compression() &&
+      _connection_options.get_compression() == kCompressionRequired) {
+    close();
+    throw mysqlshdk::db::Error(
+        "Compression is required, but the server does not support it",
+        kCrCompressionWronglyConfigured, "HY000");
+  }
+#endif
 
   DBUG_LOG("sql", get_thread_id()
                       << ": CONNECTED: " << _connection_options.uri_endpoint());

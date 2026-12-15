@@ -119,17 +119,18 @@ else
   fail "bundled plugin directory" "none of lib/mariadb-shell/plugins, share/mariadb-shell/plugins, lib/mysqlsh/plugins exist"
 fi
 
-# The client auth plugins (MARIADB_AUTH_CLIENT_PLUGINS in the top-level
-# CMakeLists.txt). A build that can't find one only warns, and without it the
-# shell can't log in to the accounts that use it, so it is checked here. The
-# Windows packages once shipped none at all.
+# The client auth plugins and the zstd compression plugin
+# (MARIADB_AUTH_CLIENT_PLUGINS in the top-level CMakeLists.txt). A build that
+# can't find one only warns, and without it the shell can't log in to the
+# accounts that use it (or compresses with zlib only), so it is checked here.
+# The Windows packages once shipped none at all.
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) AUTH_EXT=dll ;; *) AUTH_EXT=so ;; esac
 for plugin in caching_sha2_password client_ed25519 parsec dialog \
-              mysql_clear_password sha256_password auth_gssapi_client; do
+              mysql_clear_password sha256_password auth_gssapi_client zstd; do
   if [ -f "$ROOT/lib/mariadb/plugins/$plugin.$AUTH_EXT" ]; then
-    pass "client auth plugin $plugin bundled"
+    pass "client plugin $plugin bundled"
   else
-    fail "client auth plugin $plugin bundled" "no lib/mariadb/plugins/$plugin.$AUTH_EXT"
+    fail "client plugin $plugin bundled" "no lib/mariadb/plugins/$plugin.$AUTH_EXT"
   fi
 done
 

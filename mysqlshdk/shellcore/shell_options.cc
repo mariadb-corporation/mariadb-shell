@@ -686,9 +686,11 @@ Shell_options::Shell_options(
 #ifdef MARIADB_BUILD
         // MariaDB Connector/C has one on/off compression option
         "Use compression in client/server protocol. Valid values: 'REQUIRED', "
-        "'PREFERRED', 'DISABLED', 'True', 'False', '1', and '0'. REQUIRED and "
-        "PREFERRED both turn compression on. Boolean values map to REQUIRED "
-        "and DISABLED respectively. By default compression is DISABLED.",
+        "'PREFERRED', 'DISABLED', 'True', 'False', '1', and '0'. REQUIRED "
+        "fails the connection if the server does not support compression, "
+        "PREFERRED then connects uncompressed. zstd is used when the server "
+        "supports it, zlib otherwise. Boolean values map to REQUIRED and "
+        "DISABLED respectively. By default compression is DISABLED.",
 #else
         "Use compression in client/server protocol. Valid values: 'REQUIRED', "
         "'PREFERRED', 'DISABLED', 'True', 'False', '1', and '0'. Boolean values"
@@ -710,6 +712,23 @@ Shell_options::Shell_options(
         [this](const std::string&, const char* value) {
           storage.connection_data.set_compression_algorithms(value);
         })
+#endif
+#ifdef MARIADB_BUILD
+    (cmdline("--compression-level=<int>", "--zstd-compression-level=<int>"),
+        "Use this zstd compression level (1-20) in the client/server "
+        "protocol. Turns compression on unless --compress is DISABLED. "
+        "zstd is used with MySQL servers that support it; MariaDB servers use "
+        "zlib, which has no level.",
+        [this](const std::string&, const char* value) {
+          try {
+            storage.connection_data.set_compression_level(
+                shcore::lexical_cast<int64_t>(value));
+          } catch(...) {
+            throw std::invalid_argument(
+                "The value of 'compression-level' must be an integer.");
+          }
+        })
+#else
     (cmdline("--compression-level=<int>", "--zstd-compression-level=<int>"),
         "Use this compression level in the client/server protocol. "
         "Supported by X protocol and zstd compression in classic protocol.",
