@@ -86,6 +86,7 @@ RUN mkdir -p /tmp/openssl-src && cd /tmp/openssl-src && \
       --openssldir=/opt/mariadb-sandbox-openssl-no-config \
       shared no-module no-tests no-docs no-apps && \
     make -j"$(nproc)" && make install_sw && \
+    cp LICENSE.txt /opt/sandbox-openssl/LICENSE.txt && \
     cd / && rm -rf /tmp/openssl-src
 
 # The entrypoint is baked into the image rather than resolved through the
