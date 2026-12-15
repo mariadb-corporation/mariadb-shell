@@ -145,6 +145,9 @@ inline constexpr const char kCompressionAlgorithms[] = "compression-algorithms";
 #endif
 inline constexpr const char kCompressionLevel[] = "compression-level";
 inline constexpr const char kLocalInfile[] = "local-infile";
+// An SQL statement Connector/C (libmysqlclient too) runs after connecting,
+// and again after a reconnection (MYSQL_INIT_COMMAND).
+inline constexpr const char kInitCommand[] = "init-command";
 inline constexpr const char kNetBufferLength[] = "net-buffer-length";
 inline constexpr const char kMaxAllowedPacket[] = "max-allowed-packet";
 inline constexpr const char kMysqlPluginDir[] = "mysql-plugin-dir";

@@ -721,6 +721,8 @@ ${TOPIC_CONNECTION_OPTION_COMPRESSION_ALGORITHMS}
 @li connection-attributes: List of connection attributes to be registered at the
 PERFORMANCE_SCHEMA connection attributes tables.
 @li local-infile: Enable/disable LOAD DATA LOCAL INFILE.
+@li init-command: An SQL statement to execute after connecting to the
+server, and again after a reconnection. If it fails, so does the connection.
 @li net-buffer-length: The buffer size for TCP/IP and socket communication.
 ${TOPIC_CONNECTION_OPTION_AUTH_PLUGINS}
 @li client-interactive: Enable/disable interactive mode for the session.

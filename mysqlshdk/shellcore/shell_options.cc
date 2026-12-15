@@ -1324,6 +1324,12 @@ Shell_options::Shell_options(
         "FROM_CAPABILITIES, FALLBACK, MYSQL41, PLAIN, SHA256_MEMORY.",
 #endif
         set_auth_method)
+    (cmdline("--init-command=<statement>"),
+        "SQL statement to execute after connecting to the server, also after "
+        "a reconnection, as with the mariadb and mysql clients.",
+        [this](const std::string&, const char* value) {
+          storage.connection_data.set(mysqlshdk::db::kInitCommand, value);
+        })
     // Not in --help: the MariaDB (and MySQL) client spellings of
     // --auth-method and --mysql-plugin-dir, accepted so option files shared
     // with them ([client]) keep working.

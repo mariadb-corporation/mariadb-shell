@@ -169,6 +169,7 @@ The following options are valid for use either in a URI or in a dictionary:
 * compression-level: Use this zstd compression level in the client/server protocol.
 * connection-attributes: List of connection attributes to be registered at the PERFORMANCE\_SCHEMA connection attributes tables.
 * local-infile: Enable/disable LOAD DATA LOCAL INFILE.
+* init-command: An SQL statement to execute after connecting to the server, and again after a reconnection. If it fails, so does the connection.
 * net-buffer-length: The buffer size for TCP/IP and socket communication.
 * client-interactive: Enable/disable interactive mode for the session.
 * can-handle-expired-passwords: Enable handling of expired account passwords.
