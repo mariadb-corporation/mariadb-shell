@@ -381,6 +381,11 @@ class Shell_options final : public shcore::Options {
   bool m_ssl_mode_from_verify_server_cert = false;
   std::optional<mysqlshdk::db::Ssl_mode> m_ssl_mode_before_verify_server_cert;
 
+  // The same for --skip-ssl (--ssl=0): while it is what set the SSL mode to
+  // DISABLED, the mode it replaced, restored by a later --ssl.
+  bool m_ssl_mode_from_skip_ssl = false;
+  std::optional<mysqlshdk::db::Ssl_mode> m_ssl_mode_before_skip_ssl;
+
 #ifdef MARIADB_BUILD
   // argv buffer allocated by my_load_defaults(); released with free_defaults().
   char **m_mariadb_defaults_argv = nullptr;

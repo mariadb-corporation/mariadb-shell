@@ -77,7 +77,7 @@ skip-unknown-flag
 character-sets-dir=/usr/share/mariadb/charsets
 """
 client_groups = "[client], [client-server] or [client-mariadb] groups" if __mariadb_build else "[client] group"
-ignored_client_options = f"These options from the {client_groups} of the option files are not supported by MariaDB Shell and were ignored: --character-sets-dir, --plugin-dir, --skip-unknown-flag. To avoid this warning, prefix them with loose- in the option file (e.g. loose-character-sets-dir)."
+ignored_client_options = f"These options from the {client_groups} of the option files are not supported by MariaDB Shell and were ignored: --character-sets-dir, --skip-unknown-flag. To avoid this warning, prefix them with loose- in the option file (e.g. loose-character-sets-dir)."
 log = run_with_cnf_and_log(client_cnf)
 EXPECT_STDOUT_NOT_CONTAINS("unknown option")
 EXPECT_STDOUT_CONTAINS(f"WARNING: Some options from the {client_groups} of the option files are not supported by MariaDB Shell and were ignored. See the log file for details: {client_log_path}")
@@ -189,4 +189,57 @@ for entry in ["skip-ssl-verify-server-cert", "disable-ssl-verify-server-cert", "
 # connect. Not on Windows, for the reason above.
 connect_with_cnf("[client]\nssl-mode=VERIFY_CA\nssl-verify-server-cert\nskip-ssl-verify-server-cert\n")
 EXPECT_STDOUT_CONTAINS("Error 2026 (HY000)")
+WIPE_OUTPUT()
+
+# -----------------------------------------------------------------------------
+# The MariaDB client's spellings of options the shell has under other names,
+# accepted so [client] groups written for it keep working.
+
+#@<> prep alias helper
+def cipher_with_cnf(cnf, args=None):
+    run_with_cnf(cnf, "print('cipher:', repr(session.run_sql(\"SHOW SESSION STATUS LIKE 'Ssl_cipher'\").fetch_one()[1]))", (args or []) + [__mysqluripwd])
+
+#@<> default-auth is --auth-method {__mariadb_build}
+# A plugin the shell refuses for auth-method on MariaDB builds: Connector/C
+# itself ignores a default plugin it cannot load, which proves nothing.
+for cnf, args in [("[client]\ndefault-auth=authentication_ldap_sasl_client\n", []), ("", ["--default-auth=authentication_ldap_sasl_client"])]:
+    connect_with_cnf(cnf, args)
+    EXPECT_STDOUT_NOT_CONTAINS("unknown option")
+    EXPECT_STDOUT_CONTAINS("The authentication method 'authentication_ldap_sasl_client' is a MySQL client plugin, which MariaDB Shell does not include.")
+    EXPECT_STDOUT_NOT_CONTAINS("connected: True")
+    WIPE_OUTPUT()
+
+#@<> plugin-dir is --mysql-plugin-dir
+plugin_dir = os.path.join(__tmp_dir, "client_plugins")
+for cnf, args in [(f"[client]\nplugin-dir={plugin_dir}\n", []), ("", [f"--plugin-dir={plugin_dir}"])]:
+    run_with_cnf(cnf, "print('plugin dir:', shell.options['mysqlPluginDir'])", args)
+    EXPECT_STDOUT_NOT_CONTAINS("unknown option")
+    EXPECT_STDOUT_CONTAINS(f"plugin dir: {plugin_dir}")
+    WIPE_OUTPUT()
+
+#@<> skip-ssl is --ssl-mode=DISABLED
+for cnf, args in [("[client]\nskip-ssl\n", []), ("[client]\nssl=0\n", []), ("[client]\ndisable-ssl\n", []), ("", ["--skip-ssl"])]:
+    cipher_with_cnf(cnf, args)
+    EXPECT_STDOUT_NOT_CONTAINS("unknown option")
+    EXPECT_STDOUT_CONTAINS("cipher: ''")
+    WIPE_OUTPUT()
+
+#@<> ssl changes nothing on its own, and undoes an earlier skip-ssl
+for cnf in ["[client]\nssl\n", "[client]\nskip-ssl\nssl\n", "[client]\nssl=0\nssl=1\n"]:
+    cipher_with_cnf(cnf)
+    EXPECT_STDOUT_NOT_CONTAINS("unknown option")
+    EXPECT_STDOUT_NOT_CONTAINS("cipher: ''")
+    EXPECT_STDOUT_CONTAINS("cipher: '")
+    WIPE_OUTPUT()
+
+#@<> ssl after skip-ssl restores the SSL mode skip-ssl replaced {__os_type != "windows"}
+# VERIFY_CA fails on the sandbox's self-signed certificate. Not on Windows, for
+# the reason above.
+connect_with_cnf("[client]\nssl-mode=VERIFY_CA\nskip-ssl\nssl\n")
+EXPECT_STDOUT_CONTAINS("Error 2026 (HY000)")
+WIPE_OUTPUT()
+
+#@<> a --ssl-mode after skip-ssl wins, and a later ssl leaves it alone
+cipher_with_cnf("[client]\nskip-ssl\nssl-mode=REQUIRED\nssl\n")
+EXPECT_STDOUT_NOT_CONTAINS("cipher: ''")
 WIPE_OUTPUT()

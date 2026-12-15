@@ -66,6 +66,18 @@ With this file, `mariadb-shell --sql` connects to the local server through the s
 
 MariaDB Shell treats each option from a file like a command-line option of the same name, so you can use any option that `mariadb-shell --help` lists, not only the connection options. For example, `sql` or `py` selects the startup mode. Underscores in option names are converted to dashes, so `ssl_ca` and `ssl-ca` are equivalent.
 
+Some `mariadb` client options have other names in MariaDB Shell. The shell accepts the client's names too, in option files and on the command line, so a `[client]` group written for the `mariadb` client keeps working:
+
+| `mariadb` client option | MariaDB Shell equivalent |
+| --- | --- |
+| `default-auth` | `auth-method` |
+| `plugin-dir` | `mysql-plugin-dir` |
+| `skip-ssl`, `ssl=0`, `disable-ssl` | `ssl-mode=DISABLED` |
+| `ssl` | Nothing to change: TLS is on by default, as in the `mariadb` client. After a `skip-ssl`, it restores the SSL mode that `skip-ssl` replaced. |
+| `ssl-verify-server-cert` | `ssl-mode=VERIFY_IDENTITY` |
+
+`mariadb-shell --help` lists only the shell's own names.
+
 {% hint style="warning" %}
 An option that MariaDB Shell doesn't know stops the startup when it's in the `[mariadb-shell]` or `[mysqlsh]` group:
 
