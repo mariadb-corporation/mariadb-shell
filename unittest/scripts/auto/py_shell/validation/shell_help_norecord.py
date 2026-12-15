@@ -1657,6 +1657,11 @@ The following options are valid for use either in a URI or in a dictionary:
   key pair-based password exchange. Use when connecting to MySQL 8.0 servers
   with classic MySQL sessions with SSL mode DISABLED.
 ?{}
+?{__mariadb_build}
+- get-server-public-key: Accepted for compatibility. The public key the server
+  requires for RSA key pair-based password exchange is always requested from
+  the server, unless server-public-key-path gives a copy of it.
+?{}
 - server-public-key-path: The path name to a file containing a client-side copy
   of the public key required by the server for RSA key pair-based password
   exchange. Used by the sha256_password and caching_sha2_password
@@ -2079,6 +2084,11 @@ The following options are valid for use either in a URI or in a dictionary:
 - get-server-public-key: Request public key from the server required for RSA
   key pair-based password exchange. Use when connecting to MySQL 8.0 servers
   with classic MySQL sessions with SSL mode DISABLED.
+?{}
+?{__mariadb_build}
+- get-server-public-key: Accepted for compatibility. The public key the server
+  requires for RSA key pair-based password exchange is always requested from
+  the server, unless server-public-key-path gives a copy of it.
 ?{}
 - server-public-key-path: The path name to a file containing a client-side copy
   of the public key required by the server for RSA key pair-based password
@@ -2607,6 +2617,11 @@ The following options are valid for use either in a URI or in a dictionary:
 - get-server-public-key: Request public key from the server required for RSA
   key pair-based password exchange. Use when connecting to MySQL 8.0 servers
   with classic MySQL sessions with SSL mode DISABLED.
+?{}
+?{__mariadb_build}
+- get-server-public-key: Accepted for compatibility. The public key the server
+  requires for RSA key pair-based password exchange is always requested from
+  the server, unless server-public-key-path gives a copy of it.
 ?{}
 - server-public-key-path: The path name to a file containing a client-side copy
   of the public key required by the server for RSA key pair-based password

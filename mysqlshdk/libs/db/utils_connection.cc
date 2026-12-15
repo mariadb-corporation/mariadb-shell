@@ -80,8 +80,8 @@ const std::set<std::string> db_connection_attributes = {
     kCompression,
     kConnectionAttributes,
     kCompressionLevel,
-#ifndef MARIADB_BUILD
     kGetServerPublicKey,
+#ifndef MARIADB_BUILD
     kCompressionAlgorithms,
 #ifdef _WIN32
     kKerberosClientAuthMode,

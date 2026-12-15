@@ -122,11 +122,11 @@ inline constexpr const char kSslUsePqcSign[] = "use-pqc-sign";
 #endif
 inline constexpr const char kSslMode[] = "ssl-mode";
 inline constexpr const char kAuthMethod[] = "auth-method";
-#ifndef MARIADB_BUILD
-// MariaDB Connector/C always asks the server for its public key when it needs
-// one, so MariaDB builds have no option for it.
+// MariaDB Connector/C asks the server for its public key whenever it needs one
+// and has no key file, so on MariaDB builds this option only exists so option
+// files and scripts written for MySQL Shell keep working: true is what happens
+// anyway, false warns (Connection_options::set()).
 inline constexpr const char kGetServerPublicKey[] = "get-server-public-key";
-#endif
 inline constexpr const char kServerPublicKeyPath[] = "server-public-key-path";
 #ifdef MARIADB_BUILD
 // MySQL's way to allow mysql_clear_password, which mysql:// connections follow
@@ -248,9 +248,7 @@ inline const std::set<std::string> uri_connection_attributes = {
 #endif
     kSslMode,
     kAuthMethod,
-#ifndef MARIADB_BUILD
     kGetServerPublicKey,
-#endif
     kServerPublicKeyPath,
 #ifdef MARIADB_BUILD
     kEnableCleartextPlugin,

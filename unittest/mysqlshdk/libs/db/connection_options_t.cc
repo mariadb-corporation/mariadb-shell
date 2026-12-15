@@ -466,7 +466,6 @@ TEST(Connection_options, case_insensitive_ssl_mode) {
   combine(mysqlshdk::db::kSslMode, callback);
 }
 
-#ifndef MARIADB_BUILD
 TEST(Connection_options, case_insensitive_get_server_public_key) {
   // This callback will get called with every combination of
   // uppercase/lowercase letters on get-server-public-key
@@ -474,6 +473,32 @@ TEST(Connection_options, case_insensitive_get_server_public_key) {
                             std::placeholders::_2, "true");
 
   combine(mysqlshdk::db::kGetServerPublicKey, callback);
+}
+
+#ifdef MARIADB_BUILD
+TEST(Connection_options, get_server_public_key_mariadb) {
+  // Accepted for MySQL Shell's option files and scripts. Connector/C asks the
+  // server for the key whenever it has no key file, so true is what happens
+  // anyway, and false, which it cannot honour, warns.
+  for (const auto *value : {"true", "1"}) {
+    Connection_options options(std::string("root@localhost?") +
+                               mysqlshdk::db::kGetServerPublicKey + "=" + value);
+    EXPECT_TRUE(options.get_warnings().empty()) << value;
+  }
+
+  for (const auto *value : {"false", "0"}) {
+    Connection_options options(std::string("root@localhost?") +
+                               mysqlshdk::db::kGetServerPublicKey + "=" + value);
+    ASSERT_EQ(1, options.get_warnings().size()) << value;
+    EXPECT_NE(std::string::npos,
+              options.get_warnings()[0].find(
+                  "get-server-public-key=false has no effect on this build"))
+        << value;
+  }
+
+  Connection_options options;
+  EXPECT_THROW(options.set(mysqlshdk::db::kGetServerPublicKey, "maybe"),
+               std::invalid_argument);
 }
 #endif
 
@@ -521,9 +546,7 @@ TEST(Connection_options, case_insensitive_options) {
 
   // handled by other, more specific tests
   attributes.erase(mysqlshdk::db::kSslMode);
-#ifndef MARIADB_BUILD
   attributes.erase(mysqlshdk::db::kGetServerPublicKey);
-#endif
   attributes.erase(mysqlshdk::db::kClientInteractive);
   attributes.erase(mysqlshdk::db::kServerPublicKeyPath);
 #ifdef MARIADB_BUILD

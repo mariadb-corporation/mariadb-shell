@@ -35,6 +35,8 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <cerrno>
+#include <cstdio>
 #include <mutex>
 #include <regex>
 #include <utility>
@@ -464,6 +466,22 @@ void Session_impl::connect(
   if (connection_options.has(mysqlshdk::db::kServerPublicKeyPath)) {
     std::string server_public_key =
         connection_options.get(mysqlshdk::db::kServerPublicKeyPath);
+#ifdef MARIADB_BUILD
+    // Connector/C's sha256_password and caching_sha2_password plugins ask the
+    // server for its key when they cannot read this file, without an error.
+    // That would quietly undo what the file is for: a key the user trusts
+    // rather than one sent over a connection without TLS, which a man in the
+    // middle could replace to read the password. Open it the way they do
+    // (fopen, relative to the working directory) and fail now instead.
+    if (FILE *key_file = fopen(server_public_key.c_str(), "r")) {
+      fclose(key_file);
+    } else {
+      throw std::runtime_error("Cannot read the server public key file '" +
+                               server_public_key + "' (" +
+                               mysqlshdk::db::kServerPublicKeyPath +
+                               "): " + shcore::errno_to_string(errno));
+    }
+#endif
     mysql_options(_mysql, MYSQL_SERVER_PUBLIC_KEY, server_public_key.c_str());
   }
 

@@ -60,8 +60,8 @@ const std::set<std::string> uri_extra_options = {
     kMysqlPluginDir,
     kClientInteractive,
     kCanHandleExpiredPasswords,
-#ifndef MARIADB_BUILD
     kGetServerPublicKey,
+#ifndef MARIADB_BUILD
     kCompressionAlgorithms,
 #ifdef _WIN32
     kKerberosClientAuthMode,
@@ -744,10 +744,7 @@ void Connection_options::set(const std::string &name,
     throw std::invalid_argument("The connection option '" + name +
                                 "' cannot be set in a URI.");
   } else if (is_extra_option(name)) {
-    if (
-#ifndef MARIADB_BUILD
-        compare(name, kGetServerPublicKey) == 0 ||
-#endif
+    if (compare(name, kGetServerPublicKey) == 0 ||
 #ifdef MARIADB_BUILD
         compare(name, kEnableCleartextPlugin) == 0 ||
 #endif
@@ -758,6 +755,15 @@ void Connection_options::set(const std::string &name,
     }
 #ifdef MARIADB_BUILD
     if (compare(name, kAuthMethod) == 0) throw_if_mysql_only_auth_method(value);
+    // With libmysqlclient, false means "never ask the server for its key".
+    // Connector/C has no such setting and asks whenever it has no key file, so
+    // say that rather than let the option look honoured.
+    if (compare(name, kGetServerPublicKey) == 0 &&
+        !lexical_cast_bool(name, value))
+      m_warnings.push_back(
+          "get-server-public-key=false has no effect on this build: without "
+          "a server-public-key-path, the server's public key is always "
+          "requested from the server.");
 #else
     if (name == kOpenIdConnectAuthenticationClientTokenFile &&
         !has_value(kAuthMethod)) {

@@ -39,7 +39,6 @@ The following MySQL Shell features depend on MySQL-only server functionality or 
 | Multi-factor authentication: the `password1`, `password2` and `password3` connection options and the `--password1`, `--password2` and `--password3` command-line options | MariaDB Connector/C has no multi-factor authentication. Use `password` and `--password` (or `-p`) for the password. |
 | The `compression-algorithms` connection option | MariaDB Connector/C chooses the algorithm itself: zstd when the server supports it, zlib otherwise. `compression-level` sets the zstd level, from 1 to 20 rather than 1 to 22. See [Compressed Connections](../connecting/compressed-connections.md). |
 | The `tls-ciphersuites` connection option and `--tls-ciphersuites` | MariaDB Connector/C has no setting for the TLS 1.3 cipher suites. With OpenSSL, `ssl-cipher` selects them too. |
-| The `get-server-public-key` connection option and `--get-server-public-key` | MariaDB Connector/C always asks the server for its RSA public key when it needs one, so the option has nothing to turn on. |
 | The client authentication plugins that MySQL Shell bundles: Kerberos (`authentication_kerberos_client`), LDAP SASL (`authentication_ldap_sasl_client`), OCI IAM (`authentication_oci_client`), and OpenID Connect (`authentication_openid_connect_client`), and the options that configure them | They implement MySQL Server authentication methods. MariaDB Shell authenticates through MariaDB Connector/C, and the only plugin file it ships in `lib/mariadb/plugins` is `caching_sha2_password`. |
 | The `--where` option of the built-in `threads` report | Relies on the X DevAPI expression parser. The option is accepted but raises a "not supported in this build" error. |
 
@@ -52,6 +51,7 @@ Features that only apply to MySQL sources, such as invisible primary key generat
 MariaDB Connector/C replaces the MySQL client library, and some MySQL 8.0 client features have no equivalent:
 
 * A `mariadb://` connection, or one without a scheme, behaves like the `mariadb` client: it requires TLS and verifies the server certificate, and treats `ssl-mode=PREFERRED` and `REQUIRED` as fallbacks, with a warning. A `mysql://` connection keeps MySQL Shell's TLS behavior. See [Encrypted Connections](../connecting/encrypted-connections.md).
+* MariaDB Connector/C asks the server for its RSA public key whenever it needs one and `server-public-key-path` doesn't give a copy. `get-server-public-key` and `--get-server-public-key` are accepted, so MySQL Shell's option files and scripts keep working, but `get-server-public-key=false` can't stop that request and gives a warning. A `server-public-key-path` file that can't be read fails the connection. See [Encrypted Connections](../connecting/encrypted-connections.md).
 * Query attributes are not supported: there is no `\query_attributes` command and no `session.set_query_attributes()`.
 
 ## New in MariaDB Shell
