@@ -784,6 +784,28 @@ Shell_options::Shell_options(
             ssl.clear_mode();
           m_ssl_mode_from_verify_server_cert = false;
         }
+      })
+    // Not in --help either: the MariaDB client's --ssl, which is on by
+    // default there, so turning it on changes nothing here (the scheme's
+    // default applies; mariadb:// already requires and verifies TLS), and
+    // --skip-ssl (--ssl=0, --disable-ssl) is --ssl-mode=DISABLED. Turning it on
+    // again undoes only what --skip-ssl set, as for --ssl-verify-server-cert.
+    ("--ssl",
+      [this](const std::string&, const bool value) {
+        auto &ssl = storage.connection_data.get_ssl_options();
+        if (!value) {
+          if (!m_ssl_mode_from_skip_ssl)
+            m_ssl_mode_before_skip_ssl =
+                ssl.has_mode() ? std::optional(ssl.get_mode()) : std::nullopt;
+          set_ssl_mode("--ssl-mode", "DISABLED");
+          m_ssl_mode_from_skip_ssl = true;
+        } else if (m_ssl_mode_from_skip_ssl) {
+          if (m_ssl_mode_before_skip_ssl)
+            ssl.set_mode(*m_ssl_mode_before_skip_ssl);
+          else
+            ssl.clear_mode();
+          m_ssl_mode_from_skip_ssl = false;
+        }
       });
 
   add_startup_options(!flags.is_set(Option_flags::CONNECTION_ONLY))
@@ -1281,6 +1303,13 @@ Shell_options::Shell_options(
         });
 #endif
 
+  const auto set_auth_method = [this](const std::string &, const char *value) {
+    if (storage.connection_data.has_value(mysqlshdk::db::kAuthMethod)) {
+      storage.connection_data.remove(mysqlshdk::db::kAuthMethod);
+    }
+    storage.connection_data.set(mysqlshdk::db::kAuthMethod, value);
+  };
+
   add_startup_options(true)
     (cmdline("--auth-method=<method>"),
 #ifdef MARIADB_BUILD
@@ -1294,11 +1323,14 @@ Shell_options::Shell_options(
         "In case of X protocol session, it should be one of: AUTO, "
         "FROM_CAPABILITIES, FALLBACK, MYSQL41, PLAIN, SHA256_MEMORY.",
 #endif
+        set_auth_method)
+    // Not in --help: the MariaDB (and MySQL) client spellings of
+    // --auth-method and --mysql-plugin-dir, accepted so option files shared
+    // with them ([client]) keep working.
+    (cmdline("--default-auth=<plugin>"), set_auth_method)
+    (cmdline("--plugin-dir=<path>"),
         [this](const std::string&, const char* value) {
-          if (storage.connection_data.has_value(mysqlshdk::db::kAuthMethod)) {
-            storage.connection_data.remove(mysqlshdk::db::kAuthMethod);
-          }
-          storage.connection_data.set(mysqlshdk::db::kAuthMethod, value);
+          storage.mysql_plugin_dir = value;
         })
 #ifdef HAVE_JS
     (cmdline("--js-debug-port=<value>"), "Starts a debug server to debug a "
@@ -1769,6 +1801,7 @@ void Shell_options::set_ssl_mode(const std::string &option, const char *value) {
   storage.connection_data.get_ssl_options().set_mode(
       static_cast<mysqlshdk::db::Ssl_mode>(mode));
   m_ssl_mode_from_verify_server_cert = false;
+  m_ssl_mode_from_skip_ssl = false;
 }
 
 void Shell_options::check_password_conflicts() {

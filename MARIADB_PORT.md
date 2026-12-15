@@ -1324,6 +1324,14 @@ skipped with a startup warning, never an error.
 
 ### 14.3 Compatibility aliases
 
+The `mariadb` client's spellings of options the shell has under other names are
+accepted, hidden from `--help`, so `[client]` groups written for it keep working:
+`--default-auth` (`--auth-method`), `--plugin-dir` (`--mysql-plugin-dir`),
+`--ssl-verify-server-cert` (`--ssl-mode=VERIFY_IDENTITY`) and `--ssl` (on by
+default in the client, so only `--skip-ssl`/`--ssl=0` does something:
+`--ssl-mode=DISABLED`). The two SSL ones turned back on restore only the mode they
+set themselves (`Shell_options`), so a `--ssl-mode` given after them stays.
+
 `bin/msh` is installed alongside the real binary as a short alias — a symlink on
 Unix, a `.cmd` shim on Windows (a symlink needs privileges the installer may not
 have). See `SHELL_BINARY_ALIASES` in [src/CMakeLists.txt](src/CMakeLists.txt).

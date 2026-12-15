@@ -211,7 +211,7 @@ See [Credential Store](connecting/credential-store.md).
 
 ## Option Files
 
-MariaDB Shell reads default options from the standard MariaDB option files before it processes the command line. On Linux and macOS, it reads `/etc/my.cnf`, `/etc/mysql/my.cnf`, and `~/.my.cnf`, in that order. Within each file, it reads the groups `[mariadb-shell]`, `[mysqlsh]`, `[client]`, `[client-server]`, and `[client-mariadb]`. The `[mysqlsh]` group is read so that option files written for earlier versions keep working. Options on the command line take precedence over options from files.
+MariaDB Shell reads default options from the standard MariaDB option files before it processes the command line. On Linux and macOS, it reads `/etc/my.cnf`, `/etc/mysql/my.cnf`, and `~/.my.cnf`, in that order. Within each file, it reads the groups `[mariadb-shell]`, `[mysqlsh]`, `[client]`, `[client-server]`, and `[client-mariadb]`. The `[mysqlsh]` group is read so that option files written for earlier versions keep working. Options on the command line take precedence over options from files. The shell also accepts the `mariadb` client's names for some of its options, such as `default-auth` and `skip-ssl`; see [Option Files and Login Paths](connecting/option-files-and-login-paths.md#what-an-option-file-can-contain).
 
 ```ini
 [mariadb-shell]
