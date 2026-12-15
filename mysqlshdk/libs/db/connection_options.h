@@ -192,8 +192,8 @@ class SHCORE_PUBLIC Connection_options : public IConnection {
   const std::string &get_compression_algorithms() const {
     return m_extra_options.get_value(kCompressionAlgorithms);
   }
-  int64_t get_compression_level() const;
 #endif
+  int64_t get_compression_level() const;
 
   const Ssl_options &get_ssl_options() const { return m_ssl_options; }
   Ssl_options &get_ssl_options() { return m_ssl_options; }
@@ -236,8 +236,8 @@ class SHCORE_PUBLIC Connection_options : public IConnection {
   bool has_compression_algorithms() const {
     return m_extra_options.has(kCompressionAlgorithms);
   }
-  bool has_compression_level() const { return m_compress_level.has_value(); }
 #endif
+  bool has_compression_level() const { return m_compress_level.has_value(); }
 
   mysqlshdk::db::uri::Type get_type() const override {
     return mysqlshdk::db::uri::Type::DevApi;
@@ -259,10 +259,10 @@ class SHCORE_PUBLIC Connection_options : public IConnection {
   void set_compression(const std::string &compress);
 #ifndef MARIADB_BUILD
   void set_compression_algorithms(const std::string &compression_algorithms);
+#endif
   void set_compression_level(int64_t compression_level) {
     m_compress_level = compression_level;
   }
-#endif
   void set_password(const std::string &password) override;
   void set_mfa_password(int factor, const std::string &password);
   void set_needs_password(int factor, bool flag);
@@ -282,9 +282,7 @@ class SHCORE_PUBLIC Connection_options : public IConnection {
   void clear_schema() { clear_value(kSchema); }
   void clear_socket();
   void clear_pipe();
-#ifndef MARIADB_BUILD
   void clear_compression_level() { m_compress_level.reset(); }
-#endif
   void clear_transport_type();
 
   void clear_warnings() { m_warnings.clear(); }
@@ -400,9 +398,7 @@ class SHCORE_PUBLIC Connection_options : public IConnection {
 
   std::optional<Transport_type> m_default_transport_type;
   std::optional<Transport_type> m_transport_type;
-#ifndef MARIADB_BUILD
   std::optional<int64_t> m_compress_level;
-#endif
   std::optional<int> m_connect_timeout;
   std::optional<int> m_net_read_timeout;
   std::optional<int> m_net_write_timeout;

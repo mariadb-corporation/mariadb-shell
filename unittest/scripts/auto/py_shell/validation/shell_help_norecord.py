@@ -1669,6 +1669,10 @@ The following options are valid for use either in a URI or in a dictionary:
 - compression-algorithms: Use compression algorithm in server/client protocol.
 - compression-level: Use this compression level in the client/server protocol.
 ?{}
+?{__mariadb_build}
+- compression-level: Use this zstd compression level in the client/server
+  protocol.
+?{}
 - connection-attributes: List of connection attributes to be registered at the
   PERFORMANCE_SCHEMA connection attributes tables.
 - local-infile: Enable/disable LOAD DATA LOCAL INFILE.
@@ -1943,17 +1947,24 @@ expected:
 - lz4: 0-16 (default 2), supported only by X protocol.
 ?{}
 ?{__mariadb_build}
-Connection compression is governed by the "compression" connection option.
-Compressed connections use zlib.
+Connection compression is governed by the "compression" and "compression-level"
+connection options. Compressed connections use zstd when the server supports it
+(MySQL 8.0.18 and later), and zlib otherwise (MariaDB servers).
 
 "compression" accepts following values:
 
-- REQUIRED: connection will be established with compression enabled.
-- PREFERRED: same as REQUIRED.
+- REQUIRED: connection will only be made when the server supports compression.
+- PREFERRED: shell will attempt to establish connection with compression
+  enabled, but if the server does not support it, connection will be
+  established without compression.
 - DISABLED: (default) connection will be established without compression.
 
 For convenience "compression" also accepts Boolean: 'True', 'False', '1', and
 '0' values which map to REQUIRED and DISABLED respectively.
+
+"compression-level" expects an integer from 1 to 20 (default 3): the zstd level
+the server compresses its data with. It has no effect on zlib. If "compression"
+is not defined, a "compression-level" turns compression on.
 ?{}
 
 Connection Attributes
@@ -2081,6 +2092,10 @@ The following options are valid for use either in a URI or in a dictionary:
 - compression-algorithms: Use compression algorithm in server/client protocol.
 - compression-level: Use this compression level in the client/server protocol.
 ?{}
+?{__mariadb_build}
+- compression-level: Use this zstd compression level in the client/server
+  protocol.
+?{}
 - connection-attributes: List of connection attributes to be registered at the
   PERFORMANCE_SCHEMA connection attributes tables.
 - local-infile: Enable/disable LOAD DATA LOCAL INFILE.
@@ -2355,17 +2370,24 @@ expected:
 - lz4: 0-16 (default 2), supported only by X protocol.
 ?{}
 ?{__mariadb_build}
-Connection compression is governed by the "compression" connection option.
-Compressed connections use zlib.
+Connection compression is governed by the "compression" and "compression-level"
+connection options. Compressed connections use zstd when the server supports it
+(MySQL 8.0.18 and later), and zlib otherwise (MariaDB servers).
 
 "compression" accepts following values:
 
-- REQUIRED: connection will be established with compression enabled.
-- PREFERRED: same as REQUIRED.
+- REQUIRED: connection will only be made when the server supports compression.
+- PREFERRED: shell will attempt to establish connection with compression
+  enabled, but if the server does not support it, connection will be
+  established without compression.
 - DISABLED: (default) connection will be established without compression.
 
 For convenience "compression" also accepts Boolean: 'True', 'False', '1', and
 '0' values which map to REQUIRED and DISABLED respectively.
+
+"compression-level" expects an integer from 1 to 20 (default 3): the zstd level
+the server compresses its data with. It has no effect on zlib. If "compression"
+is not defined, a "compression-level" turns compression on.
 ?{}
 
 Connection Attributes
@@ -2515,17 +2537,24 @@ expected:
 - lz4: 0-16 (default 2), supported only by X protocol.
 ?{}
 ?{__mariadb_build}
-Connection compression is governed by the "compression" connection option.
-Compressed connections use zlib.
+Connection compression is governed by the "compression" and "compression-level"
+connection options. Compressed connections use zstd when the server supports it
+(MySQL 8.0.18 and later), and zlib otherwise (MariaDB servers).
 
 "compression" accepts following values:
 
-- REQUIRED: connection will be established with compression enabled.
-- PREFERRED: same as REQUIRED.
+- REQUIRED: connection will only be made when the server supports compression.
+- PREFERRED: shell will attempt to establish connection with compression
+  enabled, but if the server does not support it, connection will be
+  established without compression.
 - DISABLED: (default) connection will be established without compression.
 
 For convenience "compression" also accepts Boolean: 'True', 'False', '1', and
 '0' values which map to REQUIRED and DISABLED respectively.
+
+"compression-level" expects an integer from 1 to 20 (default 3): the zstd level
+the server compresses its data with. It has no effect on zlib. If "compression"
+is not defined, a "compression-level" turns compression on.
 ?{}
 
 #@<OUT> Help on connection options
@@ -2590,6 +2619,10 @@ The following options are valid for use either in a URI or in a dictionary:
 ?{not __mariadb_build}
 - compression-algorithms: Use compression algorithm in server/client protocol.
 - compression-level: Use this compression level in the client/server protocol.
+?{}
+?{__mariadb_build}
+- compression-level: Use this zstd compression level in the client/server
+  protocol.
 ?{}
 - connection-attributes: List of connection attributes to be registered at the
   PERFORMANCE_SCHEMA connection attributes tables.

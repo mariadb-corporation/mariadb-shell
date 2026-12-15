@@ -720,8 +720,8 @@ TEST_F(Command_line_connection_test, compression) {
   MY_EXPECT_CMD_OUTPUT_CONTAINS("Compression\tON");
   wipe_out();
 
-// MariaDB does not support compression algorithms or compression levels, so
-// skip these tests
+// MariaDB Connector/C has no compression-algorithms option; its compression
+// levels are tested by connection_compression_mariadb_norecord.py.
 #ifndef MARIADB_BUILD
   if (_target_server_version >= mysqlshdk::utils::Version(8, 0, 18)) {
     execute({_mysqlsh, _mysql_uri.c_str(), "--compression-algorithms=zstd",

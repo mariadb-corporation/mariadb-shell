@@ -171,12 +171,10 @@ void Connection_options::override_with(const Connection_options &options) {
   m_connection_attributes.override_from(options.m_connection_attributes, true);
   m_enable_connection_attributes = options.m_enable_connection_attributes;
 
-#ifndef MARIADB_BUILD
   if (options.has_compression_level()) {
     clear_compression_level();
     set_compression_level(options.get_compression_level());
   }
-#endif
 
   if (options.has_port()) {
     set_port(options.get_port());
@@ -785,7 +783,6 @@ void Connection_options::set(const std::string &name,
       }
     }
   }
-#ifndef MARIADB_BUILD
   else if (name == kCompressionLevel) {
     try {
       set_compression_level(shcore::lexical_cast<int>(value));
@@ -794,7 +791,6 @@ void Connection_options::set(const std::string &name,
                                   "' must be an integer."s);
     }
   }
-#endif
   else {
     throw std::invalid_argument("Invalid connection option '" + name + "'.");
   }
@@ -803,10 +799,8 @@ void Connection_options::set(const std::string &name,
 void Connection_options::set(const std::string &name, int value) {
   if (name == db::kPort) {
     set_port(value);
-#ifndef MARIADB_BUILD
   } else if (name == db::kCompressionLevel) {
     set_compression_level(value);
-#endif
   } else if (name == kConnectTimeout) {
     if (value < 0)
       throw_invalid_timeout(kConnectTimeout, std::to_string(value));
@@ -863,8 +857,8 @@ bool Connection_options::has(const std::string &name) const {
   if (name == db::kConnectTimeout) return has_connect_timeout();
   if (name == db::kNetReadTimeout) return has_net_read_timeout();
   if (name == db::kNetWriteTimeout) return has_net_write_timeout();
-#ifndef MARIADB_BUILD
   if (name == db::kCompressionLevel) return has_compression_level();
+#ifndef MARIADB_BUILD
   if (name == db::kWebauthnClientDeviceIndex) return has_webauth_device_index();
   if (name == db::kWebauthnClientPreservePrivacy)
     return has_webauthn_client_preserve_privacy();
@@ -954,12 +948,10 @@ Connection_options::query_attributes() const {
     attributes.push_back(
         {kNetWriteTimeout, std::to_string(get_net_write_timeout())});
   }
-#ifndef MARIADB_BUILD
   if (has_compression_level()) {
     attributes.push_back(
         {kCompressionLevel, std::to_string(get_compression_level())});
   }
-#endif
 
   // The SSH options a `+ssh` URI carries. Without this the extension would
   // survive a round trip but its settings would not, which is the trap the
@@ -1031,13 +1023,11 @@ Transport_type Connection_options::get_transport_type() const {
   return *m_transport_type;
 }
 
-#ifndef MARIADB_BUILD
 int64_t Connection_options::get_compression_level() const {
   if (!m_compress_level.has_value())
     throw std::invalid_argument("Compression level is undefined.");
   return *m_compress_level;
 }
-#endif
 
 const std::string &Connection_options::get(const std::string &name) const {
   if (m_ssl_options.has(name)) return m_ssl_options.get_value(name);
@@ -1060,8 +1050,8 @@ int Connection_options::get_numeric(const std::string &name) const {
   if (name == db::kConnectTimeout) return get_connect_timeout();
   if (name == db::kNetReadTimeout) return get_net_read_timeout();
   if (name == db::kNetWriteTimeout) return get_net_write_timeout();
-#ifndef MARIADB_BUILD
   if (name == db::kCompressionLevel) return get_compression_level();
+#ifndef MARIADB_BUILD
   if (name == db::kWebauthnClientDeviceIndex) return get_webauth_device_index();
 #endif
 

@@ -849,8 +849,8 @@ TEST_F(Shell_cmdline_options, default_values) {
   EXPECT_FALSE(options.default_compress);
 #ifndef MARIADB_BUILD
   EXPECT_TRUE(!options.connection_options().has_compression_algorithms());
-  EXPECT_TRUE(!options.connection_options().has_compression_level());
 #endif
+  EXPECT_TRUE(!options.connection_options().has_compression_level());
   EXPECT_EQ("error", options.log_sql);
   EXPECT_EQ("*SELECT*:SHOW*", options.log_sql_ignore);
   EXPECT_EQ("*IDENTIFIED*:*PASSWORD*", options.log_sql_ignore_unsafe);

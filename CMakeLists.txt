@@ -1494,9 +1494,12 @@ ELSEIF(MARIADB_BUILD)
   # dialog and mysql_clear_password for PAM, auth_gssapi_client for Kerberos
   # (built only where the connector finds krb5-config, or on Windows), and the
   # two sha2 plugins for MySQL accounts. mysql_native_password is built into
-  # libmariadbclient. scripts/verify_package.sh checks a package has them all.
+  # libmariadbclient. Also the zstd compression plugin, which --compress uses
+  # with MySQL servers that offer zstd (zlib is built in). Both kinds load from
+  # the same directory. scripts/verify_package.sh checks a package has them
+  # all.
   SET(MARIADB_AUTH_CLIENT_PLUGINS caching_sha2_password client_ed25519 parsec
-      dialog mysql_clear_password sha256_password auth_gssapi_client)
+      dialog mysql_clear_password sha256_password auth_gssapi_client zstd)
   FOREACH(_plugin ${MARIADB_AUTH_CLIENT_PLUGINS})
     IF(EXISTS "${_plugin_subdirs}/${_plugin}.${_plugin_ext}")
       LIST(APPEND AUTH_CLIENT_PLUGINS "${_plugin_subdirs}/${_plugin}.${_plugin_ext}")
@@ -1579,7 +1582,7 @@ IF(AUTH_CLIENT_PLUGINS)
     # A MARIADB_BUILD_DIR built by hand with only the targets older shells
     # needed; the shell then can't log in to accounts using these plugins.
     STRING(REPLACE ";" " " _missing "${EXPECTED_AUTH_CLIENT_PLUGINS}")
-    MESSAGE(WARNING "Client authentication plugins missing from "
+    MESSAGE(WARNING "Client plugins missing from "
       "${_plugin_subdirs}, so they won't be bundled: ${_missing}. Build them "
       "in ${MARIADB_BUILD_DIR} with: cmake --build . --target ${_missing}")
   ENDIF()

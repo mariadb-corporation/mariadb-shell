@@ -633,13 +633,16 @@ REGISTER_HELP(TOPIC_CONNECTION_OPTION_PASSWORDS4,
 // MariaDB Connector/C has no setting of its own for the TLS v1.3 cipher
 // suites: its OpenSSL backend applies the ssl-cipher list to both TLS v1.3 and
 // older versions. The options MariaDB builds do not have (tls-ciphersuites,
-// get-server-public-key, compression-algorithms/-level, the MySQL client
+// get-server-public-key, compression-algorithms, the MySQL client
 // authentication plugins' options, password1/2/3) are left out, so their
 // ${} lines below expand to nothing.
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_SSL_CIPHER,
               "@li ssl-cipher: The list of permissible encryption ciphers. "
               "With OpenSSL, the list also selects the TLS v1.3 cipher "
               "suites.");
+REGISTER_HELP(TOPIC_CONNECTION_OPTION_COMPRESSION_ALGORITHMS,
+              "@li compression-level: Use this zstd compression level in the "
+              "client/server protocol.");
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_PASSWORDS,
               "@li password: the password. If omitted or set to <b>null</b>, a "
               "stored password is used if available; otherwise, it is prompted "
@@ -935,22 +938,31 @@ data will be stored on the database.
 REGISTER_HELP_TOPIC(Connection Compression, TOPIC, TOPIC_CONNECTION_COMPRESSION,
                     Contents, ALL);
 #ifdef MARIADB_BUILD
-// MariaDB Connector/C has one on/off (zlib) compression setting, and no
-// compression-algorithms or compression-level option.
+// MariaDB Connector/C has one on/off compression setting and picks the
+// algorithm itself, so there is no compression-algorithms option.
 REGISTER_HELP_TOPIC_TEXT(TOPIC_CONNECTION_COMPRESSION, R"*(
 <b>Connection Compression</b>
 
-Connection compression is governed by the "compression" connection option.
-Compressed connections use zlib.
+Connection compression is governed by the "compression" and
+"compression-level" connection options. Compressed connections use zstd when
+the server supports it (MySQL 8.0.18 and later), and zlib otherwise (MariaDB
+servers).
 
 "compression" accepts following values:
 
-@li REQUIRED: connection will be established with compression enabled.
-@li PREFERRED: same as REQUIRED.
+@li REQUIRED: connection will only be made when the server supports
+compression.
+@li PREFERRED: shell will attempt to establish connection with compression
+enabled, but if the server does not support it, connection will be
+established without compression.
 @li DISABLED: (default) connection will be established without compression.
 
 For convenience "compression" also accepts Boolean: 'True', 'False', '1',
 and '0' values which map to REQUIRED and DISABLED respectively.
+
+"compression-level" expects an integer from 1 to 20 (default 3): the zstd
+level the server compresses its data with. It has no effect on zlib. If
+"compression" is not defined, a "compression-level" turns compression on.
 )*");
 #else
 REGISTER_HELP_TOPIC_TEXT(TOPIC_CONNECTION_COMPRESSION, R"*(

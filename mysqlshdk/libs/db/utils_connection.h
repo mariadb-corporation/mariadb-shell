@@ -139,10 +139,11 @@ inline constexpr const char kNetReadTimeout[] = "net-read-timeout";
 inline constexpr const char kNetWriteTimeout[] = "net-write-timeout";
 inline constexpr const char kCompression[] = "compression";
 #ifndef MARIADB_BUILD
-// MariaDB Connector/C has only on/off (zlib) compression.
+// MariaDB Connector/C has one on/off compression option: it picks zstd when
+// the server offers it and the zstd plugin loads, else zlib.
 inline constexpr const char kCompressionAlgorithms[] = "compression-algorithms";
-inline constexpr const char kCompressionLevel[] = "compression-level";
 #endif
+inline constexpr const char kCompressionLevel[] = "compression-level";
 inline constexpr const char kLocalInfile[] = "local-infile";
 inline constexpr const char kNetBufferLength[] = "net-buffer-length";
 inline constexpr const char kMaxAllowedPacket[] = "max-allowed-packet";
