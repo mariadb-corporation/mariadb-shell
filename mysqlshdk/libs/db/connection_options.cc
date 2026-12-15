@@ -55,6 +55,7 @@ const std::set<std::string> uri_extra_options = {
     kNetWriteTimeout,
     kCompression,
     kLocalInfile,
+    kInitCommand,
     kNetBufferLength,
     kMaxAllowedPacket,
     kMysqlPluginDir,

@@ -1681,6 +1681,8 @@ The following options are valid for use either in a URI or in a dictionary:
 - connection-attributes: List of connection attributes to be registered at the
   PERFORMANCE_SCHEMA connection attributes tables.
 - local-infile: Enable/disable LOAD DATA LOCAL INFILE.
+- init-command: An SQL statement to execute after connecting to the server, and
+  again after a reconnection. If it fails, so does the connection.
 - net-buffer-length: The buffer size for TCP/IP and socket communication.
 ?{not __mariadb_build}
 - plugin-authentication-kerberos-client-mode: (Windows) Allows defining the
@@ -2109,6 +2111,8 @@ The following options are valid for use either in a URI or in a dictionary:
 - connection-attributes: List of connection attributes to be registered at the
   PERFORMANCE_SCHEMA connection attributes tables.
 - local-infile: Enable/disable LOAD DATA LOCAL INFILE.
+- init-command: An SQL statement to execute after connecting to the server, and
+  again after a reconnection. If it fails, so does the connection.
 - net-buffer-length: The buffer size for TCP/IP and socket communication.
 ?{not __mariadb_build}
 - plugin-authentication-kerberos-client-mode: (Windows) Allows defining the
@@ -2642,6 +2646,8 @@ The following options are valid for use either in a URI or in a dictionary:
 - connection-attributes: List of connection attributes to be registered at the
   PERFORMANCE_SCHEMA connection attributes tables.
 - local-infile: Enable/disable LOAD DATA LOCAL INFILE.
+- init-command: An SQL statement to execute after connecting to the server, and
+  again after a reconnection. If it fails, so does the connection.
 - net-buffer-length: The buffer size for TCP/IP and socket communication.
 ?{not __mariadb_build}
 - plugin-authentication-kerberos-client-mode: (Windows) Allows defining the

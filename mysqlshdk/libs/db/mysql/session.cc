@@ -590,6 +590,13 @@ void Session_impl::connect(
     mysql_options(_mysql, MYSQL_OPT_LOCAL_INFILE, &local_infile);
   }
 
+  // Run by the client library after connecting, and after a reconnection; an
+  // error in it fails the connection.
+  if (connection_options.has(mysqlshdk::db::kInitCommand)) {
+    mysql_options(_mysql, MYSQL_INIT_COMMAND,
+                  connection_options.get(mysqlshdk::db::kInitCommand).c_str());
+  }
+
   // m_local_infile stores the callbacks explicitly configured on the Session.
   // reject_local_infile_requests() only affects the callbacks installed on
   // this MYSQL handle for the current connect() call, so reconnecting with

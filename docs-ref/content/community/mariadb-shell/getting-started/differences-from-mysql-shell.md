@@ -61,6 +61,7 @@ MariaDB Connector/C replaces the MySQL client library, and some MySQL 8.0 client
 | `mariadb://` URI scheme | The default scheme for connection URIs. `mysql://` is accepted as a synonym. See [Connection URIs and Options](../connecting/connection-uris-and-options.md). |
 | `mariadb+ssh://` URIs | Describe an SSH tunnel and the database connection in a single URI. See [SSH Tunnels](../connecting/ssh-tunnels.md). |
 | `sandbox` global object | Deploys and manages local MariaDB and MySQL test servers, detecting the vendor from the server binary. See [Sandbox Instances](../sandbox-instances.md). |
+| `init-command` connection option | An SQL statement to run after connecting, and again after a reconnection, such as `SET SESSION sql_mode = 'ANSI'`. On the command line and in option files, `--init-command`, as with the `mariadb` and `mysql` clients. See [Connection URIs and Options](../connecting/connection-uris-and-options.md). |
 | `server_vendor` session property | `session.server_vendor` returns `MariaDB` or `MySQL`. See [Sessions](sessions.md). |
 | `%vendor%` prompt variable and Nerd Fonts themes | Prompts show the vendor of the connected server. Two additional sample themes use Nerd Fonts symbols. See [Prompt](../customizing/prompt.md). |
 | `login-path` credential helper | The default credential store helper on Linux. It stores passwords in the obfuscated `~/.mylogin.cnf` login file and is also available on macOS. See [Credential Store](../connecting/credential-store.md). |
