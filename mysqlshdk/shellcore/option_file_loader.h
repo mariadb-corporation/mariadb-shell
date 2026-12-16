@@ -71,6 +71,9 @@ class Option_file_loader {
    * ssl-ca): the option files' ones, then the login file's. Prints them and
    * exits for --print-defaults.
    *
+   * A connect-timeout from a client group is in seconds, as for the mysql and
+   * mariadb clients, and is given to the shell in milliseconds.
+   *
    * On MySQL, argv is allocated on alloc; on MariaDB, it is valid while this
    * object lives.
    *
@@ -93,7 +96,19 @@ class Option_file_loader {
   // same ones (--no-defaults, --defaults-file, ...).
   std::vector<char *> m_original_argv;
 
+  // The options the shell's groups set in the option files, read again from
+  // them the first time, as "--name[=value]".
+  const std::vector<std::string> &shell_group_options();
+
+  // Turns the seconds of a connect-timeout that a client group sets into the
+  // shell's milliseconds, among the option files' options at argv[1 .. end-1].
+  void connect_timeout_to_milliseconds(char **argv, int end);
+
+  std::optional<std::vector<std::string>> m_shell_group_options;
   std::optional<std::unordered_set<std::string>> m_shell_group_option_names;
+
+  // The connect-timeout option that replaces a client group's one in argv.
+  std::string m_connect_timeout_option;
 
 #ifdef MARIADB_BUILD
   // What the command line says about the login file.

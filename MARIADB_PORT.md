@@ -1347,7 +1347,10 @@ groups (`k_client_option_groups` in `shell_options.h`) so existing option files 
 working. MariaDB builds read `[client]`, `[client-server]` and `[client-mariadb]`, as
 the `mariadb` client does (RPM's `/etc/my.cnf` sets the socket in `[client-server]`);
 MySQL builds only `[client]`. Options in a client group that the shell lacks are
-skipped with a startup warning, never an error.
+skipped with a startup warning, never an error. A client group's `connect-timeout`
+is in seconds, as for the clients, where upstream reads it in milliseconds:
+`Option_file_loader` multiplies the winning value by 1000 unless the shell's groups
+set the same value (mysys does not say which group an option came from).
 
 ### 14.3 Compatibility aliases
 

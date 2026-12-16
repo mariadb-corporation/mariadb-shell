@@ -211,7 +211,9 @@ for cnf, args in [("[client]\ndefault-auth=authentication_ldap_sasl_client\n", [
 
 #@<> plugin-dir is --mysql-plugin-dir
 plugin_dir = os.path.join(__tmp_dir, "client_plugins")
-for cnf, args in [(f"[client]\nplugin-dir={plugin_dir}\n", []), ("", [f"--plugin-dir={plugin_dir}"])]:
+# option files take a backslash as an escape (Temp\rut-... would hold a \r)
+cnf_plugin_dir = plugin_dir.replace("\\", "\\\\")
+for cnf, args in [(f"[client]\nplugin-dir={cnf_plugin_dir}\n", []), ("", [f"--plugin-dir={plugin_dir}"])]:
     run_with_cnf(cnf, "print('plugin dir:', shell.options['mysqlPluginDir'])", args)
     EXPECT_STDOUT_NOT_CONTAINS("unknown option")
     EXPECT_STDOUT_CONTAINS(f"plugin dir: {plugin_dir}")

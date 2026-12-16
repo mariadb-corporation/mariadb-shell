@@ -1710,6 +1710,48 @@ mysql
   }
 }
 
+TEST_F(Shell_cmdline_options, mycnf_client_group_connect_timeout) {
+  // The client groups' connect-timeout is in seconds, as for the mysql and
+  // mariadb clients; the shell's own one, in milliseconds.
+  const auto connect_timeout = [this](const std::string &mycnf,
+                                      const char *cmdline_option = nullptr) {
+    make_mycnf(mycnf);
+    char *argv0[] = {const_cast<char *>("ut"), &defaults_file[0],
+                     const_cast<char *>(cmdline_option), NULL};
+    Shell_options so(cmdline_option ? 3 : 2, argv0, "",
+                     mysqlsh::Shell_options::Option_flags_set(
+                         mysqlsh::Shell_options::Option_flags::READ_MYCNF));
+    EXPECT_EQ(0, so.get().exit_code) << mycnf;
+    return so.get().connection_options().get_connect_timeout();
+  };
+
+  EXPECT_EQ(30000, connect_timeout("[client]\nconnect_timeout=30\n"));
+  EXPECT_EQ(3000, connect_timeout("[client]\nloose-connect-timeout=3\n"));
+  EXPECT_EQ(0, connect_timeout("[client]\nconnect-timeout=0\n"));
+  EXPECT_EQ(5000, connect_timeout("[mysqlsh]\nconnect-timeout=5000\n"));
+
+  // the last one wins, in its own unit
+  EXPECT_EQ(5000, connect_timeout(
+                      "[client]\nconnect_timeout=30\n"
+                      "[mysqlsh]\nconnect-timeout=5000\n"));
+  EXPECT_EQ(30000, connect_timeout(
+                       "[mysqlsh]\nconnect-timeout=5000\n"
+                       "[client]\nconnect_timeout=30\n"));
+  // the group is told by the value: one both set is the shell's
+  EXPECT_EQ(5000, connect_timeout(
+                      "[mysqlsh]\nconnect-timeout=5000\n"
+                      "[client]\nconnect_timeout=5000\n"));
+
+  // the command line's is in milliseconds
+  EXPECT_EQ(30, connect_timeout("[client]\nconnect_timeout=7\n",
+                                "--connect-timeout=30"));
+
+#ifdef MARIADB_BUILD
+  EXPECT_EQ(2000, connect_timeout("[client-server]\nconnect_timeout=2\n"));
+  EXPECT_EQ(4000, connect_timeout("[client-mariadb]\nconnect-timeout=4\n"));
+#endif
+}
+
 #ifdef HAVE_X_PROTOCOL
 TEST_F(Shell_cmdline_options, mycnf_default_session_type) {
   // check that we'll default to mysql:// if there's any connection option
