@@ -4,7 +4,12 @@ name: MariaDB-Sandbox-Server
 # this exact string (see its "Resolve Sandbox Server Runs" step) -- there is
 # no API field that exposes a workflow_dispatch run's inputs directly, so the
 # tag/branch has to be readable from the run's own display title instead.
-run-name: Sandbox Server ${{ inputs.mariadb_version || 'main' }}
+#
+# An unsigned build is titled "Sandbox Server <tag> (unsigned)", so that none of
+# those lookups -- publish-release.yml, sandbox-verification.yml, release.py,
+# the plugins repo's update_version.py -- can ever pick it: they match the
+# title exactly. Only a build started with sign=true is published.
+run-name: Sandbox Server ${{ inputs.mariadb_version || 'main' }}${{ !inputs.sign && ' (unsigned)' || '' }}
 
 on:
   workflow_dispatch:
@@ -14,6 +19,10 @@ on:
         type: string
         required: false
         default: 'main'
+      sign:
+        description: "Sign the macOS and Windows packages and notarize the macOS ones (needs a release-build approval once the builds finish; only main can sign). Only a signed build is published."
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -522,6 +531,38 @@ jobs:
     secrets: inherit
 
   # ==========================================================================
+  # SIGN THE MACOS AND WINDOWS PACKAGES (only when started with sign=true)
+  #
+  # The same reusable workflows as shell-release.yml's. Each replaces the
+  # artifacts with signed packages of the same names, and leaves a marker
+  # (macos-signed-<Team ID>, windows-signed) that sandbox-verification.yml
+  # checks the signatures against. Both wait in release-build when the builds
+  # have finished, so one approval releases both and they sign in parallel.
+  # Linux packages are not signed.
+  # ==========================================================================
+  sign-macos:
+    needs: build
+    if: ${{ inputs.sign }}
+    uses: ./.github/workflows/sign-macos.yml
+    # Without it the called workflow sees no secrets at all, not even those of
+    # the release-build environment its job names.
+    secrets: inherit
+    with:
+      artifacts: '["mariadb-sandbox-macos-x64", "mariadb-sandbox-macos-arm64"]'
+
+  sign-windows:
+    needs: build
+    if: ${{ inputs.sign }}
+    uses: ./.github/workflows/sign-windows.yml
+    secrets: inherit
+    permissions:
+      id-token: write   # the signing job's Azure login (OIDC)
+      actions: read
+      contents: read
+    with:
+      artifacts: '["mariadb-sandbox-windows-x64", "mariadb-sandbox-windows-arm64"]'
+
+  # ==========================================================================
   # VERIFY THE PACKAGES THIS RUN JUST BUILT
   #
   # A package is not "OK" because it compiled: it is OK when a sandbox deploys
@@ -547,8 +588,17 @@ jobs:
   # public artifacts through the automatic GITHUB_TOKEN.
   # ==========================================================================
   verify:
-    needs: [build, rocky]
+    needs: [build, rocky, sign-macos, sign-windows]
+    # The signing jobs are skipped in an unsigned build, and a job whose needs
+    # were skipped is skipped too unless its condition says otherwise.
+    if: >-
+      ${{ !cancelled()
+          && needs.build.result == 'success' && needs.rocky.result == 'success'
+          && (needs.sign-macos.result == 'success' || (!inputs.sign && needs.sign-macos.result == 'skipped'))
+          && (needs.sign-windows.result == 'success' || (!inputs.sign && needs.sign-windows.result == 'skipped')) }}
     uses: ./.github/workflows/sandbox-verification.yml
     with:
       server_tag: ${{ inputs.mariadb_version || 'main' }}
       server_run_id: ${{ github.run_id }}
+      # The signatures are then required, not just checked when present.
+      server_signed: ${{ inputs.sign }}
