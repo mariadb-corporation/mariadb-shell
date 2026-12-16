@@ -86,9 +86,13 @@ SERVER_CHECKSUMS_ASSET = "SERVER_SHA256SUMS"
 # outdated: rebuilding the same version with today's recipe gives different
 # packages (2026-11: the version that started shipping its own OpenSSL). Keep
 # the list current when a file is added to, or dropped from, the packaging.
+# The signing is part of it: the macOS and Windows packages are signed.
 SANDBOX_PACKAGING_FILES = (
     ".github/workflows/sandbox-server.yml",
     ".github/workflows/sandbox-server-rocky-linux.yml",
+    ".github/workflows/sign-macos.yml",
+    ".github/workflows/sign-windows.yml",
+    "scripts/sign_macos_package.sh",
     "docker/linux-rocky9-server.Dockerfile",
     "docker/entrypoint-sandbox-server.sh",
     "scripts/prune_sandbox_server.sh",

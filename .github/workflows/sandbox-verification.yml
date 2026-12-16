@@ -61,6 +61,13 @@ on:
       server_run_id:
         type: string
         required: false
+      # The server run signed its macOS and Windows packages: their signing
+      # markers must be there. Without it, the signatures are checked only when
+      # the markers are, as for a build verified after the fact.
+      server_signed:
+        type: boolean
+        required: false
+        default: false
 
 # Only a label; the resolve job's log is the record of what was actually picked.
 run-name: >-
@@ -87,6 +94,8 @@ jobs:
       shell_run_id: ${{ steps.pick.outputs.shell_run_id }}
       server_run_id: ${{ steps.pick.outputs.server_run_id }}
       server_tag: ${{ steps.pick.outputs.server_tag }}
+      team_id: ${{ steps.signed.outputs.team_id }}
+      publisher: ${{ steps.signed.outputs.publisher }}
 
     steps:
       - name: Resolve Build Runs
@@ -177,6 +186,46 @@ jobs:
             echo "server_run_id=$SERVER_RUN_ID"
             echo "server_tag=$SERVER_TAG"
           } >> "$GITHUB_OUTPUT"
+
+      # sign-macos.yml and sign-windows.yml leave a marker in a run whose
+      # packages they signed: macos-signed-<Team ID>, and windows-signed, whose
+      # signed.txt names the publisher. As in verify-packages.yml, a marker makes
+      # the legs of its platform require those signatures. The artifacts of a
+      # run still in progress, such as the build calling this, are listed too.
+      - name: Detect Signed Server Packages
+        id: signed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ steps.pick.outputs.server_run_id }}
+          REQUIRED: ${{ inputs.server_signed }}
+        run: |
+          set -euo pipefail
+          NAMES=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[].name')
+
+          TEAM=$(printf '%s\n' "$NAMES" | sed -n 's/^macos-signed-//p' | head -n 1)
+          if [ -n "$TEAM" ]; then
+            echo "==> macOS server packages are signed by team $TEAM"
+            echo "team_id=$TEAM" >> "$GITHUB_OUTPUT"
+          elif [ "$REQUIRED" = "true" ]; then
+            echo "::error::run $RUN_ID signed its packages, but has no macos-signed-<Team ID> marker"
+            exit 1
+          else
+            echo "==> macOS server packages are not signed"
+          fi
+
+          if printf '%s\n' "$NAMES" | grep -qx windows-signed; then
+            gh run download "$RUN_ID" -R "$REPO" -n windows-signed -D _windows-signed
+            PUBLISHER=$(sed -n 's/^publisher=//p' _windows-signed/signed.txt)
+            [ -n "$PUBLISHER" ] || { echo "::error::windows-signed names no publisher"; exit 1; }
+            echo "==> Windows server packages are signed by $PUBLISHER"
+            echo "publisher=$PUBLISHER" >> "$GITHUB_OUTPUT"
+          elif [ "$REQUIRED" = "true" ]; then
+            echo "::error::run $RUN_ID signed its packages, but has no windows-signed marker"
+            exit 1
+          else
+            echo "==> Windows server packages are not signed"
+          fi
 
   # ==========================================================================
   # One runner per platform, in two deliberately different environments.
@@ -481,6 +530,19 @@ jobs:
             echo "shell_root=$(cd "$SHELL_ROOT" && pwd)"
             echo "server_root=$(cd "$SERVER_ROOT" && pwd)"
           } >> "$GITHUB_OUTPUT"
+
+      # The server package's signatures, when its run signed them: every
+      # binary, against this machine's trust (and, on macOS, Apple's
+      # notarization record), before anything runs it.
+      - name: Check Server Package Signatures
+        if: >-
+          ${{ (runner.os == 'macOS' && needs.resolve.outputs.team_id != '')
+              || (runner.os == 'Windows' && needs.resolve.outputs.publisher != '') }}
+        env:
+          EXPECT_TEAM_ID: ${{ needs.resolve.outputs.team_id }}
+          EXPECT_WINDOWS_PUBLISHER: ${{ needs.resolve.outputs.publisher }}
+          SERVER_ROOT: ${{ steps.unpack.outputs.server_root }}
+        run: bash scripts/check_package_signatures.sh "$SERVER_ROOT"
 
       # ====================================================================
       # 4. PUT BOTH bin/ DIRECTORIES ON THE PATH

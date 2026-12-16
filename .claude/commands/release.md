@@ -363,10 +363,17 @@ To build a tag, say which tag is being built and why first:
 ISO-8601) and run:
 
 ```
-gh workflow run sandbox-server.yml -R mariadb-corporation/mariadb-shell --ref main -f mariadb_version=<tag>
+gh workflow run sandbox-server.yml -R mariadb-corporation/mariadb-shell --ref main -f mariadb_version=<tag> -f sign=true
 python3 scripts/release.py find-run --workflow sandbox-server.yml \
     --event workflow_dispatch --title "Sandbox Server <tag>" --created-after <time>
 ```
+
+Always with `sign=true`: only a signed build is titled `Sandbox Server <tag>`,
+which is what `preflight`, `update-version` and Publish Release look for (an
+unsigned one is `Sandbox Server <tag> (unsigned)`). Once its builds finish,
+each run waits for a `release-build` review that releases its macOS and
+Windows signing, so watch it with `release.py watch <run> --approve`, as for
+the shell build in step 3.
 
 Then watch it, and report each build as `<tag>: MariaDB-Sandbox-Server run N
 — <result>`. Start all the builds and watchers together, since the series
