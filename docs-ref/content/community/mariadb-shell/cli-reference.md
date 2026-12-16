@@ -139,8 +139,9 @@ Without a mode option, the shell starts in the mode set by the `defaultMode` [co
 | `--ssl-crlpath=<dir>` | Directory with certificate revocation list files in PEM format. |
 | `--ssl-fp=<fingerprint>` | Fingerprint of the server certificate, in hexadecimal. Requires TLS, and is checked instead of the certificate authority and the host name. |
 | `--ssl-fplist=<file>` | File with accepted server certificate fingerprints, one per line. Requires TLS, as `--ssl-fp` does. |
-| `--ssl-cipher=<list>` | Permitted ciphers. With OpenSSL, the list also selects the TLS 1.3 cipher suites. |
+| `--ssl-cipher=<list>` | Permitted ciphers. With OpenSSL, the list also selects the TLS 1.3 cipher suites. Can't be combined with `--tls-ciphersuites`. |
 | `--tls-version=<version>` | TLS versions to allow: `TLSv1.2`, `TLSv1.3`, or both, separated by a comma. |
+| `--tls-ciphersuites=<list>` | TLS 1.3 cipher suites to allow, separated by colons. Requires OpenSSL. |
 
 See [Encrypted Connections](connecting/encrypted-connections.md).
 

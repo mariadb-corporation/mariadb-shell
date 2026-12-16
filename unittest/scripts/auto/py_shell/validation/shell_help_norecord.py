@@ -1634,11 +1634,15 @@ The following options are valid for use either in a URI or in a dictionary:
 ?{}
 ?{__mariadb_build}
 - ssl-cipher: The list of permissible encryption ciphers. With OpenSSL, the
-  list also selects the TLS v1.3 cipher suites.
+  list also selects the TLS v1.3 cipher suites. Cannot be combined with
+  tls-ciphersuites.
 ?{}
 - tls-version: List of protocols permitted for secure connections.
 ?{not __mariadb_build}
 - tls-ciphersuites: List of TLS v1.3 ciphers to use.
+?{}
+?{__mariadb_build}
+- tls-ciphersuites: List of TLS v1.3 ciphers to use. Requires OpenSSL.
 ?{}
 ?{not __mariadb_build}
 - tls-kex: TLS key exchange groups to use. Expects a colon-separated list.
@@ -2064,11 +2068,15 @@ The following options are valid for use either in a URI or in a dictionary:
 ?{}
 ?{__mariadb_build}
 - ssl-cipher: The list of permissible encryption ciphers. With OpenSSL, the
-  list also selects the TLS v1.3 cipher suites.
+  list also selects the TLS v1.3 cipher suites. Cannot be combined with
+  tls-ciphersuites.
 ?{}
 - tls-version: List of protocols permitted for secure connections.
 ?{not __mariadb_build}
 - tls-ciphersuites: List of TLS v1.3 ciphers to use.
+?{}
+?{__mariadb_build}
+- tls-ciphersuites: List of TLS v1.3 ciphers to use. Requires OpenSSL.
 ?{}
 ?{not __mariadb_build}
 - tls-kex: TLS key exchange groups to use. Expects a colon-separated list.
@@ -2599,11 +2607,15 @@ The following options are valid for use either in a URI or in a dictionary:
 ?{}
 ?{__mariadb_build}
 - ssl-cipher: The list of permissible encryption ciphers. With OpenSSL, the
-  list also selects the TLS v1.3 cipher suites.
+  list also selects the TLS v1.3 cipher suites. Cannot be combined with
+  tls-ciphersuites.
 ?{}
 - tls-version: List of protocols permitted for secure connections.
 ?{not __mariadb_build}
 - tls-ciphersuites: List of TLS v1.3 ciphers to use.
+?{}
+?{__mariadb_build}
+- tls-ciphersuites: List of TLS v1.3 ciphers to use. Requires OpenSSL.
 ?{}
 ?{not __mariadb_build}
 - tls-kex: TLS key exchange groups to use. Expects a colon-separated list.

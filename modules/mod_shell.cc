@@ -632,13 +632,17 @@ REGISTER_HELP(TOPIC_CONNECTION_OPTION_PASSWORDS4,
 #else
 // MariaDB Connector/C has no setting of its own for the TLS v1.3 cipher
 // suites: its OpenSSL backend applies the ssl-cipher list to both TLS v1.3 and
-// older versions. The options MariaDB builds do not have (tls-ciphersuites,
-// compression-algorithms, the MySQL client authentication plugins' options,
-// password1/2/3) are left out, so their ${} lines below expand to nothing.
+// older versions, and tls-ciphersuites goes through it. The options MariaDB
+// builds do not have (compression-algorithms, the MySQL client authentication
+// plugins' options, password1/2/3) are left out, so their ${} lines below
+// expand to nothing.
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_SSL_CIPHER,
               "@li ssl-cipher: The list of permissible encryption ciphers. "
               "With OpenSSL, the list also selects the TLS v1.3 cipher "
-              "suites.");
+              "suites. Cannot be combined with tls-ciphersuites.");
+REGISTER_HELP(TOPIC_CONNECTION_OPTION_TLS_CIPHERSUITES,
+              "@li tls-ciphersuites: List of TLS v1.3 ciphers to use. "
+              "Requires OpenSSL.");
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_GET_SERVER_PUBLIC_KEY,
               "@li get-server-public-key: Accepted for compatibility. The "
               "public key the server requires for RSA key pair-based password "

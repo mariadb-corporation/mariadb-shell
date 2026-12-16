@@ -220,6 +220,16 @@ For example, to restrict a connection to TLS 1.2 with one cipher:
 mariadb-shell dba@db1.example.com --tls-version=TLSv1.2 --ssl-cipher=ECDHE-RSA-AES128-GCM-SHA256
 ```
 
+The `tls-ciphersuites` option takes a colon-separated list of TLS 1.3 cipher suites, such as `TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`, and leaves the TLS 1.2 ciphers as they are, as in MySQL Shell. MariaDB Connector/C has a single cipher setting for both, so:
+
+* `tls-ciphersuites` can't be combined with `ssl-cipher`;
+* each name must be a TLS 1.3 cipher suite, starting with `TLS_`, and the list can't be empty. Names that OpenSSL doesn't know are skipped, as long as one is known;
+* it requires a MariaDB Connector/C built with OpenSSL, as in MariaDB Shell's packages.
+
+```sh
+mariadb-shell dba@db1.example.com --tls-ciphersuites=TLS_CHACHA20_POLY1305_SHA256
+```
+
 If client and server have no protocol version or cipher in common, the connection fails with error 2026.
 
 ## Related Topics

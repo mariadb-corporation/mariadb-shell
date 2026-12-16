@@ -111,11 +111,13 @@ inline constexpr const char kSslTlsVersions[] = "tls-versions";
 inline constexpr const char kSslFp[] = "ssl-fp";
 inline constexpr const char kSslFpList[] = "ssl-fplist";
 #endif
-#ifndef MARIADB_BUILD
-// MariaDB Connector/C has no setting for the TLS v1.3 cipher suites (with
-// OpenSSL, ssl-cipher sets them too) or for any of the post-quantum TLS
-// settings, so MariaDB builds do not offer them at all.
+// MariaDB Connector/C has no setting of its own for the TLS v1.3 cipher suites:
+// with OpenSSL, it applies the ssl-cipher list to them first, so a MariaDB
+// build passes tls-ciphersuites through it (Session_impl::setup_ssl()).
 inline constexpr const char kSslTlsCiphersuites[] = "tls-ciphersuites";
+#ifndef MARIADB_BUILD
+// MariaDB Connector/C has no setting for any of the post-quantum TLS settings,
+// so MariaDB builds do not offer them at all.
 inline constexpr const char kSslTlsKex[] = "tls-kex";
 inline constexpr const char kSslForcePqc[] = "force-pqc";
 inline constexpr const char kSslUsePqcSign[] = "use-pqc-sign";
@@ -243,8 +245,8 @@ inline const std::set<std::string> uri_connection_attributes = {
     kSslFp,
     kSslFpList,
 #endif
-#ifndef MARIADB_BUILD
     kSslTlsCiphersuites,
+#ifndef MARIADB_BUILD
     kSslTlsKex,
     kSslForcePqc,
     kSslUsePqcSign,

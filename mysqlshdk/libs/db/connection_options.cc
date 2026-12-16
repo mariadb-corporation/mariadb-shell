@@ -234,8 +234,8 @@ void Connection_options::set_login_options_from(
   m_ssl_options.clear_fp();
   m_ssl_options.clear_fplist();
 #endif
-#ifndef MARIADB_BUILD
   m_ssl_options.clear_tls_ciphersuites();
+#ifndef MARIADB_BUILD
   m_ssl_options.clear_tls_kex();
   m_ssl_options.clear_force_pqc();
   m_ssl_options.clear_use_pqc_sign();
@@ -254,9 +254,9 @@ void Connection_options::set_login_options_from(
   if (ssl.has_fp()) m_ssl_options.set_fp(ssl.get_fp());
   if (ssl.has_fplist()) m_ssl_options.set_fplist(ssl.get_fplist());
 #endif
-#ifndef MARIADB_BUILD
   if (ssl.has_tls_ciphersuites())
     m_ssl_options.set_tls_ciphersuites(ssl.get_tls_ciphersuites());
+#ifndef MARIADB_BUILD
   if (ssl.has_tls_kex()) m_ssl_options.set_tls_kex(ssl.get_tls_kex());
   if (ssl.has_force_pqc()) m_ssl_options.set_force_pqc(ssl.get_force_pqc());
   if (ssl.has_use_pqc_sign())
@@ -845,11 +845,9 @@ void Connection_options::set(const std::string &name,
   } else if (shcore::str_caseeq(name, kSslTlsVersions)) {
     m_ssl_options.set_tls_version(
         shcore::str_join(values.begin(), values.end(), ","));
-#ifndef MARIADB_BUILD
   } else if (shcore::str_caseeq(name, kSslTlsCiphersuites)) {
     m_ssl_options.set_tls_ciphersuites(
         shcore::str_join(values.begin(), values.end(), ":"));
-#endif
   } else if (m_options.has(name) || m_ssl_options.has(name) ||
              is_extra_option(name)) {
     // All the connection parameters accept only 1 value

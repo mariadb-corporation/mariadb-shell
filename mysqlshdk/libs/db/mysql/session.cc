@@ -934,6 +934,52 @@ void Session_impl::add_connection_warning(const std::string &message) {
   m_connection_warnings.push_back(message);
 }
 
+#ifdef MARIADB_BUILD
+namespace {
+// Connector/C has a single cipher setting. With OpenSSL, it tries the string as
+// TLS v1.3 cipher suites first (SSL_CTX_set_ciphersuites()) and, only if none
+// of the names is one, as the cipher list of the older versions, so
+// tls-ciphersuites goes through ssl-cipher. Refused here is what would not do
+// what MySQL does with it: another TLS library, a name which OpenSSL would
+// take as a TLS v1.2 cipher, an empty list (OpenSSL's way to turn TLS v1.3
+// off, which Connector/C ignores), and ssl-cipher too, which needs the same
+// setting.
+std::string tls_ciphersuites_as_cipher(
+    const mysqlshdk::db::Ssl_options &ssl_options) {
+  using mysqlshdk::db::kSslCipher;
+  using mysqlshdk::db::kSslTlsCiphersuites;
+
+  if (ssl_options.has_cipher())
+    throw std::invalid_argument(shcore::str_format(
+        "The %s and %s options cannot be combined: this client sets the TLS "
+        "v1.3 cipher suites and the older versions' ciphers through a single "
+        "setting.",
+        kSslCipher, kSslTlsCiphersuites));
+
+  const char *library = nullptr;
+  mariadb_get_infov(nullptr, MARIADB_TLS_LIBRARY, &library);
+  if (!library || !shcore::str_ibeginswith(library, "OpenSSL"))
+    throw std::invalid_argument(shcore::str_format(
+        "The %s option requires a client library built with OpenSSL, this one "
+        "uses %s.",
+        kSslTlsCiphersuites, library ? library : "none"));
+
+  const auto &value = ssl_options.get_tls_ciphersuites();
+  const auto names = shcore::str_split(value, ":");
+  if (value.empty() ||
+      std::any_of(names.begin(), names.end(), [](const std::string &name) {
+        return !shcore::str_beginswith(name, "TLS_");
+      }))
+    throw std::invalid_argument(shcore::str_format(
+        "Invalid value '%s' for '%s': expected a colon-separated list of TLS "
+        "v1.3 cipher suites, such as TLS_AES_256_GCM_SHA384.",
+        value.c_str(), kSslTlsCiphersuites));
+
+  return value;
+}
+}  // namespace
+#endif
+
 std::optional<mysqlshdk::db::Ssl_mode> Session_impl::setup_ssl(
     const mysqlshdk::db::Ssl_options &ssl_options) {
   int value;
@@ -1000,7 +1046,11 @@ std::optional<mysqlshdk::db::Ssl_mode> Session_impl::setup_ssl(
                        ssl_options.get_fplist().c_str());
 #endif
 
-#ifndef MARIADB_BUILD
+#ifdef MARIADB_BUILD
+      if (ssl_options.has_tls_ciphersuites())
+        mysql_options(_mysql, MYSQL_OPT_SSL_CIPHER,
+                      tls_ciphersuites_as_cipher(ssl_options).c_str());
+#else
       if (ssl_options.has_tls_ciphersuites())
         mysql_options(_mysql, MYSQL_OPT_TLS_CIPHERSUITES,
                       (ssl_options.get_tls_ciphersuites().c_str()));
