@@ -37,6 +37,14 @@ set(library_SRC
   secret_spec.cc
 )
 
+if(MARIADB_BUILD)
+  # Connector/C does not read .mylogin.cnf, the shell does (--login-path), and
+  # so does the login-path helper
+  list(APPEND library_SRC
+    ${CMAKE_SOURCE_DIR}/mysql-secret-store/login-path/login_file.cc
+  )
+endif()
+
 add_convenience_library(mysql-secret-store-api ${library_SRC})
 
 target_link_libraries(mysql-secret-store-api

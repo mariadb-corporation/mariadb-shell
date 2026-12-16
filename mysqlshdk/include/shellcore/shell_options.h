@@ -101,6 +101,8 @@ struct MEM_ROOT;
 
 namespace mysqlsh {
 
+class Option_file_loader;
+
 /// The option-file groups the shell reads besides its own ([mariadb-shell] and
 /// [mysqlsh]): the ones shared with other client programs, the same ones the
 /// client library's own programs read. Options in them that the shell does not
@@ -272,6 +274,8 @@ class Shell_options final : public shcore::Options {
       const std::function<void(const std::string &)> &on_error = {},
       const std::function<void(const std::string &)> &on_warning = {});
 
+  ~Shell_options() override;
+
   void set(const std::string &option, const std::string &value) {
     Options::set(option, value);
   }
@@ -386,10 +390,9 @@ class Shell_options final : public shcore::Options {
   bool m_ssl_mode_from_skip_ssl = false;
   std::optional<mysqlshdk::db::Ssl_mode> m_ssl_mode_before_skip_ssl;
 
-#ifdef MARIADB_BUILD
-  // argv buffer allocated by my_load_defaults(); released with free_defaults().
-  char **m_mariadb_defaults_argv = nullptr;
-#endif
+  // Reads the option files for handle_mycnf_options(), and owns what it
+  // allocates for argv until the options are parsed.
+  std::unique_ptr<Option_file_loader> m_option_file_loader;
 
   bool print_cmd_line_helper = false;
   bool print_cmd_line_version = false;

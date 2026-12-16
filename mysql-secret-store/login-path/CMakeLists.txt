@@ -34,9 +34,10 @@ set(helper_file "login_path_helper.h")
 set(helper_class "login_path::Login_path_helper")
 
 IF(MARIADB_BUILD)
-  # MariaDB ships no mysql_config_editor, .mylogin.cnf is handled in-tree
+  # MariaDB ships no mysql_config_editor, .mylogin.cnf is handled in-tree, by
+  # login_file.cc, which mysql-secret-store-api builds: the shell reads the
+  # file too
   set(helper_src
-    login_file.cc
     login_path_helper.cc
   )
 ELSE()

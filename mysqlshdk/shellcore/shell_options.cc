@@ -55,6 +55,7 @@
 #include "mysqlshdk/libs/db/uri_parser.h"
 #include "mysqlshdk/libs/utils/log_sql.h"
 #include "mysqlshdk/shellcore/credential_manager.h"
+#include "mysqlshdk/shellcore/option_file_loader.h"
 #include "shellcore/ishell_core.h"
 #include "shellcore/shell_notifications.h"
 #include "shellcore/shell_resultset_dumper.h"
@@ -80,71 +81,6 @@ void obfuscate_uri_password(const std::string &nopassword_uri, char *argv) {
   shcore::clear_buffer(value, value_length);
   strncpy(value, nopassword_uri.c_str(), value_length + 1);
   value[value_length] = '\0';
-}
-
-// Option files may spell option names with '_' for '-' (e.g. ssl_ca);
-// normalizes the name part of "--name[=value]" in place.
-void normalize_option_name(char *arg) {
-  for (; *arg != '\0' && *arg != '='; ++arg) {
-    if (*arg == '_') *arg = '-';
-  }
-}
-
-#ifdef MARIADB_BUILD
-// MariaDB's my_load_defaults() puts the option-file options right after
-// argv[0] and reuses the original pointers for the command-line args it keeps,
-// while the injected ones are freshly allocated: the first original pointer
-// ends them.
-int end_of_defaults(char **argv, int argc,
-                    const std::unordered_set<char *> &original_args) {
-  int i = 1;
-  while (i < argc && !original_args.count(argv[i])) ++i;
-  return i;
-}
-#else
-// MySQL's my_load_defaults() ends the option-file options with a separator.
-constexpr const char *k_defaults_args_separator = "----args-separator----";
-
-int end_of_defaults(char **argv, int argc) {
-  int i = 1;
-  while (i < argc && strcmp(argv[i], k_defaults_args_separator) != 0) ++i;
-  return i;
-}
-#endif
-
-// The option names the option files set in the given groups, as spelled
-// ("--name" or "--loose-name"). original_argv is the command line as
-// received, so its --no-defaults, --defaults-file, ... pick the same files as
-// the main my_load_defaults() call in Shell_options::handle_mycnf_options().
-// Must run after that call, which has handled --print-defaults.
-std::unordered_set<std::string> option_names_in_groups(
-    const std::vector<char *> &original_argv, const char **groups) {
-  std::unordered_set<std::string> names;
-  std::vector<char *> args(original_argv);
-  args.push_back(nullptr);
-  int argc = static_cast<int>(original_argv.size());
-  char **argv = args.data();
-
-  const auto add = [&](int end) {
-    for (int i = 1; i < end; ++i) {
-      normalize_option_name(argv[i]);
-      names.emplace(argv[i], strcspn(argv[i], "="));
-    }
-  };
-
-#ifdef MARIADB_BUILD
-  if (my_load_defaults("my", groups, &argc, &argv, nullptr) == 0) {
-    add(end_of_defaults(argv, argc, {original_argv.begin() + 1,
-                                     original_argv.end()}));
-    free_defaults(argv);
-  }
-#else
-  MEM_ROOT alloc{};
-  if (my_load_defaults("my", groups, &argc, &argv, &alloc, nullptr) == 0)
-    add(end_of_defaults(argv, argc));
-#endif
-
-  return names;
 }
 }  // namespace
 
@@ -305,37 +241,31 @@ void Shell_options::handle_mycnf_options(int *argc, char ***argv,
   // Read both the current group and the pre-rename "mysqlsh" one, so option
   // files written for the old binary name keep working, and the groups shared
   // with other client programs.
-  std::vector<const char *> load_default_groups_list{
-      shcore::k_shell_option_group, "mysqlsh"};
-  load_default_groups_list.insert(load_default_groups_list.end(),
-                                  k_client_option_groups.begin(),
-                                  k_client_option_groups.end());
-  load_default_groups_list.push_back(nullptr);
-  const char **load_default_groups = load_default_groups_list.data();
+  std::vector<const char *> groups{shcore::k_shell_option_group, "mysqlsh"};
+  groups.insert(groups.end(), k_client_option_groups.begin(),
+                k_client_option_groups.end());
+  groups.push_back(nullptr);
 
-  const char *shell_groups[] = {shcore::k_shell_option_group, "mysqlsh",
-                                nullptr};
+  m_option_file_loader = std::make_unique<Option_file_loader>(
+      std::move(groups), std::vector<const char *>{
+                             shcore::k_shell_option_group, "mysqlsh", nullptr});
 
-  // The command line as received, for option_names_in_groups().
-  const std::vector<char *> original_argv(*argv, *argv + *argc);
+  // Puts the options from the files at argv[1 .. defaults_end-1].
+  const auto [defaults_end, first_arg] =
+      m_option_file_loader->load(argc, argv, argv_alloc);
 
   // An option the shell does not have fails (or warns, as --loose-name) only
   // if the shell's own groups set it. The client groups are shared by every
   // client program ([client-server] even with the server) and routinely hold
   // options the shell lacks (Gentoo's stock config sets character-sets-dir and
-  // loose-default-character-set in [client]), so those are skipped: a loose- one quietly, any other one is recorded for a warning
-  // at startup (see get_ignored_client_options()). my_load_defaults() does not
-  // say which group an option came from; the shell's groups are read again,
-  // only once an unknown option turns up, to find out. A name set in both
-  // groups still fails.
-  std::optional<std::unordered_set<std::string>> shell_group_names;
-  const auto skip_client_option = [&](const Iterator &iterator) {
-    if (!shell_group_names)
-      shell_group_names = option_names_in_groups(original_argv, shell_groups);
-
+  // loose-default-character-set in [client]), so those are skipped: a loose-
+  // one quietly, any other one is recorded for a warning at startup (see
+  // get_ignored_client_options()). A name set in both groups still fails.
+  const auto skip_client_option = [this](const Iterator &iterator) {
     auto name = iterator.option();
     if (iterator.is_loose()) name.insert(2, "loose-");
-    if (shell_group_names->count(name)) return false;
+    if (m_option_file_loader->shell_group_option_names().count(name))
+      return false;
 
     if (!iterator.is_loose() &&
         std::find(m_ignored_client_options.begin(),
@@ -345,136 +275,26 @@ void Shell_options::handle_mycnf_options(int *argc, char ***argv,
     return true;
   };
 
-  // Process the default (config-file) options my_load_defaults() has placed at
-  // argv[1 .. defaults_end-1], then collapse argv down to
-  // [prog, <original command-line args starting at first_arg> ...]:
-  //   defaults_end - one past the last config-file option. The slot at
-  //                  defaults_end is expendable (a separator on MySQL, the
-  //                  first real arg on MariaDB, or the argv terminator) and is
-  //                  temporarily nulled so it terminates the defaults sub-list.
-  //   first_arg    - index of the first original command-line argument.
-  // my.cnf-style option names have '_' normalized to '-' (e.g. --ssl_ca).
-  const auto process_defaults_and_collapse = [&](int defaults_end,
-                                                 int first_arg) {
-    for (int j = 1; j < defaults_end; ++j) normalize_option_name((*argv)[j]);
-
-    char *const saved = (*argv)[defaults_end];
-    (*argv)[defaults_end] = nullptr;
-    try {
-      handle_cmdline_options(
-          defaults_end, *argv, false,
-          std::bind(&Shell_options::custom_cmdline_handler, this, _1),
-          skip_client_option);
-    } catch (const std::exception &e) {
-      throw std::runtime_error(
-          std::string("While processing defaults options:\n") + e.what());
-    }
-    (*argv)[defaults_end] = saved;
-
-    // Move the program name in front of the first real argument and drop the
-    // consumed default-option slots, yielding [prog, cmdline args...].
-    (*argv)[first_arg - 1] = (*argv)[0];
-    *argv = *argv + (first_arg - 1);
-    *argc = *argc - (first_arg - 1);
-  };
-
-#ifdef MARIADB_BUILD
-  // MariaDB's my_load_defaults() takes no MEM_ROOT and has no MySQL-style
-  // "----args-separator----" mechanism (no my_getopt_use_args_separator). It
-  // prepends the config-file options between argv[0] and the surviving
-  // command-line args (see mysys/my_default.c), reusing the original arg
-  // pointers verbatim for the args it keeps.
-  (void)argv_alloc;
-
-  // Handle --print-defaults ourselves. MariaDB's my_load_defaults() would print
-  // the resolved options on its own, but in clear text (exposing passwords) and
-  // followed by a bogus "Could not read my.cnf files" error, because it returns
-  // 4 for --print-defaults which the generic check below treats as a failure.
-  // MySQL's mysys instead masks any --password* value and exit(0)s (see
-  // mysys/my_default.cc). To match MySQL we strip --print-defaults from the
-  // argv handed to my_load_defaults() (so it does not print the unmasked list),
-  // build the option list normally, and print it here with the password masked.
-  bool want_print_defaults = false;
-  std::vector<char *> pd_args;
-  pd_args.reserve(*argc + 1);
-  for (int i = 0; i < *argc; ++i) {
-    if (i > 0 && !want_print_defaults &&
-        std::strcmp((*argv)[i], "--print-defaults") == 0) {
-      want_print_defaults = true;  // drop it from the list below
-      continue;
-    }
-    pd_args.push_back((*argv)[i]);
+  // The slot at defaults_end is expendable, and is temporarily nulled so it
+  // terminates the options from the files.
+  char *const saved = (*argv)[defaults_end];
+  (*argv)[defaults_end] = nullptr;
+  try {
+    handle_cmdline_options(
+        defaults_end, *argv, false,
+        std::bind(&Shell_options::custom_cmdline_handler, this, _1),
+        skip_client_option);
+  } catch (const std::exception &e) {
+    throw std::runtime_error(
+        std::string("While processing defaults options:\n") + e.what());
   }
+  (*argv)[defaults_end] = saved;
 
-  if (want_print_defaults) {
-    pd_args.push_back(nullptr);
-    char **pd_argv = pd_args.data();
-    int pd_argc = static_cast<int>(pd_args.size()) - 1;
-    if (my_load_defaults("my", load_default_groups, &pd_argc, &pd_argv,
-                         nullptr)) {
-      throw std::runtime_error("Could not read my.cnf files");
-    }
-    std::printf("%s would have been started with the following arguments:\n",
-                pd_argv[0]);
-    for (int i = 1; i < pd_argc; ++i) {
-      // Mask like MySQL's mysys: any option whose name starts with --password.
-      if (std::strncmp(pd_argv[i], "--password", 10) == 0)
-        std::printf("%s ", "--password=*****");
-      else
-        std::printf("%s ", pd_argv[i]);
-    }
-    std::puts("");
-    free_defaults(pd_argv);
-    std::exit(0);  // mirrors MySQL's mysys --print-defaults behavior
-  }
-
-  // my_load_defaults() also *consumes* leading defaults-control options
-  // (--no-defaults, --defaults-file, --defaults-extra-file,
-  // --defaults-group-suffix) off the command line, so the growth of argc is
-  // (#config opts inserted - #cmdline opts consumed) and can NOT be used to
-  // locate the config/cmdline boundary; end_of_defaults() finds it by pointer
-  // identity instead (see the memcpy in mysys/my_default.c).
-  const std::unordered_set<char *> original_cmdline_args(
-      original_argv.begin() + 1, original_argv.end());
-
-  const int load_rc =
-      my_load_defaults("my", load_default_groups, argc, argv, nullptr);
-
-  // my_load_defaults() replaces *argv with a freshly allocated buffer only when
-  // it succeeds (returns 0) or when --print-defaults was given (returns 4). On
-  // its error returns (1 = an explicit --defaults-file was missing, 2 = fatal)
-  // *argv is left pointing at the caller's original argv and must NOT be handed
-  // to free_defaults(). Record the base for the two allocating cases FIRST --
-  // before the throw below -- so the constructor's free_defaults() always
-  // reclaims it. Otherwise the --print-defaults path (rc == 4), which also
-  // takes the throw, would leak the buffer: mysys' safemalloc then reports the
-  // bytes as lost and aborts at exit (SIGSEGV). MySQL builds don't hit this
-  // because the buffer is owned by the caller-supplied MEM_ROOT instead.
-  if (load_rc == 0 || load_rc == 4) m_mariadb_defaults_argv = *argv;
-
-  if (load_rc != 0) {
-    throw std::runtime_error("Could not read my.cnf files");
-  }
-
-  // If no command-line argument survived (everything was a config/defaults
-  // option) the boundary is the argv terminator at index *argc.
-  const int first_arg = end_of_defaults(*argv, *argc, original_cmdline_args);
-
-  // MariaDB has no separator slot, so the config options end exactly where the
-  // first command-line arg begins.
-  process_defaults_and_collapse(first_arg, first_arg);
-#else
-  my_getopt_use_args_separator = 1;
-  if (my_load_defaults("my", load_default_groups, argc, argv, argv_alloc,
-                       nullptr)) {
-    throw std::runtime_error("Could not read my.cnf files");
-  }
-
-  const int sep = end_of_defaults(*argv, *argc);
-
-  // The separator occupies argv[sep]; the first real command-line arg follows.
-  process_defaults_and_collapse(sep, sep + 1);
-#endif
+  // Move the program name in front of the first real argument and drop the
+  // consumed default-option slots, yielding [prog, cmdline args...].
+  (*argv)[first_arg - 1] = (*argv)[0];
+  *argv = *argv + (first_arg - 1);
+  *argc = *argc - (first_arg - 1);
 }
 
 namespace {
@@ -1502,16 +1322,11 @@ Shell_options::Shell_options(
     storage.exit_code = 1;
   }
 
-#ifdef MARIADB_BUILD
-  // argv is no longer needed past option parsing; release the buffer allocated
-  // by my_load_defaults() (otherwise mysys' debug safemalloc reports it as a
-  // leak at exit).
-  if (m_mariadb_defaults_argv) {
-    free_defaults(m_mariadb_defaults_argv);
-    m_mariadb_defaults_argv = nullptr;
-  }
-#endif
+  // argv is no longer needed past option parsing
+  m_option_file_loader.reset();
 }
+
+Shell_options::~Shell_options() = default;
 
 static inline std::string value_to_string(const shcore::Value &value) {
   return value.get_type() == shcore::Value_type::String ? value.get_string()

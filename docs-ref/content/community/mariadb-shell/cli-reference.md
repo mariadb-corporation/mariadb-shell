@@ -226,10 +226,12 @@ The following options control which files are read. Each must be the first optio
 | Option | Description |
 | --- | --- |
 | `--print-defaults` | Print the arguments that the shell would receive from the option files, and exit. Passwords are masked. |
-| `--no-defaults` | Don't read any option file. |
+| `--no-defaults` | Don't read any option file, except the login file `~/.mylogin.cnf`. |
 | `--defaults-file=<file>` | Read only this option file. |
 | `--defaults-extra-file=<file>` | Read this file after the global option files. |
 | `--defaults-group-suffix=<suffix>` | Also read the groups whose names end with this suffix, such as `[mariadb-shell_prod]` and `[client_prod]` for `_prod`. |
+| `--login-path=<name>` | Also read the group `[<name>]` from the login file `~/.mylogin.cnf`. |
+| `--no-login-paths` | Don't read the login file. |
 
 See [Option Files and Login Paths](connecting/option-files-and-login-paths.md).
 

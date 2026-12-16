@@ -19,6 +19,10 @@ myloginfile = os.path.join(__test_data_path, "config", "mysqlsh_mycnf_options", 
 
 os.chmod(myloginfile, 0o600)
 
+# [client] sets lpathusr, [srv] user srvusr, [srv_sfx] port 3399
+myloginclientfile = os.path.join(__test_data_path, "config", "mysqlsh_mycnf_options", ".mylogin-client.cnf")
+os.chmod(myloginclientfile, 0o600)
+
 
 shell.connect(__mysqluripwd)
 session.run_sql("drop user if exists mycnfusr@'%'")
@@ -121,16 +125,12 @@ EXPECT_STDOUT_CONTAINS(f"mycnfusr@localhost	{__mysql_port}")
 
 EXPECT_STDOUT_CONTAINS(k_cmdline_password_insecure_msg)
 
-#@<> check that login-path works {not __mariadb_build}
-# --login-path= is consumed by mysys' my_load_defaults(), not by the shell.
-# MariaDB's mysys implements neither it nor .mylogin.cnf, so the option reaches
-# the shell's own parser and is rejected. Unrelated to the login-path credential
-# helper, which does work on MariaDB (see MARIADB_PORT.md 12.7).
+#@<> check that login-path works
 # TSFR_4_1
 testutil.call_mysqlsh(["--login-path=lpathusr", "--sql", "-e", "select user(), @@port"], "", [myloginvar+"="+myloginfile])
 EXPECT_STDOUT_CONTAINS(f"lpathusr@localhost	{__mysql_port}")
 
-#@<> check that login-path + mycnf works (login-path wins) {not __mariadb_build}
+#@<> check that login-path + mycnf works (login-path wins)
 testutil.call_mysqlsh(["--login-path=lpathusr", "--sql", "-e", "select user(), @@port"], "", [myloginvar+"="+myloginfile, "MYSQL_HOME="+homedir])
 EXPECT_STDOUT_CONTAINS(f"lpathusr@localhost	{__mysql_port}")
 
@@ -146,14 +146,45 @@ EXPECT_STDOUT_CONTAINS("The following groups are read: mariadb-shell mysqlsh cli
 EXPECT_STDOUT_CONTAINS("Default options are read from the following files in the given order")
 EXPECT_STDOUT_CONTAINS(homedir)
 
-#@<> mysqlsh --help leaves out --login-path {__mariadb_build}
-testutil.call_mysqlsh(["--help"], "", ["MYSQL_HOME="+homedir])
-EXPECT_STDOUT_NOT_CONTAINS("--login-path")
-EXPECT_STDOUT_NOT_CONTAINS("except for login file")
+#@<> login-path works with no-defaults, which leaves the login file
+testutil.call_mysqlsh(["--no-defaults", "--login-path=lpathusr", "--sql", "-e", "select concat('logged in as ', current_user())"], "", [myloginvar+"="+myloginfile])
+EXPECT_STDOUT_CONTAINS("logged in as lpathusr@%")
 
-#@<> mysqlsh rejects --login-path {__mariadb_build}
-testutil.call_mysqlsh(["--login-path=lpathusr", "--sql", "-e", "select 1"], "", [myloginvar+"="+myloginfile])
+#@<> mysqlsh --help lists --login-path
+testutil.call_mysqlsh(["--help"], "", ["MYSQL_HOME="+homedir])
+EXPECT_STDOUT_CONTAINS("--login-path=#          Read this path from the login file.")
+EXPECT_STDOUT_CONTAINS("except for login file")
+
+#@<> print-defaults shows the login file's options, the password masked
+testutil.call_mysqlsh(["--login-path=lpathusr", "--print-defaults"], "", [myloginvar+"="+myloginfile])
+EXPECT_STDOUT_CONTAINS("--user=lpathusr --password=***** --host=localhost")
+EXPECT_STDOUT_NOT_CONTAINS("lpathusrpwd")
+
+#@<> no-login-paths skips the login file
+testutil.call_mysqlsh(["--no-login-paths", "--print-defaults"], "", [myloginvar+"="+myloginclientfile])
+EXPECT_STDOUT_NOT_CONTAINS("--user=lpathusr")
+
+#@<> the login file's client group is read without login-path
+testutil.call_mysqlsh(["--sql", "-e", "select concat('logged in as ', current_user())"], "", [myloginvar+"="+myloginclientfile])
+EXPECT_STDOUT_CONTAINS("logged in as lpathusr@%")
+
+#@<> login-path and the group suffix
+testutil.call_mysqlsh(["--defaults-group-suffix=_sfx", "--login-path=srv", "--print-defaults"], "", [myloginvar+"="+myloginclientfile])
+EXPECT_STDOUT_CONTAINS("--user=lpathusr --password=***** --host=localhost --user=srvusr --port=3399")
+
+#@<> login-path counts only among the leading option-file options
+testutil.call_mysqlsh(["--sql", "--login-path=lpathusr", "-e", "select 1"], "", [myloginvar+"="+myloginfile])
 EXPECT_STDOUT_CONTAINS("unknown option --login-path")
+
+#@<> a login file others can read is ignored {__os_type != "windows"}
+open_login_file = os.path.join(homedir, ".mylogin-open.cnf")
+with open(myloginfile, "rb") as src, open(open_login_file, "wb") as dst:
+    dst.write(src.read())
+os.chmod(open_login_file, 0o644)
+testutil.call_mysqlsh(["--login-path=lpathusr", "--print-defaults"], "", [myloginvar+"="+open_login_file])
+EXPECT_STDOUT_CONTAINS("should be readable/writable only by current user" if not __mariadb_build else f"WARNING: The login file {open_login_file} is ignored: it should be readable and writable only by its owner.")
+EXPECT_STDOUT_NOT_CONTAINS("--user=lpathusr")
+os.remove(open_login_file)
 
 #@<> groups client-server and client-mariadb work too on MariaDB builds, as for the mariadb client {__mariadb_build}
 # RPM packages put the socket in [client-server] of /etc/my.cnf.
