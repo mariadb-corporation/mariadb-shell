@@ -462,8 +462,27 @@ TEST_F(Shell_history, history_set_option) {
 TEST_F(Shell_history, connect_password_history) {
   // the history keeps a \connect line without its password, and a line that
   // fails to parse only until the next one
+
+  // The shell's own prompts read the console, which nothing answers in a test
+  // run (on Windows they wait for a key press, elsewhere for stdin to end): a
+  // password prompt gets an empty password here, and is counted.
+  int password_prompts = 0;
+  const auto print = [](void *, const char *, const shcore::Dictionary_t &) {
+    return true;
+  };
+  const auto prompt = [](void *cdata, const char *,
+                         const shcore::prompt::Prompt_options &options,
+                         const shcore::Dictionary_t &, std::string *ret) {
+    if (options.type != shcore::prompt::Prompt_type::PASSWORD)
+      return shcore::Prompt_result::Cancel;
+    ++*static_cast<int *>(cdata);
+    ret->clear();
+    return shcore::Prompt_result::Ok;
+  };
   mysqlsh::Command_line_shell shell(
-      std::make_shared<Shell_options>(0, nullptr, m_options_file));
+      std::make_shared<Shell_options>(0, nullptr, m_options_file),
+      std::make_unique<shcore::Interpreter_delegate>(&password_prompts, print,
+                                                     prompt, print, print));
   shell.get_options()->set("history.autoSave", shcore::Value::False());
   enable_capture();
 
@@ -556,7 +575,9 @@ TEST_F(Shell_history, connect_password_history) {
   // (not without one, which prompts)
   shell.process_line("\\connect --password= root@127.0.0.1:1");
   shell.process_line("\\connect --password=secret root@127.0.0.1:1");
+  EXPECT_EQ(0, password_prompts);
   shell.process_line("\\connect root@127.0.0.1:1");
+  EXPECT_EQ(1, password_prompts);
   EXPECT_EQ("\\connect root@127.0.0.1:1", last_history_line());
   EXPECT_STREQ("\\connect --password root@127.0.0.1:1",
                linenoiseHistoryLine(linenoiseHistorySize() - 2));
