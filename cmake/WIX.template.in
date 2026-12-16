@@ -49,6 +49,10 @@
         <WixVariable Id="WixUILicenseRtf" Value="$(var.CPACK_WIX_LICENSE_RTF)" />
         <Property Id="WIXUI_INSTALLDIR" Value="INSTALL_ROOT" />
 
+        <!-- the links of the Apps & features (Add/Remove Programs) entry -->
+        <Property Id="ARPURLINFOABOUT" Value="@CPACK_PACKAGE_HOMEPAGE_URL@" />
+        <Property Id="ARPHELPLINK" Value="https://mariadb.com/docs/tools/community/mariadb-shell" />
+
         <?ifdef CPACK_WIX_PRODUCT_ICON?>
         <Property Id="ARPPRODUCTICON" Value="ProductIcon.ico" />
         <Icon Id="ProductIcon.ico" SourceFile="$(var.CPACK_WIX_PRODUCT_ICON)" />
@@ -143,9 +147,9 @@
 
         <?if "1" = "@CPACK_WIX_MYSQLSH_USE_CUSTOM_ACTION@" ?>
         <!-- Part of fix for BUG#35869936 -->
-        <Binary Id="MySQLCA" SourceFile="@CPACK_WIX_MYSQLSH_CUSTOM_ACTION_DLL@" />
-        <CustomAction Id="SetAllUsers" DllEntry="SetAllUsers" Execute="immediate" Impersonate="yes" Return="check" BinaryRef="MySQLCA" />
-        <CustomAction Id="RevertAllUsers" DllEntry="RevertAllUsers" Execute="immediate" Impersonate="yes" Return="check" BinaryRef="MySQLCA" />
+        <Binary Id="ShellCA" SourceFile="@CPACK_WIX_MYSQLSH_CUSTOM_ACTION_DLL@" />
+        <CustomAction Id="SetAllUsers" DllEntry="SetAllUsers" Execute="immediate" Impersonate="yes" Return="check" BinaryRef="ShellCA" />
+        <CustomAction Id="RevertAllUsers" DllEntry="RevertAllUsers" Execute="immediate" Impersonate="yes" Return="check" BinaryRef="ShellCA" />
         <?endif?>
 
         <InstallExecuteSequence>

@@ -111,11 +111,15 @@ jobs:
           [ "$newest_minor" = "$VERSION" ] && tags="$tags $IMAGE:$minor"
           [ "$newest" = "$VERSION" ] && tags="$tags $IMAGE:latest"
 
-          echo "==> Release $TAG, version $VERSION"
+          # the commit the release was built from, for the image's revision label
+          REVISION=$(gh api "repos/$REPO/commits/$TAG" --jq .sha)
+
+          echo "==> Release $TAG, version $VERSION, commit $REVISION"
           echo "==> Tags: $tags"
           {
             echo "version=$VERSION"
             echo "release_tag=$TAG"
+            echo "revision=$REVISION"
             echo "tags=$tags"
           } >> "$GITHUB_OUTPUT"
 
@@ -134,6 +138,7 @@ jobs:
         env:
           VERSION: ${{ steps.tags.outputs.version }}
           RELEASE_TAG: ${{ steps.tags.outputs.release_tag }}
+          REVISION: ${{ steps.tags.outputs.revision }}
         run: |
           set -euo pipefail
           for platform in ${PLATFORMS//,/ }; do
@@ -141,6 +146,7 @@ jobs:
             echo "::group::Build $platform"
             docker buildx build --platform "$platform" --load \
               --build-arg VERSION="$VERSION" --build-arg RELEASE_TAG="$RELEASE_TAG" \
+              --build-arg REVISION="$REVISION" \
               -t "$local_tag" -f docker/linux-debian13-mcp-server.Dockerfile docker
             echo "::endgroup::"
             docker/smoke-test-mcp-server.sh "$local_tag" "$platform"
@@ -165,6 +171,7 @@ jobs:
         env:
           VERSION: ${{ steps.tags.outputs.version }}
           RELEASE_TAG: ${{ steps.tags.outputs.release_tag }}
+          REVISION: ${{ steps.tags.outputs.revision }}
           TAGS: ${{ steps.tags.outputs.tags }}
         run: |
           set -euo pipefail
@@ -172,6 +179,7 @@ jobs:
           for t in $TAGS; do tag_args+=(-t "$t"); done
           docker buildx build --platform "$PLATFORMS" --push \
             --build-arg VERSION="$VERSION" --build-arg RELEASE_TAG="$RELEASE_TAG" \
+            --build-arg REVISION="$REVISION" \
             "${tag_args[@]}" -f docker/linux-debian13-mcp-server.Dockerfile docker
 
       - name: Check the Pushed Image

@@ -31,7 +31,7 @@ docker buildx build --builder msh --platform linux/amd64,linux/arm64 --push \
   -f docker/linux-debian13-mcp-server.Dockerfile docker
 ```
 
-The build context is `docker/`, not the repository root. `VERSION` must name a published release, tagged `v<VERSION>`. For a release with another tag, add `--build-arg RELEASE_TAG=<tag>`.
+The build context is `docker/`, not the repository root. `VERSION` must name a published release, tagged `v<VERSION>`. For a release with another tag, add `--build-arg RELEASE_TAG=<tag>`. `--build-arg REVISION=<commit>` fills the image's `org.opencontainers.image.revision` label with the commit the release was built from; the workflow below passes it.
 
 To check an image, run `docker/smoke-test-mcp-server.sh <image> [<platform>]`. It starts the server in API-key mode with a throwaway volume, and checks that a request without a key gets `401` and that `initialize` and `tools/list` work with one.
 
