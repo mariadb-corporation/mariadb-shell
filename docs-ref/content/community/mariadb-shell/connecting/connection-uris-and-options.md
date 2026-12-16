@@ -383,7 +383,7 @@ You can pass a URI as the first argument of `mariadb-shell`, or with `--uri`, an
 | `--no-password` | Connect without a password and don't prompt for one. |
 | `--passwords-from-stdin` | Read passwords from standard input instead of the terminal. |
 | `-D`, `--schema=<name>`, `--database=<name>` | The default schema. |
-| `--connect-timeout=<ms>` | The connection timeout, in milliseconds. |
+| `--connect-timeout=<ms>` | The connection timeout, in milliseconds. In a client group of an option file, such as `[client]`, it's in seconds, as for the `mariadb` client. See [Option Files and Login Paths](option-files-and-login-paths.md). |
 | `-C`, `--compress[=<value>]` | Protocol compression. See [Compressed Connections](compressed-connections.md). |
 | `--local-infile[=<bool>]` | Allow or refuse `LOAD DATA LOCAL INFILE`. |
 | `--ssl-mode`, `--ssl-ca`, `--ssl-capath`, `--ssl-cert`, `--ssl-key`, `--ssl-crl`, `--ssl-crlpath`, `--ssl-fp`, `--ssl-fplist`, `--ssl-cipher`, `--tls-version`, `--tls-ciphersuites` | TLS settings. See [Encrypted Connections](encrypted-connections.md). |

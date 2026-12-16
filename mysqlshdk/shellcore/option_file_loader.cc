@@ -21,7 +21,9 @@
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
+#include <optional>
 #include <stdexcept>
+#include <string>
 #include <string_view>
 #include <utility>
 
@@ -91,6 +93,17 @@ int end_of_defaults(char **argv, int argc) {
   return i;
 }
 #endif
+
+// The value of a connect-timeout option, "--[loose-]connect-timeout=<value>",
+// as normalize_option_name() spells it.
+std::optional<std::string_view> connect_timeout_value(std::string_view arg) {
+  for (const std::string_view prefix :
+       {"--connect-timeout=", "--loose-connect-timeout="}) {
+    if (arg.substr(0, prefix.length()) == prefix)
+      return arg.substr(prefix.length());
+  }
+  return std::nullopt;
+}
 
 }  // namespace
 
@@ -257,8 +270,13 @@ Option_file_loader::Bounds Option_file_loader::load(int *argc, char ***argv,
 
   // If no command-line argument survived (everything was a config/defaults
   // option) the boundary is the argv terminator at index *argc.
-  const int first_arg = insert_login_file_options(
-      argc, argv, end_of_defaults(*argv, *argc, original_cmdline_args));
+  const int files_end = end_of_defaults(*argv, *argc, original_cmdline_args);
+  normalize(files_end);
+  // the login file holds connection credentials only (mysql_config_editor
+  // writes user, password, host, port and socket)
+  connect_timeout_to_milliseconds(*argv, files_end);
+
+  const int first_arg = insert_login_file_options(argc, argv, files_end);
   normalize(first_arg);
 
   // MariaDB has no separator slot, so the config options end exactly where the
@@ -272,20 +290,20 @@ Option_file_loader::Bounds Option_file_loader::load(int *argc, char ***argv,
 
   const int sep = end_of_defaults(*argv, *argc);
   normalize(sep);
+  connect_timeout_to_milliseconds(*argv, sep);
 
   // The separator occupies argv[sep]; the first real command-line arg follows.
   return {sep, sep + 1};
 #endif
 }
 
-const std::unordered_set<std::string> &
-Option_file_loader::shell_group_option_names() {
-  if (m_shell_group_option_names) return *m_shell_group_option_names;
+const std::vector<std::string> &Option_file_loader::shell_group_options() {
+  if (m_shell_group_options) return *m_shell_group_options;
 
   // my_load_defaults() does not say which group an option came from, so this
   // reads the shell's groups again. Doing it after load() matters: load() has
   // handled --print-defaults.
-  auto &names = m_shell_group_option_names.emplace();
+  auto &options = m_shell_group_options.emplace();
   std::vector<char *> args(m_original_argv);
   args.push_back(nullptr);
   int argc = static_cast<int>(m_original_argv.size());
@@ -295,7 +313,7 @@ Option_file_loader::shell_group_option_names() {
   const auto add = [&](int end) {
     for (int i = 1; i < end; ++i) {
       normalize_option_name(argv[i]);
-      names.emplace(argv[i], strcspn(argv[i], "="));
+      options.emplace_back(argv[i]);
     }
   };
 
@@ -305,15 +323,57 @@ Option_file_loader::shell_group_option_names() {
                                      m_original_argv.end()}));
     free_defaults(argv);
   }
-  names.insert(m_login_file_shell_group_option_names.begin(),
-               m_login_file_shell_group_option_names.end());
 #else
   MEM_ROOT alloc{};
   if (my_load_defaults("my", groups, &argc, &argv, &alloc, nullptr) == 0)
     add(end_of_defaults(argv, argc));
 #endif
 
+  return options;
+}
+
+const std::unordered_set<std::string> &
+Option_file_loader::shell_group_option_names() {
+  if (m_shell_group_option_names) return *m_shell_group_option_names;
+
+  auto &names = m_shell_group_option_names.emplace();
+  for (const auto &option : shell_group_options())
+    names.emplace(option.substr(0, option.find('=')));
+
+#ifdef MARIADB_BUILD
+  names.insert(m_login_file_shell_group_option_names.begin(),
+               m_login_file_shell_group_option_names.end());
+#endif
+
   return names;
+}
+
+void Option_file_loader::connect_timeout_to_milliseconds(char **argv,
+                                                         int end) {
+  // The last one wins.
+  int last = 0;
+  for (int i = 1; i < end; ++i) {
+    if (connect_timeout_value(argv[i])) last = i;
+  }
+  if (!last) return;
+
+  const std::string_view option{argv[last]};
+  const auto value = *connect_timeout_value(option);
+  // an invalid value is left for the option's own check
+  if (value.empty() || value.length() > 9 ||
+      value.find_first_not_of("0123456789") != std::string_view::npos)
+    return;
+
+  // Which group set it is known only from its value: one the shell's groups
+  // set too is taken for theirs, in milliseconds.
+  for (const auto &shell_option : shell_group_options()) {
+    if (connect_timeout_value(shell_option) == value) return;
+  }
+
+  m_connect_timeout_option =
+      std::string{option.substr(0, option.length() - value.length())} +
+      std::to_string(std::stoull(std::string{value}) * 1000);
+  argv[last] = m_connect_timeout_option.data();
 }
 
 #ifdef MARIADB_BUILD

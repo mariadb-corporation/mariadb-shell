@@ -78,6 +78,8 @@ Some `mariadb` client options have other names in MariaDB Shell. The shell accep
 
 `mariadb-shell --help` lists only the shell's own names.
 
+`connect-timeout` keeps the unit of the group it's in. In the client groups it's in seconds, as for the `mariadb` client, so `connect_timeout = 30` in `[client]` waits 30 seconds. In `[mariadb-shell]` and `[mysqlsh]`, as on the command line and in URIs, it's in milliseconds. When a client group and a MariaDB Shell group set the same number, the shell reads it in milliseconds.
+
 {% hint style="warning" %}
 An option that MariaDB Shell doesn't know stops the startup when it's in the `[mariadb-shell]` or `[mysqlsh]` group:
 
