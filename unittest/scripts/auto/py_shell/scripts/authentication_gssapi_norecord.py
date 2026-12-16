@@ -45,7 +45,21 @@ def gssapi_uri():
     # gssapi takes no password, but an empty one keeps the shell from asking
     return f"{__user}:@localhost:{__mysql_sandbox_port1}"
 
-__tools = {t: find_tool(t) for t in ["krb5kdc", "kdb5_util", "kadmin.local", "kinit"]}
+def find_kdc_tools():
+    """krb5kdc, and kdb5_util and kadmin.local from the same installation: they
+    must be MIT's, while macOS has a kadmin.local of its own in /usr/sbin, a
+    Heimdal script that takes none of MIT's commands (Homebrew's krb5 is not
+    on the PATH)."""
+    krb5kdc = find_tool("krb5kdc")
+    if not krb5kdc:
+        return {}
+    kdc_dir = os.path.dirname(krb5kdc)
+    return {"krb5kdc": krb5kdc,
+            **{t: shutil.which(t, path=kdc_dir) for t in ["kdb5_util", "kadmin.local"]}}
+
+# kinit is the client's, which gets the ticket the shell's gssapi plugin uses
+__tools = {"krb5kdc": None, "kdb5_util": None, "kadmin.local": None,
+           **find_kdc_tools(), "kinit": find_tool("kinit")}
 __have_gssapi = all(__tools.values()) and server_has_gssapi()
 
 # -----------------------------------------------------------------------------
