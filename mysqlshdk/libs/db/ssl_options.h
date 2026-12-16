@@ -66,8 +66,8 @@ struct SHCORE_PUBLIC Ssl_options : public mysqlshdk::utils::Nullable_options {
   // A fingerprint pins the server certificate (see kSslFp).
   bool has_pinned_certificate() const { return has_fp() || has_fplist(); }
 #endif
-#ifndef MARIADB_BUILD
   bool has_tls_ciphersuites() const { return has_value(kSslTlsCiphersuites); }
+#ifndef MARIADB_BUILD
   bool has_tls_kex() const { return has_value(kSslTlsKex); }
   bool has_force_pqc() const { return has_value(kSslForcePqc); }
   bool has_use_pqc_sign() const { return has_value(kSslUsePqcSign); }
@@ -87,10 +87,10 @@ struct SHCORE_PUBLIC Ssl_options : public mysqlshdk::utils::Nullable_options {
   const std::string &get_fp() const { return _get(kSslFp); }
   const std::string &get_fplist() const { return _get(kSslFpList); }
 #endif
-#ifndef MARIADB_BUILD
   const std::string &get_tls_ciphersuites() const {
     return _get(kSslTlsCiphersuites);
   }
+#ifndef MARIADB_BUILD
   const std::string &get_tls_kex() const { return _get(kSslTlsKex); }
   bool get_force_pqc() const { return _get_bool(kSslForcePqc); }
   bool get_use_pqc_sign() const { return _get_bool(kSslUsePqcSign); }
@@ -109,8 +109,8 @@ struct SHCORE_PUBLIC Ssl_options : public mysqlshdk::utils::Nullable_options {
   void clear_fp() { clear_value(kSslFp); }
   void clear_fplist() { clear_value(kSslFpList); }
 #endif
-#ifndef MARIADB_BUILD
   void clear_tls_ciphersuites() { clear_value(kSslTlsCiphersuites); }
+#ifndef MARIADB_BUILD
   void clear_tls_kex() { clear_value(kSslTlsKex); }
   void clear_force_pqc() { clear_value(kSslForcePqc); }
   void clear_use_pqc_sign() { clear_value(kSslUsePqcSign); }
@@ -127,8 +127,8 @@ struct SHCORE_PUBLIC Ssl_options : public mysqlshdk::utils::Nullable_options {
   void set_fp(const std::string &value);
   void set_fplist(const std::string &value);
 #endif
-#ifndef MARIADB_BUILD
   void set_tls_ciphersuites(const std::string &value);
+#ifndef MARIADB_BUILD
   void set_tls_kex(const std::string &value);
   void set_force_pqc(bool value);
   void set_use_pqc_sign(bool value);

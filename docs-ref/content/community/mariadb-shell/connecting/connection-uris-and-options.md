@@ -158,8 +158,9 @@ The following options are valid for use either in a URI or in a dictionary:
 * ssl-crlpath: The path of directory that contains certificate revocation list files.
 * ssl-fp: The server certificate's fingerprint, in hexadecimal (SHA-1 to SHA-512). Requires TLS, and is checked instead of the certificate authority and the host name.
 * ssl-fplist: The path to a file with the accepted server certificate fingerprints, one per line. Requires TLS, and is checked instead of the certificate authority and the host name.
-* ssl-cipher: The list of permissible encryption ciphers. With OpenSSL, the list also selects the TLS v1.3 cipher suites.
+* ssl-cipher: The list of permissible encryption ciphers. With OpenSSL, the list also selects the TLS v1.3 cipher suites. Cannot be combined with tls-ciphersuites.
 * tls-version: List of protocols permitted for secure connections.
+* tls-ciphersuites: List of TLS v1.3 ciphers to use. Requires OpenSSL.
 * auth-method: Authentication method.
 * enable-cleartext-plugin: Allow mysql\_clear\_password, which sends the password unencrypted, on a mysql:// connection. Boolean option, default value "false".
 * get-server-public-key: Accepted for compatibility. The public key the server requires for RSA key pair-based password exchange is always requested from the server, unless server-public-key-path gives a copy of it.
@@ -385,7 +386,7 @@ You can pass a URI as the first argument of `mariadb-shell`, or with `--uri`, an
 | `--connect-timeout=<ms>` | The connection timeout, in milliseconds. |
 | `-C`, `--compress[=<value>]` | Protocol compression. See [Compressed Connections](compressed-connections.md). |
 | `--local-infile[=<bool>]` | Allow or refuse `LOAD DATA LOCAL INFILE`. |
-| `--ssl-mode`, `--ssl-ca`, `--ssl-capath`, `--ssl-cert`, `--ssl-key`, `--ssl-crl`, `--ssl-crlpath`, `--ssl-fp`, `--ssl-fplist`, `--ssl-cipher`, `--tls-version` | TLS settings. See [Encrypted Connections](encrypted-connections.md). |
+| `--ssl-mode`, `--ssl-ca`, `--ssl-capath`, `--ssl-cert`, `--ssl-key`, `--ssl-crl`, `--ssl-crlpath`, `--ssl-fp`, `--ssl-fplist`, `--ssl-cipher`, `--tls-version`, `--tls-ciphersuites` | TLS settings. See [Encrypted Connections](encrypted-connections.md). |
 | `--ssh`, `--ssh-identity-file`, `--ssh-config-file` | An SSH tunnel. See [SSH Tunnels](ssh-tunnels.md). |
 | `--credential-store-helper`, `--save-passwords` | The credential store. See [Credential Store](credential-store.md). |
 

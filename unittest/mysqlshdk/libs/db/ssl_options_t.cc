@@ -170,8 +170,9 @@ TEST(Ssl_options, initialization) {
   EXPECT_FALSE(options.has_mode());
   EXPECT_FALSE(options.has_tls_version());
 
-#ifndef MARIADB_BUILD
   EXPECT_FALSE(options.has_tls_ciphersuites());
+
+#ifndef MARIADB_BUILD
   // WL17311-AUTO-01
   EXPECT_FALSE(options.has_tls_kex());
   EXPECT_FALSE(options.has_force_pqc());
@@ -191,8 +192,9 @@ TEST(Ssl_options, initialization) {
   EXPECT_TRUE(options.has(mysqlshdk::db::kSslMode));
   EXPECT_TRUE(options.has(mysqlshdk::db::kSslTlsVersion));
 
-#ifndef MARIADB_BUILD
   EXPECT_TRUE(options.has(mysqlshdk::db::kSslTlsCiphersuites));
+
+#ifndef MARIADB_BUILD
   // WL17311-AUTO-01
   EXPECT_TRUE(options.has(mysqlshdk::db::kSslTlsKex));
   EXPECT_TRUE(options.has(mysqlshdk::db::kSslForcePqc));
@@ -210,8 +212,9 @@ TEST(Ssl_options, initialization) {
   EXPECT_FALSE(options.has_value(mysqlshdk::db::kSslMode));
   EXPECT_FALSE(options.has_value(mysqlshdk::db::kSslTlsVersion));
 
-#ifndef MARIADB_BUILD
   EXPECT_FALSE(options.has_value(mysqlshdk::db::kSslTlsCiphersuites));
+
+#ifndef MARIADB_BUILD
   // WL17311-AUTO-01
   EXPECT_FALSE(options.has_value(mysqlshdk::db::kSslTlsKex));
   EXPECT_FALSE(options.has_value(mysqlshdk::db::kSslForcePqc));

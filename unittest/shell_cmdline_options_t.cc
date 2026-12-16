@@ -153,11 +153,11 @@ class Shell_cmdline_options : public tests::Shell_base_test {
       return options->connection_options().get_ssl_options().get_cipher();
     else if (option == "tls-version")
       return options->connection_options().get_ssl_options().get_tls_version();
-#ifndef MARIADB_BUILD
     else if (option == "tls-ciphersuites")
       return options->connection_options()
           .get_ssl_options()
           .get_tls_ciphersuites();
+#ifndef MARIADB_BUILD
     else if (option == "tls-kex")
       return options->connection_options().get_ssl_options().get_tls_kex();
     else if (option == "force-pqc")
@@ -825,9 +825,10 @@ TEST_F(Shell_cmdline_options, default_values) {
   EXPECT_TRUE(
       !options.connection_options().get_ssl_options().has_tls_version());
 
-#ifndef MARIADB_BUILD
   EXPECT_FALSE(
       options.connection_options().get_ssl_options().has_tls_ciphersuites());
+
+#ifndef MARIADB_BUILD
   // WL17311-AUTO-03
   EXPECT_FALSE(options.connection_options().get_ssl_options().has_tls_kex());
   EXPECT_FALSE(options.connection_options().get_ssl_options().has_force_pqc());
@@ -925,9 +926,10 @@ TEST_F(Shell_cmdline_options, app) {
   test_option_with_value("ssl-key", "", "some_value", "", IS_CONNECTION_DATA,
                          !IS_NULLABLE);
 
-#ifndef MARIADB_BUILD
   test_option_with_value("tls-ciphersuites", "", "some_value", "",
                          IS_CONNECTION_DATA, !IS_NULLABLE);
+
+#ifndef MARIADB_BUILD
   // WL17311-AUTO-03
   test_option_with_value("tls-kex", "", "X25519MLKEM768:X25519", "",
                          IS_CONNECTION_DATA, !IS_NULLABLE);

@@ -517,11 +517,11 @@ shcore::Value::Map_type_ref get_connection_map(
       (*map)[mysqlshdk::db::kSslFpList] = shcore::Value(ssl.get_fplist());
 #endif
 
-#ifndef MARIADB_BUILD
     if (ssl.has_tls_ciphersuites())
       (*map)[mysqlshdk::db::kSslTlsCiphersuites] =
           shcore::Value(ssl.get_tls_ciphersuites());
 
+#ifndef MARIADB_BUILD
     if (ssl.has_tls_kex())
       (*map)[mysqlshdk::db::kSslTlsKex] = shcore::Value(ssl.get_tls_kex());
 

@@ -1,4 +1,4 @@
-#@ {not __server_is_maria_db}
+#@ {__mariadb_build and not __server_is_maria_db}
 # -----------------------------------------------------------------------------
 # A mariadb:// connection to a MySQL server. mariadb:// follows the mariadb
 # client (see ssl_mode_mariadb_norecord.py): TLS is mandatory and the server

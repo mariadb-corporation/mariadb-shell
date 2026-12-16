@@ -1093,13 +1093,12 @@ Shell_options::Shell_options(
     (cmdline("--tls-version=<version>"),
         "TLS version to use. Allowed values: TLSv1.2, TLSv1.3.",
         std::bind(&Ssl_options::set_tls_version, &storage.connection_data.get_ssl_options(), _2))
-#ifndef MARIADB_BUILD
-    // Not offered on MariaDB builds: MariaDB Connector/C has no setting for
-    // the TLS v1.3 cipher suites (with OpenSSL, --ssl-cipher sets them too) or
-    // for any of the post-quantum TLS options.
     (cmdline("--tls-ciphersuites=<name>"),
         "TLS v1.3 cipher to use.",
         std::bind(&Ssl_options::set_tls_ciphersuites, &storage.connection_data.get_ssl_options(), _2))
+#ifndef MARIADB_BUILD
+    // Not offered on MariaDB builds: MariaDB Connector/C has no setting for
+    // any of the post-quantum TLS options.
     (cmdline("--tls-kex=<group_list>"),
         "TLS key exchange groups to use. Expects a colon-separated list.",
         std::bind(&Ssl_options::set_tls_kex,
