@@ -256,7 +256,7 @@ library the shell links separately. Handled in
   runs on **every** exit path — including early exits like `--version` that
   bypass `global_end()` — before mysys' own safemalloc atexit handler.
 - The `my_load_defaults()` argv buffer is released with `free_defaults()` after
-  option parsing ([shell_options.cc](mysqlshdk/shellcore/shell_options.cc)).
+  option parsing ([option_file_loader.cc](mysqlshdk/shellcore/option_file_loader.cc)).
   MySQL frees it via a caller `MEM_ROOT`; MariaDB requires `free_defaults()`.
   (Without this, the debug-build safemalloc leak reporter crashes at exit.)
 - A stub `FI_DEFINE(mysqlx)` fault-injection handler is provided in session.cc
@@ -299,9 +299,12 @@ library the shell links separately. Handled in
   parameters declare defaults; built-in functions are unaffected.
 
 Also note: MariaDB has no MySQL-style **args-separator** in `my_load_defaults`,
-and its signature takes 5 args (no `MEM_ROOT`). `handle_mycnf_options` was
-reimplemented accordingly (it derives the config/cmdline boundary from the argc
-growth instead of scanning for `----args-separator----`).
+and its signature takes 5 args (no `MEM_ROOT`). The option-file reading lives in
+`Option_file_loader`
+([option_file_loader.cc](mysqlshdk/shellcore/option_file_loader.cc)), a file of
+the port's own, so that `Shell_options::handle_mycnf_options()` stays a short
+call site in an upstream file. On MariaDB it finds the config/cmdline boundary by
+pointer identity instead of scanning for `----args-separator----`.
 
 ---
 
@@ -393,10 +396,10 @@ These are intentional and should stay as `MARIADB_BUILD`:
 | Connector/C client API | `libs/db/mysql/session.cc` (most guards), `libs/db/mysql/result.cc`, `libs/mysql/utils.{h,cc}`, `libs/mysql/async_replication.cc`, `mod_mysql.cc`, query attributes (`commands/command_query_attributes.cc` not built; `mysqlsh/mysql_shell.cc`, `shellcore/base_session.{h,cc}`, `shellcore/shell_sql.cc`, `mod_mysql_session.{h,cc}`, `libs/db/session.{h,cc}`, `libs/db/mysql/session.{h,cc}`, `libs/db/replay/{recorder,replayer}.{h,cc}`, the session mocks), option tracking (`libs/utils/option_tracker.cc` not built; `libs/db/session.h`, `libs/db/mysql/session.{h,cc}`, `mod_mysql_session.{h,cc}`, `mod_utils.{h,cc}` (`establish_session`'s `feature_id`), `util/mod_util.cc`, `dump/dumper.cc`, `dump/dump_options.h`, `copy/copy_operation.h`, `mysqlsh/mysql_shell.cc`, `shellcore/shell_options.{h,cc}` (`--execution-context`)), `import_table/load_data.cc`, `dump/dumper.cc`, `load/dump_loader.cc` | libmariadb lacks MySQL 8.x client APIs (ssl-mode, query attributes, MFA, compression/cipher opts, `MYSQL_TYPE_VECTOR`, `CR_*`/`ER_*` codes, escape-quote) |
 | Header include order | `dump/schema_dumper.cc`, `upgrade_checker/{custom_check,upgrade_check_creators}.cc` | `my_global.h` / `m_ctype.h` / `my_dbug.h` ordering for libmariadb |
 | Secret store `.mylogin.cnf` | `mysql-secret-store/login-path/login_path_helper.h` (which header, which class backs `m_invoker`) + `login_path_helper.cc` (the mysys includes, the `store()` preamble, the `load()` body) + the new `login_file.{h,cc}` | MariaDB has no `.mylogin.cnf` support and no `mysql_config_editor`, so both halves are implemented in-tree on OpenSSL (§12.7) |
-| mysys lifecycle | `shellcore/shell_init.cc`, `shellcore/shell_options.cc` (defaults), `include/shellcore/shell_options.h` | `my_init`/`my_end`/`my_load_defaults`/`free_defaults`, `MEM_ROOT` differences |
+| mysys lifecycle | `shellcore/shell_init.cc`, `shellcore/option_file_loader.cc` (defaults), `include/shellcore/shell_options.h` | `my_init`/`my_end`/`my_load_defaults`/`free_defaults`, `MEM_ROOT` differences |
 | Python macro conflicts | `include/scripting/python_utils.h`, `libs/utils/debug.h` | `pyconfig.h` vs `my_config.h` `SIZEOF_*` redefinition; DBUG API differences |
 | UUID / version macros | `libs/utils/uuid_gen.cc`, `libs/utils/utils_general.cc`, `shell_script_tester.cc`, `utils_general_t.cc` | `my_rnd_*` rename; `LIBMYSQL_VERSION*` → `MYSQL_*` |
-| Misc build glue | `src/mysqlsh/cmdline_shell.cc` (`STDERR_FILENO`; `--help` leaves out `--login-path`, which MariaDB's mysys does not handle), `src/mysqlsh/main.cc` (FIDO/WebAuthn auth plugin) | not a feature module |
+| Misc build glue | `src/mysqlsh/cmdline_shell.cc` (`STDERR_FILENO`), `src/mysqlsh/main.cc` (FIDO/WebAuthn auth plugin) | not a feature module |
 | Test harness | `unittest/test_main.cc` (raw client probe) | Connector/C environment detection |
 
 The `unittest/CMakeLists.txt` yparser-grammar exclusion also stays
@@ -888,7 +891,10 @@ back an argv with no password, and `load()` throws `"Failed to read the secret"`
 Both halves are consequently implemented in
 `mysql-secret-store/login-path/login_file.{h,cc}` (new files, so they cannot
 conflict on merge). `config_editor_invoker.{h,cc}` are untouched and still back
-the MySQL build.
+the MySQL build. `login_file.cc` is compiled into `mysql-secret-store-api`
+(`mysqlshdk/libs/secret-store-api/CMakeLists.txt`), not into the helper: the
+shell reads the file too (see below), and the helper gets it through
+`mysqlshdk-static`.
 
 `Login_file` exposes **exactly** the method signatures of `Config_editor_invoker`
 (`validate`/`list`/`store`/`erase`/`erase_port`/`erase_socket`/`version`, plus a
@@ -947,10 +953,30 @@ and fails to null-terminate past 78). The backslash escaping (`"\\"` → `"\\\\"
 space. `validate_secret()`'s control-code blacklist also stays: a newline in a
 secret would still break the INI structure.
 
-Not implemented, deliberately: the `--login-path=` command-line option. It is not
-standard in the MariaDB ecosystem, and `shellcore/shell_options.cc`'s
-`my_load_defaults` path is untouched. The file is only the credential store's
-backing file.
+#### The shell reads the login file at startup (`--login-path`)
+
+In the MySQL build, `my_load_defaults()` also reads `.mylogin.cnf`, and takes
+`--login-path=` and `--no-login-paths` among the leading option-file options.
+MariaDB's mysys does neither, so `Option_file_loader` does it on MariaDB, with
+MySQL's rules (`mysys/my_default.cc`):
+
+* `load()` removes the two options from the command line before
+  `my_load_defaults()` sees it, which would otherwise stop at them and leave a
+  later `--defaults-file=` unconsumed. They count only within the leading run of
+  option-file options, once each, and not both: as in MySQL, anywhere else
+  `--login-path` is an unknown option.
+* The login file's options go after the option files' ones and before the
+  command line, so they override the files. The groups are the same as for the
+  option files, plus the `--login-path` one, each also with the group suffix
+  (read from `my_defaults_group_suffix` after `my_load_defaults()`). The file is
+  read even with `--no-defaults`. `Login_file::options()` returns them as
+  `--name=value`, unquoted and unescaped as mysys does.
+* Like the shell's own groups, the `--login-path` group may not set an option
+  the shell does not have; the client groups' unknown options are skipped as for
+  the option files.
+* Unlike the helper, the shell ignores a login file that anyone but its owner
+  can read or write, with a warning, as `check_file_permissions()` does.
+* `--print-defaults` lists the login file's options, the password masked.
 
 **Verified interoperable at the byte level** against `mysql_config_editor` from
 both MySQL 9.7.1 and 26.7.0: seeded with the same login key, the two writers
@@ -1192,17 +1218,17 @@ MariaDB's mysys `my_load_defaults()` (the 5-arg form the shell links, from
 | Password in output | masked to `--password=*****` | **printed in clear text** |
 | After printing | `exit(0)` | returns, does not exit |
 
-In `Shell_options::handle_mycnf_options`
-([mysqlshdk/shellcore/shell_options.cc](mysqlshdk/shellcore/shell_options.cc)) the
-generic `if (my_load_defaults(...)) throw` read rc 4 as failure. That produced three
-faults at once: a bogus "Could not read my.cnf files" error, a leaked argv buffer
-(safemalloc "bytes lost" plus a SIGSEGV at exit, because `m_mariadb_defaults_argv`
-was only stored after the success check), and an unmasked password on stdout.
+Read as a plain `if (my_load_defaults(...)) throw`, rc 4 is a failure. That
+produces three faults at once: a bogus "Could not read my.cnf files" error, a
+leaked argv buffer (safemalloc "bytes lost" plus a SIGSEGV at exit, unless the
+buffer is recorded before the success check), and an unmasked password on stdout.
 
-Fix: store `m_mariadb_defaults_argv` when rc is 0 **or** 4 so the buffer is always
-reclaimed, and intercept `--print-defaults` in the shell — strip it from the argv
-handed to `my_load_defaults()` so mysys stays quiet, load the defaults, then print
-the list with `--password*` masked and `exit(0)`, matching MySQL.
+So `Option_file_loader::load()`
+([mysqlshdk/shellcore/option_file_loader.cc](mysqlshdk/shellcore/option_file_loader.cc))
+records the buffer when rc is 0 **or** 4 so it is always reclaimed, and handles
+`--print-defaults` itself: it strips the option from the argv handed to
+`my_load_defaults()` so mysys stays quiet, loads the defaults, then prints the
+list with `--password*` masked and calls `exit(0)`, matching MySQL.
 
 ### 13.5 InnoDB bulk insert drops rows on `LOAD DATA ... IGNORE`
 

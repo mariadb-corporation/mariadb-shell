@@ -30,6 +30,7 @@
 #include <unistd.h>
 #endif  // !_WIN32
 
+#include <algorithm>
 #include <array>
 #include <cstdio>
 #include <cstdlib>
@@ -912,6 +913,41 @@ void Login_file::erase_socket(const Entry &entry) {
 }
 
 std::string Login_file::version() { return shcore::get_long_version(); }
+
+std::vector<std::string> Login_file::options(
+    const std::vector<std::string> &groups) {
+  std::vector<std::string> result;
+  const auto contents = read_contents(path());
+
+  for (const auto &section : parse_sections(contents.plain)) {
+    // mysys ignores options which precede the first group
+    if (!section.named ||
+        std::none_of(groups.begin(), groups.end(), [&](const auto &group) {
+          return shcore::str_caseeq(group, section.name);
+        })) {
+      continue;
+    }
+
+    for (const auto &option : section.options) {
+      // blank lines and comments
+      if (option.name.empty() || '#' == option.name.front() ||
+          ';' == option.name.front()) {
+        continue;
+      }
+
+      auto arg = "--" + option.name;
+
+      if (option.has_value) {
+        arg += '=';
+        arg += unescape_value(option.value);
+      }
+
+      result.emplace_back(std::move(arg));
+    }
+  }
+
+  return result;
+}
 
 std::string Login_file::get_secret(const Entry &entry) {
   const auto contents = read_contents(path());

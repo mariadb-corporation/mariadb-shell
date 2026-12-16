@@ -1,7 +1,7 @@
 ---
 description: >-
   The option files and groups that MariaDB Shell reads at startup, the options
-  that control them, and how MariaDB Shell uses the ~/.mylogin.cnf file.
+  that control them, and the login paths it reads from the ~/.mylogin.cnf file.
 ---
 
 # Option Files and Login Paths
@@ -109,11 +109,13 @@ The following options change which files MariaDB Shell reads. They must come bef
 
 | Option | Description |
 | --- | --- |
-| `--no-defaults` | Don't read any option file. |
+| `--no-defaults` | Don't read any option file, except the login file `~/.mylogin.cnf`. |
 | `--defaults-file=<file>` | Read only the given file. |
 | `--defaults-extra-file=<file>` | Read the given file after the system-wide files and before `~/.my.cnf`. |
 | `--defaults-group-suffix=<suffix>` | Also read the groups whose names end with the suffix, such as `[client_prod]` and `[mariadb-shell_prod]` for `--defaults-group-suffix=_prod`. |
-| `--print-defaults` | Print the options that MariaDB Shell would take from the option files, and exit. |
+| `--login-path=<name>` | Also read the group `[<name>]` from the login file. See [Login Paths](#login-paths). |
+| `--no-login-paths` | Don't read the login file. |
+| `--print-defaults` | Print the options that MariaDB Shell would take from the option files and the login file, and exit. It must come after the other options in this table. |
 
 Group suffixes let you keep the settings for several environments in one file:
 
@@ -145,9 +147,15 @@ mariadb-shell would have been started with the following arguments:
 
 ## Login Paths
 
-MariaDB Shell doesn't support the `--login-path` option. Although `mariadb-shell --help` lists it among the option-file options, the shell rejects it at startup with `unknown option --login-path`. To switch between sets of connection settings, use `--defaults-group-suffix` or `--defaults-file`.
+The login file `~/.mylogin.cnf` (on Windows, `%AppData%\MySQL\.mylogin.cnf`) holds connection settings in named groups, called login paths, with the passwords obfuscated. MariaDB Shell reads it after the option files, so its settings override theirs, and the command line still overrides both. It reads the same groups there as in the option files, `[client]` among them, and with `--login-path=<name>`, the group `[<name>]` too. With `--defaults-group-suffix`, it also reads the suffixed groups, such as `[<name>_prod]`.
 
-The file `~/.mylogin.cnf` has a different role in MariaDB Shell: on Linux, it is where the default credential store keeps the passwords that you save. MariaDB Shell reads and writes the file itself, in the format that MySQL's `mysql_config_editor` uses, so it needs no external tool. The connection settings in that file aren't applied at startup. See [Credential Store](credential-store.md) and [Credential Helpers](../appendix/credential-helpers.md#the-login-path-file).
+```sh
+mariadb-shell --login-path=prod --sql
+```
+
+The login file is read even with `--no-defaults`. To leave it out, use `--no-login-paths`. If anyone other than its owner can read or write the file, MariaDB Shell ignores it and prints a warning.
+
+The format is the one that MySQL's `mysql_config_editor` uses, so login paths created with that tool work in MariaDB Shell. MariaDB doesn't ship `mysql_config_editor`. MariaDB Shell writes the file itself only through its credential store: on Linux, the default credential store keeps the passwords that you save in `~/.mylogin.cnf`, each in a login path named after the connection, such as `[dba@db1.example.com:3306]`. See [Credential Store](credential-store.md) and [Credential Helpers](../appendix/credential-helpers.md#the-login-path-file).
 
 {% hint style="warning" %}
 The passwords in `~/.mylogin.cnf` are obfuscated, not encrypted: anyone who can read the file can recover them. Keep the file readable only by you.

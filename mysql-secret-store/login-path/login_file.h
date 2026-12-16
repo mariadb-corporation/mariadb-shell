@@ -19,6 +19,7 @@
 #define MYSQL_SECRET_STORE_LOGIN_PATH_LOGIN_FILE_H_
 
 #include <string>
+#include <vector>
 
 #include "mysql-secret-store/login-path/entry.h"
 
@@ -35,9 +36,11 @@ namespace login_path {
  * build does. This class implements both halves in-tree, on top of OpenSSL,
  * which the shell already links.
  *
- * The public interface mirrors Config_editor_invoker exactly (plus
+ * The helper's interface mirrors Config_editor_invoker exactly (plus
  * get_secret(), which the MySQL build has no need for), so every call site in
- * Login_path_helper stays unchanged.
+ * Login_path_helper stays unchanged. The shell itself reads the file through
+ * path() and options(), for --login-path and the client groups, which
+ * my_load_defaults() does in the MySQL build.
  *
  * The on-disk format is kept bit-compatible with MySQL's:
  *
@@ -98,9 +101,24 @@ class Login_file {
    */
   std::string get_secret(const Entry &entry);
 
- private:
+  /**
+   * Location of the login file, resolved like my_default_get_login_file():
+   * MYSQL_TEST_LOGIN_FILE, else %APPDATA%\MySQL\.mylogin.cnf on Windows and
+   * $HOME/.mylogin.cnf elsewhere.
+   *
+   * @throws Helper_exception if none of these variables is set.
+   */
   const std::string &path();
 
+  /**
+   * The options the given groups set, as my_load_defaults() reads them from
+   * the login file: in file order, as "--name=value" (the value unquoted and
+   * unescaped) or "--name". Group names compare case-insensitively. A login
+   * file which does not exist sets none.
+   */
+  std::vector<std::string> options(const std::vector<std::string> &groups);
+
+ private:
   std::string m_path;
 };
 

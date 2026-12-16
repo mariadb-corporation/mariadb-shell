@@ -48,6 +48,7 @@ set(SHELLCORE_SOURCES
   shell_core.cc
   shell_init.cc
   shell_notifications.cc
+  option_file_loader.cc
   shell_options.cc
   shell_prompt_options.cc
   shell_resultset_dumper.cc
