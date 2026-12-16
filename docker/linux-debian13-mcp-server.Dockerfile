@@ -9,7 +9,8 @@
 #   docker buildx build --platform linux/amd64,linux/arm64 \
 #     --build-arg VERSION=26.10.1 -f docker/linux-debian13-mcp-server.Dockerfile docker
 #
-# RELEASE_TAG names the GitHub release when its tag is not v<VERSION>.
+# RELEASE_TAG names the GitHub release when its tag is not v<VERSION>, and
+# REVISION the commit it was built from (the image's revision label).
 
 ARG BASE_IMAGE=debian:13-slim
 
@@ -47,10 +48,14 @@ RUN set -eu; \
 FROM ${BASE_IMAGE}
 
 ARG VERSION
+ARG REVISION
 
 LABEL org.opencontainers.image.title="MariaDB Shell MCP Server" \
       org.opencontainers.image.description="MariaDB Shell with the MariaDB MCP server" \
       org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${REVISION}" \
+      org.opencontainers.image.url="https://hub.docker.com/r/mariadb/mariadb-shell-mcp-server" \
+      org.opencontainers.image.documentation="https://mariadb.com/docs/tools/community/mariadb-shell/mcp-server/running-in-a-container" \
       org.opencontainers.image.source="https://github.com/mariadb-corporation/mariadb-shell" \
       org.opencontainers.image.vendor="MariaDB plc" \
       org.opencontainers.image.licenses="GPL-2.0-only"
