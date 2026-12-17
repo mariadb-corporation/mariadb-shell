@@ -201,15 +201,25 @@ mysqlshdk::ssh::Ssh_connection_options get_ssh_connection_options(
   return config;
 }
 
-std::string get_effective_user() {
+std::string get_system_user() {
 #ifdef _WIN32
-  return get_system_user();
+  wchar_t username[UNLEN + 1] = {};
+  DWORD username_len = UNLEN + 1;
+  if (GetUserNameW(username, &username_len) != 0) {
+    return shcore::wide_to_utf8(username, username_len - 1);
+  }
+  return "UNKNOWN_USER";
 #else
-  // getpwuid first, unlike get_system_user: getlogin() answers with the login
-  // session's owner, which is not necessarily the user this process runs as.
-  const auto buffer_size = sysconf(_SC_GETPW_R_SIZE_MAX);
-  if (buffer_size > 0) {
-    std::vector<char> buffer(buffer_size);
+  // The order of MariaDB Connector/C's read_user_name(): the effective uid's
+  // account, and getlogin() only when it has none. getlogin() names the owner
+  // of the login session, which is somebody else (often root) whenever
+  // another account opened the session: a CI runner, an agent, su.
+  if (geteuid() == 0) return "root"; /* allow use of surun */
+
+#if defined(HAVE_GETPWUID_R) && defined(HAVE_GETLOGIN_R)
+  {
+    const auto size = sysconf(_SC_GETPW_R_SIZE_MAX);
+    std::vector<char> buffer(size > 0 ? size : 16384);
     struct passwd pwd;
     struct passwd *res = nullptr;
 
@@ -219,58 +229,25 @@ std::string get_effective_user() {
     }
   }
 
-  // Whatever get_system_user can make of it, rather than nothing.
-  return get_system_user();
-#endif
-}
+  {
+    const auto size = sysconf(_SC_LOGIN_NAME_MAX);
+    std::vector<char> name(size > 0 ? size : 256);
 
-std::string get_system_user() {
-  std::string ret_val{"UNKNOWN_USER"};
-
-#ifdef _WIN32
-  wchar_t username[UNLEN + 1] = {};
-  DWORD username_len = UNLEN + 1;
-  if (GetUserNameW(username, &username_len) != 0) {
-    ret_val = shcore::wide_to_utf8(username, username_len - 1);
-  }
-#else
-  if (geteuid() == 0) {
-    ret_val = "root"; /* allow use of surun */
-  } else {
-#if defined(HAVE_GETPWUID_R) && defined(HAVE_GETLOGIN_R)
-    auto name_size = sysconf(_SC_LOGIN_NAME_MAX);
-    char *name = reinterpret_cast<char *>(malloc(name_size));
-    if (!getlogin_r(name, name_size)) {
-      ret_val.assign(name);
-    } else {
-      auto buffer_size = sysconf(_SC_GETPW_R_SIZE_MAX);
-      char *buffer = reinterpret_cast<char *>(malloc(buffer_size));
-      struct passwd pwd;
-      struct passwd *res;
-
-      if (!getpwuid_r(geteuid(), &pwd, buffer, buffer_size, &res) && res) {
-        ret_val.assign(pwd.pw_name);
-      } else {
-        char *str;
-        if ((str = getenv("USER")) || (str = getenv("LOGNAME")) ||
-            (str = getenv("LOGIN"))) {
-          ret_val.assign(str);
-        } else {
-          ret_val = "UNKNOWN_USER";
-        }
-      }
-      free(buffer);
+    if (!getlogin_r(name.data(), name.size()) && name[0]) {
+      return name.data();
     }
-
-    free(name);
-#elif HAVE_CUSERID
-    char username[L_cuserid];
-    if (cuserid(username)) ret_val.assign(username);
-#endif
   }
+
+  for (const char *var : {"USER", "LOGNAME", "LOGIN"}) {
+    if (const char *str = getenv(var); str && *str) return str;
+  }
+#elif HAVE_CUSERID
+  char username[L_cuserid];
+  if (cuserid(username)) return username;
 #endif
 
-  return ret_val;
+  return "UNKNOWN_USER";
+#endif
 }
 
 std::string errno_to_string(int err) {

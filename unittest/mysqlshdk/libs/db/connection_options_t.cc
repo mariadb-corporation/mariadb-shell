@@ -29,6 +29,11 @@
 #include "mysqlshdk/libs/utils/utils_string.h"
 #include "unittest/gtest_clean.h"
 
+#ifndef _WIN32
+#include <pwd.h>
+#include <unistd.h>
+#endif
+
 #define MY_EXPECT_THROW(e, m, c)         \
   EXPECT_THROW(                          \
       {                                  \
@@ -48,6 +53,20 @@ using mysqlshdk::utils::nullable_options::Comparison_mode;
 namespace testing {
 
 namespace {
+
+/**
+ * The account this process runs as, looked up independently of
+ * shcore::get_system_user(), which is what the tests below check.
+ */
+std::string effective_user() {
+#ifdef _WIN32
+  return shcore::get_system_user();
+#else
+  if (geteuid() == 0) return "root";
+  const auto pw = getpwuid(geteuid());
+  return pw ? pw->pw_name : "";
+#endif
+}
 
 void EXPECT_TRANSPORT_TYPE(const mysqlshdk::db::Connection_options &d) {
   SCOPED_TRACE(d.as_uri(mysqlshdk::db::uri::formats::full()));
@@ -1141,21 +1160,28 @@ TEST(Connection_options, ssh_extension_rides_on_the_scheme_in_a_dictionary) {
                options.get_ssh_options().get_remote_host().c_str());
 }
 
+// getlogin() names the owner of the LOGIN SESSION, which is not this
+// process's user whenever the session was opened by somebody else: it
+// reports "root" in a good few CI and agent environments. The defaults are
+// the account the shell runs as instead, as for MariaDB's own client.
+//
+// Hosts with no stanza anywhere, so that a User directive in the developer's
+// own ~/.ssh/config cannot decide the answer.
+
+TEST(Connection_options, the_database_user_defaults_to_this_process) {
+  Connection_options options;
+  options.set_host("no-such-host.invalid");
+  options.set_default_data();
+
+  EXPECT_EQ(effective_user(), options.get_user());
+}
+
 TEST(Connection_options, ssh_extension_defaults_the_user_to_this_process) {
-  // getlogin() names the owner of the LOGIN SESSION, which is not this
-  // process's user whenever the session was opened by somebody else - it
-  // reports "root" in a good few CI and agent environments. A
-  // `mariadb+ssh://` URI with no ssh-user should SSH as whoever is running
-  // the shell, so it reaches for the effective uid instead.
-  //
-  // A host with no stanza anywhere, so that a User directive in the
-  // developer's own ~/.ssh/config cannot decide the answer.
   Connection_options options(
       "mariadb+ssh://dba@no-such-host.invalid:3306");
   options.set_default_data();
 
-  EXPECT_EQ(shcore::get_effective_user(),
-            options.get_ssh_options().get_user());
+  EXPECT_EQ(effective_user(), options.get_ssh_options().get_user());
 }
 
 TEST(Connection_options, an_explicit_ssh_user_still_wins) {
@@ -1166,9 +1192,7 @@ TEST(Connection_options, an_explicit_ssh_user_still_wins) {
   EXPECT_STREQ("someone", options.get_ssh_options().get_user().c_str());
 }
 
-TEST(Connection_options, the_older_ssh_form_keeps_its_own_default) {
-  // Not this feature's business to change: get_system_user() also decides
-  // the default DATABASE user, so the old spelling is left exactly as it was.
+TEST(Connection_options, the_older_ssh_form_defaults_to_this_process_too) {
   Connection_options options;
   options.set_user("dba");
   options.set_host("no-such-host.invalid");
@@ -1179,7 +1203,7 @@ TEST(Connection_options, the_older_ssh_form_keeps_its_own_default) {
   options.set_ssh_options(std::move(ssh));
   options.set_default_data();
 
-  EXPECT_EQ(shcore::get_system_user(), options.get_ssh_options().get_user());
+  EXPECT_EQ(effective_user(), options.get_ssh_options().get_user());
 }
 
 }  // namespace testing

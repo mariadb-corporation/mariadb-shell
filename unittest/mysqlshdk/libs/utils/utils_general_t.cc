@@ -36,6 +36,11 @@
 #include "unittest/test_utils/mocks/gmock_clean.h"
 #include "unittest/test_utils/shell_test_env.h"
 #include "utils/utils_account.h"
+
+#ifndef _WIN32
+#include <pwd.h>
+#include <unistd.h>
+#endif
 #include "utils/utils_general.h"
 
 #include <mysql_version.h>
@@ -850,5 +855,21 @@ TEST(utils_general, is_valid_hostname) {
   // two consecutive periods in the middle are disallowed
   EXPECT_FALSE(is_valid_hostname("a..a"));
 }
+
+#ifndef _WIN32
+TEST(utils_general, get_system_user) {
+  // The effective uid's account, not getlogin(): the owner of the login
+  // session differs whenever another account opened it (CI runners, agents,
+  // su), and getlogin() then names that account, often root.
+  std::string expected = "root";
+  if (geteuid() != 0) {
+    const auto pw = getpwuid(geteuid());
+    ASSERT_NE(nullptr, pw);
+    expected = pw->pw_name;
+  }
+
+  EXPECT_EQ(expected, get_system_user());
+}
+#endif
 
 }  // namespace shcore
