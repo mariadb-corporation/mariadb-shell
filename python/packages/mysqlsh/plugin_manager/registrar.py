@@ -47,27 +47,31 @@ def add_registration_callback(callback):
     _registration_callbacks.append(callback)
 
 
-def _mcp_definition(mcp):
-    """Checks the shape of the mcp argument of plugin_function.
+def _dict_definition(argument, value, example):
+    """Checks the shape of a definition argument of plugin_function, mcp= or
+    msm=.
 
     Only its shape: as with web=, the definition is stored as given, and
     what its keys mean - and which values are valid - is up to the reader of
-    the registry (get_registry()) that serves the function as an MCP tool.
+    the registry (get_registry()): the MCP plugin serves the function as an
+    MCP tool, the MSM plugin offers it as an MSM extension.
 
     Args:
-        mcp: The argument as given: None, False or a dictionary.
+        argument: The argument's name, for the error.
+        value: The argument as given: None, False or a dictionary.
+        example: An example of the argument, for the error.
 
     Returns:
-        dict: The definition, or None for a function that is not an MCP tool.
+        dict: The definition, or None for a function without one.
     """
-    if mcp is None or mcp is False:
+    if value is None or value is False:
         return None
-    if not isinstance(mcp, dict):
+    if not isinstance(value, dict):
         raise Exception(
-            "The mcp argument must be a dictionary, e.g. "
-            "mcp={'group': 'orders'}.")
+            f"The {argument} argument must be a dictionary, e.g. "
+            f"{argument}={example}.")
 
-    return mcp
+    return value
 
 
 def validate_shell_version(min=None, max=None):
@@ -293,7 +297,8 @@ class PluginRegistrar:
                      shell=True,
                      cli=False,
                      web=False,
-                     mcp=None):
+                     mcp=None,
+                     msm=None):
             # Get the plugin name by stripping the function name
             name = None
             if not fully_qualified_name is None:
@@ -317,7 +322,11 @@ class PluginRegistrar:
             ]
 
             # The MCP tool definition, or None: see plugin_function
-            self.mcp = _mcp_definition(mcp)
+            self.mcp = _dict_definition("mcp", mcp, "{'group': 'orders'}")
+
+            # The MSM extension definition, or None: see plugin_function
+            self.msm = _dict_definition(
+                "msm", msm, "{'caption': 'Generate audit log triggers'}")
 
             docs = inspect.getdoc(function)
 
@@ -702,7 +711,8 @@ class PluginRegistrar:
         shell=True,
         cli=False,
         web=False,
-        mcp=None
+        mcp=None,
+        msm=None
     ):
         """Registers a new member into the provided shell extension object"""
         shell_obj = mysqlsh.globals.shell
@@ -716,7 +726,8 @@ class PluginRegistrar:
             fully_qualified_name=fully_qualified_name,
             cli=cli,
             web=web,
-            mcp=mcp)
+            mcp=mcp,
+            msm=msm)
 
         try:
             if shell:
@@ -850,7 +861,8 @@ def plugin_function(fully_qualified_name,
                     shell: bool = True,
                     cli: bool = False,
                     web: Union[bool, dict] = False,
-                    mcp: Union[dict, None] = None):
+                    mcp: Union[dict, None] = None,
+                    msm: Union[dict, None] = None):
     """Decorator factory to register Shell plugins functions
 
     Args:
@@ -864,6 +876,11 @@ def plugin_function(fully_qualified_name,
             that reads it, which defines its keys: for the MariaDB MCP
             Server see the reference documentation, "Offering a Function as
             an MCP Tool". shell=False makes the function MCP-only.
+        msm (dict): Offers the function as an extension of MSM, the MariaDB
+            Schema Management plugin. Stored as given in the registry, as
+            mcp is, for the MSM plugin, which defines its keys: see the
+            reference documentation, "Offering a Function as an MSM
+            Extension".
 
     Returns:
         The decorator function
@@ -915,7 +932,8 @@ def wrapper{str(original_signature)}:
                 shell=shell,
                 cli=cli,
                 web=web,
-                mcp=mcp
+                mcp=mcp,
+                msm=msm
             )
         except Exception as e:
             print(
