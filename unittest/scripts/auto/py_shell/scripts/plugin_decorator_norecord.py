@@ -838,8 +838,63 @@ EXPECT_STDOUT_CONTAINS("MCP sample.listOrders: {'group': 'orders'}")
 EXPECT_STDOUT_NOT_CONTAINS("'name': 'second'")
 
 
+#@<> MSM extension definitions are in the registry as given
+plugin_code = '''
+from mysqlsh.plugin_manager import plugin, plugin_function
+
+@plugin
+class sample():
+    """
+    A sample plugin
+    """
+
+@plugin_function("sample.auditTables", msm={"caption": "Audit tables", "objects": {"kinds": ["tables"]}})
+def audit_tables(schema_project_path, objects=None):
+    """Audits tables.
+
+    Args:
+        schema_project_path (str): The schema project.
+        objects (dict): The tables selected.
+    """
+    pass
+
+@plugin_function("sample.notAnExtension")
+def not_an_extension():
+    """No MSM extension."""
+    pass
+
+try:
+    @plugin_function("sample.wrong", msm=True)
+    def wrong():
+        """Its definition is no dictionary."""
+        pass
+except Exception:
+    pass
+'''
+testutil.rmfile(sample_path)
+testutil.create_file(sample_path, plugin_code)
+
+msm_plugins_code = """
+from mysqlsh.plugin_manager import registrar
+
+for definition in registrar.get_registry():
+    if definition.fully_qualified_name.startswith("sample."):
+        print(f"MSM {definition.fully_qualified_name}: {definition.msm}")
+"""
+
+testutil.create_file("msm_plugins.py", msm_plugins_code)
+WIPE_OUTPUT()
+# Not __call_mysqlsh: --quiet-start=2 hides what plugins print while loading
+testutil.call_mysqlsh(["--py", "-f", "msm_plugins.py"], "", shell_env)
+EXPECT_STDOUT_CONTAINS("MSM sample.auditTables: {'caption': 'Audit tables', 'objects': {'kinds': ['tables']}}")
+EXPECT_STDOUT_CONTAINS("MSM sample.notAnExtension: None")
+EXPECT_STDOUT_CONTAINS("Could not register function 'wrong' as a member of the sample plugin object.\nERROR: The msm argument must be a dictionary, e.g. msm={'caption': 'Generate audit log triggers'}.")
+EXPECT_STDOUT_NOT_CONTAINS("MSM sample.wrong")
+
+
 #@<> Finalization
 testutil.rmdir(plugins_path, True)
 testutil.rmfile("my-script.py")
 testutil.rmfile("web_plugins.py")
 testutil.rmfile("mcp_plugins.py")
+testutil.rmfile("msm_plugins.py")
