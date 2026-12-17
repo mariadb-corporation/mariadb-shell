@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2021, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -120,10 +121,21 @@ class Ssh_manager final {
    */
   std::vector<Ssh_session_info> list_active_tunnels();
 
+  /**
+   * Stops every tunnel thread, for the shell's exit: each one is registered
+   * with mysys, so it has to be gone before my_end(), which otherwise waits
+   * five seconds for it and reports "Error in my_thread_global_end()".
+   *
+   * Sessions that still hold a tunnel can release it afterwards. No tunnel can
+   * be opened once this has run.
+   */
+  void stop_threads();
+
  private:
   void start();
   void shutdown();
 
+  bool m_threads_stopped = false;
   std::mutex m_create_tunnel_mutex;
   std::unique_ptr<Ssh_tunnel_manager> m_manager;
 };

@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2021, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -88,6 +89,14 @@ class Ssh_tunnel_manager : public Ssh_thread {
   bool has_tunnel(int local_port) const;
 
   std::vector<Ssh_session_info> list_tunnels();
+
+  /**
+   * Stops this thread and the thread of every tunnel, and waits for them.
+   *
+   * The tunnels stay registered, so releasing one afterwards still works:
+   * only the forwarding stops.
+   */
+  void stop_threads();
 
  private:
   struct Sock_info {

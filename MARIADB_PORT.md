@@ -278,7 +278,12 @@ library the shell links separately. Handled in
   `Interrupts::stop_background_thread()` before `mysql_library_end()`, which is
   also what the pre-existing `mysqlsh_module_norecord.py` assertion
   ("`EXPECT_STDOUT_NOT_CONTAINS("Error in my_thread_global_end()")`") is there to
-  catch. Any future long-lived thread needs the same treatment.
+  catch. The SSH tunnel threads (the tunnel manager and one per tunnel) live as
+  long as their tunnel, so `global_end()` also calls
+  `Ssh_manager::stop_threads()`. It stops the threads but keeps the manager,
+  because Python is destroyed after `global_end()` and a session it still holds
+  releases its tunnel then. Any future long-lived thread needs the same
+  treatment.
 
 ### Python scripting (`-DHAVE_PYTHON=1`)
 

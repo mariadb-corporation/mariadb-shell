@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2021, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -90,6 +91,18 @@ std::unique_lock<std::recursive_mutex> Ssh_tunnel_manager::lock_socket_list()
 }
 
 void Ssh_tunnel_manager::run() { local_socket_handler(); }
+
+void Ssh_tunnel_manager::stop_threads() {
+  set_stop();
+  // the poke waits for the thread to drop its connection, so not once it's gone
+  if (is_running()) poke_wakeup_socket();
+  stop();
+
+  const auto sock_lock = lock_socket_list();
+  for (auto &it : m_socket_list) {
+    it.second->stop();
+  }
+}
 
 Ssh_tunnel_manager::Sock_info Ssh_tunnel_manager::create_socket(int backlog) {
   Sock_info return_val;

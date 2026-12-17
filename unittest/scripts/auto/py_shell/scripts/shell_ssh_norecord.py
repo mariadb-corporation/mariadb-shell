@@ -236,6 +236,9 @@ for o in [(shell, 3306), (mysqlx, 33060), (mysql, 3306)]:
 
 testutil.call_mysqlsh(["--ssh-identity-file",  key_without_pw, "--ssh", SSH_URI_NOPASS, MYSQL_OVER_SSH_URI, "--ssh-config-file", config_file, "--sql", "-e", "SELECT 'this is an output' FROM DUAL"], "", None, os.path.join(__bin_dir, "mysqlsh"))
 EXPECT_STDOUT_CONTAINS("this is an output")
+# the tunnel threads are stopped before mysys' exit, which otherwise waits
+# five seconds for them and reports this
+EXPECT_STDOUT_NOT_CONTAINS("Error in my_thread_global_end()")
 WIPE_STDOUT()
 testutil.call_mysqlsh(["--ssh-identity-file",  key_without_pw, "--ssh", SSH_URI_NOPASS, "--ssh-config-file", config_file,
                        "--port", "3306", "--user", "root", "--password=sandbox", "--host", "127.0.0.1", "--sql", "-e", "SELECT 'this is an output' FROM DUAL"], "", None, os.path.join(__bin_dir, "mysqlsh"))

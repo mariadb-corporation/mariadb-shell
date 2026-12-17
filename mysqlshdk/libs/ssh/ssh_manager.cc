@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2021, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -102,6 +103,11 @@ Ssh_tunnel Ssh_manager::create_tunnel(Ssh_connection_options *ssh_config) {
   std::call_once(manager_start_once, [this] { start(); });
 
   std::lock_guard lock{m_create_tunnel_mutex};
+
+  if (m_threads_stopped) {
+    throw std::runtime_error("SSH tunnels can't be opened while exiting");
+  }
+
   int tunnel_port = m_manager->lookup_tunnel(*ssh_config);
 
   if (tunnel_port > 0) {
@@ -227,8 +233,17 @@ std::vector<Ssh_session_info> Ssh_manager::list_active_tunnels() {
   return std::vector<Ssh_session_info>();
 }
 
+void Ssh_manager::stop_threads() {
+  std::lock_guard lock{m_create_tunnel_mutex};
+  if (std::exchange(m_threads_stopped, true)) return;
+
+  if (m_manager) m_manager->stop_threads();
+}
+
 Ssh_manager::~Ssh_manager() {
-  if (m_manager) {
+  // After stop_threads() the wakeup poke in shutdown() would wait forever for
+  // a thread that is gone to drop its connection.
+  if (m_manager && !m_threads_stopped) {
     shutdown();
     if (m_manager->is_running()) m_manager->join();
   }

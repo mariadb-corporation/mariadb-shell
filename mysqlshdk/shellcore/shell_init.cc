@@ -51,6 +51,7 @@
 #include <stdexcept>
 #include <string>
 
+#include "mysqlshdk/libs/ssh/ssh_manager.h"
 #include "mysqlshdk/libs/utils/utils_file.h"
 #include "mysqlshdk/libs/utils/utils_general.h"
 #include "mysqlshdk/libs/utils/utils_path.h"
@@ -145,6 +146,13 @@ void global_end() {
   // and by now the shell it serves has already been destroyed.
   if (const auto interrupt = shcore::current_interrupt(true)) {
     interrupt->stop_background_thread();
+  }
+
+  // The same goes for the SSH tunnel threads. Python is destroyed after this,
+  // so a session it still holds may release its tunnel later, which stopping
+  // the threads (rather than destroying the manager) allows.
+  if (const auto ssh_manager = mysqlshdk::ssh::current_ssh_manager(true)) {
+    ssh_manager->stop_threads();
   }
 
   thread_end();
