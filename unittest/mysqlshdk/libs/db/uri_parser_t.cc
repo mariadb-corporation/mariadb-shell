@@ -1361,6 +1361,10 @@ TEST(Uri_parser, remove_password_from_uri) {
   check("localhost:3306", "localhost:3306");
   check("root@localhost", "root@localhost");
   check("root:@localhost", "root:@localhost");
+  // a scheme extension is kept, not refused
+  check("mariadb+ssh://dba@db-01.internal:3306?ssh-host=bastion",
+        "mariadb+ssh://dba:secret@db-01.internal:3306?ssh-host=bastion");
+  check("mysql+ssh://dba@remote-host.com", "mysql+ssh://dba@remote-host.com");
 }
 
 TEST(Uri_parser, hide_password_in_uri) {
@@ -1390,6 +1394,15 @@ TEST(Uri_parser, hide_password_in_uri) {
           "ssh://user:pass@10.150.123.45:2845");
     check(type, "ssh://user@10.150.123.45:2845",
           "ssh://user@10.150.123.45:2845");
+  }
+  {
+    // a scheme extension is kept, not refused
+    mysqlshdk::db::uri::Type type = mysqlshdk::db::uri::Type::DevApi;
+    check(type, "mariadb+ssh://dba@db-01.internal:3306?ssh-host=bastion",
+          "mariadb+ssh://dba:secret@db-01.internal:3306?ssh-host=bastion");
+    check(type, "mariadb+ssh://remote-host.com", "mariadb+ssh://remote-host.com");
+    check(type, "mysql+ssh://dba@remote-host.com:3306",
+          "mysql+ssh://dba@remote-host.com:3306");
   }
 }
 

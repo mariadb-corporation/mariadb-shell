@@ -909,11 +909,24 @@ bool Uri_parser::input_contains(const std::string &what, size_t index) {
   return ret_val;
 }
 
+namespace {
+
+/**
+ * What the password helpers below parse into. They need only the user info,
+ * so a scheme extension (mariadb+ssh://) is no reason to fail. Generic_uri
+ * itself keeps refusing one, as it does for the other URIs it parses.
+ */
+struct Userinfo_uri : public Generic_uri {
+  void set_scheme_extension(const std::string &) override {}
+};
+
+}  // namespace
+
 std::string hide_password_in_uri(std::string uri) {
   // The type doesn't really matter since only user data is parsed on this
   // operation and it is common in all cases
   Uri_parser parser(Type::Generic);
-  Generic_uri uri_data;
+  Userinfo_uri uri_data;
   parser._data = &uri_data;
   parser.preprocess(uri);
 
@@ -931,7 +944,7 @@ std::string hide_password_in_uri(std::string uri) {
 
 std::string remove_password_from_uri(const std::string &uri) {
   Uri_parser parser(Type::Generic);
-  Generic_uri uri_data;
+  Userinfo_uri uri_data;
   parser._data = &uri_data;
   parser.preprocess(uri);
 

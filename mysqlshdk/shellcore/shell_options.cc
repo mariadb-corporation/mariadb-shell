@@ -1665,6 +1665,26 @@ void Shell_options::check_ssh_conflicts() {
     throw std::runtime_error(
         "Socket connections through SSH are not supported");
   }
+
+  if (storage.connection_data.has_scheme_extension_ssh()) {
+    if (!storage.ssh.uri.empty()) {
+      throw std::runtime_error(
+          "Conflicting options: --ssh cannot be used with a '+ssh' URI, "
+          "which describes its own tunnel.");
+    }
+
+    if (!storage.ssh.identity_file.empty()) {
+      throw std::runtime_error(
+          "Conflicting options: --ssh-identity-file cannot be used with a "
+          "'+ssh' URI. Give the key file in the URI's ssh-identity-file "
+          "option.");
+    }
+
+    if (storage.connection_data.has_socket()) {
+      throw std::runtime_error(
+          "Socket connections through SSH are not supported");
+    }
+  }
 }
 
 void Shell_options::check_result_format() {

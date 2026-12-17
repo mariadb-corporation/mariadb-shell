@@ -31,7 +31,9 @@
 #include <string>
 
 #include "mysqlshdk/include/shellcore/shell_options.h"
+#include "mysqlshdk/libs/utils/utils_file.h"
 #include "mysqlshdk/libs/utils/utils_general.h"
+#include "mysqlshdk/libs/utils/utils_path.h"
 #include "unittest/test_utils/mocks/gmock_clean.h"
 #include "unittest/test_utils/shell_base_test.h"
 
@@ -1485,6 +1487,87 @@ TEST_F(Shell_cmdline_options, test_uri_with_password) {
 
   // Restore old cerr.
   std::cerr.rdbuf(backup);
+}
+
+TEST_F(Shell_cmdline_options, ssh_scheme_extension_uri) {
+  // A +ssh URI is taken on the command line, positional or as --uri, and
+  // the password in it is hidden from the process list as in any other URI.
+  for (const std::string prefix : {"", "--uri="}) {
+    SCOPED_TRACE(prefix);
+    std::string arg =
+        prefix + "mariadb+ssh://dba:secret@db-01.internal:3306?ssh-host=bastion";
+    char *argv[]{const_cast<char *>("ut"), arg.data(), nullptr};
+
+    std::ostringstream cerr;
+    std::streambuf *backup = std::cerr.rdbuf(cerr.rdbuf());
+    Shell_options options(2, argv);
+    std::cerr.rdbuf(backup);
+
+    EXPECT_EQ(0, options.get().exit_code);
+    EXPECT_EQ("", cerr.str());
+    EXPECT_STREQ(
+        (prefix + "mariadb+ssh://dba@db-01.internal:3306?ssh-host=bastion")
+            .c_str(),
+        argv[1]);
+
+    // the tunnel survives, not only the database endpoint
+    const auto co = options.get().connection_options();
+    EXPECT_TRUE(co.has_scheme_extension_ssh());
+    EXPECT_EQ("dba", co.get_user());
+    EXPECT_EQ("secret", co.get_password());
+    EXPECT_EQ("bastion", co.get_ssh_options().get_host());
+    EXPECT_EQ("db-01.internal", co.get_ssh_options().get_remote_host());
+    EXPECT_EQ(3306, co.get_ssh_options().get_remote_port());
+  }
+
+  {
+    // a later URI without the extension takes the tunnel away
+    std::string first = "mariadb+ssh://dba@db-01.internal?ssh-host=bastion";
+    std::string second = "--uri=mariadb://dba@db-02.internal";
+    char *argv[]{const_cast<char *>("ut"), first.data(), second.data(),
+                 nullptr};
+    Shell_options options(3, argv);
+
+    EXPECT_EQ(0, options.get().exit_code);
+    const auto co = options.get().connection_options();
+    EXPECT_FALSE(co.has_scheme_extension_ssh());
+    EXPECT_FALSE(co.get_ssh_options().has_data());
+  }
+}
+
+TEST_F(Shell_cmdline_options, ssh_scheme_extension_uri_conflicts) {
+  std::string uri = "mariadb+ssh://dba@db-01.internal?ssh-host=bastion";
+
+  {
+    char *argv[]{const_cast<char *>("ut"), const_cast<char *>("--ssh"),
+                 const_cast<char *>("tunnel@bastion"), uri.data(), nullptr};
+    test_conflicting_options(
+        "--ssh with a +ssh URI", 4, argv,
+        "Conflicting options: --ssh cannot be used with a '+ssh' URI, which "
+        "describes its own tunnel.\n");
+  }
+  {
+    // the option refuses a key file that doesn't exist or that others can
+    // read, so give it one that passes
+    const auto key_file = shcore::path::join_path(getenv("TMPDIR"), "test_key");
+    create_file(key_file, "");
+    shcore::set_user_only_permissions(key_file);
+    std::string key = "--ssh-identity-file=" + key_file;
+    char *argv[]{const_cast<char *>("ut"), key.data(), uri.data(), nullptr};
+    test_conflicting_options(
+        "--ssh-identity-file with a +ssh URI", 3, argv,
+        "Conflicting options: --ssh-identity-file cannot be used with a "
+        "'+ssh' URI. Give the key file in the URI's ssh-identity-file "
+        "option.\n");
+    shcore::delete_file(key_file);
+  }
+  {
+    char *argv[]{const_cast<char *>("ut"), uri.data(),
+                 const_cast<char *>("--socket=/tmp/mysql.sock"), nullptr};
+    test_conflicting_options(
+        "--socket with a +ssh URI", 3, argv,
+        "Socket connections through SSH are not supported\n");
+  }
 }
 
 TEST_F(Shell_cmdline_options, dict_access_for_named_options) {

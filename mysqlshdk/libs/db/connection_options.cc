@@ -187,6 +187,12 @@ void Connection_options::override_with(const Connection_options &options) {
   m_default_transport_type = options.m_default_transport_type;
   m_transport_type = options.m_transport_type;
   m_reject_local_infile_requests = options.m_reject_local_infile_requests;
+
+  // The tunnel of a `+ssh` URI, or its absence: dropping it here would turn a
+  // tunnelled connection into a direct one to the database host.
+  m_scheme_extension = options.m_scheme_extension;
+  m_ssh_options = options.m_ssh_options;
+  m_ssh_host_given = options.m_ssh_host_given;
 #ifndef MARIADB_BUILD
   if (options.has_webauthn_client_preserve_privacy()) {
     m_webauthn_client_preserve_privacy =

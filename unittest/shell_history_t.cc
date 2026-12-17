@@ -506,6 +506,12 @@ TEST_F(Shell_history, connect_password_history) {
   shell.process_line("\\connect --uri=mysql://root:secret@127.0.0.1:1");
   EXPECT_EQ("\\connect --uri=mysql://root@127.0.0.1:1", last_history_line());
 
+  // a tunnel URI; nothing listens on ssh-port 1 either
+  shell.process_line(
+      "\\connect mariadb+ssh://root:secret@127.0.0.1:1?ssh-port=1");
+  EXPECT_EQ("\\connect mariadb+ssh://root@127.0.0.1:1?ssh-port=1",
+            last_history_line());
+
   shell.process_line(
       "\\connect --ssh=ssh://user:secret@127.0.0.1:1 root@127.0.0.1:1");
   EXPECT_EQ("\\connect --ssh=ssh://user@127.0.0.1:1 root@127.0.0.1:1",
