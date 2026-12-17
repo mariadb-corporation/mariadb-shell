@@ -1951,8 +1951,10 @@ IF(PYTHON_DEPS_PACKAGES)
   # _win32sysloader (so that .pyd is not optional) after pywin32.pth's
   # `import pywin32_bootstrap` has put pywin32_system32 on the DLL search path
   # via os.add_dll_directory. The .pth also adds win32, win32\lib and
-  # pythonwin to sys.path; the now-absent pythonwin line is inert, since site's
-  # .pth handling skips path entries that do not exist.
+  # pythonwin to sys.path. Its pythonwin line is removed below: from Python
+  # 3.15 on, site prints "pythonwin does not exist; skipping sys.path append"
+  # for it to stderr at every interpreter start, and the shell starts Python
+  # at every launch.
   #
   # The dist-info is kept so the bundled interpreter still reports the version
   # it ships; its RECORD consequently lists files that are deliberately gone.
@@ -2018,6 +2020,12 @@ IF(PYTHON_DEPS_PACKAGES)
 
     FILE(COPY "${_pywin32_stash}/" DESTINATION "${_py_deps_staging}")
     FILE(REMOVE_RECURSE "${_pywin32_stash}")
+
+    # Drop the .pth line for the pythonwin directory just removed (see above).
+    FILE(READ "${_py_deps_staging}/pywin32.pth" _pywin32_pth)
+    STRING(REGEX REPLACE "(^|\n)[Pp]ython[Ww]in\r?\n" "\\1"
+           _pywin32_pth "${_pywin32_pth}")
+    FILE(WRITE "${_py_deps_staging}/pywin32.pth" "${_pywin32_pth}")
     MESSAGE(STATUS
       "Pruned bundled pywin32 to the modules mcp imports (no pythonwin/MFC)")
   ENDIF()

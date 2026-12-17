@@ -60,7 +60,7 @@ development with C++.
 
 Python does not need to be installed: the configure step below builds it from
 source (`-DWITH_PYTHON_SOURCE`, see [6.2](#62-bundled-python-from-source)).
-Without that option, install Python 3.14 using the MSI installer from
+Without that option, install Python 3.15 using the MSI installer from
 www.python.org, and the build bundles that install instead.
 
 Install bison, which the REST SQL grammar needs at configure time. The build
@@ -121,7 +121,7 @@ tag the shell ships with, which `gh variable get MARIADB_SERVER_REF` prints
 **Linux/Macos**
 ```bash
 mkdir bld && cd bld
-cmake .. -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_PYTHON_SOURCE=3.14.10 -DWITH_VCPKG_TRIPLET=<triplet> -DMARIADB_GIT_TAG=<server ref>
+cmake .. -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_PYTHON_SOURCE=3.15.3 -DWITH_VCPKG_TRIPLET=<triplet> -DMARIADB_GIT_TAG=<server ref>
 ```
 
 **Windows**
@@ -136,7 +136,7 @@ mkdir bld && cd bld
 
 rem Using Ninja is on  purpose, avoid conflicts resulting from the
 rem build paths resulting from the multi-configuration nature of MSBuild
-cmake .. -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_PYTHON_SOURCE=3.14.10 -DWITH_VCPKG_TRIPLET=<triplet> -DMARIADB_GIT_TAG=<server ref>
+cmake .. -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_PYTHON_SOURCE=3.15.3 -DWITH_VCPKG_TRIPLET=<triplet> -DMARIADB_GIT_TAG=<server ref>
 ```
 
 ### 3.2 Build the MariaDB Shell

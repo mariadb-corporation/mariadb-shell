@@ -308,7 +308,7 @@ jobs:
             -DWITH_TESTS=0 \
             -DWITH_LSP=ON \
             -DWITH_VCPKG_TRIPLET=${{ matrix.vcpkg-triplet }} \
-            -DWITH_PYTHON_SOURCE=3.14.10 \
+            -DWITH_PYTHON_SOURCE=3.15.3 \
             -DMARIADB_GIT_TAG="${{ needs.check-versions.outputs.server_ref }}" \
             -DSHELL_PLUGINS_REVISION="$(git -C _shell-plugins-src rev-parse HEAD)"
         shell: bash

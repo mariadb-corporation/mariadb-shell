@@ -512,6 +512,10 @@ static PyTypeObject Array_object_type = {
     ,
     0  // tp_versions_used
 #endif
+#if PY_VERSION_HEX >= 0x030F0000
+    ,
+    nullptr  // _tp_iteritem
+#endif
 };
 
 #if PY_VERSION_HEX >= 0x03080000 && PY_VERSION_HEX < 0x03090000
@@ -684,6 +688,10 @@ static PyTypeObject Array_object_iterator_type = {
     ,
     0  // tp_versions_used
 #endif
+#if PY_VERSION_HEX >= 0x030F0000
+    ,
+    nullptr  // _tp_iteritem
+#endif
 };
 
 #if PY_VERSION_HEX >= 0x03080000 && PY_VERSION_HEX < 0x03090000
@@ -838,6 +846,10 @@ static PyTypeObject Array_object_reverse_iterator_type = {
 #if PY_VERSION_HEX >= 0x030D0000
     ,
     0  // tp_versions_used
+#endif
+#if PY_VERSION_HEX >= 0x030F0000
+    ,
+    nullptr  // _tp_iteritem
 #endif
 };
 

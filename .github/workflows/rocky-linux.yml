@@ -65,7 +65,7 @@ jobs:
     env:
       CI_PLATFORM: rocky9-${{ matrix.arch }}
       # Must match what the build asks for: the cache dirs are named after it.
-      PYTHON_VERSION: "3.14.10"
+      PYTHON_VERSION: "3.15.3"
       # The MariaDB server to build against (cmake/bootstrap_mariadb.cmake has
       # no default). shell-release.yml passes the one it read once for the
       # whole release, so every platform links the same server.

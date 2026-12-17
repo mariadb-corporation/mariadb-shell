@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2015, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -384,6 +385,10 @@ PyTypeObject Type = {
 #if PY_VERSION_HEX >= 0x030D0000
     ,
     0  // tp_versions_used
+#endif
+#if PY_VERSION_HEX >= 0x030F0000
+    ,
+    nullptr  // _tp_iteritem
 #endif
 };
 
@@ -873,6 +878,10 @@ PyTypeObject Type = {
     ,
     0  // tp_versions_used
 #endif
+#if PY_VERSION_HEX >= 0x030F0000
+    ,
+    nullptr  // _tp_iteritem
+#endif
 };
 
 #if PY_VERSION_HEX >= 0x03080000 && PY_VERSION_HEX < 0x03090000
@@ -1068,6 +1077,10 @@ PyTypeObject Type = {
 #if PY_VERSION_HEX >= 0x030D0000
     ,
     0  // tp_versions_used
+#endif
+#if PY_VERSION_HEX >= 0x030F0000
+    ,
+    nullptr  // _tp_iteritem
 #endif
 };
 
@@ -1267,6 +1280,10 @@ PyTypeObject Type = {
 #if PY_VERSION_HEX >= 0x030D0000
     ,
     0  // tp_versions_used
+#endif
+#if PY_VERSION_HEX >= 0x030F0000
+    ,
+    nullptr  // _tp_iteritem
 #endif
 };
 
