@@ -379,6 +379,16 @@ build now produces `run_unit_tests` (and `mariadb-shell-rec`) cleanly. The suite
   (newer bundled googletest deprecates `testing::Invoke(callable)`) and
   `-Wno-macro-redefined` (Python 3.x `pyconfig.h` vs server `my_config.h`
   `SIZEOF_*`).
+- **SSH tests against a MariaDB target**: the `shell_ssh_*_norecord.py` tests
+  need an sshd with a server behind it, given by `SSH_URI`, `SSH_USER_URI` and
+  `MYSQL_OVER_SSH_URI`. The image
+  ([unittest/data/docker/sshd_pw_login/Dockerfile](unittest/data/docker/sshd_pw_login/Dockerfile))
+  is `mariadb:11.4` plus openssh-server, where upstream's was a MySQL 8.0 one;
+  CI starts it for every test run. The `mysqlx` parts are gated with
+  `__have_x_protocol`, the AdminAPI test with `__have_admin_api`, and the
+  upstream `__version_num >= __mysh_version_num` condition is gone (it assumed
+  the shell and server versions move together). The MySQL build can't run them
+  against this image: it needs a MySQL server behind the sshd.
 
 ### Deferred — lost coverage to revisit
 These were **excluded**, not ported, and remove MariaDB-relevant coverage:

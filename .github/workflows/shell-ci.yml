@@ -258,6 +258,40 @@ jobs:
             cp ~/.cache/ci/test-execution-times.txt .
           fi
 
+      # The shell_ssh_*_norecord.py tests need an SSH server with a MariaDB
+      # server behind it (unittest/data/docker/sshd_pw_login/Dockerfile), and
+      # skip themselves unless the three variables below are set. A container
+      # per run, on a free port, so that runs sharing the machine don't meet.
+      - name: Start SSH Test Target
+        if: env.RUN_TESTS == 'true'
+        run: |
+          set -euo pipefail
+          name="shell-ssh-target-${{ github.run_id }}-${{ github.run_attempt }}"
+          docker build -q -t shell-ssh-target:ci \
+            -f unittest/data/docker/sshd_pw_login/Dockerfile unittest/data/docker
+          docker run -d --name "$name" -p 127.0.0.1::2222 shell-ssh-target:ci
+          port=$(docker port "$name" 2222/tcp | head -1 | sed 's/.*://')
+
+          for i in $(seq 60); do
+            if docker exec "$name" mariadb -uroot -psandbox -h127.0.0.1 -e 'SELECT 1' >/dev/null 2>&1 \
+               && timeout 1 bash -c "</dev/tcp/127.0.0.1/$port" 2>/dev/null; then
+              break
+            fi
+            if [ "$i" = 60 ]; then
+              docker logs "$name"
+              echo "::error::The SSH test target did not come up"
+              exit 1
+            fi
+            sleep 1
+          done
+
+          {
+            echo "SSH_TARGET_CONTAINER=$name"
+            echo "SSH_URI=root:root@127.0.0.1:$port"
+            echo "SSH_USER_URI=testuser:testuser@127.0.0.1:$port"
+            echo "MYSQL_OVER_SSH_URI=root:sandbox@127.0.0.1:3306"
+          } >> "$GITHUB_ENV"
+
 
       # ============
       # 5. EXECUTE TESTS
@@ -278,6 +312,13 @@ jobs:
       - name: Cache Test Timings
         if: always() && runner.environment == 'self-hosted' && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure')
         run: cp test-execution-times.txt ~/.cache/ci
+
+      - name: Stop SSH Test Target
+        if: always() && env.RUN_TESTS == 'true'
+        run: |
+          if [ -n "${SSH_TARGET_CONTAINER:-}" ]; then
+            docker rm -f "$SSH_TARGET_CONTAINER" || true
+          fi
 
       # =====================
       # 5b. API REFERENCE

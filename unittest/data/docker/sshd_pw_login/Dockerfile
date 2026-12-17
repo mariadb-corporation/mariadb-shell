@@ -1,20 +1,47 @@
-FROM "mysql:8.0.32-debian"
-RUN apt-get update && apt-get install -y openssh-server
-RUN mkdir /var/run/sshd
-RUN echo 'root:root' | chpasswd
-RUN useradd -ms /bin/bash testuser
-RUN echo 'testuser:testuser' | chpasswd
-RUN sed -i 's/#*PermitRootLogin prohibit-password/PermitRootLogin yes/g' /etc/ssh/sshd_config
-RUN sed -i 's/#*Port 22/Port 2222/g' /etc/ssh/sshd_config
-RUN sed -i 's/ChallengeResponseAuthentication no/ChallengeResponseAuthentication yes/g' /etc/ssh/sshd_config
-RUN sed -i 's@session\s*required\s*pam_loginuid.so@session optional pam_loginuid.so@g' /etc/pam.d/sshd
-RUN mkdir /root/.ssh
-RUN chmod 700 /root/.ssh
-COPY authorized_keys.test /root/.ssh/authorized_keys
-RUN chmod 600 /root/.ssh/authorized_keys
+# SSH target for the shell_ssh_*_norecord.py tests: sshd on port 2222 in front
+# of a MariaDB server that listens on the container's loopback.
+#
+# Build from unittest/data/docker, so the test keys are in the context:
+#   docker build -f sshd_pw_login/Dockerfile -t shell-ssh-target unittest/data/docker
+#   docker run -d --name shell-ssh-target -p 2222:2222 shell-ssh-target
+# then, for the tests:
+#   SSH_URI=root:root@127.0.0.1:2222
+#   SSH_USER_URI=testuser:testuser@127.0.0.1:2222
+#   MYSQL_OVER_SSH_URI=root:sandbox@127.0.0.1:3306
+ARG MARIADB_IMAGE=mariadb:11.4
+FROM ${MARIADB_IMAGE}
 
-# We need to inject sshd into docker-entrypoint
-RUN perl -i.original -pe 's/(\s*)_main "\$@"/$1me=`whoami`\n$1if [ "\$me" != "mysql" ]; then\n$1  echo "About to start sshd"\n$1  \/usr\/sbin\/sshd\n$1  status=\$?\n\n$1  if [ \$status -ne 0 ]; then\n$1    echo "Failed to start sshd: \$status"\n$1  else\n$1   echo "sshd started successfully!"\n$1  fi\n$1fi\n\n$1_main "\$@"/igs' /usr/local/bin/docker-entrypoint.sh
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends openssh-server \
+ && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /var/run/sshd
+
+# Password logins for root and testuser, keyboard-interactive too, on 2222.
+RUN echo 'root:root' | chpasswd \
+ && useradd -ms /bin/bash testuser \
+ && echo 'testuser:testuser' | chpasswd \
+ && sed -i -e 's/^#*PermitRootLogin .*/PermitRootLogin yes/' \
+           -e 's/^#*Port 22$/Port 2222/' \
+           -e 's/^#*PasswordAuthentication .*/PasswordAuthentication yes/' \
+           -e 's/^#*KbdInteractiveAuthentication .*/KbdInteractiveAuthentication yes/' \
+           /etc/ssh/sshd_config \
+ && sed -i 's@session\s*required\s*pam_loginuid.so@session optional pam_loginuid.so@' /etc/pam.d/sshd
+
+# Key logins for root, with the two test keys (one has a passphrase).
+COPY keys/no_password.pub keys/with_password.pub /tmp/keys/
+RUN mkdir -m 700 /root/.ssh \
+ && cat /tmp/keys/*.pub > /root/.ssh/authorized_keys \
+ && chmod 600 /root/.ssh/authorized_keys \
+ && rm -r /tmp/keys
+
+# The tests log in to the server as root with this password.
+ENV MARIADB_ROOT_PASSWORD=sandbox
+
+# Start sshd, then hand over to the image's own entrypoint.
+RUN printf '#!/bin/sh\n/usr/sbin/sshd || exit 1\nexec docker-entrypoint.sh "$@"\n' \
+      > /usr/local/bin/ssh-entrypoint.sh \
+ && chmod 755 /usr/local/bin/ssh-entrypoint.sh
 
 EXPOSE 2222
-CMD ["mysqld"]
+ENTRYPOINT ["ssh-entrypoint.sh"]
+CMD ["mariadbd"]

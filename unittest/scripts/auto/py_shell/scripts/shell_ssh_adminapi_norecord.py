@@ -1,4 +1,4 @@
-#@ {has_ssh_environment() and __version_num >= __mysh_version_num}
+#@ {has_ssh_environment() and __have_admin_api}
 
 from _ssh_utils import *
 from pathlib import Path
@@ -67,7 +67,7 @@ WIPE_STDOUT()
 shell.store_credential("ssh://{}".format(SSH_URI_NOPASS), SSH_PASS)
 funcs = ["check-instance-configuration", "configure-instance", "configure-replica-set-instance", "drop-metadata-schema", "reboot-cluster-from-complete-outage", "upgrade-metadata"]
 for f in funcs:
-    testutil.call_mysqlsh(["--credential-store-helper=plaintext", "--ssh", SSH_URI_NOPASS, MYSQL_OVER_SSH_URI, "--ssh-config-file", config_file, "--", "dba", f], "", None, os.path.join(__bin_dir, "mysqlsh"))
+    testutil.call_mysqlsh(["--credential-store-helper=plaintext", "--ssh", SSH_URI_NOPASS, MYSQL_OVER_SSH_URI, "--ssh-config-file", config_file, "--", "dba", f], "", None, os.path.join(__bin_dir, "mariadb-shell"))
     EXPECT_STDOUT_CONTAINS("InnoDB cluster functionality is not available through SSH tunneling")
     WIPE_STDOUT()
 
@@ -81,7 +81,7 @@ funcs = ["checkInstanceConfiguration","configureInstance","configureReplicaSetIn
 for fun in funcs:
     with open(dba_test, "w") as file:
         file.write("dba.{}();".format(fun))
-    testutil.call_mysqlsh(["--credential-store-helper=plaintext", "--ssh", SSH_URI_NOPASS, MYSQL_OVER_SSH_URI, "--ssh-config-file", config_file, "--js", "-f", dba_test], "", None, os.path.join(__bin_dir, "mysqlsh"))
+    testutil.call_mysqlsh(["--credential-store-helper=plaintext", "--ssh", SSH_URI_NOPASS, MYSQL_OVER_SSH_URI, "--ssh-config-file", config_file, "--js", "-f", dba_test], "", None, os.path.join(__bin_dir, "mariadb-shell"))
     EXPECT_STDOUT_CONTAINS("InnoDB cluster functionality is not available through SSH tunneling")
     WIPE_STDOUT()
 
@@ -89,7 +89,7 @@ funcs = ["createCluster","createReplicaSet"]
 for fun in funcs:
     with open(dba_test, "w") as file:
         file.write("dba.{}('test');".format(fun))
-    testutil.call_mysqlsh(["--credential-store-helper=plaintext", "--ssh", SSH_URI_NOPASS, MYSQL_OVER_SSH_URI, "--ssh-config-file", config_file, "--js", "-f", dba_test], "", None, os.path.join(__bin_dir, "mysqlsh"))
+    testutil.call_mysqlsh(["--credential-store-helper=plaintext", "--ssh", SSH_URI_NOPASS, MYSQL_OVER_SSH_URI, "--ssh-config-file", config_file, "--js", "-f", dba_test], "", None, os.path.join(__bin_dir, "mariadb-shell"))
     EXPECT_STDOUT_CONTAINS("InnoDB cluster functionality is not available through SSH tunneling")
     WIPE_STDOUT()
 
@@ -99,13 +99,13 @@ if os.path.exists(dba_test):
 #@<> WL#14246 TSFR_5_5 Call the AdminAPI functions from the command line using the execute option (-e) while creating a SSH connection.
 funcs = ["checkInstanceConfiguration","configureInstance","configureReplicaSetInstance","dropMetadataSchema","getCluster","getReplicaSet","rebootClusterFromCompleteOutage","upgradeMetadata"]
 for fun in funcs:
-    testutil.call_mysqlsh(["--credential-store-helper=plaintext", "--ssh", SSH_URI_NOPASS, MYSQL_OVER_SSH_URI, "--ssh-config-file", config_file, "--js", "-e", "dba.{}();".format(fun)], "", None, os.path.join(__bin_dir, "mysqlsh"))
+    testutil.call_mysqlsh(["--credential-store-helper=plaintext", "--ssh", SSH_URI_NOPASS, MYSQL_OVER_SSH_URI, "--ssh-config-file", config_file, "--js", "-e", "dba.{}();".format(fun)], "", None, os.path.join(__bin_dir, "mariadb-shell"))
     EXPECT_STDOUT_CONTAINS("InnoDB cluster functionality is not available through SSH tunneling")
     WIPE_STDOUT()
 
 funcs = ["createCluster","createReplicaSet"]
 for fun in funcs:
-    testutil.call_mysqlsh(["--credential-store-helper=plaintext", "--ssh", SSH_URI_NOPASS, MYSQL_OVER_SSH_URI, "--ssh-config-file", config_file, "--js", "-e", "dba.{}('test');".format(fun)], "", None, os.path.join(__bin_dir, "mysqlsh"))
+    testutil.call_mysqlsh(["--credential-store-helper=plaintext", "--ssh", SSH_URI_NOPASS, MYSQL_OVER_SSH_URI, "--ssh-config-file", config_file, "--js", "-e", "dba.{}('test');".format(fun)], "", None, os.path.join(__bin_dir, "mariadb-shell"))
     EXPECT_STDOUT_CONTAINS("InnoDB cluster functionality is not available through SSH tunneling")
     WIPE_STDOUT()
 

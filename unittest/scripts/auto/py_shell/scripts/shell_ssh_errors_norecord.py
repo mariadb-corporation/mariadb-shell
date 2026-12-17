@@ -1,4 +1,4 @@
-#@ {has_ssh_environment() and __version_num >= __mysh_version_num}
+#@ {has_ssh_environment()}
 
 from _ssh_utils import *
 from pathlib import Path
@@ -137,7 +137,7 @@ WIPE_STDOUT()
 #@<> Tunnel Creation Errors - Invalid User
 test_ssh_uri_nopwd="unexisting_user@{host}:{port}".format(**SSH_URI_DATA)
 shell.store_credential("ssh://" + test_ssh_uri_nopwd, "password")
-testutil.call_mysqlsh(["--credential-store-helper=plaintext", "--ssh", test_ssh_uri_nopwd, MYSQL_OVER_SSH_URI, "--ssh-config-file", config_file], "Cancel", ["MARIADB_SHELL_TERM_COLOR_MODE=nocolor"], os.path.join(__bin_dir, "mysqlsh"))
+testutil.call_mysqlsh(["--credential-store-helper=plaintext", "--ssh", test_ssh_uri_nopwd, MYSQL_OVER_SSH_URI, "--ssh-config-file", config_file], "Cancel", ["MARIADB_SHELL_TERM_COLOR_MODE=nocolor"], os.path.join(__bin_dir, "mariadb-shell"))
 EXPECT_STDOUT_CONTAINS(f"ERROR: SSH Access denied, connection to \"{test_ssh_uri_nopwd}\" could not be established.")
 EXPECT_STDOUT_CONTAINS(f"ERROR: Authentication error opening SSH tunnel: Access denied")
 EXPECT_STDOUT_CONTAINS("Tunnel connection cancelled")
@@ -173,13 +173,15 @@ testutil.assert_no_prompts()
 shell.options["useWizards"] = False
 conn = {'uri':None, "ssh": SSH_URI_NOPASS, "ssh-config-file": config_file}
 conn["uri"] = "mysql://user@invalid_host:3306"
-EXPECT_THROWS(lambda: shell.connect(conn), "Error opening MySQL session through SSH tunnel: Lost connection to MySQL server at '")
+# "Lost connection to server at" from Connector/C, "to MySQL server at" from
+# libmysqlclient
+EXPECT_THROWS(lambda: shell.connect(conn), "Error opening MySQL session through SSH tunnel: Lost connection to ")
 conn["uri"] = ""
 EXPECT_THROWS(lambda: shell.connect(conn), "Invalid URI: Expected token at position 0 but no tokens left")
 conn["uri"] = "mysql://user@host name:3306"
 EXPECT_THROWS(lambda: shell.connect(conn), "Invalid URI: Illegal space found at position 17")
 
-
+#@<> WL#14246 TSFR_7_4 create connection to invalid uri - X protocol {__have_x_protocol}
 conn = {"uri":"mysqlx://user@invalid_host:3306"}
 EXPECT_THROWS(lambda: shell.connect(conn), "MySQL Error (2005): No such host is known 'invalid_host'")
 conn = {"uri":""}

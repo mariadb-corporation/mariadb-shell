@@ -1,4 +1,4 @@
-#@ {has_ssh_environment() and __version_num >= __mysh_version_num}
+#@ {has_ssh_environment()}
 
 from _ssh_utils import *
 from pathlib import Path
@@ -204,7 +204,7 @@ local_session.close()
 remote_session.close()
 EXPECT_EQ(0, len(shell.list_ssh_connections()))
 
-#@<> X Protocol Tests {VER(> 8.0.0)}
+#@<> X Protocol Tests {__have_x_protocol and VER(> 8.0.0)}
 # Loads a dump using SSH session through X protocol
 shell.connect({"uri": f"mysqlx://{MYSQL_OVER_SSH_URI}0", "ssh": SSH_URI_NOPASS, "ssh-password": SSH_PASS, "ssh-config-file": config_file})
 EXPECT_TRUE(session.is_open(), "Unable to open connection using shell.connect through SSH tunnel using password")

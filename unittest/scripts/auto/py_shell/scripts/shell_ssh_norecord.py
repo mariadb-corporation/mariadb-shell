@@ -1,4 +1,4 @@
-#@ {has_ssh_environment() and __version_num >= __mysh_version_num}
+#@ {has_ssh_environment()}
 
 from _ssh_utils import *
 from pathlib import Path
@@ -25,6 +25,15 @@ else:
 
 shell.options["credentialStore.helper"] = "plaintext"
 EXPECT_NO_THROWS(lambda: shell.delete_all_credentials())
+
+# The session objects to try a connection with, each with the URI or port it
+# takes. mysqlx is there only in builds with the X protocol.
+def session_targets(classic, x):
+    targets = [(shell, classic)]
+    if __have_x_protocol:
+        targets.append((mysqlx, x))
+    targets.append((mysql, classic))
+    return targets
 
 #@<> Check config file permission
 default_config = f"""
@@ -99,7 +108,7 @@ conn = {"uri": MYSQL_OVER_SSH_URI,
         "ssh-config-file": config_file}
 
 
-for o in [(shell, MYSQL_OVER_SSH_URI), (mysqlx, f"{MYSQL_OVER_SSH_URI}0"), (mysql,MYSQL_OVER_SSH_URI)]:
+for o in session_targets(MYSQL_OVER_SSH_URI, f"{MYSQL_OVER_SSH_URI}0"):
     testutil.expect_prompt("Save password for 'ssh://{}'? ".format(SSH_URI_NOPASS), "N")
     conn["uri"] = o[1]
     check_connection(o[0], conn)
@@ -111,7 +120,7 @@ conn = {"user": MYSQL_OVER_SSH_URI_DATA.user,
         "password":MYSQL_OVER_SSH_URI_DATA.password,
         "ssh": SSH_URI_NOPASS, "ssh-password": SSH_PASS,
         "ssh-config-file": config_file}
-for o in [(shell, 3306), (mysqlx, 33060), (mysql, 3306)]:
+for o in session_targets(3306, 33060):
     testutil.expect_prompt(f"Save password for 'ssh://{SSH_URI_NOPASS}'? ", "N")
     conn["port"] = o[1]
     check_connection(o[0], conn)
@@ -201,8 +210,8 @@ sess.close()
 testutil.assert_no_prompts()
 
 #@<> WL#14246 - TSFR_2_5 create a SSH connection without MySQL port
-options = [{'user':'root', 'password':'sandbox','host':'127.0.0.1','ssh':'root@127.0.0.1:2222', 'ssh-password':'root'},
-        {'uri':'root:sandbox@127.0.0.1', 'ssh':'root@127.0.0.1:2222', 'ssh-password':'root'}]
+options = [{'user':MYSQL_OVER_SSH_URI_DATA.user, 'password':MYSQL_OVER_SSH_PASS,'host':MYSQL_OVER_SSH_HOST,'ssh':SSH_URI_NOPASS, 'ssh-password':SSH_PASS},
+        {'uri':f"{MYSQL_OVER_SSH_URI_DATA.user}:{MYSQL_OVER_SSH_PASS}@{MYSQL_OVER_SSH_HOST}", 'ssh':SSH_URI_NOPASS, 'ssh-password':SSH_PASS}]
 
 functions = [shell.connect, shell.open_session]
 
@@ -222,7 +231,7 @@ conn = {"uri": None,
                 "ssh": SSH_URI_NOPASS,
                 "ssh-identity-file": key_without_pw,
                 "ssh-config-file": config_file}
-for o in [(shell, MYSQL_OVER_SSH_URI), (mysqlx, f"{MYSQL_OVER_SSH_URI}0"), (mysql,MYSQL_OVER_SSH_URI)]:
+for o in session_targets(MYSQL_OVER_SSH_URI, f"{MYSQL_OVER_SSH_URI}0"):
     conn["uri"] = o[1]
     check_connection(o[0], conn)
 
@@ -230,21 +239,49 @@ conn = {"user": "root", "host": "127.0.0.1", "port": 3306, "password":"sandbox",
                 "ssh": SSH_URI_NOPASS,
                 "ssh-identity-file": key_without_pw,
                 "ssh-config-file": config_file}
-for o in [(shell, 3306), (mysqlx, 33060), (mysql, 3306)]:
+for o in session_targets(3306, 33060):
     conn["port"] = o[1]
     check_connection(o[0], conn)
 
-testutil.call_mysqlsh(["--ssh-identity-file",  key_without_pw, "--ssh", SSH_URI_NOPASS, MYSQL_OVER_SSH_URI, "--ssh-config-file", config_file, "--sql", "-e", "SELECT 'this is an output' FROM DUAL"], "", None, os.path.join(__bin_dir, "mysqlsh"))
+testutil.call_mysqlsh(["--ssh-identity-file",  key_without_pw, "--ssh", SSH_URI_NOPASS, MYSQL_OVER_SSH_URI, "--ssh-config-file", config_file, "--sql", "-e", "SELECT 'this is an output' FROM DUAL"], "", None, os.path.join(__bin_dir, "mariadb-shell"))
 EXPECT_STDOUT_CONTAINS("this is an output")
 # the tunnel threads are stopped before mysys' exit, which otherwise waits
 # five seconds for them and reports this
 EXPECT_STDOUT_NOT_CONTAINS("Error in my_thread_global_end()")
 WIPE_STDOUT()
 testutil.call_mysqlsh(["--ssh-identity-file",  key_without_pw, "--ssh", SSH_URI_NOPASS, "--ssh-config-file", config_file,
-                       "--port", "3306", "--user", "root", "--password=sandbox", "--host", "127.0.0.1", "--sql", "-e", "SELECT 'this is an output' FROM DUAL"], "", None, os.path.join(__bin_dir, "mysqlsh"))
+                       "--port", "3306", "--user", "root", "--password=sandbox", "--host", "127.0.0.1", "--sql", "-e", "SELECT 'this is an output' FROM DUAL"], "", None, os.path.join(__bin_dir, "mariadb-shell"))
 EXPECT_STDOUT_CONTAINS("this is an output")
 WIPE_STDOUT()
 
+
+#@<> a +ssh URI on the command line and in \connect
+# The tunnel is in the URI: the database as the SSH server reaches it, then the
+# SSH endpoint and key. mysql+ssh in the MySQL build, so that TLS behaves as
+# it does for the other connections of this test.
+plus_ssh_uri = (f"{'mariadb' if __mariadb_build else 'mysql'}+ssh://{MYSQL_OVER_SSH_URI}"
+                f"?ssh-host={SSH_HOST}&ssh-port={SSH_URI_DATA.port}&ssh-user={SSH_URI_DATA.user}"
+                f"&ssh-identity-file=({key_without_pw})&ssh-config-file=({config_file})")
+
+for args in [[plus_ssh_uri], ["--uri=" + plus_ssh_uri]]:
+    testutil.call_mysqlsh(args + ["--sql", "-e", "SELECT 'this is an output' FROM DUAL"], "", None, os.path.join(__bin_dir, "mariadb-shell"))
+    EXPECT_STDOUT_CONTAINS(f"Opening SSH tunnel to {SSH_HOST}:{SSH_URI_DATA.port}...")
+    EXPECT_STDOUT_CONTAINS("this is an output")
+    EXPECT_STDOUT_NOT_CONTAINS("Error in my_thread_global_end()")
+    WIPE_STDOUT()
+
+# --ssh describes a tunnel of its own
+testutil.call_mysqlsh(["--ssh", SSH_URI_NOPASS, plus_ssh_uri, "--sql", "-e", "SELECT 1"], "", None, os.path.join(__bin_dir, "mariadb-shell"))
+EXPECT_STDOUT_CONTAINS("Conflicting options: --ssh cannot be used with a '+ssh' URI, which describes its own tunnel.")
+WIPE_STDOUT()
+
+connect_script = reset_tmp_file("plus_ssh_connect.sql")
+testutil.create_file(connect_script, f"\\connect {plus_ssh_uri}\nSELECT 'this is an output' FROM DUAL;\n")
+testutil.call_mysqlsh(["--interactive", "--sql", "-f", connect_script], "", None, os.path.join(__bin_dir, "mariadb-shell"))
+EXPECT_STDOUT_CONTAINS(f"Opening SSH tunnel to {SSH_HOST}:{SSH_URI_DATA.port}...")
+EXPECT_STDOUT_CONTAINS("this is an output")
+EXPECT_STDOUT_NOT_CONTAINS("Error in my_thread_global_end()")
+WIPE_STDOUT()
 
 #@<> WL#14246-TSFR_6_3 create a SSH connection using a SSH key that requires a password:
 shell.options["useWizards"] = False
@@ -253,7 +290,7 @@ conn = {"uri": MYSQL_OVER_SSH_URI,
                "ssh-identity-file": key_with_pw,
                "ssh-identity-file-password": "password", "ssh-config-file": config_file}
 
-for o in [(shell, MYSQL_OVER_SSH_URI), (mysqlx, f"{MYSQL_OVER_SSH_URI}0"), (mysql,MYSQL_OVER_SSH_URI)]:
+for o in session_targets(MYSQL_OVER_SSH_URI, f"{MYSQL_OVER_SSH_URI}0"):
     conn["uri"] = o[1]
     check_connection(o[0], conn)
 
@@ -262,17 +299,17 @@ conn = {"user":"root", "host": "127.0.0.1", "port": 3306, "password":"sandbox",
                "ssh-identity-file": key_with_pw,
                "ssh-identity-file-password": "password", "ssh-config-file": config_file}
 
-for o in [(shell, 3306), (mysqlx, 33060), (mysql, 3306)]:
+for o in session_targets(3306, 33060):
     conn["port"] = o[1]
     check_connection(o[0], conn)
 
 shell.store_credential(key_with_pw_uri, "password")
-testutil.call_mysqlsh(["--credential-store-helper=plaintext", "--ssh-identity-file",  key_with_pw, "--ssh", SSH_URI_NOPASS, "--ssh-config-file", config_file, MYSQL_OVER_SSH_URI, "--sql", "-e", "\"SELECT 'this is an output' FROM DUAL\""], "n", None, os.path.join(__bin_dir, "mysqlsh"))
+testutil.call_mysqlsh(["--credential-store-helper=plaintext", "--ssh-identity-file",  key_with_pw, "--ssh", SSH_URI_NOPASS, "--ssh-config-file", config_file, MYSQL_OVER_SSH_URI, "--sql", "-e", "\"SELECT 'this is an output' FROM DUAL\""], "n", None, os.path.join(__bin_dir, "mariadb-shell"))
 EXPECT_STDOUT_CONTAINS("this is an output")
 WIPE_STDOUT()
 
 testutil.call_mysqlsh(["--credential-store-helper=plaintext", "--ssh-identity-file",  key_with_pw, "--ssh", SSH_URI_NOPASS, "--ssh-config-file", config_file,
-                       "--port", "3306", "--user", "root", "--password=sandbox", "--host", "127.0.0.1", "--sql", "-e", "\"SELECT 'this is an output' FROM DUAL\""], "n", None, os.path.join(__bin_dir, "mysqlsh"))
+                       "--port", "3306", "--user", "root", "--password=sandbox", "--host", "127.0.0.1", "--sql", "-e", "\"SELECT 'this is an output' FROM DUAL\""], "n", None, os.path.join(__bin_dir, "mariadb-shell"))
 EXPECT_STDOUT_CONTAINS("this is an output")
 shell.delete_credential(key_with_pw_uri)
 
