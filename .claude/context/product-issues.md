@@ -8,10 +8,6 @@ These were found by testing a 26.9.5 build (osx, arm64, for MariaDB 13.1.0) agai
 
 ### Connections and Authentication
 
-- **An unknown option in a `[client]` group** of an option file (for example `default-character-set`) stops startup. A `loose-` prefix works around it. [connecting/option-files-and-login-paths.md]
-- **Option-file groups have no priority.** Options from `[client]`, `[mysqlsh]` and `[mariadb-shell]` apply in file order. [connecting/option-files-and-login-paths.md]
-- **`local-infile` is ON by default** on the client side. [connecting/connection-uris-and-options.md]
-- **Passwords read with `--passwords-from-stdin` are never saved** to the credential store. [connecting/credential-store.md]
 - **The macOS tarball has no `plaintext` credential helper**, although README.md says it exists on all platforms. [connecting/credential-store.md]
 
 ### Utilities
