@@ -2532,7 +2532,7 @@ OPTIONS
 
 --progressFile=<str>
             Stores load progress information in the given local file path.
-            Default: load-progress.<server_uuid>.progress.
+            Default: load-progress.<server>.json, see above.
 
 --resetProgress=<bool>
             Discards progress information of previous load attempts to the

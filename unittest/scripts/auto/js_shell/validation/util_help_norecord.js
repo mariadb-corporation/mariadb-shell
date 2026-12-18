@@ -2746,11 +2746,13 @@ DESCRIPTION
       external changes has undefined behavior and may lead to data loss.
 
       The progress state file has a default name of
-      load-progress.<server_uuid>.json and is written to the same location as
-      the dump. If 'progressFile' is specified, progress will be written to
-      either a local file at the given path, or, if the HTTP(S) scheme is used,
-      to a remote file using HTTP PUT requests. Setting it to an empty string
-      will disable progress tracking and resuming.
+      load-progress.<server>.json, where <server> identifies the target server:
+      <hostname>-<port>-<server_id> on MariaDB, its server_uuid on MySQL. It is
+      written to the same location as the dump. If 'progressFile' is specified,
+      progress will be written to either a local file at the given path, or, if
+      the HTTP(S) scheme is used, to a remote file using HTTP PUT requests.
+      Setting it to an empty string will disable progress tracking and
+      resuming.
 
       If the 'resetProgress' option is enabled, progress information from
       previous load attempts of the dump to the destination server is discarded
@@ -2892,7 +2894,7 @@ DESCRIPTION
         not specified explicitly, the value of the bytesPerChunk dump option is
         used, but only in case of the files with data size greater than 1.5 *
         bytesPerChunk. Not used if table is BULK LOADED.
-      - progressFile: path (default: load-progress.<server_uuid>.progress) -
+      - progressFile: path (default: load-progress.<server>.json, see above) -
         Stores load progress information in the given local file path.
       - resetProgress: bool (default: false) - Discards progress information of
         previous load attempts to the destination server and loads the whole

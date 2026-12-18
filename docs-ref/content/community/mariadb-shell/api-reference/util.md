@@ -941,7 +941,7 @@ When resuming, table chunks that have started being loaded but didn't finish are
 
 IMPORTANT: Resuming assumes that no changes have been made to the partially loaded data between the failure and the retry. Resuming after external changes has undefined behavior and may lead to data loss.
 
-The progress state file has a default name of load-progress.&lt;server\_uuid&gt;.json and is written to the same location as the dump. If 'progressFile' is specified, progress will be written to either a local file at the given path, or, if the HTTP(S) scheme is used, to a remote file using HTTP PUT requests. Setting it to an empty string will disable progress tracking and resuming.
+The progress state file has a default name of load-progress.&lt;server&gt;.json, where &lt;server&gt; identifies the target server: &lt;hostname&gt;-&lt;port&gt;-&lt;server\_id&gt; on MariaDB, its server\_uuid on MySQL. It is written to the same location as the dump. If 'progressFile' is specified, progress will be written to either a local file at the given path, or, if the HTTP(S) scheme is used, to a remote file using HTTP PUT requests. Setting it to an empty string will disable progress tracking and resuming.
 
 If the 'resetProgress' option is enabled, progress information from previous load attempts of the dump to the destination server is discarded and the load is restarted. You may use this option to retry loading the whole dump from the beginning. However, changes made to the database are not reverted, so previously loaded objects should be manually dropped first.
 
@@ -978,7 +978,7 @@ Options dictionary:
 * `loadIndexes`: bool (default: true) - use together with `deferTableIndexes` to control whether secondary indexes should be recreated at the end of the load. Useful when loading DDL and data separately.
 * `loadUsers`: bool (default: false) - Executes SQL scripts for user accounts, roles and grants contained in the dump. Note: statements for the current user will be skipped.
 * `maxBytesPerTransaction`: string (default taken from dump) - Specifies the maximum number of bytes that can be loaded from a dump data file per single LOAD DATA statement. Supports unit suffixes: k (kilobytes), M (Megabytes), G (Gigabytes). Minimum value: 4096. If this option is not specified explicitly, the value of the `bytesPerChunk` dump option is used, but only in case of the files with data size greater than `1.5 * bytesPerChunk`. Not used if table is BULK LOADED.
-* `progressFile`: path (default: load-progress.&lt;server\_uuid&gt;.progress) - Stores load progress information in the given local file path.
+* `progressFile`: path (default: load-progress.&lt;server&gt;.json, see above) - Stores load progress information in the given local file path.
 * `resetProgress`: bool (default: false) - Discards progress information of previous load attempts to the destination server and loads the whole dump again.
 * `schema`: string (default not set) - Load the dump into the given schema. This option can only be used when loading just one schema, (either only one schema was dumped, or schema filters result in only one schema).
 * `sessionInitSql`: list of strings (default: \[\]) - execute the given list of SQL statements in each session about to load data.

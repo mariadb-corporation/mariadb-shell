@@ -1351,8 +1351,10 @@ IMPORTANT: Resuming assumes that no changes have been made to the partially
 loaded data between the failure and the retry. Resuming after external changes
 has undefined behavior and may lead to data loss.
 
-The progress state file has a default name of load-progress.@<server_uuid@>.json
-and is written to the same location as the dump. If 'progressFile' is specified,
+The progress state file has a default name of load-progress.@<server@>.json,
+where @<server@> identifies the target server: @<hostname@>-@<port@>-@<server_id@>
+on MariaDB, its server_uuid on MySQL. It is written to the same location as the
+dump. If 'progressFile' is specified,
 progress will be written to either a local file at the given path, or, if the
 HTTP(S) scheme is used, to a remote file using HTTP PUT requests. Setting it to
 an empty string will disable progress tracking and resuming.
@@ -1474,8 +1476,8 @@ LOAD DATA statement. Supports unit suffixes: k (kilobytes), M (Megabytes), G
 the value of the <b>bytesPerChunk</b> dump option is used, but only in case of
 the files with data size greater than <b>1.5 * bytesPerChunk</b>. Not used if
 table is BULK LOADED.
-@li <b>progressFile</b>: path (default: load-progress.@<server_uuid@>.progress)
-- Stores load progress information in the given local file path.
+@li <b>progressFile</b>: path (default: load-progress.@<server@>.json, see
+above) - Stores load progress information in the given local file path.
 @li <b>resetProgress</b>: bool (default: false) - Discards progress information
 of previous load attempts to the destination server and loads the whole dump
 again.
