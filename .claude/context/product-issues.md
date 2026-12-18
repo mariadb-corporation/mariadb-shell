@@ -8,9 +8,6 @@ These were found by testing a 26.9.5 build (osx, arm64, for MariaDB 13.1.0) agai
 
 ### Shell, Output and Reports
 
-- **`--json` prints an empty `{}` first.** [using-mariadb-shell/output-formats.md]
-- **`--pym` prints "Error in my_thread_global_end(): 1 threads didn't exit"** at exit, for example on `--pym pip`.
-- **`--pym pip install` from PyPI timed out** in the bundled Python, while curl reached pypi.org. Installing a local wheel with `--user` or `--target` works. On Windows, pip may be missing from the vcpkg Python (MARIADB_PORT.md §11.1). [customizing/python-module-search-paths.md]
 - **An empty or invalid prompt theme** falls back to the prompt `mysql-py>` (`base_shell.cc:235`). [customizing/prompt.md]
 - **The shell starts in SQL mode**, and `-e` runs SQL unless `--py` is given, while the help says the default mode is py. `defaultMode` also accepts `js`. [using-mariadb-shell/sql-and-python-modes.md]
 - **`track_system_variable`** accepts only `sql_mode`, and on MariaDB the shell ignores what tracking reports, since the server misses a bare `SET @@sql_mode` (MDEV-43079, MARIADB_PORT.md §13.2). It is left out of the guides.

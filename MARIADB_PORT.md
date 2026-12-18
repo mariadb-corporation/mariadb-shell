@@ -475,6 +475,9 @@ headers lands on `<prefix>/include` and bundles empty `Lib`/`DLLs`. A python.org
 install is still preferred (it also ships `pip`/`ensurepip`, which vcpkg's does
 not — bootstrap those with `mysqlsh --pym ensurepip` / `get-pip.py`, or pre-stage
 `certifi`/`pyyaml`/`antlr4-python3-runtime`/`mcp` via `-DPYTHON_DEPS=<dir>`).
+This is the fallback: the release packages bundle Python built from source on
+every platform, Windows included (`-DWITH_PYTHON_SOURCE` in shell-release.yml,
+§11.11), which ships `pip`.
 
 ### 11.2 `run_unit_tests` link — keep `PYTHON_LIBRARIES` unquoted
 
