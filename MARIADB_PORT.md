@@ -139,6 +139,18 @@ names, keywords, numbers and strings, and report errors the same way. It writes
 to the whole comparison, as in SQL (`NOT tid = 1` is `NOT (tid = 1)`), where the
 X parser applies it to the operand that follows (`(NOT tid) = 1`).
 
+The rest of the report depends on the server, checked at run time
+(`modules/reports/threads.cc`). Its columns all come from the Performance
+Schema, so with `performance_schema=OFF` (MariaDB's default) it stops with an
+error instead of returning no rows. `system.NAME` is not a column on MariaDB:
+MySQL reads it from `performance_schema.variables_by_thread`, and MariaDB keeps
+no system variables per thread anywhere (only the current session's, in
+`information_schema.SESSION_VARIABLES`); `status.NAME` works on both. Without
+`--foreground`, `--background` or `--all` the report lists the threads of the
+user and host the server recorded for this session (its `performance_schema.
+threads` row), where upstream compared those given to connect, so a session to
+`127.0.0.1`, recorded as `localhost`, listed nothing.
+
 ### Features that throw "not supported" at runtime
 (Their backends are X- or MySQL-specific; they compile but are stubbed or refused.)
 

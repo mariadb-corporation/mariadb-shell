@@ -147,6 +147,22 @@ EXPECT_EQ([], where_tids("name = 'x'' OR ''1''=''1'"))
 EXPECT_EQ([], where_tids("name = 'x\\' OR 1=1 -- '"))
 EXPECT_EQ([], where_tids('name = "x"" OR ""1""=""1"'))
 
+#@<> a session that the server records under another host lists its own threads
+# The default filter used the host given to connect, which the server records
+# as localhost for 127.0.0.1, so the report listed nothing for such a session.
+__ip_session = mysql.get_classic_session("threads_test:pwd@127.0.0.1:{0}".format(__mysql_port))
+EXPECT_EQ("localhost", __ip_session.run_sql("SELECT PROCESSLIST_HOST FROM performance_schema.threads WHERE PROCESSLIST_ID = connection_id()").fetch_one()[0])
+EXPECT_IN(get_ids(__ip_session)['cid'], column(shell.reports.threads(__ip_session, [], {'format': 'cid'})['report'][1:]))
+__ip_session.close()
+
+#@<> system.NAME is a column on MySQL servers only
+if __server_is_maria_db:
+    # MariaDB keeps no system variables per thread
+    EXPECT_THROWS(lambda: threads({'format': 'tid,system.autocommit'}), "Unknown column name: system.autocommit (MariaDB keeps no system variables per thread)")
+    EXPECT_THROWS(lambda: threads({'format': 'system'}), "Unknown column name: system (MariaDB keeps no system variables per thread)")
+else:
+    EXPECT_EQ(["ON"], column(threads({'format': 'system.autocommit', 'where': 'tid = {0}'.format(__session_ids['tid'])})))
+
 # -----------------------------------------------------------------------------
 # cleanup
 

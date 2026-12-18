@@ -122,10 +122,11 @@ MariaDB localhost:3306 ssl  SQL > \show threads --all --where "tid > 10 AND name
 
 Other operators, such as `IS`, `IN` or `BETWEEN`, are refused with `Disallowed operator`, and a name that isn't a column of the report with `Unknown column name`.
 
+Without `--foreground`, `--background` or `--all`, the report lists the threads of the user and host that the server records for the current session, which can differ from the ones you connected with: a connection to `127.0.0.1` is recorded as coming from `localhost`.
+
 {% hint style="warning" %}
-* The report reads `performance_schema`, which is off by default in MariaDB Server. Without `performance_schema=ON`, it returns no rows.
-* The `system.<variable>` columns need `performance_schema.variables_by_thread`, which MariaDB Server doesn't have, so requesting one fails.
-* Without `--foreground`, `--background` or `--all`, the report lists the threads whose user and host match the ones the session connected with. A session that connected to `127.0.0.1` lists nothing when the server records the connection as coming from `localhost`.
+* The report reads `performance_schema`, which is off by default in MariaDB Server. Without `performance_schema=ON`, it stops with `The threads report needs the Performance Schema: start the server with performance_schema=ON.`
+* The `system.<variable>` columns are available only on MySQL Server, which keeps each thread's system variables in `performance_schema.variables_by_thread`. MariaDB Server keeps no system variables per thread, so on MariaDB they aren't columns of the report. The `status.<variable>` columns work on both.
 {% endhint %}
 
 ## Writing a Report

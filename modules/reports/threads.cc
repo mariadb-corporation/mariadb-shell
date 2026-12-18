@@ -42,6 +42,8 @@
 #include "modules/reports/native_report.h"
 #include "modules/reports/utils.h"
 #include "modules/reports/utils_options.h"
+#include "mysqlshdk/libs/db/result.h"
+#include "mysqlshdk/libs/db/session.h"
 #include "mysqlshdk/libs/utils/utils_sqlstring.h"
 #include "mysqlshdk/libs/utils/utils_string.h"
 
@@ -273,7 +275,8 @@ namespace {
     "(SELECT vbt.VARIABLE_VALUE FROM performance_schema.variables_by_thread "  \
     "AS vbt WHERE vbt.THREAD_ID = t.THREAD_ID AND vbt.VARIABLE_NAME = ?)",     \
     "used as <b>system.NAME</b>, provides value of session system variable "   \
-    "'NAME'")
+    "'NAME'; MySQL servers only, MariaDB keeps no system variables per "      \
+    "thread")
 
 #define X(name, query, _) {name, {name, nullptr, query}},
 #define S(section)
@@ -402,10 +405,13 @@ class Threads_report : public Native_report {
     } else if (o.background) {
       where = "t.TYPE = 'BACKGROUND'";
     } else {
-      const auto &co = m_session->get_connection_options();
-      where = shcore::sqlstring(
-                  "t.PROCESSLIST_USER = ? AND t.PROCESSLIST_HOST = ?", 0)
-              << co.get_user() << co.get_host();
+      // the user and host as the server recorded this session, not as they
+      // were given to connect: 127.0.0.1 is localhost to the server, and a
+      // tunnel or proxy shows up as its own address
+      where =
+          "(t.PROCESSLIST_USER, t.PROCESSLIST_HOST) = (SELECT "
+          "PROCESSLIST_USER, PROCESSLIST_HOST FROM performance_schema.threads "
+          "WHERE PROCESSLIST_ID = CONNECTION_ID())";
     }
 
     // format
@@ -540,6 +546,16 @@ class Threads_report : public Native_report {
   }
 
   shcore::Array_t execute() const override {
+    // every column comes from the Performance Schema, whose tables are empty
+    // while it is off, which is MariaDB's default
+    if (!m_session->query("SELECT @@performance_schema")
+             ->fetch_one_or_throw()
+             ->get_int(0)) {
+      throw shcore::Exception::runtime_error(
+          "The threads report needs the Performance Schema: start the server "
+          "with performance_schema=ON.");
+    }
+
     std::vector<Column_definition> columns;
 
     for (size_t idx = 0, size = m_format_columns.size(); idx < size; ++idx) {
@@ -583,7 +599,7 @@ class Threads_report : public Native_report {
     if (std::string::npos == pos) {
       const auto col = allowed_columns.find(name);
 
-      if (allowed_columns.end() != col) {
+      if (allowed_columns.end() != col && is_available(col->first)) {
         if (is_special_column(col->first)) {
           throw shcore::Exception::argument_error(
               "Column '" + name + "' requires a variable name, i.e.: " + name +
@@ -607,7 +623,7 @@ class Threads_report : public Native_report {
       const std::string variable = name.substr(pos + 1);
 
       if (allowed_columns.end() != col && is_special_column(col->first) &&
-          is_variable_name(variable)) {
+          is_available(col->first) && is_variable_name(variable)) {
         column.id = add_to_cache(col->first + "." + variable);
         column.query =
             add_to_cache(shcore::sqlstring(col->second.query, 0) << variable);
@@ -616,7 +632,11 @@ class Threads_report : public Native_report {
     }
 
     if (new_name.empty()) {
-      throw shcore::Exception::argument_error("Unknown column name: " + name);
+      throw shcore::Exception::argument_error(
+          "Unknown column name: " + name +
+          (is_available("system") || !shcore::str_ibeginswith(name, "system")
+               ? ""
+               : " (MariaDB keeps no system variables per thread)"));
     }
 
     m_used_columns.emplace(new_name, std::move(column));
@@ -627,6 +647,16 @@ class Threads_report : public Native_report {
   const char *add_to_cache(std::string &&v) {
     m_string_cache.emplace_back(std::make_unique<std::string>(std::move(v)));
     return m_string_cache.back()->c_str();
+  }
+
+  /**
+   * Whether the server can provide the column: system.NAME needs MySQL's
+   * performance_schema.variables_by_thread, and MariaDB keeps no system
+   * variables per thread anywhere, so it is not a column there.
+   */
+  bool is_available(const std::string &c) const {
+    return !shcore::str_caseeq(c, "system") ||
+           mysqlshdk::db::ServerVendor::MariaDB != m_session->get_server_vendor();
   }
 
   bool is_special_column(const std::string &c) const {

@@ -39,7 +39,7 @@ The following MySQL Shell features depend on MySQL-only server functionality or 
 | Multi-factor authentication: the `password1`, `password2` and `password3` connection options and the `--password1`, `--password2` and `--password3` command-line options | MariaDB Connector/C has no multi-factor authentication. Use `password` and `--password` (or `-p`) for the password. |
 | The `compression-algorithms` connection option | MariaDB Connector/C chooses the algorithm itself: zstd when the server supports it, zlib otherwise. `compression-level` sets the zstd level, from 1 to 20 rather than 1 to 22. See [Compressed Connections](../connecting/compressed-connections.md). |
 | The client authentication plugins that MySQL Shell bundles: Kerberos (`authentication_kerberos_client`), LDAP SASL (`authentication_ldap_sasl_client`), OCI IAM (`authentication_oci_client`), and OpenID Connect (`authentication_openid_connect_client`), and the options that configure them | They implement MySQL Server authentication methods. MariaDB Shell authenticates through MariaDB Connector/C and ships its client plugins instead, such as `client_ed25519`, `parsec` and `auth_gssapi_client`. See [Connection URIs and Options](../connecting/connection-uris-and-options.md). |
-| The `--where` option of the built-in `threads` report | Relies on the X DevAPI expression parser. The option is accepted but raises a "not supported in this build" error. |
+| The `system.<variable>` columns of the built-in `threads` report, on a MariaDB server | MariaDB Server keeps no system variables per thread. The `status.<variable>` columns work. See [Reports](../extending-mariadb-shell/reports.md). |
 
 ### Dump and Load Options for MySQL-only Features
 

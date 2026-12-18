@@ -231,7 +231,7 @@ Statistics
 Special columns
 
 * `status`: used as `status.NAME`, provides value of session status variable 'NAME'
-* `system`: used as `system.NAME`, provides value of session system variable 'NAME'
+* `system`: used as `system.NAME`, provides value of session system variable 'NAME'; MySQL servers only, MariaDB keeps no system variables per thread
 
 The session parameter must be any of ClassicSession, Session.
 

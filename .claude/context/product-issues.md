@@ -6,16 +6,8 @@ These were found by testing a 26.9.5 build (osx, arm64, for MariaDB 13.1.0) agai
 
 ## Product bugs (behavior)
 
-### Utilities
-
-- **macOS test hosts:** eight or more concurrent loads into one table can hang the MariaDB server. This is a server issue, not reproduced on Linux; it comes from the Confluence source. It isn't on the Limitations page (the server doesn't support macOS); this is a test-host note only.
-
 ### Shell, Output and Reports
 
-- **`\show threads`:**
-  - The `system.<variable>` columns read `performance_schema.variables_by_thread`, which MariaDB doesn't have.
-  - The default filter compares the session's connection user/host with `PROCESSLIST_USER`/`PROCESSLIST_HOST`, so a session to `127.0.0.1` that the server records as `localhost` lists nothing (MySQL too).
-  [extending-mariadb-shell/reports.md]
 - **`\show thread --vars`, `--raw-locks` and `--all` fail on MariaDB**, which has no `variables_by_thread` or `data_locks` tables. The `thread` report also needs `performance_schema=ON`. [extending-mariadb-shell/reports.md]
 - **A report function gets `argv`/`options` only if the report declares them**; without defaults, the call fails. [extending-mariadb-shell/reports.md]
 - **`--json` prints an empty `{}` first.** [using-mariadb-shell/output-formats.md]
