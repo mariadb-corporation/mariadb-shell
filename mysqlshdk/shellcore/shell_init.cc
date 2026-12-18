@@ -52,6 +52,7 @@
 #include <string>
 
 #include "mysqlshdk/libs/ssh/ssh_manager.h"
+#include "mysqlshdk/libs/utils/shell_naming.h"
 #include "mysqlshdk/libs/utils/utils_file.h"
 #include "mysqlshdk/libs/utils/utils_general.h"
 #include "mysqlshdk/libs/utils/utils_path.h"
@@ -64,6 +65,7 @@
 // libmariadb's mysql_library_init() does not initialize the server mysys lib.
 extern "C" char my_init(void);
 extern "C" void my_end(int infoflag);
+extern "C" const char *charsets_dir;
 
 namespace {
 bool g_mysys_ended = false;
@@ -76,6 +78,30 @@ void mariadb_mysys_end() {
     g_mysys_ended = true;
     my_end(0);
   }
+}
+
+/**
+ * Points mysys at the shell's own charsets directory.
+ *
+ * mysys adds the definitions in <charsets_dir>/Index.xml to its compiled-in
+ * character sets on the first lookup. The compiled-in default is SHAREDIR of
+ * the MariaDB build the shell links, /usr/local/mysql/share/charsets, which
+ * belongs to whatever is installed there: with MySQL's, mysys warned that
+ * "Charset id '33' csname 'UTF8'" tries to replace utf8mb3. The shell ships
+ * no such file, and every character set is compiled in (WITH_EXTRA_CHARSETS
+ * =all), so mysys then uses its own definitions alone, as it does wherever
+ * /usr/local/mysql doesn't exist. The mariadb client reads its own
+ * installation's directory the same way.
+ */
+void set_mysys_charsets_dir() {
+  static const std::string dir = [] {
+    auto base = shcore::get_mysqlx_home_path();
+    if (base.empty()) base = shcore::get_binary_folder();
+    return shcore::path::join_path(base, "share",
+                                   shcore::k_shell_install_dir_name,
+                                   "charsets");
+  }();
+  charsets_dir = dir.c_str();
 }
 }  // namespace
 #endif
@@ -119,6 +145,7 @@ void global_init() {
   // command-line/my.cnf options).
   my_init();
   std::atexit(mariadb_mysys_end);
+  set_mysys_charsets_dir();
 #endif
   mysql_library_init(0, nullptr, nullptr);
 

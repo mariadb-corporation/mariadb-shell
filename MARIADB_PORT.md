@@ -255,6 +255,17 @@ library the shell links separately. Handled in
 - `my_init()` is called early in `global_init()` (before `my_load_defaults`
   parses the command line / `my.cnf`), otherwise mysys' thread-local error state
   is null and the first mysys call segfaults.
+- Right after `my_init()`, `set_mysys_charsets_dir()` points mysys'
+  `charsets_dir` at `<install>/share/mariadb-shell/charsets` (no files there).
+  mysys reads `<charsets_dir>/Index.xml` on its first character set lookup, and
+  the compiled-in default is `SHAREDIR` of the server build the shell links,
+  `/usr/local/mysql/share/charsets`: wherever MySQL is installed there,
+  MySQL's `Index.xml` names ids 33 and 83 `UTF8`, and the dump of a routine,
+  trigger or event under another database collation (`switch_db_collation()`
+  in the schema dumper) printed `Charset id '33' csname 'UTF8' trying to
+  replace existing csname 'utf8mb3'`. Every character set is compiled in
+  (`WITH_EXTRA_CHARSETS=all`), so mysys needs no file; the `mariadb` client
+  likewise reads only its own installation's directory.
 - `my_end()` is registered via `atexit()` (and called from `global_end()`) so it
   runs on **every** exit path — including early exits like `--version` that
   bypass `global_end()` — before mysys' own safemalloc atexit handler.
