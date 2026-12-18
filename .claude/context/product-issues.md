@@ -6,10 +6,6 @@ These were found by testing a 26.9.5 build (osx, arm64, for MariaDB 13.1.0) agai
 
 ## Product bugs (behavior)
 
-### Connections and Authentication
-
-- **The macOS tarball has no `plaintext` credential helper**, although README.md says it exists on all platforms. [connecting/credential-store.md]
-
 ### Utilities
 
 - **Every dump prints a stray warning:** `Charset id '33' csname 'UTF8' trying to replace existing csname 'utf8mb3'`.

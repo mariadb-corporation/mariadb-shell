@@ -153,7 +153,6 @@ depend on the platform:
 - **Linux** — `login-path` (default), which keeps passwords in
   `~/.mylogin.cnf`, or Secret Service (GNOME Keyring, KWallet)
 - **Windows** — Windows Credential Manager
-- **All platforms** — a `plaintext` helper, for testing only
 
 The same store also keeps arbitrary secrets under a key (`shell.storeSecret`,
 `shell.readSecret`, `shell.listSecrets`, …). Secrets can be kept apart in
