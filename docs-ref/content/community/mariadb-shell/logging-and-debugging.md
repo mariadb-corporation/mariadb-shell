@@ -157,7 +157,7 @@ shell.options["logSql.ignorePattern"] = "*SELECT*:*SHOW*:SET *"
 
 `--syslog` sends the statements that you enter interactively to the operating system log: to syslog with the identifier `mariadb-shell` and the `user` facility on Linux and macOS, or to the Windows Event Log on Windows. This supports auditing of what administrators run by hand. Statements run from a script with `-f` or `-e` are not logged.
 
-The shell logs SQL statements and the `\source` and `\.` commands. Each entry has the following fields:
+The shell logs SQL statements and the `\source` and `\.` commands, as typed: with the [slash prefix](using-mariadb-shell/shell-commands.md#the-slash-prefix), the entry shows `/source` or `/.`. Each entry has the following fields:
 
 ```text
 SYSTEM_USER=dev MYSQL_USER=root CONNECTION_ID=71 DB_SERVER=localhost DB=shop QUERY=DELETE FROM orders WHERE id = 42

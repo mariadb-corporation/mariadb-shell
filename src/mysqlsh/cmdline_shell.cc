@@ -1312,9 +1312,11 @@ void Command_line_shell::handle_notification(
   if (name == "SN_STATEMENT_EXECUTED") {
     const auto executed = shcore::str_strip(data->get_string("statement"));
     const bool shell_command = data->has_key("command");
-    // a /command is checked, and logged, as the \command it ran as
+    // a /command is checked as the \command it ran as
     auto sql = shell_command ? shcore::str_strip(data->get_string("command"))
                              : executed;
+    // and logged as typed, but \sql logs only its statement
+    auto logged = executed;
     auto mode = interactive_mode();
 
     // what history.sql.ignorePattern applies to: a line typed in SQL mode, the
@@ -1331,6 +1333,7 @@ void Command_line_shell::handle_notification(
           mode = shcore::Shell_core::Mode::SQL;
           sql = sql.substr(name_end + 1);
           statement = sql;
+          logged = sql;
         } else if (command == "\\show" || command == "\\watch") {
           statement = sql.substr(name_end + 1);
         } else if ((command == "\\source" || command == "\\.") &&
@@ -1355,12 +1358,11 @@ void Command_line_shell::handle_notification(
       const auto history = data->get_string("history");
       _history.add(history);
 
-      // as typed for the history, as the \command it ran as for the log
-      if (in_sql) syslog('\\' + history.substr(1));
+      if (in_sql) syslog('\\' + history.substr(1), history);
     } else {
       _history.add(executed);
 
-      if (in_sql) syslog(sql);
+      if (in_sql) syslog(sql, logged);
     }
     if (m_previous_mode != shcore::Shell_core::Mode::None) {
       save_state(m_previous_mode);
@@ -1494,12 +1496,14 @@ void Command_line_shell::process_line(const std::string &line) {
   }
 }
 
-void Command_line_shell::syslog(const std::string &statement) {
-  // log SQL statements and \source commands
+void Command_line_shell::syslog(const std::string &statement,
+                                const std::string &typed) {
+  // log SQL statements and \source commands, as typed: a /command is told
+  // apart from SQL by the \command it ran as
   if (m_syslog.active() &&
       ('\\' != statement[0] || shcore::str_beginswith(statement, "\\source ") ||
        shcore::str_beginswith(statement, "\\. "))) {
-    m_syslog.log(shcore::syslog::Level::INFO, syslog_format(statement));
+    m_syslog.log(shcore::syslog::Level::INFO, syslog_format(typed));
   }
 }
 

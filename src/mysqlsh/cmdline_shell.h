@@ -153,7 +153,8 @@ class Command_line_shell : public Mysql_shell,
 
   bool set_pending_command(const Pending_command &command);
 
-  void syslog(const std::string &statement);
+  // statement: the line, with a /command as the \command it ran as
+  void syslog(const std::string &statement, const std::string &typed);
 
   std::string syslog_format(const std::string &statement);
 

@@ -124,8 +124,8 @@ def EXPECT_MYSQLSH_SYSLOG(argv, uri=uri, stdin=""):
         statements = stdin
     if not statements:
         raise Exception("No statements to execute")
-    # split statements into array, trim white-space, remove empty strings, strip "\sql " prefix
-    statements = [s[len("\\sql "):] if s.startswith("\\sql ") else s for s in [s for s in [s.strip() for s in statements.split("\n")] if s]]
+    # split statements into array, trim white-space, remove empty strings, strip "\sql " or "/sql " prefix
+    statements = [s[len("\\sql "):] if s.startswith(("\\sql ", "/sql ")) else s for s in [s for s in [s.strip() for s in statements.split("\n")] if s]]
     # handle --histignore
     if "--histignore" in argv:
         filters = [glob_to_regexp(s) for s in argv[argv.index("--histignore") + 1].split(":")]
@@ -238,6 +238,19 @@ EXPECT_MYSQLSH_NO_SYSLOG([ "-ifull", "--syslog", "--sql" ], stdin="""
 
 #@<> WL14358-TSFR_2_3 - 3
 EXPECT_MYSQLSH_SYSLOG([ "-ifull", "--syslog", "--py" ], stdin="\\sql SELECT 'TSFR_2_3 - 3';")
+
+#@<> a slash command is logged as typed
+EXPECT_MYSQLSH_SYSLOG([ "-ifull", "--syslog", "--sql" ], stdin="/source {0}".format(sql_script))
+EXPECT_MYSQLSH_SYSLOG([ "-ifull", "--syslog", "--sql" ], stdin="/. {0}".format(sql_script))
+EXPECT_MYSQLSH_SYSLOG([ "-ifull", "--syslog", "--py" ], stdin="/sql SELECT 'slash sql';")
+# the other commands aren't logged with either prefix
+EXPECT_MYSQLSH_NO_SYSLOG([ "-ifull", "--syslog", "--sql" ], stdin="""
+/status
+/help
+/use mysql
+/sql
+/q
+""")
 
 #@<> WL14358-TSFR_2_4 - 1
 persist_syslog_option(True)
