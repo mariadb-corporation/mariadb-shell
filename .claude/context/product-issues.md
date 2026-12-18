@@ -8,10 +8,6 @@ These were found by testing a 26.9.5 build (osx, arm64, for MariaDB 13.1.0) agai
 
 ### Utilities
 
-- **MySQL-only options accepted silently for a MariaDB source:**
-  - dump: `libraries`/`includeLibraries`/`excludeLibraries`, `dataMaskingPolicies`, `allowDataMasking`, `lakehouseTarget`
-  - `export_table`: `allowDataMasking`
-  - copy: rejects `ocimds` as an invalid option, while dump refuses it with a reason; the two are inconsistent
 - **macOS test hosts:** eight or more concurrent loads into one table can hang the MariaDB server. This is a server issue, not reproduced on Linux; it comes from the Confluence source. It isn't on the Limitations page (the server doesn't support macOS); this is a test-host note only.
 
 ### Shell, Output and Reports
