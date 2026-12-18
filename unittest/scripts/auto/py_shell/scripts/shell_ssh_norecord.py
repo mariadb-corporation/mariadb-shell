@@ -283,6 +283,38 @@ EXPECT_STDOUT_CONTAINS("this is an output")
 EXPECT_STDOUT_NOT_CONTAINS("Error in my_thread_global_end()")
 WIPE_STDOUT()
 
+#@<> SSH secrets read with --passwords-from-stdin are not saved, nor asked about
+# As for the database password: in the default prompt mode, the question
+# whether to save one read from stdin was asked again and again once stdin ran
+# out. A subprocess with a timeout, so that a regression fails here instead of
+# stopping the run.
+import subprocess
+
+def run_with_stdin(args, stdin):
+    return subprocess.run(
+        [os.path.join(__bin_dir, "mariadb-shell"), "--credential-store-helper=plaintext",
+         "--save-passwords=prompt", "--passwords-from-stdin"] + args +
+        ["--sql", "-e", "SELECT 'this is an output' FROM DUAL"],
+        input=stdin, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        timeout=60, env=dict(os.environ, MARIADB_SHELL_TERM_COLOR_MODE="nocolor"))
+
+password_config = reset_tmp_file("ssh_config_password")
+create_ssh_conf(password_config, f"""
+Host *
+    UserKnownHostsFile {known_hosts_file}
+    PubkeyAuthentication no
+""")
+
+# the tunnel's password
+r = run_with_stdin(["--ssh", SSH_URI_NOPASS, "--ssh-config-file", password_config, MYSQL_OVER_SSH_URI], SSH_PASS + "\n")
+EXPECT_TRUE("this is an output" in r.stdout, r.stdout)
+EXPECT_FALSE(f"ssh://{SSH_URI_NOPASS}" in shell.list_credentials())
+
+# the passphrase of the tunnel's key
+r = run_with_stdin(["--ssh", SSH_URI_NOPASS, "--ssh-identity-file", key_with_pw, "--ssh-config-file", config_file, MYSQL_OVER_SSH_URI], "password\n")
+EXPECT_TRUE("this is an output" in r.stdout, r.stdout)
+EXPECT_FALSE(key_with_pw_uri in shell.list_credentials())
+
 #@<> WL#14246-TSFR_6_3 create a SSH connection using a SSH key that requires a password:
 shell.options["useWizards"] = False
 conn = {"uri": MYSQL_OVER_SSH_URI,

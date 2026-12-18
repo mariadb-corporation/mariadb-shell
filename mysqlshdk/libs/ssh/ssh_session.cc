@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2021, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -30,6 +31,7 @@
 #include <vector>
 #include "mysqlshdk/include/scripting/shexcept.h"
 #include "mysqlshdk/include/shellcore/console.h"
+#include "mysqlshdk/include/shellcore/shell_options.h"
 #include "mysqlshdk/libs/utils/logger.h"
 #include "mysqlshdk/libs/utils/utils_file.h"
 #include "mysqlshdk/libs/utils/utils_general.h"
@@ -42,6 +44,19 @@
 namespace mysqlshdk {
 namespace ssh {
 namespace {
+
+/**
+ * Whether a password or passphrase the user typed may be saved, as for the
+ * database password (establish_session() in mod_utils.cc): not when it came
+ * from --passwords-from-stdin, where the "Save password?" question of the
+ * default prompt mode waits for an answer that never comes. GUI mode reads
+ * passwords that way too, and does answer.
+ */
+bool may_save_typed_password() {
+  const auto options = mysqlsh::current_shell_options(true);
+  return !options || !options->get().passwords_from_stdin ||
+         options->get().gui_mode;
+}
 
 // lists of allowed SSH related algorithms (unaccetable ones explicitly omitted)
 // according to policy
@@ -662,7 +677,7 @@ Ssh_auth_return Ssh_session::auth_password(
       // so the outer loop won't try to Auth using credential store.
       if (had_password) throw Ssh_auth_exception("Access denied");
     } else {
-      if (!from_credential_manager)
+      if (!from_credential_manager && may_save_typed_password())
         shcore::Credential_manager::get().save_password(*config);
     }
   } else {
@@ -726,7 +741,7 @@ Ssh_auth_return Ssh_session::auth_key(ssh::Ssh_connection_options *config) {
         !keypass.empty()) {
       config->set_key_file_password(keypass);
       try {
-        if (!got_password &&
+        if (!got_password && may_save_typed_password() &&
             shcore::Credential_manager::get().should_save_password(
                 config->key_file_uri()))
           shcore::Credential_manager::get().store_credential(
