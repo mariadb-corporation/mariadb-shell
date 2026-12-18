@@ -161,6 +161,29 @@ TEST(Load_dump, supports_check_constraint_checks) {
   EXPECT_SUPPORTED(true, Version(12, 3, 2), true);
 }
 
+TEST(Load_dump, is_unsupported_maria_db) {
+  using dump::common::is_unsupported_maria_db;
+  using dump::common::server_version;
+
+  // a dump loads only into MariaDB 11.4 or newer; a MySQL build takes MariaDB
+  // as upstream does, without a minimum
+#ifdef MARIADB_BUILD
+  constexpr bool k_refused = true;
+#else
+  constexpr bool k_refused = false;
+#endif
+  EXPECT_EQ(k_refused,
+            is_unsupported_maria_db(server_version(Version(10, 11, 20), true)));
+  EXPECT_EQ(k_refused,
+            is_unsupported_maria_db(server_version(Version(11, 3, 2), true)));
+  EXPECT_FALSE(is_unsupported_maria_db(server_version(Version(11, 4, 0), true)));
+  EXPECT_FALSE(is_unsupported_maria_db(server_version(Version(13, 2, 0), true)));
+
+  // MySQL keeps its own limits, whatever its version number
+  EXPECT_FALSE(is_unsupported_maria_db(server_version(Version(8, 0, 44), false)));
+  EXPECT_FALSE(is_unsupported_maria_db(server_version(Version(5, 7, 44), false)));
+}
+
 // A deadlock victim inside a statement whose errors are suppressed (LOAD DATA
 // ... IGNORE) is rolled back by MariaDB and refused at commit with
 // ER_ROLLBACK_ONLY (4060) instead of ER_LOCK_DEADLOCK - both are retryable

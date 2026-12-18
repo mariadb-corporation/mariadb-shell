@@ -162,6 +162,20 @@ Server_version server_version(std::string_view version);
 Server_version server_version(const mysqlshdk::utils::Version &number,
                               bool is_maria_db);
 
+/**
+ * The oldest MariaDB Server a dump can be loaded into. A source has no
+ * minimum, as upstream has none for MySQL: dumping an older server is how its
+ * data moves to a supported one.
+ */
+mysqlshdk::utils::Version minimum_maria_db_version();
+
+/**
+ * Whether `version` is a MariaDB server older than minimum_maria_db_version(),
+ * one the load (and copy) utilities refuse as a target. Never in a MySQL
+ * build, which takes MariaDB as upstream does.
+ */
+bool is_unsupported_maria_db(const Server_version &version);
+
 Server_variables server_variables(
     const std::shared_ptr<mysqlshdk::db::ISession> &session);
 

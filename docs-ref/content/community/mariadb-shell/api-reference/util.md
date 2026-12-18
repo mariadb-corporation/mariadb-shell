@@ -366,7 +366,7 @@ For additional information on remote storage support use [`\? remote storage`](.
 
 ### Requirements
 
-* MariaDB 10.11 or newer is required.
+* A dump loads into MariaDB 11.4 or newer, or MySQL 5.7 or newer. Older servers can be dumped, to move their data to one of those.
 * Size limit for individual files uploaded to the cloud storage is 1.2 TiB.
 * Columns with data types which are not safe to be stored in text form (i.e. BLOB) are converted to Base64, hence the size of such columns cannot exceed approximately 0.74 \* `max_allowed_packet` bytes, as configured through that system variable at the target server.
 * Schema object names must use latin1 or utf8 character set.
@@ -525,7 +525,7 @@ For additional information on remote storage support use [`\? remote storage`](.
 
 ### Requirements
 
-* MariaDB 10.11 or newer is required.
+* A dump loads into MariaDB 11.4 or newer, or MySQL 5.7 or newer. Older servers can be dumped, to move their data to one of those.
 * Size limit for individual files uploaded to the cloud storage is 1.2 TiB.
 * Columns with data types which are not safe to be stored in text form (i.e. BLOB) are converted to Base64, hence the size of such columns cannot exceed approximately 0.74 \* `max_allowed_packet` bytes, as configured through that system variable at the target server.
 * Schema object names must use latin1 or utf8 character set.
@@ -665,7 +665,7 @@ For additional information on remote storage support use [`\? remote storage`](.
 
 ### Requirements
 
-* MariaDB 10.11 or newer is required.
+* A dump loads into MariaDB 11.4 or newer, or MySQL 5.7 or newer. Older servers can be dumped, to move their data to one of those.
 * Size limit for individual files uploaded to the cloud storage is 1.2 TiB.
 * Columns with data types which are not safe to be stored in text form (i.e. BLOB) are converted to Base64, hence the size of such columns cannot exceed approximately 0.74 \* `max_allowed_packet` bytes, as configured through that system variable at the target server.
 * Schema object names must use latin1 or utf8 character set.
@@ -785,7 +785,7 @@ For additional information on remote storage support use [`\? remote storage`](.
 
 ### Requirements
 
-* MariaDB 10.11 or newer is required.
+* A dump loads into MariaDB 11.4 or newer, or MySQL 5.7 or newer. Older servers can be dumped, to move their data to one of those.
 * Size limit for individual files uploaded to the cloud storage is 1.2 TiB.
 * Columns with data types which are not safe to be stored in text form (i.e. BLOB) are converted to Base64, hence the size of such columns cannot exceed approximately 0.74 \* `max_allowed_packet` bytes, as configured through that system variable at the target server.
 
@@ -925,7 +925,7 @@ The `url` parameter identifies the location of the dump to be loaded. Allowed va
 
 For additional information on remote storage support use [`\? remote storage`](../utilities/dump-and-load/object-storage/README.md).
 
-load\_dump() will load a dump from the specified path. It transparently handles compressed files and directly streams data when loading from remote storage. If the 'waitDumpTimeout' option is set, it will load a dump on-the-fly, loading table data chunks as the dumper produces them.
+load\_dump() will load a dump from the specified path. It transparently handles compressed files and directly streams data when loading from remote storage. If the 'waitDumpTimeout' option is set, it will load a dump on-the-fly, loading table data chunks as the dumper produces them. The target must be MariaDB 11.4 or newer, or MySQL 5.7 or newer.
 
 Table data will be loaded in parallel using the configured number of threads (4 by default). Multiple threads per table can be used if the dump was created with table chunking enabled. Data loads are scheduled across threads in a way that tries to maximize parallelism, while also minimizing lock contention from concurrent loads to the same table. If there are more tables than threads, different tables will be loaded per thread, larger tables first. If there are more threads than tables, then chunks from larger tables will be proportionally assigned more threads.
 

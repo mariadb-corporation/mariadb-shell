@@ -212,7 +212,13 @@
   "target server does not contain any of the replication domains of the "    \
   "dumped GTID position."
 
-#define SHERR_LOAD_LAST 53042
+// The oldest MariaDB target is common::minimum_maria_db_version(); MySQL's is
+// SHERR_LOAD_UNSUPPORTED_SERVER_VERSION
+#define SHERR_LOAD_UNSUPPORTED_MARIADB_VERSION 53043
+#define SHERR_LOAD_UNSUPPORTED_MARIADB_VERSION_MSG \
+  "Loading dumps is only supported into MariaDB %s or newer, the target is %s."
+
+#define SHERR_LOAD_LAST 53043
 
 #define SHERR_LOAD_MAX 53999
 

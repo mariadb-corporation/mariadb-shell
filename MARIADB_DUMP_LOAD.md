@@ -39,6 +39,15 @@ MariaDB → MySQL migration path, and it keeps working:
 A MySQL build reading a MariaDB server therefore never dumps sequences, packages
 or MariaDB accounts: its predicates see a 5.6 server (§9.6).
 
+Each vendor has its own oldest target, and no source has one, as upstream: an
+older server can be dumped so that its data moves to a supported one. The
+loader's `check_server_version()`, which a copy's load half runs too, refuses a
+MySQL target older than 5.7 (upstream's `SHERR_LOAD_UNSUPPORTED_SERVER_VERSION`)
+and, in a MariaDB build, a MariaDB target older than 11.4
+(`common::minimum_maria_db_version()`, `SHERR_LOAD_UNSUPPORTED_MARIADB_VERSION`,
+53043). A MySQL build applies no MariaDB minimum: its remap to 5.6 is
+upstream's migration path.
+
 ### 1.3 MySQL-only features
 
 MySQL-only features keep their code and tests and are switched off for a MariaDB

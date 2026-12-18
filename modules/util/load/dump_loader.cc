@@ -3729,6 +3729,13 @@ void Dump_loader::check_server_version() {
     THROW_ERROR(SHERR_LOAD_UNSUPPORTED_SERVER_VERSION);
   }
 
+  // each vendor's own oldest target: MySQL's above, MariaDB's here
+  if (dump::common::is_unsupported_maria_db(target)) {
+    THROW_ERROR(SHERR_LOAD_UNSUPPORTED_MARIADB_VERSION,
+                dump::common::minimum_maria_db_version().get_short().c_str(),
+                target_server.get_base().c_str());
+  }
+
   if (m_options.ignore_version() ||
       (!source.is_maria_db && Version(5, 7, 0) <= source_server &&
        source_server < Version(8, 0, 0) && Version(8, 0, 0) <= target_server &&

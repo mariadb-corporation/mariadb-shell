@@ -964,7 +964,8 @@ DESCRIPTION
 
       Requirements
 
-      - MariaDB 10.11 or newer is required.
+      - A dump loads into MariaDB 11.4 or newer, or MySQL 5.7 or newer. Older
+        servers can be dumped, to move their data to one of those.
       - Size limit for individual files uploaded to the cloud storage is 1.2
         TiB.
       - Columns with data types which are not safe to be stored in text form
@@ -1437,7 +1438,8 @@ DESCRIPTION
 
       Requirements
 
-      - MariaDB 10.11 or newer is required.
+      - A dump loads into MariaDB 11.4 or newer, or MySQL 5.7 or newer. Older
+        servers can be dumped, to move their data to one of those.
       - Size limit for individual files uploaded to the cloud storage is 1.2
         TiB.
       - Columns with data types which are not safe to be stored in text form
@@ -1881,7 +1883,8 @@ DESCRIPTION
 
       Requirements
 
-      - MariaDB 10.11 or newer is required.
+      - A dump loads into MariaDB 11.4 or newer, or MySQL 5.7 or newer. Older
+        servers can be dumped, to move their data to one of those.
       - Size limit for individual files uploaded to the cloud storage is 1.2
         TiB.
       - Columns with data types which are not safe to be stored in text form
@@ -2277,7 +2280,8 @@ DESCRIPTION
 
       Requirements
 
-      - MariaDB 10.11 or newer is required.
+      - A dump loads into MariaDB 11.4 or newer, or MySQL 5.7 or newer. Older
+        servers can be dumped, to move their data to one of those.
       - Size limit for individual files uploaded to the cloud storage is 1.2
         TiB.
       - Columns with data types which are not safe to be stored in text form
@@ -2711,6 +2715,7 @@ DESCRIPTION
       handles compressed files and directly streams data when loading from
       remote storage. If the 'waitDumpTimeout' option is set, it will load a
       dump on-the-fly, loading table data chunks as the dumper produces them.
+      The target must be MariaDB 11.4 or newer, or MySQL 5.7 or newer.
 
       Table data will be loaded in parallel using the configured number of
       threads (4 by default). Multiple threads per table can be used if the

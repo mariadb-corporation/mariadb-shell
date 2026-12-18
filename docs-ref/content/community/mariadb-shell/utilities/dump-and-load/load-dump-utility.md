@@ -50,6 +50,14 @@ The API Reference has the built-in help of [`util.load_dump()`](../../api-refere
 
 ## Requirements
 
+### Server Version
+
+The target must be MariaDB Server 11.4 or later, or MySQL Server 5.7 or later. An older server is refused before anything is loaded:
+
+```text
+mysqlsh.Error: Shell Error (53043): Loading dumps is only supported into MariaDB 11.4 or newer, the target is 10.11.20.
+```
+
 ### Local Data Loading
 
 Table data is loaded with `LOAD DATA LOCAL INFILE`, so the target server must have `local_infile` enabled. It is `ON` by default in MariaDB Server. When it is off, the load stops before changing anything:

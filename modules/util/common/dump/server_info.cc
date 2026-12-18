@@ -220,6 +220,21 @@ Server_version server_version(
   return {};
 }
 
+mysqlshdk::utils::Version minimum_maria_db_version() {
+  return mysqlshdk::utils::Version(11, 4, 0);
+}
+
+bool is_unsupported_maria_db(const Server_version &version) {
+#ifdef MARIADB_BUILD
+  return version.is_maria_db && version.number < minimum_maria_db_version();
+#else
+  // A MySQL build handles MariaDB as upstream does, remapped to version 5.6
+  // (server_version() below) for its migration path, which has no minimum.
+  (void)version;
+  return false;
+#endif
+}
+
 Server_version server_version(const mysqlshdk::utils::Version &number,
                               bool is_maria_db) {
   using mysqlshdk::utils::Version;

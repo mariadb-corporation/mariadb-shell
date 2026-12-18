@@ -1318,7 +1318,8 @@ ${TOPIC_REMOTE_STORAGE_MORE_INFO}
 <<<loadDump>>>() will load a dump from the specified path. It transparently
 handles compressed files and directly streams data when loading from remote
 storage. If the 'waitDumpTimeout' option is set, it will load a dump on-the-fly,
-loading table data chunks as the dumper produces them.
+loading table data chunks as the dumper produces them. The target must be
+MariaDB 11.4 or newer, or MySQL 5.7 or newer.
 
 Table data will be loaded in parallel using the configured number of threads
 (4 by default). Multiple threads per table can be used if the dump was created
@@ -1990,7 +1991,8 @@ as compression, ssl-mode, etc., to establish additional connections.
 
 REGISTER_HELP_DETAIL_TEXT(TOPIC_UTIL_DUMP_EXPORT_COMMON_REQUIREMENTS, R"*(
 <b>Requirements</b>
-@li MariaDB 10.11 or newer is required.
+@li A dump loads into MariaDB 11.4 or newer, or MySQL 5.7 or newer. Older
+servers can be dumped, to move their data to one of those.
 @li Size limit for individual files uploaded to the cloud storage is 1.2 TiB.
 @li Columns with data types which are not safe to be stored in text form (i.e.
 BLOB) are converted to Base64, hence the size of such columns cannot exceed

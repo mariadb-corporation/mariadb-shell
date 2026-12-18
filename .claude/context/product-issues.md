@@ -8,7 +8,6 @@ These were found by testing a 26.9.5 build (osx, arm64, for MariaDB 13.1.0) agai
 
 ### Utilities
 
-- **Minimum version not enforced.** "MariaDB 10.11 or newer" is stated in the help (`mod_util.cc`), but no code check enforces it. [dump-and-load/README.md repeats the help]
 - **MySQL-only options accepted silently for a MariaDB source:**
   - dump: `libraries`/`includeLibraries`/`excludeLibraries`, `dataMaskingPolicies`, `allowDataMasking`, `lakehouseTarget`
   - `export_table`: `allowDataMasking`
