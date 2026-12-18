@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2022, 2024, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -29,6 +30,12 @@
 #include <utility>
 #include <vector>
 
+#ifdef _WIN32
+#include <io.h>
+#else
+#include <unistd.h>
+#endif
+
 #include "mysqlshdk/include/scripting/shexcept.h"
 #include "mysqlshdk/include/shellcore/scoped_contexts.h"
 #include "mysqlshdk/libs/textui/textui.h"
@@ -38,6 +45,20 @@ extern char *mysh_get_tty_password(const char *opt_message);
 
 namespace mysqlsh {
 namespace {
+
+/**
+ * Whether an end of input (CTRL_D) may be followed by more input. From a
+ * terminal it is Ctrl+D, and the questions below ask again. From a pipe or a
+ * file it is final: asking again would get the same answer, forever.
+ */
+bool more_input_after_eof() {
+#ifdef _WIN32
+  return _isatty(_fileno(stdin));
+#else
+  return isatty(STDIN_FILENO);
+#endif
+}
+
 void print_prompt_description(const std::vector<std::string> &description) {
   // Prints each paragraph on a separate line if the description is provided
   auto console = mysqlsh::current_console();
@@ -276,7 +297,17 @@ shcore::Prompt_result Prompt_handler::handle_confirm_prompt(
       throw shcore::cancelled("Cancelled");
     // Since fixing the prompt we need to preserve original behavior of the
     // functionality, which was repeating prompt when user did press ctrl+d.
-    if (res == shcore::Prompt_result::CTRL_D) continue;
+    if (res == shcore::Prompt_result::CTRL_D) {
+      if (more_input_after_eof()) continue;
+      // The input has ended: answer as Enter would, with the default, or
+      // with no answer at all.
+      if (options.is_valid_answer("", response)) {
+        res = shcore::Prompt_result::Ok;
+      } else {
+        response->clear();
+      }
+      break;
+    }
     if (res == shcore::Prompt_result::Ok) {
       if (options.is_valid_answer(*response, response)) {
         break;
@@ -302,7 +333,13 @@ shcore::Prompt_result Prompt_handler::handle_select_prompt(
       throw shcore::cancelled("Cancelled");
     // Since fixing the prompt we need to preserve original behavior of the
     // functionality, which was repeating prompt when user did press ctrl+d.
-    if (res == shcore::Prompt_result::CTRL_D) continue;
+    if (res == shcore::Prompt_result::CTRL_D) {
+      if (more_input_after_eof()) continue;
+      // The input has ended: the default, as Enter would give, or nothing to
+      // return.
+      if (options.is_valid_answer("", response)) break;
+      throw shcore::cancelled("Cancelled");
+    }
     if (res == shcore::Prompt_result::Ok) {
       if (options.is_valid_answer(*response, response)) {
         break;
