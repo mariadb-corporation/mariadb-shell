@@ -79,6 +79,18 @@ name aliases in the db object, for DevAPI operations
 )*");
 #endif
 
+#ifdef HAVE_JS
+REGISTER_HELP_DETAIL_TEXT(OPTIONS_DEFAULT_MODE, R"*(
+@li <b>defaultMode</b>: shell mode to use when shell is started, allowed values:
+"js", "py" or "sql"; without a value, the shell starts in SQL mode
+)*");
+#else
+REGISTER_HELP_DETAIL_TEXT(OPTIONS_DEFAULT_MODE, R"*(
+@li <b>defaultMode</b>: shell mode to use when shell is started, allowed values:
+"py" or "sql"; without a value, the shell starts in SQL mode
+)*");
+#endif
+
 REGISTER_HELP_TOPIC_WITH_BRIEF_TEXT(OPTIONS, R"*(
 Gives access to options impacting shell behavior.
 
@@ -110,8 +122,7 @@ ${OPTIONS_DBA}
 @li <b>defaultCompress</b>: Enable compression in client/server protocol by
 default in global shell sessions.
 
-@li <b>defaultMode</b>: shell mode to use when shell is started, allowed values:
-"js", "py" or "sql"
+${OPTIONS_DEFAULT_MODE}
 
 ${OPTIONS_DEVAPI}
 

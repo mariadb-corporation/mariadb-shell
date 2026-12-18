@@ -11,7 +11,7 @@
 
 //@<OUT> defaultMode option help text
  defaultMode  Specifies the shell mode to use when shell is started - one of
-              sql, js or py.
+              sql, js or py. Without a value, the shell starts in SQL mode.
 
 //@<OUT> devapi.dbObjectHandles option help text
  devapi.dbObjectHandles  Enable table and collection name handles for the

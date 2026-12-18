@@ -40,7 +40,7 @@ DESCRIPTION
       - defaultCompress: Enable compression in client/server protocol by
         default in global shell sessions.
       - defaultMode: shell mode to use when shell is started, allowed values:
-        "js", "py" or "sql"
+        "py" or "sql"; without a value, the shell starts in SQL mode
 ?{__have_x_protocol}
       - devapi.dbObjectHandles: true to enable schema collection and table name
         aliases in the db object, for DevAPI operations

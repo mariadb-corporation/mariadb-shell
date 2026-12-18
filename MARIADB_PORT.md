@@ -1628,8 +1628,10 @@ is gated on `HAVE_X_PROTOCOL` / `HAVE_JS`, with text for this build in the
 `#else`: the `mysql` module's details, the X DevAPI sentence of
 `shell.unparse_uri()`, the socket and named-pipe remarks and the
 authentication method of the connection topics, the naming note of
-`shell.register_global()`, and the JavaScript parts of the Extension Objects
-topic. The MySQL build, which has X Protocol, keeps upstream's text; neither
+`shell.register_global()`, the JavaScript parts of the Extension Objects
+topic, and the values of the `defaultMode` option, which `parse_mode()`
+(`mysqlshdk/shellcore/ishell_core.cc`) also refuses as `js` without
+JavaScript. The MySQL build, which has X Protocol, keeps upstream's text; neither
 build has JavaScript. Shared memory connections, which MariaDB Connector/C never
 makes, are described per client library (`MARIADB_BUILD`) in the Connection
 Types topic. A long help text embeds the per-build paragraphs as

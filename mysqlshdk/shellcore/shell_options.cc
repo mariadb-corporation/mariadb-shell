@@ -957,7 +957,13 @@ Shell_options::Shell_options(
         "e.g. /quit or /status.")
     (&storage.initial_mode, shcore::IShell_core::Mode::None,
         "defaultMode", "Specifies the shell mode to use when shell is started "
-        "- one of sql, js or py.", std::bind(&shcore::parse_mode, _1),
+#ifdef HAVE_JS
+        "- one of sql, js or py. "
+#else
+        "- sql or py. "
+#endif
+        "Without a value, the shell starts in SQL mode.",
+        std::bind(&shcore::parse_mode, _1),
         [](shcore::IShell_core::Mode mode) {
           return shcore::to_string(mode);
         })

@@ -48,7 +48,12 @@ std::string to_string(const IShell_core::Mode mode) {
 IShell_core::Mode parse_mode(const std::string &value) {
   if (str_caseeq(value, "sql")) return shcore::IShell_core::Mode::SQL;
   if (str_caseeq(value, "py")) return shcore::IShell_core::Mode::Python;
+#ifdef HAVE_JS
   if (str_caseeq(value, "js")) return shcore::IShell_core::Mode::JavaScript;
   throw std::invalid_argument("Valid values for shell mode are sql, js or py.");
+#else
+  // a build without JavaScript can't start in it
+  throw std::invalid_argument("Valid values for shell mode are sql or py.");
+#endif
 }
 }  // namespace shcore

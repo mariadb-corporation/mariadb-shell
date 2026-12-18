@@ -870,9 +870,19 @@ TEST_F(Shell_cmdline_options, default_mode_none_is_rejected) {
 
   Shell_options cmd_options(2, argv);
 
+#ifdef HAVE_JS
   EXPECT_THROW_LIKE(
       cmd_options.set_and_notify("defaultMode", "none"), shcore::Exception,
       "defaultMode: Valid values for shell mode are sql, js or py.");
+#else
+  EXPECT_THROW_LIKE(cmd_options.set_and_notify("defaultMode", "none"),
+                    shcore::Exception,
+                    "defaultMode: Valid values for shell mode are sql or py.");
+  // nor can a build without JavaScript start in it
+  EXPECT_THROW_LIKE(cmd_options.set_and_notify("defaultMode", "js"),
+                    shcore::Exception,
+                    "defaultMode: Valid values for shell mode are sql or py.");
+#endif
 }
 
 TEST_F(Shell_cmdline_options, app) {
