@@ -1216,13 +1216,17 @@ DESCRIPTION
       option specifies the expected result of calling this report as well as
       the output format if it is invoked using \show or \watch commands.
 
-      The report function must have the following signature: Dict
-      report(Session session, List argv, Dict options), where:
+      The report function is called as Dict report(Session session, List argv,
+      Dict options), without the arguments the report does not use, so give
+      argv and options default values, such as None, for a function that works
+      either way. The arguments are:
 
       - session - Session object used by the report to obtain the data.
-      - argv (optional) - Array of strings representing additional arguments.
-      - options (optional) - Dictionary with values for various report-specific
-        options.
+      - argv - Array of strings representing additional arguments, passed only
+        if the report accepts arguments or defines options (argc or options in
+        the description).
+      - options - Dictionary with values for the report-specific options,
+        passed only if the report defines options.
 
       Each report returns a dictionary with the following keys:
 

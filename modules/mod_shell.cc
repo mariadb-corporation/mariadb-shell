@@ -2043,11 +2043,18 @@ REGISTER_HELP(SHELL_REGISTERREPORT_DETAIL1,
 
 REGISTER_HELP(
     SHELL_REGISTERREPORT_DETAIL2,
-    "The <b>report</b> function must have the following signature: "
-    "<b>Dict report(Session session, List argv, Dict options)</b>, where:");
+    "The <b>report</b> function is called as <b>Dict report(Session session, "
+    "List argv, Dict options)</b>, without the arguments the report does not "
+    "use, so give <b>argv</b> and <b>options</b> default values, such as "
+    "None, for a function that works either way. The arguments are:");
 REGISTER_HELP(SHELL_REGISTERREPORT_DETAIL3, "${REPORTS_DETAIL4}");
-REGISTER_HELP(SHELL_REGISTERREPORT_DETAIL4, "${REPORTS_DETAIL5}");
-REGISTER_HELP(SHELL_REGISTERREPORT_DETAIL5, "${REPORTS_DETAIL6}");
+REGISTER_HELP(SHELL_REGISTERREPORT_DETAIL4,
+              "@li argv - Array of strings representing additional arguments, "
+              "passed only if the report accepts arguments or defines options "
+              "(<b>argc</b> or <b>options</b> in the <b>description</b>).");
+REGISTER_HELP(SHELL_REGISTERREPORT_DETAIL5,
+              "@li options - Dictionary with values for the report-specific "
+              "options, passed only if the report defines options.");
 
 REGISTER_HELP(SHELL_REGISTERREPORT_DETAIL6, "${REPORTS_DETAIL7}");
 REGISTER_HELP(SHELL_REGISTERREPORT_DETAIL7, "${REPORTS_DETAIL8}");
