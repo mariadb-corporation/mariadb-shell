@@ -81,7 +81,7 @@ The report accepts `--vertical` and, with `\watch`, the refresh options.
 The `thread` report displays information about one server thread, by default the thread of the current connection. It reads `performance_schema` tables and `sys` schema functions.
 
 {% hint style="warning" %}
-MariaDB Server starts with the Performance Schema disabled. When `performance_schema` is `OFF`, the `thread` report fails with `The specified thread does not exist.` Enable the Performance Schema with `performance_schema=ON` in the server option file and restart the server.
+MariaDB Server starts with the Performance Schema disabled. When `performance_schema` is `OFF`, the `thread` report stops with `The thread report needs the Performance Schema: start the server with performance_schema=ON.` Enable it with `performance_schema=ON` in the server option file and restart the server.
 {% endhint %}
 
 | Option | Short | Description |
@@ -96,11 +96,14 @@ MariaDB Server starts with the Performance Schema disabled. When `performance_sc
 | `--prep-stmts` | `-P` | The prepared statements that the thread has allocated. |
 | `--status[=<prefixes>]` | `-S` | Session status variables, optionally only those whose names start with one of the comma-separated prefixes. |
 | `--user-vars[=<prefixes>]` | `-U` | User-defined variables, optionally filtered by prefix. |
-| `--vars[=<prefixes>]` | `-V` | Session system variables, optionally filtered by prefix. |
-| `--raw-locks` | `-R` | Low-level lock information. |
+| `--vars[=<prefixes>]` | `-V` | Session system variables, optionally filtered by prefix. On MariaDB Server, only for the thread of the current session. |
+| `--raw-locks` | `-R` | Low-level lock information: metadata locks, table handles, data locks, mutexes, and read/write locks. |
 | `--all` | `-A` | All of the above. |
 
-On MariaDB Server, `--vars`, `--raw-locks`, and `--all` fail, because they read the `performance_schema.variables_by_thread` and `performance_schema.data_locks` tables, which MariaDB Server doesn't have. Use the other options individually instead.
+On MariaDB Server, which has neither `performance_schema.variables_by_thread` nor `performance_schema.data_locks`:
+
+* `--vars` lists the system variables of the current session, from `information_schema.SESSION_VARIABLES`, because MariaDB keeps no system variables per thread. For another thread (`--tid` or `--cid`) it raises an error, and `--all` leaves that section out.
+* The data locks part of `--raw-locks` is **InnoDB Locks in Contention**, from `information_schema.INNODB_LOCKS`: the InnoDB locks that the thread waits for or holds while another transaction waits for them, with their status, `WAITING` or `GRANTED`. Locks that nobody waits for don't appear, where MySQL lists every lock.
 
 ```text
 MariaDB localhost:3306 ssl  SQL > \show thread --cid 42 --client --status=Bytes,Ssl

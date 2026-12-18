@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2019, 2024, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -37,6 +38,8 @@
 #include "modules/reports/utils_options.h"
 #include "mysqlshdk/libs/db/mysql/result.h"
 #include "mysqlshdk/libs/textui/textui.h"
+#include "mysqlshdk/libs/db/result.h"
+#include "mysqlshdk/libs/db/session.h"
 #include "mysqlshdk/libs/utils/utils_sqlstring.h"
 #include "mysqlshdk/libs/utils/utils_string.h"
 
@@ -44,6 +47,23 @@ namespace mysqlsh {
 namespace reports {
 
 namespace {
+
+// The "Object" of a metadata lock: schema.name, and on MySQL 8.0 and later,
+// which added metadata_locks.COLUMN_NAME, .column after it
+#define METADATA_OBJECT(column)                                       \
+  "concat(if(m.object_schema is null, '', "                           \
+  "          sys.quote_identifier(m.object_schema)),"                 \
+  " if(m.object_schema is not null and m.object_name "                \
+  "       is not null, '.', ''),"                                     \
+  " if(m.object_name is null, '',"                                    \
+  "  concat(sys.quote_identifier(m.object_name)" column ")))"
+
+constexpr const char *k_metadata_object = METADATA_OBJECT("");
+constexpr const char *k_metadata_object_with_column = METADATA_OBJECT(
+    ", if(m.column_name is null, '',"
+    "     concat('.', sys.quote_identifier(m.column_name)))");
+
+#undef METADATA_OBJECT
 
 #define OPTIONS                                                                \
   XX(tid, Integer, "Lists information for the specified thread ID.", "t", {},  \
@@ -71,15 +91,18 @@ namespace {
      "L")                                                                      \
   XX(raw_locks, Bool,                                                          \
      "Shows information about metadata locks, data locks, rwlocks and "        \
-     "mutexes currently held or waited on by the thread. Use --locks to get "  \
-     "a higher level view of metadata and data locks.",                        \
+     "mutexes currently held or waited on by the thread. On MariaDB, the "     \
+     "data locks are the InnoDB locks in contention. Use --locks to get a "    \
+     "higher level view of metadata and data locks.",                          \
      "R")                                                                      \
   XX(prep_stmts, Bool,                                                         \
      "Lists the prepared statements allocated for the thread.", "P")           \
   XX(status, String, "Lists the session status variables for the thread.",     \
      "S", {}, false, true, std::optional<std::string>)                         \
-  XX(vars, String, "Lists the session system variables for the thread.", "V",  \
-     {}, false, true, std::optional<std::string>)                              \
+  XX(vars, String,                                                             \
+     "Lists the session system variables for the thread, which on MariaDB "    \
+     "must be the thread of the current session.",                             \
+     "V", {}, false, true, std::optional<std::string>)                         \
   XX(user_vars, String, "Lists the user-defined variables for the thread.",    \
      "U", {}, false, true, std::optional<std::string>)                         \
   XX(all, Bool, "Provides all available information for the thread.", "A")
@@ -275,11 +298,21 @@ class Thread_report : public Native_report {
 
     set_id(o.cid, o.tid);
 
+    // MariaDB keeps no system variables per thread: only the current
+    // session's, so --vars has nothing to show for another thread, and --all
+    // leaves that section out there
+    if (o.vars && !o.all && !can_list_vars()) {
+      throw shcore::Exception::argument_error(
+          "MariaDB keeps no system variables per thread, the 'vars' option can "
+          "show only those of the current session.");
+    }
+
     // if 'all' was set, turn on all sections of the report except for 'brief'
     if (o.all) {
       o.client = o.innodb = o.locks = o.raw_locks = o.prep_stmts = o.general =
           true;
-      o.status = o.vars = o.user_vars = "";
+      o.status = o.user_vars = "";
+      if (can_list_vars()) o.vars = "";
     }
 
     m_skip_empty = o.all;
@@ -368,15 +401,39 @@ class Thread_report : public Native_report {
     validate_id();
   }
 
-  void validate_id() const {
-    const auto result = m_session->query(
-        "SELECT t.THREAD_ID FROM performance_schema.threads AS t" + m_where);
+  void validate_id() {
+    // every section reads the Performance Schema, whose tables are empty
+    // while it is off, which is MariaDB's default: without this, any thread
+    // would be one that "does not exist"
+    if (!m_session->query("SELECT @@performance_schema")
+             ->fetch_one_or_throw()
+             ->get_int(0)) {
+      throw shcore::Exception::runtime_error(
+          "The thread report needs the Performance Schema: start the server "
+          "with performance_schema=ON.");
+    }
 
-    if (nullptr == result->fetch_one()) {
+    const auto result = m_session->query(
+        "SELECT t.THREAD_ID, IFNULL(t.PROCESSLIST_ID = CONNECTION_ID(), 0) "
+        "FROM performance_schema.threads AS t" +
+        m_where);
+    const auto row = result->fetch_one();
+
+    if (nullptr == row) {
       throw shcore::Exception::argument_error(
           "The specified thread does not exist.");
     }
+
+    m_is_maria_db =
+        mysqlshdk::db::ServerVendor::MariaDB == m_session->get_server_vendor();
+    m_own_thread = row->get_int(1) != 0;
   }
+
+  /**
+   * Whether the system variables of the thread can be listed: MySQL keeps
+   * them per thread, MariaDB only for the current session.
+   */
+  bool can_list_vars() const { return !m_is_maria_db || m_own_thread; }
 
   Section brief_section() const {
     static constexpr auto query = R"(AS brief
@@ -624,8 +681,11 @@ JOIN sys.innodb_lock_waits AS ilw ON ilw.blocking_pid = t.PROCESSLIST_ID)";
 
   Section raw_locks_section() const {
     auto group = shcore::make_array();
-    auto version = m_session->get_server_version();
-    bool is_80 = version >= mysqlshdk::utils::Version(8, 0, 0);
+    // MySQL 8.0 added data_locks and metadata_locks.COLUMN_NAME; MariaDB, whose
+    // versions are all above 8.0, has neither
+    const bool is_mysql_80 =
+        !m_is_maria_db &&
+        m_session->get_server_version() >= mysqlshdk::utils::Version(8, 0, 0);
 
     {
       static constexpr auto query = R"(AS metadata
@@ -641,15 +701,8 @@ LEFT JOIN performance_schema.events_statements_current AS e
               Section::Type::TABLE, "Metadata Locks", query,
               {{"object_type", "Object type", "m.object_type"},
                {"object", "Object",
-                "concat(if(m.object_schema is null, '', "
-                "          sys.quote_identifier(m.object_schema)),"
-                " if(m.object_schema is not null and m.object_name "
-                "       is not null, '.', ''),"
-                " if(m.object_name is null, '',"
-                "  concat("
-                "   sys.quote_identifier(m.object_name) /*!80000 ,"
-                "   if(m.column_name is null, '',"
-                "     concat('.', sys.quote_identifier(m.column_name)))*/)))"},
+                is_mysql_80 ? k_metadata_object_with_column
+                            : k_metadata_object},
                {"type", "Lock type", "m.lock_type"},
                {"duration", "Duration", "m.lock_duration"},
                {"lock_status", "Status", "m.lock_status"},
@@ -677,7 +730,30 @@ JOIN performance_schema.table_handles AS h ON h.OWNER_THREAD_ID = t.THREAD_ID)";
                           {"owner_event_id", "Event ID", "h.owner_event_id"}}));
     }
 
-    if (is_80) {
+    if (m_is_maria_db) {
+      // MariaDB has no data_locks; INFORMATION_SCHEMA.INNODB_LOCKS, which
+      // MySQL 8.0 removed, lists the InnoDB locks in contention: those waited
+      // for, and those blocking a transaction - hence the title
+      static constexpr auto query = R"(AS datalocks
+FROM performance_schema.threads AS t
+JOIN information_schema.INNODB_TRX AS trx ON trx.trx_mysql_thread_id = t.PROCESSLIST_ID
+JOIN information_schema.INNODB_LOCKS AS l ON l.lock_trx_id = trx.trx_id)";
+
+      add_section(
+          group,
+          section(Section::Type::TABLE, "InnoDB Locks in Contention", query,
+                  {{"engine_lock_id", "Engine lock ID", "l.lock_id"},
+                   {"engine_transaction_id", "Engine trx ID", "l.lock_trx_id"},
+                   {"object", "Object", "l.lock_table"},
+                   {"index", "Index", "l.lock_index"},
+                   {"type", "Type", "l.lock_type"},
+                   {"mode", "Mode", "l.lock_mode"},
+                   {"status", "Status",
+                    "if(exists(select 1 from information_schema.INNODB_LOCK_WAITS "
+                    "AS w where w.requested_lock_id = l.lock_id), 'WAITING', "
+                    "'GRANTED')"},
+                   {"data", "Data", "l.lock_data"}}));
+    } else if (is_mysql_80) {
       static constexpr auto query = R"(AS datalocks
 FROM performance_schema.threads AS t
 JOIN performance_schema.data_locks AS d ON d.THREAD_ID = t.THREAD_ID)";
@@ -814,7 +890,14 @@ SELECT json_objectagg(vbt.VARIABLE_NAME, vbt.VARIABLE_VALUE) AS vars
 FROM performance_schema.threads AS t
 JOIN performance_schema.variables_by_thread AS vbt ON t.THREAD_ID = vbt.THREAD_ID)";
 
-    return section(Section::Type::LIST, "System variables", query, {}, m_vars);
+    // MariaDB keeps only the current session's, in upper case
+    static constexpr auto maria_db_query = R"(
+SELECT json_objectagg(LOWER(sv.VARIABLE_NAME), sv.VARIABLE_VALUE) AS vars
+FROM performance_schema.threads AS t
+JOIN information_schema.SESSION_VARIABLES AS sv ON t.PROCESSLIST_ID = CONNECTION_ID())";
+
+    return section(Section::Type::LIST, "System variables",
+                   m_is_maria_db ? maria_db_query : query, {}, m_vars);
   }
 
   Section user_vars_section() const {
@@ -876,6 +959,8 @@ JOIN performance_schema.user_variables_by_thread AS uvbt ON t.THREAD_ID = uvbt.T
   std::string m_where;
   std::vector<Create_section> m_sections;
   bool m_skip_empty = false;
+  bool m_is_maria_db = false;
+  bool m_own_thread = false;
   std::string m_status;
   std::string m_vars;
   std::string m_user_vars;

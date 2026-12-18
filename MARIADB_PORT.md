@@ -151,6 +151,18 @@ user and host the server recorded for this session (its `performance_schema.
 threads` row), where upstream compared those given to connect, so a session to
 `127.0.0.1`, recorded as `localhost`, listed nothing.
 
+The `thread` report (`modules/reports/thread.cc`) checks the Performance Schema
+the same way, instead of failing with "The specified thread does not exist."
+`--vars` reads `information_schema.SESSION_VARIABLES` on MariaDB, which holds
+only the current session's values, so it refuses another thread there and
+`--all` leaves the section out. `--raw-locks` chose its data-locks part by
+`version >= 8.0.0` and put `metadata_locks.COLUMN_NAME` behind `/*!80000*/`,
+both of which every MariaDB version passes, though MariaDB has neither
+`data_locks` nor that column: both are now MySQL 8.0+ only, and on MariaDB the
+part is "InnoDB Locks in Contention", from `information_schema.INNODB_LOCKS`
+joined to `INNODB_TRX` (only locks waited for or blocking, unlike
+`data_locks`), with a status worked out from `INNODB_LOCK_WAITS`.
+
 ### Features that throw "not supported" at runtime
 (Their backends are X- or MySQL-specific; they compile but are stubbed or refused.)
 

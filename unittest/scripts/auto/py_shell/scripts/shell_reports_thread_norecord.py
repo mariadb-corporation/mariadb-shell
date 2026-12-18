@@ -310,6 +310,28 @@ EXPECT_STDOUT_CONTAINS('`thread_test`.`innodb`')
 if __version_num >= 80000:
     EXPECT_STDOUT_CONTAINS('RECORD')
 
+#@<> Tests --raw-locks - MariaDB {sandbox.vendor() == "MariaDB"}
+# MariaDB has no data_locks: the InnoDB locks come from INNODB_LOCKS, which
+# lists those in contention, as these are; metadata locks have no column name
+WIPE_STDOUT()
+
+\show thread --tid <<<__test_ids['tid']>>> --raw-locks
+
+EXPECT_STDOUT_CONTAINS("Metadata Locks")
+EXPECT_STDOUT_CONTAINS("Table Handles")
+EXPECT_STDOUT_CONTAINS("InnoDB Locks in Contention")
+EXPECT_STDOUT_NOT_CONTAINS("Data Locks")
+EXPECT_STDOUT_CONTAINS("Mutexes")
+EXPECT_STDOUT_CONTAINS("RWLocks")
+EXPECT_STDOUT_CONTAINS('`thread_test`.`innodb`')
+EXPECT_STDOUT_MATCHES(re.compile(r'\| RECORD +\| X +\| GRANTED +\|'))
+
+WIPE_STDOUT()
+
+\show thread --cid <<<blocked_cid>>> --raw-locks
+
+EXPECT_STDOUT_MATCHES(re.compile(r'\| RECORD +\| X +\| WAITING +\|'))
+
 #@ WL11651-TSFR18_2 - cleanup - InnoDB
 __test_session.run_sql("ROLLBACK")
 
@@ -388,6 +410,17 @@ __test_session.run_sql("DEALLOCATE PREPARE stmt1")
 #@ WL11651-TSFR22_4 - invalid prefix {sandbox.vendor() == "MySQL"}
 \show thread --tid <<<__test_ids['tid']>>> --vars invalidprefix
 
+#@<> MariaDB: --vars lists the current session's only {sandbox.vendor() == "MariaDB"}
+WIPE_STDOUT()
+
+\show thread --vars=autocommit,sql_mode
+
+EXPECT_STDOUT_CONTAINS("SYSTEM VARIABLES")
+EXPECT_STDOUT_CONTAINS("autocommit:")
+EXPECT_STDOUT_CONTAINS("sql_mode:")
+
+EXPECT_THROWS(lambda: shell.reports.thread(session, [], {'tid': __test_ids['tid'], 'vars': ''}), "MariaDB keeps no system variables per thread, the 'vars' option can show only those of the current session.")
+
 #@ set some user variables
 __test_session.run_sql("SET @one_var = 1")
 __test_session.run_sql("SET @one_two_var = 12")
@@ -452,6 +485,22 @@ __test_session.run_sql("DEALLOCATE PREPARE stmt2")
 
 # WL11651-TSFR25_2 - Validate that the information printed for each section is displayed in two columns, except Locks and Prepared Statements that will display the info in tables.
 # This is verified in multiple other tests.
+
+#@<> MariaDB: --all runs, with system variables for the current session only {sandbox.vendor() == "MariaDB"}
+WIPE_STDOUT()
+
+\show thread --tid <<<__test_ids['tid']>>> --all
+
+EXPECT_STDOUT_CONTAINS('GENERAL')
+EXPECT_STDOUT_NOT_CONTAINS("doesn't exist")
+EXPECT_STDOUT_NOT_CONTAINS('SYSTEM VARIABLES')
+
+WIPE_STDOUT()
+
+\show thread --all
+
+EXPECT_STDOUT_CONTAINS('GENERAL')
+EXPECT_STDOUT_CONTAINS('SYSTEM VARIABLES')
 
 #@ WL11651-TSFR26_1 - If there is any error in the queries executed by the thread report, validate that an exception is thrown.
 # revoke all privileges from the test user, it's not going to be possible to run a report

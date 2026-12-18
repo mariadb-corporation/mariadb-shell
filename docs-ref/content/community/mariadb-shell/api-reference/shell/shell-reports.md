@@ -79,10 +79,10 @@ The options parameter accepts the following options:
 * general: Bool - Shows the basic information about the specified thread.
 * innodb: Bool - Shows additional information about the current InnoDB transaction.
 * locks: Bool - Shows additional information about locks blocking the thread and locks blocked by the thread. Use --raw-locks for a more comprehensive view.
-* raw\_locks: Bool - Shows information about metadata locks, data locks, rwlocks and mutexes currently held or waited on by the thread. Use --locks to get a higher level view of metadata and data locks.
+* raw\_locks: Bool - Shows information about metadata locks, data locks, rwlocks and mutexes currently held or waited on by the thread. On MariaDB, the data locks are the InnoDB locks in contention. Use --locks to get a higher level view of metadata and data locks.
 * prep\_stmts: Bool - Lists the prepared statements allocated for the thread.
 * status: String - Lists the session status variables for the thread.
-* vars: String - Lists the session system variables for the thread.
+* vars: String - Lists the session system variables for the thread, which on MariaDB must be the thread of the current session.
 * user\_vars: String - Lists the user-defined variables for the thread.
 * all: Bool - Provides all available information for the thread.
 

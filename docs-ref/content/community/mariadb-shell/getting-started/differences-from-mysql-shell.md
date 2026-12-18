@@ -40,6 +40,7 @@ The following MySQL Shell features depend on MySQL-only server functionality or 
 | The `compression-algorithms` connection option | MariaDB Connector/C chooses the algorithm itself: zstd when the server supports it, zlib otherwise. `compression-level` sets the zstd level, from 1 to 20 rather than 1 to 22. See [Compressed Connections](../connecting/compressed-connections.md). |
 | The client authentication plugins that MySQL Shell bundles: Kerberos (`authentication_kerberos_client`), LDAP SASL (`authentication_ldap_sasl_client`), OCI IAM (`authentication_oci_client`), and OpenID Connect (`authentication_openid_connect_client`), and the options that configure them | They implement MySQL Server authentication methods. MariaDB Shell authenticates through MariaDB Connector/C and ships its client plugins instead, such as `client_ed25519`, `parsec` and `auth_gssapi_client`. See [Connection URIs and Options](../connecting/connection-uris-and-options.md). |
 | The `system.<variable>` columns of the built-in `threads` report, on a MariaDB server | MariaDB Server keeps no system variables per thread. The `status.<variable>` columns work. See [Reports](../extending-mariadb-shell/reports.md). |
+| The `--vars` option of the built-in `thread` report for a thread other than the current session, on a MariaDB server | MariaDB Server keeps system variables only for the current session. `--raw-locks` shows the InnoDB locks in contention instead of every data lock. See [Reports](../extending-mariadb-shell/reports.md). |
 
 ### Dump and Load Options for MySQL-only Features
 
