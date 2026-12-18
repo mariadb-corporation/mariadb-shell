@@ -136,7 +136,7 @@ TEST_F(Interactive_shell_test, test_quit_command) {
       {"MARIADB_SHELL_PROMPT_THEME=" + shcore::get_binary_folder() +
        "/prompt_classic.json"});
   MY_EXPECT_MULTILINE_OUTPUT("Testing \\quit",
-                             multiline({"mysql-sql> \\quit", "Bye!"}),
+                             multiline({"mariadb-sql> \\quit", "Bye!"}),
                              output_handler.std_out);
   wipe_all();
   testutil->call_mysqlsh_c(
@@ -144,7 +144,7 @@ TEST_F(Interactive_shell_test, test_quit_command) {
       {"MARIADB_SHELL_PROMPT_THEME=" + shcore::get_binary_folder() +
        "/prompt_classic.json"});
   MY_EXPECT_MULTILINE_OUTPUT("Testing \\q",
-                             multiline({"mysql-sql> \\q", "Bye!"}),
+                             multiline({"mariadb-sql> \\q", "Bye!"}),
                              output_handler.std_out);
   wipe_all();
   testutil->call_mysqlsh_c(
@@ -152,7 +152,7 @@ TEST_F(Interactive_shell_test, test_quit_command) {
       {"MARIADB_SHELL_PROMPT_THEME=" + shcore::get_binary_folder() +
        "/prompt_classic.json"});
   MY_EXPECT_MULTILINE_OUTPUT("Testing \\exit",
-                             multiline({"mysql-sql> \\exit", "Bye!"}),
+                             multiline({"mariadb-sql> \\exit", "Bye!"}),
                              output_handler.std_out);
   wipe_all();
 }
@@ -165,9 +165,9 @@ TEST_F(Interactive_shell_test, test_swicth_mode_commands) {
        "/prompt_classic.json"});
   MY_EXPECT_MULTILINE_OUTPUT(
       "Testing \\sql",
-      multiline({"mysql-js> \\sql",
+      multiline({"mariadb-js> \\sql",
                  "Switching to SQL mode... Commands end with ;",
-                 "mysql-sql> Bye!"}),
+                 "mariadb-sql> Bye!"}),
       output_handler.std_out);
   wipe_all();
 #endif  // HAVE_JS
@@ -179,7 +179,7 @@ TEST_F(Interactive_shell_test, test_swicth_mode_commands) {
   MY_EXPECT_MULTILINE_OUTPUT(
       "Testing \\py",
       multiline(
-          {"mysql-sql> \\py", "Switching to Python mode...", "mysql-py> Bye!"}),
+          {"mariadb-sql> \\py", "Switching to Python mode...", "mariadb-py> Bye!"}),
       output_handler.std_out);
   wipe_all();
 
@@ -190,8 +190,8 @@ TEST_F(Interactive_shell_test, test_swicth_mode_commands) {
        "/prompt_classic.json"});
   MY_EXPECT_MULTILINE_OUTPUT(
       "Testing \\js",
-      multiline({"mysql-sql> \\js", "Switching to JavaScript mode...",
-                 "mysql-js> Bye!"}),
+      multiline({"mariadb-sql> \\js", "Switching to JavaScript mode...",
+                 "mariadb-js> Bye!"}),
       output_handler.std_out);
   wipe_all();
 #endif  // HAVE_JS

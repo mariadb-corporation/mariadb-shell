@@ -58,6 +58,12 @@ constexpr const char k_shell_vendor_name[] = "MariaDB";
 constexpr const char k_shell_product_name[] = "MariaDB Shell";
 
 /**
+ * Start of the plain prompt, used when no prompt theme is loaded:
+ * mariadb-sql>, mariadb-py> (upstream: mysql-sql>, mysql-py>).
+ */
+constexpr const char k_shell_plain_prompt_prefix[] = "mariadb";
+
+/**
  * Leaf name of the per-user configuration directory, as created directly under
  * $HOME on Unix (i.e. "~/.mariadb-shell").
  */

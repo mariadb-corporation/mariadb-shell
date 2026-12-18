@@ -26,21 +26,21 @@
 ||
 
 #@<OUT> \edit command
-mysql-py []>
-           > print('first test')
+mariadb-py []>
+             > print('first test')
 first test
 
 #@<OUT> \e command
-mysql-py []>
-           > print('second test')
+mariadb-py []>
+             > print('second test')
 second test
 
 #@<OUT> \edit with multiline result
-mysql-py []> def multiline(req, opt = False):
-           >   if opt:
-           >     print('multiline -> optional')
-           >
-           >   print('multiline test: {0}'.format(req))
+mariadb-py []> def multiline(req, opt = False):
+             >   if opt:
+             >     print('multiline -> optional')
+             >
+             >   print('multiline test: {0}'.format(req))
 multiline test: 1
 multiline -> optional
 multiline test: 2
@@ -50,8 +50,8 @@ end
 |Switching to JavaScript mode...|
 
 #@<OUT> \edit with multiple statements - JS
-mysql-js []> js_one = 'first JS'
-           > js_two = 'second JS'
+mariadb-js []> js_one = 'first JS'
+             > js_two = 'second JS'
 second JS
 first JS
 second JS
@@ -61,8 +61,8 @@ end
 |Switching to SQL mode... Commands end with ;|
 
 #@<OUT> \edit with multiple statements - SQL
-mysql-sql []> SELECT 'first SQL';
-            > SELECT 'second SQL';
+mariadb-sql []> SELECT 'first SQL';
+              > SELECT 'second SQL';
 +-----------+
 | first SQL |
 +-----------+
@@ -80,29 +80,29 @@ mysql-sql []> SELECT 'first SQL';
 |Switching to Python mode...|
 
 #@<OUT> \edit with multiple statements - Python
-mysql-py []> py_one = 'first Python'
-           > py_two = 'second Python'
+mariadb-py []> py_one = 'first Python'
+             > py_two = 'second Python'
 first Python
 second Python
 end
 
 #@<OUT> \edit - get path to the temporary file
-mysql-py []>
-           > temporary_file_path = '[[*]]'
-           > temporary_directory_path = '[[*]]'
-           > temporary_file_mode = [[*]]
+mariadb-py []>
+             > temporary_file_path = '[[*]]'
+             > temporary_directory_path = '[[*]]'
+             > temporary_file_mode = [[*]]
 
 #@ temporary file and directory should not exist after use
 ||
 
 #@<OUT> \edit with extra arguments
-mysql-py []>
-           > print('test with extra additional quoted arguments')
+mariadb-py []>
+             > print('test with extra additional quoted arguments')
 test with extra additional quoted arguments
 
 #@<OUT> \edit - contents must be presented to the user
-mysql-py []> def display():
-           >   print('display test')
+mariadb-py []> def display():
+             >   print('display test')
 
 #@ disconnect from a server
 ||

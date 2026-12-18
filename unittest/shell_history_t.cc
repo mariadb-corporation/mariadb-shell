@@ -1020,7 +1020,7 @@ TEST_F(Shell_history, check_history_source_js_nonl_interactive) {
     EXPECT_EQ(1, linenoiseHistorySize());
     EXPECT_EQ(std::string{"\\source test_source_nonl.js"},
               std::string(linenoiseHistoryLine(0)));
-    EXPECT_EQ(R"*(mysql-js> 
+    EXPECT_EQ(R"*(mariadb-js> 
 print(`line1
 
        -> 
@@ -1106,13 +1106,13 @@ TEST_F(Shell_history, check_history_source_py_nonl_interactive) {
     EXPECT_EQ(1, linenoiseHistorySize());
     EXPECT_EQ(std::string{"\\source test_source_nonl.py"},
               std::string(linenoiseHistoryLine(0)));
-    EXPECT_EQ(R"*(mysql-py> 
+    EXPECT_EQ(R"*(mariadb-py> 
 print('''line1
 
-       -> 
+         -> 
 line2
 
-       -> 
+         -> 
 line3''')
 
 line1
@@ -1120,7 +1120,7 @@ line2
 line3
 
 
-mysql-py> 
+mariadb-py> 
 )*",
               m_capture);
   }

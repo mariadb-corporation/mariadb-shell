@@ -37,6 +37,7 @@
 #include "mysqlshdk/libs/textui/term_vt100.h"
 #include "mysqlshdk/libs/textui/textui.h"
 #include "mysqlshdk/libs/utils/debug.h"
+#include "mysqlshdk/libs/utils/shell_naming.h"
 #include "mysqlshdk/libs/utils/strformat.h"
 #include "mysqlshdk/libs/utils/utils_general.h"
 #include "mysqlshdk/libs/utils/utils_string.h"
@@ -351,7 +352,8 @@ void Prompt_manager::update(
   } else {
     // Default simple style
     renderer_.set_separator("", "");
-    renderer_.add_segment("mysql-");
+    renderer_.add_segment(std::string(shcore::k_shell_plain_prompt_prefix) +
+                          "-");
     renderer_.add_segment(apply_vars("%mode%"));
     if (!apply_vars("%host%").empty()) {
       renderer_.add_segment(apply_vars(" [%schema%]"));

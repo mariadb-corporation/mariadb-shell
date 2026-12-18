@@ -896,13 +896,13 @@ TEST(Shell_prompt_manager, misc) {
   vmap["schema"] = "";
   vmap["mode"] = "js";
   EXPECT_EQ(
-      "mysql-js []> ",
+      "mariadb-js []> ",
       promptm.get_prompt(&vmap, Prompt_manager::Dynamic_variable_callback()));
 
   vmap["schema"] = "sakila";
   vmap["mode"] = "js";
   EXPECT_EQ(
-      "mysql-js [sakila]> ",
+      "mariadb-js [sakila]> ",
       promptm.get_prompt(&vmap, Prompt_manager::Dynamic_variable_callback()));
 
   // check whether errors during render are properly caught
@@ -1053,7 +1053,7 @@ std::string Shell_prompt_exe::s_ssl_mysql_prompt;
 std::string Shell_prompt_exe::s_ssl_enabled;
 
 TEST_F(Shell_prompt_exe, environment) {
-  const auto expect_prompt = "mysql-sql>";
+  const auto expect_prompt = "mariadb-sql>";
   std::string no_theme_prompt = expect_prompt;
 
   // by default this prompt is not necessarily the same as expect_prompt
@@ -1501,7 +1501,7 @@ TEST_F(Shell_prompt_exe, bug28314383_py) {
 
 TEST_F(Shell_prompt_exe, bug30406283) {
   const std::string prompt_file = "invalid-utf8.json";
-  const auto expect_prompt = "mysql-sql> ";
+  const auto expect_prompt = "mariadb-sql> ";
 
   shcore::setenv("MARIADB_SHELL_PROMPT_THEME", prompt_file);
   shcore::setenv("MARIADB_SHELL_TERM_COLOR_MODE", "nocolor");

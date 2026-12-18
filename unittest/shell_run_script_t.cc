@@ -772,7 +772,7 @@ TEST_F(ShellExeRunScript, reconnect_mysql_session_js) {
   static constexpr auto first_execution =
       R"(No default schema selected; type \use <schema> to set one.
 NOTE: MARIADB_SHELL_PROMPT_THEME prompt theme file 'invalid' does not exist.
-mysql-js []> session.runSql('select 1');
+mariadb-js []> session.runSql('select 1');
 +---+
 | 1 |
 +---+
@@ -781,7 +781,7 @@ mysql-js []> session.runSql('select 1');
 1 row in set)";
 #ifndef MARIADB_BUILD
   static constexpr auto second_execution =
-      R"(mysql-js []> session.runSql('select 1');
+      R"(mariadb-js []> session.runSql('select 1');
 Lost connection to MySQL server during query (MySQL Error 2013)
 The global session got disconnected..
 Attempting to reconnect to 'mysql://)";
@@ -791,7 +791,7 @@ Attempting to reconnect to 'mysql://)";
   // CR_SERVER_LOST; the reconnect path now fires on it (see
   // is_server_connection_error).
   static constexpr auto second_execution =
-      R"(mysql-js []> session.runSql('select 1');
+      R"(mariadb-js []> session.runSql('select 1');
 TLS/SSL error: unexpected eof while reading (MySQL Error 2026)
 The global session got disconnected..
 Attempting to reconnect to ')";
@@ -800,14 +800,14 @@ Attempting to reconnect to ')";
   // accepted: the fix shipped without a version bump (3.4.10 either way), so
   // the library version can't tell them apart.
   static constexpr auto second_execution_server_lost =
-      R"(mysql-js []> session.runSql('select 1');
+      R"(mariadb-js []> session.runSql('select 1');
 Lost connection to server during query (MySQL Error 2013)
 The global session got disconnected..
 Attempting to reconnect to ')";
 #endif
   static constexpr auto third_execution =
       R"(The global session was successfully reconnected.
-mysql-js []> session.runSql('select 1');
+mariadb-js []> session.runSql('select 1');
 +---+
 | 1 |
 +---+
@@ -841,7 +841,7 @@ mysql-js []> session.runSql('select 1');
 TEST_F(ShellExeRunScript, reconnect_mysqlx_session_js) {
   static constexpr auto first_execution =
       R"(NOTE: MARIADB_SHELL_PROMPT_THEME prompt theme file 'invalid' does not exist.
-mysql-js []> session.sql('select 1').execute();
+mariadb-js []> session.sql('select 1').execute();
 +---+
 | 1 |
 +---+
@@ -849,13 +849,13 @@ mysql-js []> session.sql('select 1').execute();
 +---+
 1 row in set)";
   static constexpr auto second_execution =
-      R"(mysql-js []> session.sql('select 1').execute();
+      R"(mariadb-js []> session.sql('select 1').execute();
 MySQL server has gone away (MySQL Error 2006)
 The global session got disconnected..
 Attempting to reconnect to 'mysqlx://)";
   static constexpr auto third_execution =
       R"(The global session was successfully reconnected.
-mysql-js []> session.sql('select 1').execute();
+mariadb-js []> session.sql('select 1').execute();
 +---+
 | 1 |
 +---+
@@ -877,7 +877,7 @@ mysql-js []> session.sql('select 1').execute();
 TEST_F(ShellExeRunScript, reconnect_mysql_session_py) {
   static constexpr auto first_execution =
       R"(NOTE: MARIADB_SHELL_PROMPT_THEME prompt theme file 'invalid' does not exist.
-mysql-py []> session.run_sql('select 1');
+mariadb-py []> session.run_sql('select 1');
 +---+
 | 1 |
 +---+
@@ -916,7 +916,7 @@ Attempting to reconnect to ')";
 #endif
   static constexpr auto third_execution =
       R"(The global session was successfully reconnected.
-mysql-py []> session.run_sql('select 1');
+mariadb-py []> session.run_sql('select 1');
 +---+
 | 1 |
 +---+
@@ -951,7 +951,7 @@ mysql-py []> session.run_sql('select 1');
 TEST_F(ShellExeRunScript, reconnect_mysqlx_session_py) {
   static constexpr auto first_execution =
       R"(NOTE: MARIADB_SHELL_PROMPT_THEME prompt theme file 'invalid' does not exist.
-mysql-py []> session.sql('select 1').execute();
+mariadb-py []> session.sql('select 1').execute();
 +---+
 | 1 |
 +---+
@@ -964,7 +964,7 @@ The global session got disconnected..
 Attempting to reconnect to 'mysqlx://)";
   static constexpr auto third_execution =
       R"(The global session was successfully reconnected.
-mysql-py []> session.sql('select 1').execute();
+mariadb-py []> session.sql('select 1').execute();
 +---+
 | 1 |
 +---+
@@ -1025,7 +1025,7 @@ ERROR: 1054 (42S22) at line 6: Unknown column 'error' in 'SELECT')*";
 TEST_F(ShellExeRunScript, bug29699640) {
   static constexpr auto expected_output = R"*(> [1, 2, 3]
 [1,2,3]
-mysql-)*";
+mariadb-)*";
 
   wipe_out();
   execute({_mysqlsh, "--interactive=full", "--json=raw", mode.c_str(), nullptr},

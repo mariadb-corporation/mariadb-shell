@@ -109,7 +109,7 @@ TEST(Cmdline_shell, prompt_js) {
   mysqlsh::Command_line_shell shell(std::make_shared<Shell_options>(3, args));
   shell.finish_init();
 
-  EXPECT_EQ("mysql-js> ", shell.prompt());
+  EXPECT_EQ("mariadb-js> ", shell.prompt());
 
   EXPECT_NO_THROW(shell.load_prompt_theme("invalid"));
 
@@ -145,7 +145,7 @@ TEST(Cmdline_shell, prompt_py) {
   mysqlsh::Command_line_shell shell(std::make_shared<Shell_options>(3, args));
   shell.finish_init();
 
-  EXPECT_EQ("mysql-py> ", shell.prompt());
+  EXPECT_EQ("mariadb-py> ", shell.prompt());
 
   EXPECT_NO_THROW(shell.load_prompt_theme("invalid"));
 

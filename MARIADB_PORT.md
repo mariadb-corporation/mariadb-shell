@@ -1730,3 +1730,11 @@ awesome-terminal-fonts patched fonts the `_256pl` / `_256pl+aw` themes need.
 Like those, they are opt-in — `pick_prompt_theme()`
 ([src/mysqlsh/main.cc](src/mysqlsh/main.cc)) only ever auto-selects a theme
 that needs no patched font.
+
+Without a theme (`MARIADB_SHELL_PROMPT_THEME` empty, or naming a file that is
+missing or not valid JSON), the shell shows its plain prompt, which upstream
+spells `mysql-sql [schema]>`/`mysql-py>`: `Prompt_manager`'s default style
+([src/mysqlsh/prompt_manager.cc](src/mysqlsh/prompt_manager.cc)), and
+`Base_shell::prompt()` for shells without a prompt manager. Both take the first
+word from `shcore::k_shell_plain_prompt_prefix` instead: `mariadb-sql [shop]>`,
+`mariadb-py>`, as `prompt_classic.json` does.

@@ -410,8 +410,8 @@ std::string Pager_script_test::s_pager_binary;
 std::string Pager_script_test::s_pager_command;
 
 TEST_F(Pager_script_test, WL10755_TS11_1_1) {
-  static constexpr auto expected_mysqlsh_output = R"(mysql-sql []> SELECT 1;
-mysql-sql []> )";
+  static constexpr auto expected_mysqlsh_output = R"(mariadb-sql []> SELECT 1;
+mariadb-sql []> )";
   static constexpr auto expected_pager_output = R"(+---+
 | 1 |
 +---+
@@ -436,8 +436,8 @@ mysql-sql []> )";
 }
 
 TEST_F(Pager_script_test, WL10755_TS11_1_2) {
-  static constexpr auto expected_mysqlsh_output = R"(mysql-sql []> SELECT 1;
-mysql-sql []> )";
+  static constexpr auto expected_mysqlsh_output = R"(mariadb-sql []> SELECT 1;
+mariadb-sql []> )";
   static constexpr auto expected_pager_output = R"(+---+
 | 1 |
 +---+

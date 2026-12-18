@@ -232,13 +232,13 @@ std::string Base_shell::prompt() {
     case shcore::IShell_core::Mode::None:
       break;
     case shcore::IShell_core::Mode::SQL:
-      ret_val = "mysql-sql> ";
+      ret_val = std::string(shcore::k_shell_plain_prompt_prefix) + "-sql> ";
       break;
     case shcore::IShell_core::Mode::JavaScript:
-      ret_val = "mysql-js> ";
+      ret_val = std::string(shcore::k_shell_plain_prompt_prefix) + "-js> ";
       break;
     case shcore::IShell_core::Mode::Python:
-      ret_val = "mysql-py> ";
+      ret_val = std::string(shcore::k_shell_plain_prompt_prefix) + "-py> ";
       break;
   }
   // The continuation prompt should be used if state != Ok
