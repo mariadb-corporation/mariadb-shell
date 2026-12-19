@@ -619,6 +619,18 @@ TEST_F(Completer_frontend, builtin_slash) {
   execute(";");
 }
 
+TEST_F(Completer_frontend, builtin_after_whitespace) {
+  // a command runs with whitespace before it, so it completes with it too
+  connect_classic();
+  EXPECT_AFTER_TAB("  \\co", "  \\connect");
+  EXPECT_AFTER_TAB("  /co", "  /connect");
+  EXPECT_AFTER_TAB_TAB("  \\h", strv({"\\help", "\\history"}));
+  EXPECT_AFTER_TAB_TAB("  /h", strv({"/help", "/history"}));
+  EXPECT_AFTER_TAB("  \\use i", "  \\use information_schema");
+  EXPECT_AFTER_TAB("  /use i", "  /use information_schema");
+  EXPECT_TAB_DOES_NOTHING("  /xyz");
+}
+
 // FR4
 TEST_F(Completer_frontend, sql_keywords) {
   execute("\\sql");
