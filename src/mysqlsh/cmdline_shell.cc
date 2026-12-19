@@ -100,7 +100,11 @@ namespace {
 
 Command_line_shell *g_instance = nullptr;
 
-int auto_complete_start_cb(const char32_t *text, int pos) {
+int auto_complete_start_cb(const char32_t *line, int pos) {
+  // a command runs with whitespace before it, so it completes with it too
+  const char32_t *text = line;
+  while (*text == ' ' || *text == '\t') ++text;
+
   auto begins_with = [](const char32_t *txt, const char *ascii_prefix) {
     while (*txt && *ascii_prefix) {
       if (*txt != static_cast<char32_t>(*ascii_prefix)) return false;
@@ -133,7 +137,7 @@ int auto_complete_start_cb(const char32_t *text, int pos) {
       while (*p == ' ' && *p != '\0') ++p;  // skip spcs
     }
     if (*p == '\0') return -1;
-    int start = p - text;
+    int start = p - line;
     if (pos < start) return -1;
 
     // a file path can contain mostly anything, so we just assume that anything
@@ -1541,6 +1545,19 @@ void Command_line_shell::pause_history(bool flag) {
 
 std::vector<std::string> Command_line_shell::auto_complete(
     const std::string &line, size_t *completion_offset) {
+  // a command runs with whitespace before it, so it completes with it too,
+  // as the command alone
+  if (const auto start = line.find_first_not_of(" \t");
+      start != 0 && start != std::string::npos &&
+      (line[start] == '\\' || line[start] == '/')) {
+    if (*completion_offset < start) return {};
+
+    size_t offset = *completion_offset - start;
+    auto options = auto_complete(line.substr(start), &offset);
+    *completion_offset = offset + start;
+    return options;
+  }
+
   // the arguments of a /command complete as those of the \command it runs as
   const auto command = slash_command_as_backslash(line);
   const bool complete_as_command =
