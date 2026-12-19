@@ -655,8 +655,9 @@ DESCRIPTION
       with the following elements:
 
       - "name" - the name of the column, mandatory.
-      - "type" - one of: string, integer, float, double, json, date, time,
-        datetime, bytes.
+      - "type" - one of: string, integer, float, double, decimal, json, date,
+        time, datetime, bytes. A decimal value is a number, or a string with
+        its exact digits, such as "1234.50".
       - "flags" - a string with a list of flags, separated by commas or spaces:
         blob, timestamp, unsigned, zerofill, binary, enum, set.
       - "length" - the length of the column.

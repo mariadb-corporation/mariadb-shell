@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2023, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -25,6 +26,7 @@
 
 #include "mysqlshdk/include/shellcore/custom_result.h"
 
+#include <cmath>
 #include <optional>
 
 #include "mysqlshdk/include/scripting/obj_date.h"
@@ -37,6 +39,32 @@ namespace mysqlshdk {
 namespace {
 
 const shcore::Value NULL_VALUE = shcore::Value::Null();
+
+// The text of a DECIMAL as the server sends it, which is also a JSON number:
+// an optional minus sign, an integer part without leading zeros and an
+// optional fraction.
+bool is_decimal_number(const std::string &text) {
+  std::size_t i = 0;
+  if (i < text.size() && text[i] == '-') ++i;
+
+  const auto digits = [&]() {
+    const auto start = i;
+    while (i < text.size() && text[i] >= '0' && text[i] <= '9') ++i;
+    return i - start;
+  };
+
+  const auto integer_start = i;
+  const auto integer_digits = digits();
+  if (integer_digits == 0 || (integer_digits > 1 && text[integer_start] == '0'))
+    return false;
+
+  if (i < text.size() && text[i] == '.') {
+    ++i;
+    if (digits() == 0) return false;
+  }
+
+  return i == text.size();
+}
 
 void deduce_metadata(const shcore::Value *value,
                      std::optional<mysqlshdk::db::Type> &type,
@@ -107,6 +135,10 @@ void deduce_metadata(const shcore::Value *value,
       length = 22;
     } else if (type == mysqlshdk::db::Type::Float) {
       length = 12;
+    } else if (type == mysqlshdk::db::Type::Decimal) {
+      if (value) {
+        length = value->descr().size();
+      }
     } else if (type == mysqlshdk::db::Type::Time ||
                type == mysqlshdk::db::Type::DateTime ||
                type == mysqlshdk::db::Type::Date ||
@@ -139,7 +171,9 @@ void deduce_metadata(const shcore::Value *value,
         break;
       case mysqlshdk::db::Type::Integer:
       case mysqlshdk::db::Type::UInteger:
+      case mysqlshdk::db::Type::Float:
       case mysqlshdk::db::Type::Double:
+      case mysqlshdk::db::Type::Decimal:
         flags->insert("NUM");
       default:
         break;
@@ -156,9 +190,11 @@ mysqlshdk::db::Type db_type(const std::string &value) {
   } else if (shcore::str_caseeq("integer", value)) {
     return mysqlshdk::db::Type::Integer;
   } else if (shcore::str_caseeq("float", value)) {
-    return mysqlshdk::db::Type::Double;
+    return mysqlshdk::db::Type::Float;
   } else if (shcore::str_caseeq("double", value)) {
     return mysqlshdk::db::Type::Double;
+  } else if (shcore::str_caseeq("decimal", value)) {
+    return mysqlshdk::db::Type::Decimal;
   } else if (shcore::str_caseeq("json", value)) {
     return mysqlshdk::db::Type::Json;
   } else if (shcore::str_caseeq("date", value)) {
@@ -300,11 +336,43 @@ bool Custom_row::is_null(uint32_t index) const {
 }
 
 std::string Custom_row::get_as_string(uint32_t index) const {
+  const auto &value = data(index);
+  std::string text;
+  bool is_text = true;
+
   try {
-    return data(index).get_string();
-  } catch (const shcore::Exception &err) {
-    return data(index).descr();
+    text = value.get_string();
+  } catch (const shcore::Exception &) {
+    text = value.descr();
+    is_text = false;
   }
+
+  if (column(index).get_type() != mysqlshdk::db::Type::Decimal) return text;
+
+  // the text of a decimal is output as a number, JSON included, so it is an
+  // exact number or a finite one
+  bool valid = false;
+  if (is_text) {
+    valid = is_decimal_number(text);
+  } else if (value.get_type() == shcore::Value_type::Float) {
+    const auto number = value.as_double();
+    valid = std::isfinite(number);
+    // the text of a value that is not finite is 0
+    if (!valid) text = std::isnan(number) ? "nan" : number > 0 ? "inf" : "-inf";
+  } else {
+    valid = value.get_type() == shcore::Value_type::Integer ||
+            value.get_type() == shcore::Value_type::UInteger;
+  }
+
+  if (!valid) {
+    throw format_exception(
+        shcore::Exception::type_error(shcore::str_format(
+            "Invalid typecast: Decimal expected, but value is '%s'",
+            text.c_str())),
+        index);
+  }
+
+  return text;
 }
 
 std::string Custom_row::get_string(uint32_t index) const {

@@ -2846,8 +2846,9 @@ A column is defined either as a string with its name, or as a dictionary with
 the following elements:
 
 @li <b>"name"</b> - the name of the column, mandatory.
-@li <b>"type"</b> - one of: string, integer, float, double, json, date, time,
-datetime, bytes.
+@li <b>"type"</b> - one of: string, integer, float, double, decimal, json,
+date, time, datetime, bytes. A decimal value is a number, or a string with its
+exact digits, such as "1234.50".
 @li <b>"flags"</b> - a string with a list of flags, separated by commas or
 spaces: blob, timestamp, unsigned, zerofill, binary, enum, set.
 @li <b>"length"</b> - the length of the column.

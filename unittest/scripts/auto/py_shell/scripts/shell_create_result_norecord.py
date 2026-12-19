@@ -72,7 +72,7 @@ EXPECT_THROWS(lambda: shell.create_result({'data':[{'column':mysql}]}), "Unsuppo
 
 
 #@<> Verifies the allowed data types for user defined columns
-allowed_types = ['string', 'integer', 'float', 'double', 'json', 'date', 'time', 'datetime', 'bytes']
+allowed_types = ['string', 'integer', 'float', 'double', 'decimal', 'json', 'date', 'time', 'datetime', 'bytes']
 for allowed_type in allowed_types:
     EXPECT_NO_THROWS(lambda:  shell.create_result({"columns":[{"name":'one', "type":allowed_type}], "data": [{}]}), f"Unexpected error using {allowed_type} data type on custom result.")
 
@@ -436,6 +436,7 @@ EXPECT_EQ(column_names, names_6, "Unexpected order of columns")
 #@<> Explicit Type mapping - explicit column order DB Types
 # Override the types explicitly defined different to the default ones (and the flags)
 mapping['date'][0] = mysql.Type.DATE
+mapping['float'][0] = mysql.Type.FLOAT
 mapping['array'][0] = mysql.Type.STRING
 mapping['array'][3] = ""
 mapping['dict'][0] = mysql.Type.STRING
@@ -721,3 +722,46 @@ result = shell.create_result({"data": [[1234, 4567], [89, 0.1]], "columns": ["a"
 EXPECT_NO_THROWS(lambda: result.fetch_one())
 EXPECT_THROWS(lambda: result.fetch_one(), "Invalid typecast: Integer expected, but Float value is out of range, at row 1, column 'b'")
 
+#@<> float and decimal columns
+# a float column holds floats, a double one doubles, and a decimal one exact
+# numbers, given as strings or numbers; all of them are numeric
+result = shell.create_result({"columns": [{"name": "f", "type": "float"}, {"name": "x", "type": "double"}, {"name": "d", "type": "decimal"}],
+                              "data": [[4.56, 4.56, "12345678901234567.89"], [1.5, 1.5, 1.5], [None, None, "-0.50"]]})
+columns = result.get_columns()
+EXPECT_EQ([mysql.Type.FLOAT.data, mysql.Type.DOUBLE.data, mysql.Type.DECIMAL.data], [c.get_type().data for c in columns])
+EXPECT_EQ(["NUM", "NUM", "NUM"], [c.get_flags() for c in columns])
+EXPECT_EQ([12, 22, 20], [c.get_length() for c in columns])
+
+# a decimal value is fetched as its exact text, as one from the server
+row = result.fetch_one()
+EXPECT_EQ("12345678901234567.89", row[2])
+EXPECT_EQ("1.5", result.fetch_one()[2])
+EXPECT_EQ("-0.50", result.fetch_one()[2])
+
+def make_numbers():
+    return shell.create_result({"columns": [{"name": "f", "type": "float"}, {"name": "d", "type": "decimal"}],
+                                "data": [[4.56, "12345678901234567.89"], [None, "-0.50"]]})
+
+WIPE_OUTPUT()
+shell.dump_rows(make_numbers(), "table")
+EXPECT_STDOUT_CONTAINS_MULTILINE("""
++------+----------------------+
+| f    | d                    |
++------+----------------------+
+| 4.56 | 12345678901234567.89 |
+| NULL |                -0.50 |
++------+----------------------+
+""")
+
+# JSON gets the decimal as an exact number, and the float with its precision
+WIPE_OUTPUT()
+shell.dump_rows(make_numbers(), "json/raw")
+EXPECT_STDOUT_CONTAINS('{"f":4.56,"d":12345678901234567.89}')
+EXPECT_STDOUT_CONTAINS('{"f":null,"d":-0.50}')
+
+#@<> a decimal value must be a number
+# its text is output as a JSON number
+for value, text in [("abc", "abc"), ("+1.5", "+1.5"), (".5", ".5"), ("5.", "5."), ("-007", "-007"), ("1e3", "1e3"),
+                    (float("nan"), "nan"), (float("inf"), "inf"), (True, "true")]:
+    result = shell.create_result({"columns": [{"name": "d", "type": "decimal"}], "data": [[value]]})
+    EXPECT_THROWS(lambda: shell.dump_rows(result, "json/raw"), f"Invalid typecast: Decimal expected, but value is '{text}', at row 0, column 'd'")

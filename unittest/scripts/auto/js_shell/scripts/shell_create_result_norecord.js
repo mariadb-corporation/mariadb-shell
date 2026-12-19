@@ -67,7 +67,7 @@ EXPECT_THROWS(function() { shell.createResult({data:[{column:mysqlx}]}) }, "Unsu
 
 
 //@<> Verifies the allowed data types for user defined columns
-var allowed_types = ['string', 'integer', 'float', 'double', 'json', 'date', 'time', 'datetime', 'bytes']
+var allowed_types = ['string', 'integer', 'float', 'double', 'decimal', 'json', 'date', 'time', 'datetime', 'bytes']
 for(type of allowed_types) {
     EXPECT_NO_THROWS(function() { shell.createResult({columns:[{name:'one', type:type}], data: [{}]}); }, `Unexpected error using ${type} data type on custom result.`);
 }
@@ -480,6 +480,7 @@ EXPECT_EQ(column_names, names_6, "Unexpected order of columns")
 //@<> Explicit Type mapping - explicit column order DB Types
 // Override the types explicitly defined different to the default ones
 mapping['date'][0] = mysqlx.Type.DATE;
+mapping['float'][0] = mysql.Type.FLOAT;
 mapping['array'][0] = mysqlx.Type.STRING;
 mapping['array'][3] = "";
 mapping['dict'][0] = mysqlx.Type.STRING;

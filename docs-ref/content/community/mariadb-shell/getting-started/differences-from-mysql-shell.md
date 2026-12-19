@@ -72,6 +72,7 @@ MariaDB Connector/C replaces the MySQL client library, and some MySQL 8.0 client
 | Script-based installation | `install.sh` and `install.ps1` install the right package for your platform from a GitHub release. See [Installation](../installation/). |
 | Default mode | Without `--py` or a `defaultMode` setting, the shell starts in SQL mode. |
 | Slash prefix for shell commands | Shell commands also run with a `/` in place of the `\`, such as `/quit` or `/status`. The `slashCommands` option turns it off. See [Shell Commands](../using-mariadb-shell/shell-commands.md#the-slash-prefix). |
+| `decimal` columns in `shell.create_result()` | A result built by a SQL handler or a script can have exact decimal columns, given as numbers or strings, which are shown and written to JSON as exact numbers. A `float` column holds single-precision values; in MySQL Shell it is a double. See [SQL Handlers](../extending-mariadb-shell/sql-handlers.md). |
 
 ## Renamed Items
 

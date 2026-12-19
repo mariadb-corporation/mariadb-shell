@@ -1740,3 +1740,25 @@ spells `mysql-sql [schema]>`/`mysql-py>`: `Prompt_manager`'s default style
 `Base_shell::prompt()` for shells without a prompt manager. Both take the first
 word from `shcore::k_shell_plain_prompt_prefix` instead: `mariadb-sql [shop]>`,
 `mariadb-py>`, as `prompt_classic.json` does.
+
+## 15. Shell behaviour changes
+
+Changes to the shell's own behaviour, in both builds, that are not tied to the
+MariaDB server or the rename.
+
+### 15.1 `shell.create_result()` column types
+
+Upstream maps a column declared `"type": "float"` to `Type::Double` and has no
+decimal type, so a SQL handler could return an exact amount only as a double,
+losing digits (`1.2345678901234568e16`), or as a string, printed as text and as
+a JSON string. `db_type()`
+([mysqlshdk/shellcore/custom_result.cc](mysqlshdk/shellcore/custom_result.cc))
+now maps `float` to `Type::Float` and the new `decimal` to `Type::Decimal`,
+both numeric (`NUM` flag, right-aligned), so the printer formats them as it does
+server columns: a float with float precision, a decimal as its exact text, which
+JSON output writes as a number. `Custom_row::get_as_string()` refuses a decimal
+value that isn't an integer, a finite number or a string of the form
+`-?digits[.digits]` with no leading zeros, since anything else would make that
+JSON invalid. Python `Decimal` values are still refused, as any other object:
+the value conversion has no decimal type, and the string does the same job.
+The MRS SQL handler builds its results from values alone, none of them decimal.
