@@ -444,9 +444,17 @@ def raise_error():
 def raise_coded_error():
     raise mysqlsh.Error(54321, "coded message")
 
+def raise_value_error():
+    raise ValueError("bad value")
+
+def parse_empty_uri():
+    shell.parse_uri("")
+
 obj = shell.create_extension_object()
 for name, function in (("raiseError", raise_error),
-                       ("raiseCodedError", raise_coded_error)):
+                       ("raiseCodedError", raise_coded_error),
+                       ("raiseValueError", raise_value_error),
+                       ("parseEmptyUri", parse_empty_uri)):
     shell.add_extension_object_member(obj, name, function, {
       "brief": "Testing shell errors.",
       "cli": True
@@ -477,6 +485,22 @@ WIPE_OUTPUT()
 rc = call_mysqlsh(["--json=raw", "--", "shell_error_plugin", "raise-coded-error"])
 EXPECT_STDOUT_CONTAINS('{"error":"Error 54321: coded message')
 EXPECT_STDOUT_NOT_CONTAINS("MYSQLSH")
+WIPE_OUTPUT()
+
+#@<> a plugin's built-in exception reaches a Python caller as its class
+catch = "try:\n    shell_error_plugin.{0}()\nexcept {1} as e:\n    print('caught {1}:', str(e).strip())"
+rc = call_mysqlsh(["--py", "-e", catch.format("raise_value_error", "ValueError")])
+EXPECT_STDOUT_CONTAINS("caught ValueError: bad value")
+WIPE_OUTPUT()
+
+#@<> an argument error is a ValueError everywhere
+rc = call_mysqlsh(["--py", "-e", catch.format("parse_empty_uri", "ValueError")])
+EXPECT_STDOUT_CONTAINS("caught ValueError: Invalid URI: empty.")
+WIPE_OUTPUT()
+
+rc = call_mysqlsh(["--", "util", "dump-instance", "dump-dir", "--compression=bogus"])
+EXPECT_STDOUT_CONTAINS("ERROR: ValueError: Argument #2: Unknown compression type: bogus")
+EXPECT_STDOUT_NOT_CONTAINS("ArgumentError")
 WIPE_OUTPUT()
 
 #@<> the one-argument form keeps its message and has no code

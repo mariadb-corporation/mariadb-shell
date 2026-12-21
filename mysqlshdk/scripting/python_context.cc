@@ -1146,24 +1146,32 @@ void Python_context::set_python_error(const shcore::Exception &exc,
     return;
   }
 
-  auto type = exc.error()->get_string("type", "");
+  const std::string type =
+      exc.error()->has_key("type") ? exc.python_type() : "";
   auto message = exc.error()->get_string("message", "");
   auto error_location = exc.error()->get_string("location", "");
 
   if (error_location.empty()) error_location = location;
 
+  // the Python class the error is named after, a built-in one: the shell's
+  // own types map to one, and a plugin's built-in exception passing through
+  // is raised again as such; any other class is named in the message
+  py::Release exctype_ref;
   PyObject *exctype = PyExc_RuntimeError;
 
   if (!message.empty()) {
     if (!type.empty()) {
-      if (exc.is_argument())
-        exctype = PyExc_ValueError;
-      else if (exc.is_type())
-        exctype = PyExc_TypeError;
-      else if (exc.is_runtime())
-        exctype = PyExc_RuntimeError;
-      else
+      if (py::Release builtins{PyImport_ImportModule("builtins")}) {
+        exctype_ref = py::Release{
+            PyObject_GetAttrString(builtins.get(), type.c_str())};
+      }
+
+      if (exctype_ref && PyExceptionClass_Check(exctype_ref.get())) {
+        exctype = exctype_ref.get();
+      } else {
+        PyErr_Clear();
         error_message += type;
+      }
     }
 
     if (code != -1)

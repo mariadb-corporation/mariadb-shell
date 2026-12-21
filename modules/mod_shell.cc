@@ -1635,7 +1635,7 @@ REGISTER_HELP(SHELL_STORECREDENTIAL_PARAM1,
               "dictionary.");
 #endif
 REGISTER_HELP(SHELL_STORECREDENTIAL_THROWS,
-              "Throws ArgumentError if URL has invalid form.");
+              "Throws ValueError if URL has invalid form.");
 REGISTER_HELP(SHELL_STORECREDENTIAL_THROWS1,
               "Throws RuntimeError in the following scenarios:");
 REGISTER_HELP(SHELL_STORECREDENTIAL_THROWS2,
@@ -1791,7 +1791,7 @@ REGISTER_HELP(
 REGISTER_HELP(SHELL_DELETECREDENTIAL_PARAM,
               "@param url URL of the server to delete.");
 REGISTER_HELP(SHELL_DELETECREDENTIAL_THROWS,
-              "Throws ArgumentError if URL has invalid form.");
+              "Throws ValueError if URL has invalid form.");
 REGISTER_HELP(SHELL_DELETECREDENTIAL_THROWS1,
               "Throws RuntimeError in the following scenarios:");
 REGISTER_HELP(SHELL_DELETECREDENTIAL_THROWS2,
@@ -2005,7 +2005,7 @@ REGISTER_HELP(SHELL_REGISTERREPORT_PARAM3,
               "being registered.");
 
 REGISTER_HELP(SHELL_REGISTERREPORT_THROWS,
-              "Throws ArgumentError in the following scenarios:");
+              "Throws ValueError in the following scenarios:");
 REGISTER_HELP(SHELL_REGISTERREPORT_THROWS1,
               "@li if a report with the same name is already registered.");
 REGISTER_HELP(SHELL_REGISTERREPORT_THROWS2,

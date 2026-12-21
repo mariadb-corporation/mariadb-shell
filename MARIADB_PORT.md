@@ -1758,12 +1758,39 @@ Each kind now has one name, the Python class that scripts catch, in both builds:
 |---|---|---|---|
 | database error | `DBError 1146 (42S02): …` | `DBError` | `mysqlsh.DBError: (1146) …` |
 | shell error with a code | `Error 53025: …` | `Error` | `mysqlsh.Error: (53025) …` |
+| invalid argument or value | `ValueError: …` | `ValueError` | `ValueError: …` |
+| wrong type | `TypeError: …` | `TypeError` | `TypeError: …` |
+| any other error | `RuntimeError: …` | `RuntimeError` | `RuntimeError: …` |
+| a plugin's Python exception | its class, `KeyError: …` | its class | its class, if a built-in one |
 
 - The exception types: `Exception::mysql_error_with_code[_and_state]()`
-  ([mysqlshdk/include/scripting/types.h](mysqlshdk/include/scripting/types.h)),
-  which `Exception::is_mysql()` compares, and `Exception(message, code)`
+  ([mysqlshdk/include/scripting/types.h](mysqlshdk/include/scripting/types.h))
+  and `Exception(message, code)`
   ([mysqlshdk/scripting/types.cc](mysqlshdk/scripting/types.cc)). A plain
   `shcore::Error` with a code already formatted as `Error <code>: …`.
+- Errors without a code: upstream prints the internal type of the exception
+  (`ArgumentError: …`, `LogicError: …`, `MetadataError: …`, `ParserError: …`) on
+  the command line and in JSON output, while Python raises `ValueError` for an
+  `ArgumentError` and `RuntimeError` for the others, with the type written into
+  the message (`RuntimeError: LogicError: …`, and `RuntimeError: ValueError: …`
+  for the internal `ValueError`). A plugin's built-in Python exception, such as
+  `ValueError`, also reached a Python caller as `RuntimeError: ValueError: …`, as
+  did the shell's own argument errors once they had passed through a plugin.
+  `Exception::python_type()` now maps each internal type to the Python class it
+  reaches Python as (`ArgumentError` and `ValueError` to `ValueError`; `LogicError`,
+  `MetadataError`, `ParserError` and `ScriptingError` to `RuntimeError`), and
+  `format()`, the JSON error object (`output_error()`, printed by `Base_shell` and
+  `Shell_sql`) and `Python_context::set_python_error()` use it; Python raises the
+  built-in class of that name, and names any other class in the message. The
+  internal types stay for the code that checks them (`is_metadata()`,
+  `is_runtime()` in the AdminAPI). The help says `ValueError` and `RuntimeError`
+  where it said `ArgumentError` and `LogicError`. A plugin's own exception class
+  still reaches a Python caller as `RuntimeError`, with the class in the message:
+  the exception object is not kept on the way through C++.
+- `Exception::is_mysql()` tells a database error by its code, below 50000, as
+  Python does when it picks `DBError`, instead of comparing the type: a Python
+  exception that a plugin raises passes through with its class name as type, so
+  a class named like the database type was taken for a database error.
 - `mysqlshdk::db::Error::format()`
   ([mysqlshdk/libs/db/session.h](mysqlshdk/libs/db/session.h)), which
   `main.cc` and `Mysql_shell::cmd_connect()` now call instead of building the

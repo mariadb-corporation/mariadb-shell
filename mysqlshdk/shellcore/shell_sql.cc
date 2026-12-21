@@ -532,7 +532,7 @@ void Shell_sql::execute(std::string_view sql) {
 void Shell_sql::print_exception(const shcore::Exception &e) {
   // Sends a description of the exception data to the error handler which will
   // define the final format.
-  shcore::Value exception(e.error());
+  shcore::Value exception(e.output_error());
   mysqlsh::current_console()->print_value(exception, "error");
 }
 

@@ -581,7 +581,7 @@ DESCRIPTION
       URL needs to be in the following form: user@(host[:port]|socket).
 
 EXCEPTIONS
-      Throws ArgumentError if URL has invalid form.
+      Throws ValueError if URL has invalid form.
 
       Throws RuntimeError in the following scenarios:
 
@@ -1336,7 +1336,7 @@ DESCRIPTION
       will be available when Shell starts.
 
 EXCEPTIONS
-      Throws ArgumentError in the following scenarios:
+      Throws ValueError in the following scenarios:
 
       - if a report with the same name is already registered.
       - if 'name' of a report is not a valid scripting identifier.
@@ -1508,7 +1508,7 @@ DESCRIPTION
 ?{}
 
 EXCEPTIONS
-      Throws ArgumentError if URL has invalid form.
+      Throws ValueError if URL has invalid form.
 
       Throws RuntimeError in the following scenarios:
 

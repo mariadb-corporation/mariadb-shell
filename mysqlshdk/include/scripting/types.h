@@ -533,7 +533,19 @@ class SHCORE_PUBLIC Exception : public shcore::Error {
 
   const char *type() const noexcept;
 
+  /**
+   * The name of the Python class the error reaches Python as, which every
+   * output uses: the command line, JSON output and Python. The type stays for
+   * the code that checks it (is_metadata(), is_runtime(), ...).
+   */
+  const char *python_type() const noexcept;
+
   std::shared_ptr<Value::Map_type> error() const { return _error; }
+
+  /**
+   * error() for output: its type is python_type().
+   */
+  std::shared_ptr<Value::Map_type> output_error() const;
 
   std::string format() const override;
 };

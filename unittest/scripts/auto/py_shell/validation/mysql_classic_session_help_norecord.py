@@ -181,9 +181,9 @@ RETURNS
       A ClassicResult object.
 
 EXCEPTIONS
-      LogicError if there's no open session.
+      RuntimeError if there's no open session.
 
-      ArgumentError if the parameters are invalid.
+      ValueError if the parameters are invalid.
 
 #@<OUT> session.start_transaction
 NAME

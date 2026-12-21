@@ -532,7 +532,7 @@ void Base_shell::execute_buffered_code(bool flush) {
       to_history = _shell->get_handled_input();
     }
   } catch (shcore::Exception &exc) {
-    print_value(shcore::Value(exc.error()), "error");
+    print_value(shcore::Value(exc.output_error()), "error");
     to_history = _input_buffer;
   } catch (const std::exception &exc) {
     std::string error(exc.what());
