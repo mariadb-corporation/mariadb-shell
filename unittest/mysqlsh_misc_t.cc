@@ -481,7 +481,7 @@ TEST_F(Mysqlsh_misc, cmdline_connection_error_in_json_mode) {
     "warning": "Using a password on the command line interface can be insecure.\n"
 }
 {
-    "error": "MySQL Error 1045 (28000): Access denied for user 'root'@'localhost' (using password: YES)\n"
+    "error": "DBError 1045 (28000): Access denied for user 'root'@'localhost' (using password: YES)\n"
 }
 )");
 }

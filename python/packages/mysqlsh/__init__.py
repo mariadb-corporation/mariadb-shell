@@ -37,14 +37,15 @@ class Error(Exception):
         else:
             self.code = code
             self.msg = msg
-        self.args = (code, msg)
+        # the shell reads args as (code, msg), with None for no code
+        self.args = (self.code, self.msg)
 
+    # the class name says what kind of error it is, str() has the code and
+    # the message, as Python's own OSError does
     def __str__(self):
         if not self.code:
-            msg = "Shell Error: %s" % (self.msg, )
-        else:
-            msg = "Shell Error (%s): %s" % (self.code, self.msg)
-        return msg
+            return self.msg
+        return "(%s) %s" % (self.code, self.msg)
 
 
 class DBError(Error):
@@ -52,8 +53,6 @@ class DBError(Error):
         super().__init__(code, msg)
         self.sqlstate = sqlstate
 
-    def __str__(self):
-        return "MySQL Error (%s): %s" % (self.code, self.msg)
 
 
 class ShellGlobals(object):

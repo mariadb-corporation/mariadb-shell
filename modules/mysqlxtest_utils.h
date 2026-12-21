@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2015, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -40,9 +41,15 @@
     try {                                                                     \
       throw;                                                                  \
     } catch (const shcore::Exception &exc) {                                  \
+      /* keeps the SQLSTATE, which "<code> (<sqlstate>): " shows */          \
+      if (const auto state = exc.error()->get_string("state", "");           \
+          !state.empty())                                                     \
+        throw shcore::Exception::error_with_code_and_state(                   \
+            exc.type(), exc.what(), exc.code(), state.c_str());               \
       throw shcore::Exception(exc.type(), exc.what(), exc.code());            \
     } catch (mysqlshdk::db::Error & exc) {                                    \
-      throw shcore::Exception::mysql_error_with_code(exc.what(), exc.code()); \
+      throw shcore::Exception::mysql_error_with_code_and_state(               \
+          exc.what(), exc.code(), exc.sqlstate());                            \
     } catch (std::runtime_error & exc) {                                      \
       throw shcore::Exception::runtime_error(exc.what());                     \
     } catch (std::logic_error & exc) {                                        \

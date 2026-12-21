@@ -782,7 +782,7 @@ mariadb-js []> session.runSql('select 1');
 #ifndef MARIADB_BUILD
   static constexpr auto second_execution =
       R"(mariadb-js []> session.runSql('select 1');
-Lost connection to MySQL server during query (MySQL Error 2013)
+Lost connection to MySQL server during query (Error 2013)
 The global session got disconnected..
 Attempting to reconnect to 'mysql://)";
 #else
@@ -792,7 +792,7 @@ Attempting to reconnect to 'mysql://)";
   // is_server_connection_error).
   static constexpr auto second_execution =
       R"(mariadb-js []> session.runSql('select 1');
-TLS/SSL error: unexpected eof while reading (MySQL Error 2026)
+TLS/SSL error: unexpected eof while reading (Error 2026)
 The global session got disconnected..
 Attempting to reconnect to ')";
   // Since CONC-818, Connector/C reports that EOF as CR_SERVER_LOST, which is
@@ -801,7 +801,7 @@ Attempting to reconnect to ')";
   // the library version can't tell them apart.
   static constexpr auto second_execution_server_lost =
       R"(mariadb-js []> session.runSql('select 1');
-Lost connection to server during query (MySQL Error 2013)
+Lost connection to server during query (Error 2013)
 The global session got disconnected..
 Attempting to reconnect to ')";
 #endif
@@ -850,7 +850,7 @@ mariadb-js []> session.sql('select 1').execute();
 1 row in set)";
   static constexpr auto second_execution =
       R"(mariadb-js []> session.sql('select 1').execute();
-MySQL server has gone away (MySQL Error 2006)
+MySQL server has gone away (Error 2006)
 The global session got disconnected..
 Attempting to reconnect to 'mysqlx://)";
   static constexpr auto third_execution =
@@ -886,7 +886,7 @@ mariadb-py []> session.run_sql('select 1');
 1 row in set)";
 #if !defined(MARIADB_BUILD)
   static constexpr auto second_execution =
-      R"(MySQL Error (2013): Lost connection to MySQL server during query
+      R"((2013) Lost connection to MySQL server during query
 The global session got disconnected..
 Attempting to reconnect to 'mysql://)";
 #elif defined(_WIN32)
@@ -894,7 +894,7 @@ Attempting to reconnect to 'mysql://)";
   // "MySQL" ("Lost connection to server" vs libmysqlclient's "Lost connection
   // to MySQL server").
   static constexpr auto second_execution =
-      R"(MySQL Error (2013): Lost connection to server during query
+      R"((2013) Lost connection to server during query
 The global session got disconnected..
 Attempting to reconnect to ')";
 #else
@@ -903,14 +903,14 @@ Attempting to reconnect to ')";
   // CR_SERVER_LOST; the reconnect path now fires on it (see
   // is_server_connection_error).
   static constexpr auto second_execution =
-      R"(MySQL Error (2026): TLS/SSL error: unexpected eof while reading
+      R"((2026) TLS/SSL error: unexpected eof while reading
 The global session got disconnected..
 Attempting to reconnect to ')";
   // Since CONC-818, Connector/C reports that EOF as CR_SERVER_LOST, as on
   // Windows. Both are accepted: the fix shipped without a version bump (3.4.10
   // either way), so the library version can't tell them apart.
   static constexpr auto second_execution_server_lost =
-      R"(MySQL Error (2013): Lost connection to server during query
+      R"((2013) Lost connection to server during query
 The global session got disconnected..
 Attempting to reconnect to ')";
 #endif
@@ -959,7 +959,7 @@ mariadb-py []> session.sql('select 1').execute();
 +---+
 1 row in set)";
   static constexpr auto second_execution =
-      R"(MySQL Error (2006): MySQL server has gone away
+      R"((2006) MySQL server has gone away
 The global session got disconnected..
 Attempting to reconnect to 'mysqlx://)";
   static constexpr auto third_execution =

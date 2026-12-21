@@ -1,5 +1,6 @@
 #@<> Initialization
 import os
+import mysqlsh
 
 user_path = testutil.get_user_config_path()
 plugins_path = os.path.join(user_path, "plugins")
@@ -372,6 +373,122 @@ WIPE_OUTPUT()
 rc = call_mysqlsh(["--", "custom_plugin", "print-element", "00.456", "--00.456", "this is a custom digits.digits element"])
 EXPECT_STDOUT_CONTAINS("this is a custom digits.digits element (00.456)")
 WIPE_OUTPUT()
+
+#@<> Plugin code for database errors
+plugin_code = """
+import mysqlsh
+
+def query_missing_table(uri):
+    mysqlsh.mysql.get_session(uri).run_sql("SELECT * FROM mysql.no_such_table")
+
+def sqlstate_of_missing_table(uri):
+    try:
+        query_missing_table(uri)
+    except mysqlsh.DBError as e:
+        print(f"code={e.code} sqlstate={e.sqlstate}")
+
+def raise_db_error():
+    raise mysqlsh.DBError(1146, "Table 'a.b' doesn't exist", "42S02")
+
+obj = shell.create_extension_object()
+for name, function in (("queryMissingTable", query_missing_table),
+                       ("sqlstateOfMissingTable", sqlstate_of_missing_table)):
+    shell.add_extension_object_member(obj, name, function, {
+      "brief": "Testing database errors.",
+      "cli": True,
+      "parameters":[{"name": "uri", "brief": "where to connect", "type": "string"}]
+    })
+shell.add_extension_object_member(obj, "raiseDbError", raise_db_error, {
+  "brief": "Testing database errors.",
+  "cli": True
+})
+
+shell.register_global('db_error_plugin', obj, {"brief": "CLI Integration Testing Plugin"})
+"""
+
+testutil.rmfile(plugin_path)
+testutil.create_file(plugin_path, plugin_code)
+
+#@<> a plugin sees the SQLSTATE of a query error
+rc = call_mysqlsh(["--", "db_error_plugin", "sqlstate-of-missing-table", __mysqluripwd])
+EXPECT_STDOUT_CONTAINS("code=1146 sqlstate=42S02")
+WIPE_OUTPUT()
+
+#@<> a query error from a plugin keeps its SQLSTATE on the command line
+rc = call_mysqlsh(["--", "db_error_plugin", "query-missing-table", __mysqluripwd])
+EXPECT_STDOUT_CONTAINS("ERROR: DBError 1146 (42S02): Table 'mysql.no_such_table' doesn't exist")
+WIPE_OUTPUT()
+
+#@<> a DBError raised by a plugin keeps its SQLSTATE on the command line
+rc = call_mysqlsh(["--", "db_error_plugin", "raise-db-error"])
+EXPECT_STDOUT_CONTAINS("ERROR: DBError 1146 (42S02): Table 'a.b' doesn't exist")
+WIPE_OUTPUT()
+
+#@<> a query error in Python mode has its SQLSTATE
+shell.connect(__mysqluripwd)
+try:
+    session.run_sql("SELECT * FROM mysql.no_such_table")
+    EXPECT_TRUE(False, "the query did not fail")
+except mysqlsh.DBError as e:
+    EXPECT_EQ(1146, e.code)
+    EXPECT_EQ("42S02", e.sqlstate)
+session.close()
+
+#@<> Plugin code for shell errors
+plugin_code = """
+import mysqlsh
+
+def raise_error():
+    raise mysqlsh.Error("plain message")
+
+def raise_coded_error():
+    raise mysqlsh.Error(54321, "coded message")
+
+obj = shell.create_extension_object()
+for name, function in (("raiseError", raise_error),
+                       ("raiseCodedError", raise_coded_error)):
+    shell.add_extension_object_member(obj, name, function, {
+      "brief": "Testing shell errors.",
+      "cli": True
+    })
+
+shell.register_global('shell_error_plugin', obj, {"brief": "CLI Integration Testing Plugin"})
+"""
+
+testutil.rmfile(plugin_path)
+testutil.create_file(plugin_path, plugin_code)
+
+#@<> a shell error without a code is shown as its message
+rc = call_mysqlsh(["--", "shell_error_plugin", "raise-error"])
+EXPECT_STDOUT_CONTAINS("ERROR: RuntimeError: plain message")
+EXPECT_STDOUT_NOT_CONTAINS("Shell Error")
+WIPE_OUTPUT()
+
+rc = call_mysqlsh(["--py", "-e", "shell_error_plugin.raise_error()"])
+EXPECT_STDOUT_CONTAINS("RuntimeError: plain message")
+EXPECT_STDOUT_NOT_CONTAINS("Shell Error")
+WIPE_OUTPUT()
+
+#@<> a shell error with a code is an Error, as its Python class
+rc = call_mysqlsh(["--", "shell_error_plugin", "raise-coded-error"])
+EXPECT_STDOUT_CONTAINS("ERROR: Error 54321: coded message")
+WIPE_OUTPUT()
+
+rc = call_mysqlsh(["--json=raw", "--", "shell_error_plugin", "raise-coded-error"])
+EXPECT_STDOUT_CONTAINS('{"error":"Error 54321: coded message')
+EXPECT_STDOUT_NOT_CONTAINS("MYSQLSH")
+WIPE_OUTPUT()
+
+#@<> the one-argument form keeps its message and has no code
+e = mysqlsh.Error("plain message")
+EXPECT_EQ(None, e.code)
+EXPECT_EQ("plain message", e.msg)
+EXPECT_EQ((None, "plain message"), e.args)
+
+#@<> the text of an exception has the code and the message, not the kind
+EXPECT_EQ("plain message", str(mysqlsh.Error("plain message")))
+EXPECT_EQ("(54321) coded message", str(mysqlsh.Error(54321, "coded message")))
+EXPECT_EQ("(1146) Table 'a.b' doesn't exist", str(mysqlsh.DBError(1146, "Table 'a.b' doesn't exist", "42S02")))
 
 #@<> Finalization
 testutil.rmdir(plugins_path, True)

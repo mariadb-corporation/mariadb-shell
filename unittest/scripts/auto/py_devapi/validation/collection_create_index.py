@@ -966,7 +966,7 @@ Create Table: CREATE TABLE `my_coll` (
 ||
 
 #@ Create an index with the name of an index that already exists. (WL10858-FR5_2)
-||MySQL Error (1061): Duplicate key name 'myIndex'
+||(1061) Duplicate key name 'myIndex'
 
 #@ Create an index with a not valid JSON document definition. (WL10858-FR5_3) {sys.version_info[:3] < (3, 10, 4)}
 ||coll.create_index('myIndex', {'fields': [{'field' = '$.myField', type = 'TEXT(10)'}]})
@@ -981,30 +981,30 @@ Create Table: CREATE TABLE `my_coll` (
 ||SyntaxError: closing parenthesis '}' does not match opening parenthesis '['
 
 #@ Create an index where its definition is a JSON document but its structure is not valid. (WL10858-FR5_4)
-||MySQL Error (5015): Invalid number of arguments, expected value for 'fields[0].field'
+||(5015) Invalid number of arguments, expected value for 'fields[0].field'
 
 #@ Create an index with the index type not "INDEX" or "SPATIAL" (case insensitive). (WL10858-FR5_5)
-||MySQL Error (5017): Argument value 'IDX' for index type is invalid
-||MySQL Error (5017): Argument value 'SPATIAL_' for index type is invalid
-||MySQL Error (5017): Argument value 'INVALID' for index type is invalid
+||(5017) Argument value 'IDX' for index type is invalid
+||(5017) Argument value 'SPATIAL_' for index type is invalid
+||(5017) Argument value 'INVALID' for index type is invalid
 
 #@ Create a 'SPATIAL' index with "required" flag set to False. (WL10858-FR5_6)
-||MySQL Error (5117): GEOJSON index requires 'field.required: TRUE
+||(5117) GEOJSON index requires 'field.required: TRUE
 
 #@ Create an index with an invalid "type" specified (type names are case insensitive). (WL10858-FR5_7)
-||MySQL Error (5017): Invalid or unsupported type specification '_Text(10)'
-||MySQL Error (5017): Invalid or unsupported type specification 'Invalid'
-||MySQL Error (5017): Invalid or unsupported type specification 'Timestamps'
-||MySQL Error (5017): Invalid or unsupported type specification 'Dates'
+||(5017) Invalid or unsupported type specification '_Text(10)'
+||(5017) Invalid or unsupported type specification 'Invalid'
+||(5017) Invalid or unsupported type specification 'Timestamps'
+||(5017) Invalid or unsupported type specification 'Dates'
 
 #@ Create an index specifiying geojson options for non geojson data type. (WL10858-FR5_8)
-||MySQL Error (5017): Unsupported argument specification for '$.myField'
+||(5017) Unsupported argument specification for '$.myField'
 
 #@ Create an index with mismatched data types (WL10858-ET_1)
-||MySQL Error (1292): Incorrect datetime value: '10' for column
+||(1292) Incorrect datetime value: '10' for column
 
 #@ Create an index specifiying SPATIAL as the index type for a non spatial data type (WL10858-ET_2)
-||MySQL Error (3106): 'Spatial index on virtual generated column' is not supported for generated columns.
+||(3106) 'Spatial index on virtual generated column' is not supported for generated columns.
 
 #@ Create an index specifiying INDEX as the index type for a spatial data type (WL10858-ET_3)
 ||Column '$ix_gj_r_B4C4FDF5AD30671EF010BCE1E67FA76778A889F7' cannot be null

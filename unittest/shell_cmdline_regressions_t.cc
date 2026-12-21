@@ -116,7 +116,7 @@ TEST_F(Command_line_test, bug24905066) {
     execute({_mysqlsh, "--mysql", "-i", "--uri", uri.c_str(), NULL});
 
     MY_EXPECT_CMD_OUTPUT_CONTAINS(
-        "MySQL Error 1049 (42000): Unknown database "
+        "DBError 1049 (42000): Unknown database "
         "'some_unexisting_schema'");
   }
 
@@ -475,7 +475,7 @@ TEST_F(Command_line_test, socket_and_port) {
 #else
 #define CONNECT_TO_SOCKET_MESSAGE "Localhost via UNIX socket"
 #define CONNECT_TO_DOT_HOST_MESSAGE \
-  "MySQL Error 2005 (HY000): Unknown MySQL server host '.'"
+  "DBError 2005 (HY000): Unknown MySQL server host '.'"
 #endif
 
 #ifdef _WIN32

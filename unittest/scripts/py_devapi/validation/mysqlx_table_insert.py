@@ -46,7 +46,7 @@
 ||Argument #1 is expected to be either string, a list of strings or a map with fields and values
 ||Argument #2 is expected to be a string
 ||Element #2 is expected to be a string
-||MySQL Error (5014): Wrong number of fields in row being inserted
+||(5014) Wrong number of fields in row being inserted
 ||Unsupported value received: <Session
 ||Unknown column 'id' in 'field list'
 

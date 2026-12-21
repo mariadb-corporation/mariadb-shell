@@ -1142,7 +1142,7 @@ void Python_context::set_python_error(const shcore::Exception &exc,
 
   int64_t code = exc.error()->get_int("code", -1);
   if (code > 0) {
-    set_shell_error(exc);
+    set_shell_error(exc, exc.error()->get_string("state", ""));
     return;
   }
 
@@ -1184,14 +1184,21 @@ void Python_context::set_python_error(const shcore::Exception &exc,
                    .c_str());
 }
 
-void Python_context::set_shell_error(const shcore::Error &e) {
-  py::Release args{PyTuple_New(2)};
+void Python_context::set_shell_error(const shcore::Error &e,
+                                     const std::string &sqlstate) {
+  const auto is_db_error = e.code() < 50000;
+  // DBError(code, msg, sqlstate); the shell's own Error takes no SQLSTATE
+  const auto with_sqlstate = is_db_error && !sqlstate.empty();
+  py::Release args{PyTuple_New(with_sqlstate ? 3 : 2)};
   if (!args) return;
 
   PyTuple_SET_ITEM(args.get(), 0, PyInt_FromLong(e.code()));
   PyTuple_SET_ITEM(args.get(), 1, PyString_FromString(e.what()));
+  if (with_sqlstate) {
+    PyTuple_SET_ITEM(args.get(), 2, PyString_FromString(sqlstate.c_str()));
+  }
 
-  auto target = (e.code() < 50000) ? get()->db_error() : get()->error();
+  auto target = is_db_error ? get()->db_error() : get()->error();
   PyErr_SetObject(target.get(), args.get());  // doesn't steal
 }
 
@@ -1969,7 +1976,8 @@ bool Python_context::load_plugin(const Plugin_definition &plugin) {
 }
 
 namespace {
-bool get_code_and_msg(int *out_code, std::string *out_msg) {
+bool get_code_and_msg(int *out_code, std::string *out_msg,
+                      std::string *out_sqlstate = nullptr) {
   bool ret = false;
 
 #if PY_VERSION_HEX >= 0x030c0000
@@ -1982,6 +1990,16 @@ bool get_code_and_msg(int *out_code, std::string *out_msg) {
 
   py::Release exc_type{type}, exc_value{value}, exc_tb{tb};
 #endif
+
+  if (out_sqlstate) {
+    // mysqlsh.DBError keeps the SQLSTATE as an attribute, not in args
+    if (py::Release state{PyObject_GetAttrString(exc_value.get(), "sqlstate")};
+        state && PyUnicode_Check(state.get())) {
+      if (const auto s = PyUnicode_AsUTF8(state.get())) *out_sqlstate = s;
+    } else {
+      PyErr_Clear();
+    }
+  }
 
   {
     py::Release args{PyObject_GetAttrString(exc_value.get(), "args")};
@@ -2029,8 +2047,13 @@ void Python_context::throw_if_mysqlsh_error() {
   if (PyErr_ExceptionMatches(db_error_ref.get())) {
     int code = 0;
     std::string msg;
-    if (get_code_and_msg(&code, &msg))
-      throw shcore::Exception::mysql_error_with_code(msg, code);
+    std::string sqlstate;
+    if (get_code_and_msg(&code, &msg, &sqlstate)) {
+      if (sqlstate.empty())
+        throw shcore::Exception::mysql_error_with_code(msg, code);
+      throw shcore::Exception::mysql_error_with_code_and_state(
+          msg, code, sqlstate.c_str());
+    }
 
   } else if (PyErr_ExceptionMatches(error_ref.get())) {
     int code = 0;

@@ -57,7 +57,7 @@ void translate_python_exception(const std::string &context = "") {
   try {
     throw;
   } catch (const mysqlshdk::db::Error &e) {
-    Python_context::set_shell_error(e);
+    Python_context::set_shell_error(e, e.sqlstate());
   } catch (const shcore::Exception &e) {
     Python_context::set_python_error(e, context);
   } catch (const shcore::Error &e) {

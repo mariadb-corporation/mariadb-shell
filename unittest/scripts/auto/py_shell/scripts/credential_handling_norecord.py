@@ -41,7 +41,7 @@ EXPECT_STDOUT_CONTAINS(f"<ClassicSession:{sample_user}>")
 WIPE_SHELL_LOG()
 testutil.call_mysqlsh(parameters + ["-p"], "wrong_password", ["MARIADB_SHELL_TERM_COLOR_MODE=nocolor"], "mariadb-shell-rec")
 EXPECT_SHELL_LOG_NOT_CONTAINS("Retrieving password from credential manager")
-EXPECT_STDOUT_CONTAINS("MySQL Error 1045 (28000): Access denied for user 'sample'@'localhost' (using password: YES)")
+EXPECT_STDOUT_CONTAINS("DBError 1045 (28000): Access denied for user 'sample'@'localhost' (using password: YES)")
 
 #@<> Forcing password prompt with -p, used correct password
 WIPE_SHELL_LOG()

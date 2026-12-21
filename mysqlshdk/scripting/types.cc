@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2014, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -538,7 +539,7 @@ Exception::Exception(const std::string &message, int code,
 
 Exception::Exception(const std::string &message, int code)
     : shcore::Error(message, code) {
-  _error = shcore::make_dict("type", Value("MYSQLSH"), "message",
+  _error = shcore::make_dict("type", Value("Error"), "message",
                              Value(message), "code", Value(code));
 }
 
@@ -685,11 +686,7 @@ bool Exception::is_metadata() const {
   return strcmp(type(), "MetadataError") == 0;
 }
 
-bool Exception::is_mysql() const { return strcmp(type(), "MySQL Error") == 0; }
-
-bool Exception::is_mysqlsh() const {
-  return strcmp(type(), "MySQL Shell Error") == 0;
-}
+bool Exception::is_mysql() const { return strcmp(type(), "DBError") == 0; }
 
 bool Exception::is_parser() const { return strcmp(type(), "ParserError") == 0; }
 
@@ -704,8 +701,7 @@ std::string Exception::format() const {
   if (!message.empty()) {
     if (!type.empty()) error_message += type;
 
-    if (code() != -1 &&
-        !is_mysqlsh()) {  // don't show shell error codes for now
+    if (code() != -1) {
       error_message += " " + std::to_string(code());
       if (!state.empty()) error_message += " (" + state + ")";
     }

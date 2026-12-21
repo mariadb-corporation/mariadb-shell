@@ -577,11 +577,11 @@ CHECK_DIAGPACK(outpath, [(None, session1)], innodbMutex=False, allMembers=0, sch
 
 #@<> invalid slowQuery - TSFR_9_0_15
 outpath = run_collect_sq(__sandbox_uri1, None, "drop schema information_schema")
-EXPECT_STDOUT_CONTAINS("ERROR running query:  EXPLAIN drop schema information_schema MySQL Error (1064):")
+EXPECT_STDOUT_CONTAINS("ERROR running query:  EXPLAIN drop schema information_schema (1064) ")
 # the plugin re-raises the error, and here it surfaces as a mysqlsh.DBError
-# ("MySQL Error (1044): <message>") rather than upstream's
-# "<message> (MySQL Error 1044)"
-EXPECT_STDOUT_CONTAINS("MySQL Error (1044): Access denied for user 'root'@'localhost' to database 'information_schema'")
+# ("(1044) <message>") rather than upstream's
+# "<message> (Error 1044)"
+EXPECT_STDOUT_CONTAINS("(1044) Access denied for user 'root'@'localhost' to database 'information_schema'")
 EXPECT_NO_FILE(outpath)
 RESET(outpath)
 

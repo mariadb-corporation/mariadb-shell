@@ -126,7 +126,8 @@ def EXPECT_SUCCESS(schemas, outputUrl, options = {}):
 def EXPECT_FAIL(error, msg, schemas, outputUrl, options = {}, expect_dir_created = False):
     shutil.rmtree(test_output_absolute, True)
     is_re = is_re_instance(msg)
-    full_msg = "{0}: {1}".format(re.escape(error) if is_re else error, msg.pattern if is_re else msg)
+    sep = " " if error.endswith(")") else ": "
+    full_msg = "{0}{1}{2}".format(re.escape(error) if is_re else error, sep, msg.pattern if is_re else msg)
     if is_re:
         full_msg = re.compile("^" + full_msg)
     EXPECT_THROWS(lambda: util.dump_schemas(schemas, outputUrl, options), full_msg)
@@ -755,8 +756,8 @@ EXPECT_FILE_CONTAINS("CREATE TABLE IF NOT EXISTS `{0}`".format(test_table_non_un
 
 #@<> WL13807: WL13804-FR5.8.1 - If the value of the `defaultCharacterSet` option is not a character set supported by the MySQL server, an exception must be thrown. (1)
 # WL13807-TSFR4_41
-EXPECT_FAIL("MySQL Error (1115)", "Unknown character set: ''", [types_schema], test_output_relative, { "defaultCharacterSet": "" })
-EXPECT_FAIL("MySQL Error (1115)", "Unknown character set: 'dummy'", [types_schema], test_output_relative, { "defaultCharacterSet": "dummy" })
+EXPECT_FAIL("(1115)", "Unknown character set: ''", [types_schema], test_output_relative, { "defaultCharacterSet": "" })
+EXPECT_FAIL("(1115)", "Unknown character set: 'dummy'", [types_schema], test_output_relative, { "defaultCharacterSet": "dummy" })
 
 #@<> WL13807: WL13804-FR5.8.2 - If the `defaultCharacterSet` option is not given, a default value of `"utf8mb4"` must be used instead. (1)
 # WL13807-TSFR4_39
@@ -1411,7 +1412,7 @@ for table in missing_pks[test_schema]:
 excluded_tables.append(quote_identifier(test_schema, test_view))
 
 target_version = "8.1.0"
-EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", [incompatible_schema, test_schema], test_output_relative, { "targetVersion": target_version, "ocimds": True, "excludeTables": excluded_tables })
+EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", [incompatible_schema, test_schema], test_output_relative, { "targetVersion": target_version, "ocimds": True, "excludeTables": excluded_tables })
 EXPECT_STDOUT_CONTAINS(f"Checking for compatibility with MySQL HeatWave Service {target_version}")
 
 if __version_num < 80000:
@@ -1563,12 +1564,12 @@ for table in missing_pks[incompatible_schema]:
 table = missing_pks[incompatible_schema][0]
 session.run_sql("ALTER TABLE !.! ADD COLUMN my_row_id int;", [incompatible_schema, table])
 
-EXPECT_FAIL("Error: Shell Error (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), [incompatible_schema], test_output_relative, { "compatibility": [ "create_invisible_pks" ] }, True)
+EXPECT_FAIL("Error: (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), [incompatible_schema], test_output_relative, { "compatibility": [ "create_invisible_pks" ] }, True)
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_name_conflict(incompatible_schema, table).error())
 EXPECT_STDOUT_CONTAINS("ERROR: Compatibility issues were found")
 
 WIPE_OUTPUT()
-EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", [incompatible_schema], test_output_relative, { "ocimds": True, "compatibility": [ "create_invisible_pks" ] })
+EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", [incompatible_schema], test_output_relative, { "ocimds": True, "compatibility": [ "create_invisible_pks" ] })
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_name_conflict(incompatible_schema, table).error())
 
 session.run_sql("ALTER TABLE !.! DROP COLUMN my_row_id;", [incompatible_schema, table])
@@ -1577,12 +1578,12 @@ session.run_sql("ALTER TABLE !.! DROP COLUMN my_row_id;", [incompatible_schema, 
 table = missing_pks[incompatible_schema][0]
 session.run_sql("ALTER TABLE !.! ADD COLUMN idx int AUTO_INCREMENT UNIQUE NULL;", [incompatible_schema, table])
 
-EXPECT_FAIL("Error: Shell Error (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), [incompatible_schema], test_output_relative, { "compatibility": [ "create_invisible_pks" ] }, True)
+EXPECT_FAIL("Error: (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), [incompatible_schema], test_output_relative, { "compatibility": [ "create_invisible_pks" ] }, True)
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_auto_increment_conflict(incompatible_schema, table).error())
 EXPECT_STDOUT_CONTAINS("ERROR: Compatibility issues were found")
 
 WIPE_OUTPUT()
-EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", [incompatible_schema], test_output_relative, { "ocimds": True, "compatibility": [ "create_invisible_pks" ] })
+EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", [incompatible_schema], test_output_relative, { "ocimds": True, "compatibility": [ "create_invisible_pks" ] })
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_auto_increment_conflict(incompatible_schema, table).error())
 
 session.run_sql("ALTER TABLE !.! DROP COLUMN idx;", [incompatible_schema, table])
@@ -1591,13 +1592,13 @@ session.run_sql("ALTER TABLE !.! DROP COLUMN idx;", [incompatible_schema, table]
 table = missing_pks[incompatible_schema][0]
 session.run_sql("ALTER TABLE !.! ADD COLUMN my_row_id int AUTO_INCREMENT UNIQUE NULL;", [incompatible_schema, table])
 
-EXPECT_FAIL("Error: Shell Error (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), [incompatible_schema], test_output_relative, { "compatibility": [ "create_invisible_pks" ] }, True)
+EXPECT_FAIL("Error: (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), [incompatible_schema], test_output_relative, { "compatibility": [ "create_invisible_pks" ] }, True)
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_name_conflict(incompatible_schema, table).error())
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_auto_increment_conflict(incompatible_schema, table).error())
 EXPECT_STDOUT_CONTAINS("ERROR: Compatibility issues were found")
 
 WIPE_OUTPUT()
-EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", [incompatible_schema], test_output_relative, { "ocimds": True, "compatibility": [ "create_invisible_pks" ] })
+EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", [incompatible_schema], test_output_relative, { "ocimds": True, "compatibility": [ "create_invisible_pks" ] })
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_name_conflict(incompatible_schema, table).error())
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_auto_increment_conflict(incompatible_schema, table).error())
 
@@ -1608,13 +1609,13 @@ table = missing_pks[incompatible_schema][0]
 session.run_sql("ALTER TABLE !.! ADD COLUMN my_row_id int;", [incompatible_schema, table])
 session.run_sql("ALTER TABLE !.! ADD COLUMN idx int AUTO_INCREMENT UNIQUE NULL;", [incompatible_schema, table])
 
-EXPECT_FAIL("Error: Shell Error (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), [incompatible_schema], test_output_relative, { "compatibility": [ "create_invisible_pks" ] }, True)
+EXPECT_FAIL("Error: (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), [incompatible_schema], test_output_relative, { "compatibility": [ "create_invisible_pks" ] }, True)
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_name_conflict(incompatible_schema, table).error())
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_auto_increment_conflict(incompatible_schema, table).error())
 EXPECT_STDOUT_CONTAINS("ERROR: Compatibility issues were found")
 
 WIPE_OUTPUT()
-EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", [incompatible_schema], test_output_relative, { "ocimds": True, "compatibility": [ "create_invisible_pks" ] })
+EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", [incompatible_schema], test_output_relative, { "ocimds": True, "compatibility": [ "create_invisible_pks" ] })
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_name_conflict(incompatible_schema, table).error())
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_auto_increment_conflict(incompatible_schema, table).error())
 
@@ -1729,7 +1730,7 @@ session.run_sql(f"REVOKE LOCK TABLES ON *.* FROM {test_user_account};")
 shell.connect(test_user_uri(__mysql_sandbox_port1))
 
 #@<> try to run consistent dump using a user which does not have any required privileges (4)
-EXPECT_FAIL("Error: Shell Error (52002)", re.compile(r"While 'Initializing': Unable to lock tables: User {0} is missing the following privilege\(s\) for table `.+`\.`.+`: LOCK TABLES.".format(test_user_account)), [types_schema], test_output_absolute, { "showProgress": False })
+EXPECT_FAIL("Error: (52002)", re.compile(r"While 'Initializing': Unable to lock tables: User {0} is missing the following privilege\(s\) for table `.+`\.`.+`: LOCK TABLES.".format(test_user_account)), [types_schema], test_output_absolute, { "showProgress": False })
 EXPECT_STDOUT_CONTAINS("WARNING: The current user lacks privileges to acquire a global read lock using 'FLUSH TABLES WITH READ LOCK'. Falling back to LOCK TABLES...")
 EXPECT_STDOUT_CONTAINS("ERROR: Unable to acquire global read lock neither table read locks")
 
@@ -2609,7 +2610,7 @@ session.run_sql("CREATE TABLE !.! (a int primary key, e enum('aaaaaaaaaaaaaaaaaa
 session.run_sql("CREATE TABLE !.not_so_large (a int primary key, e enum('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccc','ccccccccccccccccccccccccccccccccccccffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddeeeeee', 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'))", [ tested_schema ])
 
 # dumping the whole schema should fail
-EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", [ tested_schema ], test_output_absolute, { "ocimds": True, "showProgress": False })
+EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", [ tested_schema ], test_output_absolute, { "ocimds": True, "showProgress": False })
 EXPECT_STDOUT_CONTAINS(f"""
 8) ENUM/SET column definitions containing elements longer than 255 characters
 (enumSetElementLength)
@@ -2724,12 +2725,12 @@ EXPECT_EQ(0, count_rows(verification_schema, no_partitions_table_name))
 EXPECT_EQ(count_rows(schema_name, partitions_table_name), count_rows(verification_schema, partitions_table_name))
 
 #@<> WL15311_TSFR_3_2_3_1 (6)
-EXPECT_FAIL("Error: Shell Error (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), [ schema_name ], test_output_absolute, { "where": { no_partitions_table_name_quoted: "THIS_IS_NO_SQL" }, "showProgress": False }, True)
-EXPECT_STDOUT_CONTAINS(f"MySQL Error 1054 (42S22): {unknown_column_in_where('THIS_IS_NO_SQL')}")
+EXPECT_FAIL("Error: (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), [ schema_name ], test_output_absolute, { "where": { no_partitions_table_name_quoted: "THIS_IS_NO_SQL" }, "showProgress": False }, True)
+EXPECT_STDOUT_CONTAINS(f"DBError 1054 (42S22): {unknown_column_in_where('THIS_IS_NO_SQL')}")
 
 WIPE_STDOUT()
-EXPECT_FAIL("Error: Shell Error (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), [ schema_name ], test_output_absolute, { "where": { no_partitions_table_name_quoted: "1 = 1 ; DROP TABLE mysql.user ; SELECT 1 FROM DUAL" }, "showProgress": False }, True)
-EXPECT_STDOUT_CONTAINS(f"MySQL Error 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your {server_vendor_name} server version for the right syntax to use near '; DROP TABLE mysql.user ; SELECT 1 FROM DUAL) ORDER BY")
+EXPECT_FAIL("Error: (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), [ schema_name ], test_output_absolute, { "where": { no_partitions_table_name_quoted: "1 = 1 ; DROP TABLE mysql.user ; SELECT 1 FROM DUAL" }, "showProgress": False }, True)
+EXPECT_STDOUT_CONTAINS(f"DBError 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your {server_vendor_name} server version for the right syntax to use near '; DROP TABLE mysql.user ; SELECT 1 FROM DUAL) ORDER BY")
 
 WIPE_STDOUT()
 EXPECT_FAIL("ValueError", f"Argument #3: Malformed condition used for table '{schema_name}'.'{no_partitions_table_name}': 1 = 1) --", [ schema_name ], test_output_absolute, { "where": { no_partitions_table_name_quoted: "1 = 1) --" }, "showProgress": False })
@@ -2935,7 +2936,7 @@ for account in ["mysql.infoschema", "mysql.session", "mysql.sys", "ociadmin", "o
     account = f"`{account}`@`localhost`"
     setup_db(account)
     WIPE_OUTPUT()
-    EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", [ schema_name ], test_output_relative, { "targetVersion": __mysh_version, "ocimds": True, "dryRun": True, "showProgress": False })
+    EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", [ schema_name ], test_output_relative, { "targetVersion": __mysh_version, "ocimds": True, "dryRun": True, "showProgress": False })
     EXPECT_STDOUT_CONTAINS(definer_clause_uses_restricted_user_name(schema_name, test_schema_event, "Event", account).error())
     EXPECT_STDOUT_CONTAINS(definer_clause_uses_restricted_user_name(schema_name, test_schema_function, "Function", account).error())
     EXPECT_STDOUT_CONTAINS(definer_clause_uses_restricted_user_name(schema_name, test_schema_procedure, "Procedure", account).error())
@@ -2983,7 +2984,7 @@ session.run_sql("CREATE VIEW !.v2 AS SELECT * FROM !.v3", [schema_name, schema_n
 session.run_sql("DROP VIEW !.v3", [schema_name])
 
 #@<> BUG#35415976 - test (8)
-EXPECT_FAIL("Error: Shell Error (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), [ schema_name ], test_output_absolute, { "showProgress": False }, expect_dir_created=True)
+EXPECT_FAIL("Error: (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), [ schema_name ], test_output_absolute, { "showProgress": False }, expect_dir_created=True)
 EXPECT_STDOUT_CONTAINS(view_has_invalid_definition(schema_name, "v1").error())
 EXPECT_STDOUT_CONTAINS(view_has_invalid_definition(schema_name, "v2").error())
 EXPECT_STDOUT_CONTAINS("ERROR: Compatibility issues were found")
@@ -3197,7 +3198,7 @@ Loading them in a system that uses lower_case_table_names=0 (the default on Linu
 """)
 
 #@<> BUG#36509026 - test with ocimds:true on MacOS {__have_heatwave and 2 == lower_case_table_names and not __server_is_maria_db} (8)
-EXPECT_FAIL("Shell Error (52004)", "Compatibility issues were found", [ schema_name ], test_output_absolute, { "ocimds": True, "excludeTables": [f"{schema_name}.t2"], "showProgress": False })
+EXPECT_FAIL("(52004)", "Compatibility issues were found", [ schema_name ], test_output_absolute, { "ocimds": True, "excludeTables": [f"{schema_name}.t2"], "showProgress": False })
 
 EXPECT_STDOUT_NOT_CONTAINS(view_references_excluded_table(schema_name, "v1", schema_name, "t1").warning())
 EXPECT_STDOUT_CONTAINS(view_references_excluded_table(schema_name, "v2", schema_name, "t2").warning())
@@ -3229,11 +3230,11 @@ PARTITIONS 4;
 """, [schema_name])
 
 #@<> BUG#37892879 - test with ocimds:true - table is reported as invalid, as it does not contain a PK {__have_heatwave and not __server_is_maria_db} (8)
-EXPECT_FAIL("Shell Error (52004)", "Compatibility issues were found", [ schema_name ], test_output_absolute, { "ocimds": True, "showProgress": False })
+EXPECT_FAIL("(52004)", "Compatibility issues were found", [ schema_name ], test_output_absolute, { "ocimds": True, "showProgress": False })
 EXPECT_STDOUT_CONTAINS(create_invisible_pks(schema_name, "t1").error())
 
 #@<> BUG#37892879 - test `create_invisible_pks` compatibility option - table is reported as invalid, as it's partitioned and does not contain a PK {__have_heatwave and not __server_is_maria_db} (8)
-EXPECT_FAIL("Shell Error (52004)", "Compatibility issues were found", [ schema_name ], test_output_absolute, { "compatibility": [ "create_invisible_pks" ], "ocimds": True, "showProgress": False })
+EXPECT_FAIL("(52004)", "Compatibility issues were found", [ schema_name ], test_output_absolute, { "compatibility": [ "create_invisible_pks" ], "ocimds": True, "showProgress": False })
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_partitioned_table(schema_name, "t1").error())
 
 #@<> BUG#37892879 - cleanup (8)
@@ -3281,11 +3282,11 @@ session.run_sql("CREATE SCHEMA !", [schema_name])
 session.run_sql("CREATE TABLE !.! (a INT, b INT AUTO_INCREMENT, PRIMARY KEY (a, b)) ENGINE=MyISAM", [schema_name, table_name])
 
 #@<> BUG#38650807 - test with ocimds:true - table is reported as invalid, as AUTO_INCREMENT has to be the first in PK definition {__have_heatwave and not __server_is_maria_db} (8)
-EXPECT_FAIL("Shell Error (52004)", "Compatibility issues were found", [ schema_name ], test_output_absolute, { "ocimds": True, "showProgress": False })
+EXPECT_FAIL("(52004)", "Compatibility issues were found", [ schema_name ], test_output_absolute, { "ocimds": True, "showProgress": False })
 EXPECT_STDOUT_CONTAINS(force_innodb_cannot_replace_engine(schema_name, table_name, error_msg).error())
 
 #@<> BUG#38650807 - test with ocimds:true - same error with force_innodb {__have_heatwave and not __server_is_maria_db} (8)
-EXPECT_FAIL("Shell Error (52004)", "Compatibility issues were found", [ schema_name ], test_output_absolute, { "compatibility": ["force_innodb"], "ocimds": True, "showProgress": False })
+EXPECT_FAIL("(52004)", "Compatibility issues were found", [ schema_name ], test_output_absolute, { "compatibility": ["force_innodb"], "ocimds": True, "showProgress": False })
 EXPECT_STDOUT_CONTAINS(force_innodb_cannot_replace_engine(schema_name, table_name, error_msg).error())
 
 #@<> BUG#38650807 - cleanup (8)

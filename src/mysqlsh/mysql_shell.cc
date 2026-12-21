@@ -2060,13 +2060,7 @@ bool Mysql_shell::cmd_connect(const std::vector<std::string> &args) {
     } catch (const shcore::Exception &e) {
       print_diag(std::string(e.format()) + "\n");
     } catch (const mysqlshdk::db::Error &e) {
-      std::string msg;
-      if (e.sqlstate() && *e.sqlstate())
-        msg = shcore::str_format("MySQL Error %i (%s): %s", e.code(),
-                                 e.sqlstate(), e.what());
-      else
-        msg = shcore::str_format("MySQL Error %i: %s", e.code(), e.what());
-      print_diag(msg + "\n");
+      print_diag(e.format() + "\n");
     } catch (const std::exception &e) {
       print_diag(std::string(e.what()) + "\n");
     }

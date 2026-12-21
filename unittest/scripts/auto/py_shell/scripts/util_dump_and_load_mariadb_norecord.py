@@ -235,7 +235,7 @@ shell.connect(__sandbox_uri2)
 testutil.set_trap("mysql", ["sql regex LOAD DATA LOCAL INFILE .* INTO TABLE `retrydb`.`t`.*"], rollback_only)
 EXPECT_NO_THROWS(lambda: util.import_table(retry_file, { "schema": "retrydb", "table": "t", "showProgress": False }), "import")
 testutil.clear_traps("mysql")
-EXPECT_STDOUT_CONTAINS("The transaction was rolled back by the server, will retry: MySQL Error 4060")
+EXPECT_STDOUT_CONTAINS("The transaction was rolled back by the server, will retry: DBError 4060")
 EXPECT_EQ(1000, fetch_value(session2, "SELECT COUNT(*) FROM retrydb.t"))
 
 #@<> rolled-back deadlocks are retried - loadDump {__dbug}
@@ -248,7 +248,7 @@ session2.run_sql("DROP SCHEMA retrydb")
 testutil.set_trap("mysql", ["sql regex CREATE TABLE IF NOT EXISTS `t`.*"], rollback_only)
 EXPECT_NO_THROWS(lambda: load(retry_dump), "load")
 testutil.clear_traps("mysql")
-EXPECT_STDOUT_CONTAINS("will retry after delay: MySQL Error 4060")
+EXPECT_STDOUT_CONTAINS("will retry after delay: DBError 4060")
 EXPECT_EQ(2, fetch_value(session2, "SELECT COUNT(*) FROM retrydb.t"))
 
 #@<> rolled-back deadlocks are retried - cleanup {__dbug}
@@ -635,7 +635,7 @@ testutil.clear_traps("mysql")
 testutil.wait_mysqlsh_async(sleeper, 30)
 EXPECT_STDOUT_CONTAINS("NOTE: The backup lock waited 300 seconds for the locks it needs")
 EXPECT_STDOUT_CONTAINS("seconds: SELECT SLEEP(5) AS sleeper")
-EXPECT_STDOUT_CONTAINS("ERROR: Could not acquire the backup lock: MySQL Error 1205 (HY000): Lock wait timeout exceeded")
+EXPECT_STDOUT_CONTAINS("ERROR: Could not acquire the backup lock: DBError 1205 (HY000): Lock wait timeout exceeded")
 EXPECT_NO_THROWS(lambda: blocker.run_sql("BACKUP STAGE START"), "stage released")
 blocker.run_sql("BACKUP STAGE END")
 

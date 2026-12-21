@@ -775,16 +775,7 @@ int main(int argc, char **argv) {
           handle_redirect(shell, options.redirect_session);
 #endif
         } catch (const mysqlshdk::db::Error &e) {
-          std::string error = "MySQL Error ";
-          error.append(std::to_string(e.code()));
-
-          if (e.sqlstate() && *e.sqlstate())
-            error.append(" (").append(e.sqlstate()).append(")");
-
-          error.append(": ").append(e.what());
-
-          mysqlsh::current_console()->print_error(error);
-
+          mysqlsh::current_console()->print_error(e.format());
           return 1;
         } catch (const shcore::Exception &e) {
           mysqlsh::current_console()->print_error(e.format());

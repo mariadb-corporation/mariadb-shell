@@ -267,7 +267,7 @@
 4 documents in set [[*]]
 
 #@ WL12767-TS1_1-01 {VER(<8.0.17)}
-||MySQL Error (5150): Invalid operator overlaps
+||(5150) Invalid operator overlaps
 
 #@<OUT> WL12767-TS1_1-01 {VER(>=8.0.17)}
 {

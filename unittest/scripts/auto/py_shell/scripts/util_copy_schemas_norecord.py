@@ -33,7 +33,7 @@ for schemas in [None, 1, "", False, {}]:
     EXPECT_FAIL("TypeError", "Argument #1 is expected to be an array", __sandbox_uri2, schemas = schemas)
 
 #@<> WL15298_TSFR_2_1_3 (1)
-EXPECT_FAIL("Error: Shell Error (53021)", re.compile(r"While '.*': Duplicate objects found in destination database"), __sandbox_uri2, schemas = [ "sakila", "information_schema", "performance_schema" ])
+EXPECT_FAIL("Error: (53021)", re.compile(r"While '.*': Duplicate objects found in destination database"), __sandbox_uri2, schemas = [ "sakila", "information_schema", "performance_schema" ])
 EXPECT_STDOUT_CONTAINS("Schema `performance_schema` already contains a table named ")
 
 #@<> WL15298_TSFR_2_1_1_1 (1)
@@ -50,7 +50,7 @@ for connection_options in [None, 1, [], False]:
     EXPECT_FAIL("TypeError", "Argument #2: Invalid connection options, expected either a URI or a Connection Options Dictionary", connection_options)
 
 #@<> WL15298 - connecting with wrong password (1)
-EXPECT_FAIL("DBError: MySQL Error (1045)", "Access denied for user 'root'@'localhost' (using password: YES)", { **shell.parse_uri(__sandbox_uri2), "password": "wrong" })
+EXPECT_FAIL("DBError: (1045)", "Access denied for user 'root'@'localhost' (using password: YES)", { **shell.parse_uri(__sandbox_uri2), "password": "wrong" })
 
 #@<> WL15298 - connecting with invalid SSH data (1)
 EXPECT_FAIL("ValueError", "Argument #2: Invalid SSH Identity file: Only absolute paths are accepted, the path 'wrong' looks like relative one.", { **shell.parse_uri(__sandbox_uri2), "ssh-identity-file": "wrong" })
@@ -184,7 +184,7 @@ TEST_BOOL_OPTION("ddlOnly")
 
 #@<> WL15298_TSFR_4_4_42 (2)
 wipeout_server(tgt_session)
-EXPECT_FAIL("Error: Shell Error (53005)", "Error loading dump", __sandbox_uri2, { "dataOnly": True })
+EXPECT_FAIL("Error: (53005)", "Error loading dump", __sandbox_uri2, { "dataOnly": True })
 EXPECT_STDOUT_CONTAINS("Unknown database 'sakila'")
 
 #@<> WL15298_TSFR_4_4_43 (2)
@@ -255,7 +255,7 @@ TEST_BOOL_OPTION("showProgress")
 EXPECT_SUCCESS(__sandbox_uri2, { "defaultCharacterSet": "latin1" })
 
 #@<> WL15298_TSFR_4_4_58 (3)
-EXPECT_FAIL("DBError: MySQL Error (1115)", "Unknown character set: 'wrong'", __sandbox_uri2, { "defaultCharacterSet": "wrong" })
+EXPECT_FAIL("DBError: (1115)", "Unknown character set: 'wrong'", __sandbox_uri2, { "defaultCharacterSet": "wrong" })
 
 #@<> WL15298 - test invalid values of defaultCharacterSet option (3)
 TEST_STRING_OPTION("defaultCharacterSet")
@@ -399,7 +399,7 @@ wipeout_server(tgt_session)
 setup_session(__sandbox_uri1)
 WIPE_STDOUT()
 EXPECT_NO_THROWS(lambda: util.copy_schemas([ "sakila" ], __sandbox_uri2, { "showProgress": False }), "copy should not throw")
-EXPECT_FAIL("Error: Shell Error (53021)", re.compile(r"While '.*': Duplicate objects found in destination database"), __sandbox_uri2, { "ignoreExistingObjects": "False" })
+EXPECT_FAIL("Error: (53021)", re.compile(r"While '.*': Duplicate objects found in destination database"), __sandbox_uri2, { "ignoreExistingObjects": "False" })
 
 #@<> WL15298 - test invalid values of ignoreVersion option (5)
 TEST_BOOL_OPTION("ignoreVersion")
@@ -429,7 +429,7 @@ EXPECT_SUCCESS(__sandbox_uri2, { "schema": "sakila-new", "excludeRoutines": ["sa
 TEST_ARRAY_OF_STRINGS_OPTION("sessionInitSql")
 
 #@<> WL15298_TSFR_4_5_31 (6)
-EXPECT_FAIL("RuntimeError", f"Error while executing sessionInitSql: MySQL Error 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your {server_vendor_name} server version for the right syntax to use near 'wrong' at line 1", __sandbox_uri2, { "sessionInitSql": [ "wrong" ] })
+EXPECT_FAIL("RuntimeError", f"Error while executing sessionInitSql: DBError 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your {server_vendor_name} server version for the right syntax to use near 'wrong' at line 1", __sandbox_uri2, { "sessionInitSql": [ "wrong" ] })
 
 #@<> WL15298 - test sessionInitSql option (6)
 # ver.t is seeded so it is not empty: with the loader's unique_checks=0 and
@@ -461,8 +461,8 @@ EXPECT_SUCCESS(__sandbox_uri2, { "updateGtidSet": "append", "ddlOnly": True })
 EXPECT_SUCCESS(__sandbox_uri2, { "updateGtidSet": "off", "ddlOnly": True })
 
 #@<> WL15298_TSFR_4_5_39 {VER(<8.0.0)} (6)
-EXPECT_FAIL("Error: Shell Error (53013)", "Target MySQL server does not support updateGtidSet:'append'.", __sandbox_uri2, { "updateGtidSet": "append" })
-EXPECT_FAIL("Error: Shell Error (53014)", "The updateGtidSet option on MySQL 5.7 target server can only be used if the skipBinlog option is enabled.", __sandbox_uri2, { "updateGtidSet": "replace" })
+EXPECT_FAIL("Error: (53013)", "Target MySQL server does not support updateGtidSet:'append'.", __sandbox_uri2, { "updateGtidSet": "append" })
+EXPECT_FAIL("Error: (53014)", "The updateGtidSet option on MySQL 5.7 target server can only be used if the skipBinlog option is enabled.", __sandbox_uri2, { "updateGtidSet": "replace" })
 
 #@<> WL15298_TSFR_5_1_3 (6)
 # WL15298_TSFR_5_1_4
@@ -766,7 +766,7 @@ for account in ["mysql.infoschema", "mysql.session", "mysql.sys", "ociadmin", "o
     account = f"`{account}`@`localhost`"
     setup_db(account)
     WIPE_OUTPUT()
-    EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", __sandbox_uri2, { "dryRun": True, "showProgress": False }, schemas = [ schema_name ])
+    EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", __sandbox_uri2, { "dryRun": True, "showProgress": False }, schemas = [ schema_name ])
     EXPECT_STDOUT_CONTAINS(definer_clause_uses_restricted_user_name(schema_name, test_schema_event, "Event", account).error(True))
     EXPECT_STDOUT_CONTAINS(definer_clause_uses_restricted_user_name(schema_name, test_schema_function, "Function", account).error(True))
     EXPECT_STDOUT_CONTAINS(definer_clause_uses_restricted_user_name(schema_name, test_schema_procedure, "Procedure", account).error(True))
@@ -872,50 +872,50 @@ TEST_BOOL_OPTION("checksum")
 
 #@<> WL15947-TSFR_3_2_2 - "checksum": True, "ddlOnly": False, "chunking": True, not partitioned table (8)
 wipeout_server(tgt_session)
-EXPECT_FAIL("Error: Shell Error (53031)", "Checksum verification failed", __sandbox_uri2, { "checksum": True, "ddlOnly": False, "chunking": True, "includeTables": [ quote_identifier(schema_name, test_table_primary) ] }, schemas = [ schema_name ])
+EXPECT_FAIL("Error: (53031)", "Checksum verification failed", __sandbox_uri2, { "checksum": True, "ddlOnly": False, "chunking": True, "includeTables": [ quote_identifier(schema_name, test_table_primary) ] }, schemas = [ schema_name ])
 EXPECT_STDOUT_CONTAINS(f"Checksum verification failed for: `{schema_name}`.`{test_table_primary}` (chunk 0) (boundary:")
 
 #@<> WL15947-TSFR_3_2_3 - "checksum": True, "ddlOnly": False, "chunking": True, partitioned table (8)
 wipeout_server(tgt_session)
-EXPECT_FAIL("Error: Shell Error (53031)", "Checksum verification failed", __sandbox_uri2, { "checksum": True, "ddlOnly": False, "chunking": True, "includeTables": [ quote_identifier(schema_name, test_table_partitioned) ] }, schemas = [ schema_name ])
+EXPECT_FAIL("Error: (53031)", "Checksum verification failed", __sandbox_uri2, { "checksum": True, "ddlOnly": False, "chunking": True, "includeTables": [ quote_identifier(schema_name, test_table_partitioned) ] }, schemas = [ schema_name ])
 EXPECT_STDOUT_CONTAINS(f"Checksum verification failed for: `{schema_name}`.`{test_table_partitioned}` partition `p0` (chunk 0) (boundary:")
 
 #@<> WL15947-TSFR_3_2_4 - "checksum": True, "ddlOnly": False, "chunking": False, not partitioned table (8)
 wipeout_server(tgt_session)
-EXPECT_FAIL("Error: Shell Error (53031)", "Checksum verification failed", __sandbox_uri2, { "checksum": True, "ddlOnly": False, "chunking": False, "includeTables": [ quote_identifier(schema_name, test_table_primary) ] }, schemas = [ schema_name ])
+EXPECT_FAIL("Error: (53031)", "Checksum verification failed", __sandbox_uri2, { "checksum": True, "ddlOnly": False, "chunking": False, "includeTables": [ quote_identifier(schema_name, test_table_primary) ] }, schemas = [ schema_name ])
 EXPECT_STDOUT_CONTAINS(f"Checksum verification failed for: `{schema_name}`.`{test_table_primary}`.")
 
 #@<> WL15947-TSFR_3_2_5 - "checksum": True, "ddlOnly": False, "chunking": False, partitioned table (8)
 wipeout_server(tgt_session)
-EXPECT_FAIL("Error: Shell Error (53031)", "Checksum verification failed", __sandbox_uri2, { "checksum": True, "ddlOnly": False, "chunking": False, "includeTables": [ quote_identifier(schema_name, test_table_partitioned) ] }, schemas = [ schema_name ])
+EXPECT_FAIL("Error: (53031)", "Checksum verification failed", __sandbox_uri2, { "checksum": True, "ddlOnly": False, "chunking": False, "includeTables": [ quote_identifier(schema_name, test_table_partitioned) ] }, schemas = [ schema_name ])
 EXPECT_STDOUT_CONTAINS(f"Checksum verification failed for: `{schema_name}`.`{test_table_partitioned}` partition `p0`.")
 
 #@<> WL15947-TSFR_3_2_6 - "checksum": True, "ddlOnly": True, not partitioned table (8)
 for chunking in [ True, False ]:
     wipeout_server(tgt_session)
-    EXPECT_FAIL("Error: Shell Error (53031)", "Checksum verification failed", __sandbox_uri2, { "checksum": True, "ddlOnly": True, "chunking": chunking, "includeTables": [ quote_identifier(schema_name, test_table_primary) ] }, schemas = [ schema_name ])
+    EXPECT_FAIL("Error: (53031)", "Checksum verification failed", __sandbox_uri2, { "checksum": True, "ddlOnly": True, "chunking": chunking, "includeTables": [ quote_identifier(schema_name, test_table_primary) ] }, schemas = [ schema_name ])
     EXPECT_STDOUT_CONTAINS(f"Checksum verification failed for: `{schema_name}`.`{test_table_primary}`. Mismatched number of rows, ")
 
 #@<> WL15947-TSFR_3_2_6 - "checksum": True, "ddlOnly": True, partitioned table (8)
 for chunking in [ True, False ]:
     wipeout_server(tgt_session)
-    EXPECT_FAIL("Error: Shell Error (53031)", "Checksum verification failed", __sandbox_uri2, { "checksum": True, "ddlOnly": True, "chunking": chunking, "includeTables": [ quote_identifier(schema_name, test_table_partitioned) ] }, schemas = [ schema_name ])
+    EXPECT_FAIL("Error: (53031)", "Checksum verification failed", __sandbox_uri2, { "checksum": True, "ddlOnly": True, "chunking": chunking, "includeTables": [ quote_identifier(schema_name, test_table_partitioned) ] }, schemas = [ schema_name ])
     EXPECT_STDOUT_CONTAINS(f"Checksum verification failed for: `{schema_name}`.`{test_table_partitioned}` partition `p0`. Mismatched number of rows, ")
 
 #@<> WL15947-TSFR_3_2_7 - "checksum": True, table without an index (8)
 wipeout_server(tgt_session)
-EXPECT_FAIL("Error: Shell Error (53031)", "Checksum verification failed", __sandbox_uri2, { "checksum": True, "includeTables": [ quote_identifier(schema_name, test_table_no_index) ] }, schemas = [ schema_name ])
+EXPECT_FAIL("Error: (53031)", "Checksum verification failed", __sandbox_uri2, { "checksum": True, "includeTables": [ quote_identifier(schema_name, test_table_no_index) ] }, schemas = [ schema_name ])
 EXPECT_STDOUT_CONTAINS(f"Checksum verification failed for: `{schema_name}`.`{test_table_no_index}`.")
 
 #@<> WL15947-TSFR_3_2_8 - "checksum": True, table with a non-NULL unique index (8)
 wipeout_server(tgt_session)
-EXPECT_FAIL("Error: Shell Error (53031)", "Checksum verification failed", __sandbox_uri2, { "checksum": True, "includeTables": [ quote_identifier(schema_name, test_table_unique) ] }, schemas = [ schema_name ])
+EXPECT_FAIL("Error: (53031)", "Checksum verification failed", __sandbox_uri2, { "checksum": True, "includeTables": [ quote_identifier(schema_name, test_table_unique) ] }, schemas = [ schema_name ])
 EXPECT_STDOUT_CONTAINS(f"Checksum verification failed for: `{schema_name}`.`{test_table_unique}` (chunk 0) (boundary:")
 
 #@<> WL15947-TSFR_3_2_9 - "checksum": True, GIPK {gipk_supported} (8)
 src_session.run_sql("SET @@GLOBAL.show_gipk_in_create_table_and_information_schema = OFF")
 wipeout_server(tgt_session)
-EXPECT_FAIL("Error: Shell Error (53031)", "Checksum verification failed", __sandbox_uri2, { "checksum": True, "includeTables": [ quote_identifier(schema_name, test_table_gipk) ] }, schemas = [ schema_name ])
+EXPECT_FAIL("Error: (53031)", "Checksum verification failed", __sandbox_uri2, { "checksum": True, "includeTables": [ quote_identifier(schema_name, test_table_gipk) ] }, schemas = [ schema_name ])
 EXPECT_STDOUT_CONTAINS(f"Checksum verification failed for: `{schema_name}`.`{test_table_gipk}`.")
 
 #@<> WL15947 - restore show_gipk_in_create_table_and_information_schema variable {gipk_supported} (8)
@@ -937,13 +937,13 @@ EXPECT_NO_THROWS(lambda: util.copy_tables(schema_name, [test_table_primary], __s
 # WL15947-TSFR_3_2_13 - target has the same data
 # WL15947-TSFR_3_2_14 - target already has other data
 WIPE_OUTPUT()
-EXPECT_THROWS(lambda: util.copy_schemas([ schema_name ], __sandbox_uri2, { "checksum": True, "ddlOnly": True, "ignoreExistingObjects": True, "includeTables": [ quote_identifier(schema_name, test_table_primary) ], "showProgress": False  }), "Error: Shell Error (53031): Checksum verification failed")
+EXPECT_THROWS(lambda: util.copy_schemas([ schema_name ], __sandbox_uri2, { "checksum": True, "ddlOnly": True, "ignoreExistingObjects": True, "includeTables": [ quote_identifier(schema_name, test_table_primary) ], "showProgress": False  }), "Error: (53031) Checksum verification failed")
 EXPECT_STDOUT_CONTAINS(f"Checksum verification failed for: `{schema_name}`.`{test_table_primary}`.")
 
 # WL15947-TSFR_3_2_12 - tables are empty - checksum errors
 WIPE_OUTPUT()
 tgt_session.run_sql("TRUNCATE TABLE !.!", [ schema_name, test_table_primary ])
-EXPECT_THROWS(lambda: util.copy_schemas([ schema_name ], __sandbox_uri2, { "checksum": True, "ddlOnly": True, "ignoreExistingObjects": True, "includeTables": [ quote_identifier(schema_name, test_table_primary) ], "showProgress": False  }), "Error: Shell Error (53031): Checksum verification failed")
+EXPECT_THROWS(lambda: util.copy_schemas([ schema_name ], __sandbox_uri2, { "checksum": True, "ddlOnly": True, "ignoreExistingObjects": True, "includeTables": [ quote_identifier(schema_name, test_table_primary) ], "showProgress": False  }), "Error: (53031) Checksum verification failed")
 EXPECT_STDOUT_CONTAINS(f"Checksum verification failed for: `{schema_name}`.`{test_table_primary}`. Mismatched number of rows, expected: 4, actual: 0.")
 
 #@<> WL15947-TSFR_3_2_16 - create primary key in target instance {__have_heatwave and gipk_supported} (8)

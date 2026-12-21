@@ -112,9 +112,9 @@ class Error : public shcore::Error {
 
   std::string format() const override {
     if (sqlstate_.empty())
-      return "MySQL Error " + std::to_string(code()) + ": " + what();
+      return "DBError " + std::to_string(code()) + ": " + what();
     else
-      return "MySQL Error " + std::to_string(code()) + " (" + sqlstate() +
+      return "DBError " + std::to_string(code()) + " (" + sqlstate() +
              "): " + what();
   }
 

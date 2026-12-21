@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2014, 2026, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -499,13 +500,13 @@ class SHCORE_PUBLIC Exception : public shcore::Error {
   static Exception external_action_required(const std::string &message);
 
   static Exception mysql_error_with_code(const std::string &message, int code) {
-    return error_with_code("MySQL Error", message, code);
+    return error_with_code("DBError", message, code);
   }
 
   static Exception mysql_error_with_code_and_state(const std::string &message,
                                                    int code,
                                                    const char *sqlstate) {
-    return error_with_code_and_state("MySQL Error", message, code, sqlstate);
+    return error_with_code_and_state("DBError", message, code, sqlstate);
   }
 
   static Exception error_with_code(const std::string &type,
@@ -526,7 +527,6 @@ class SHCORE_PUBLIC Exception : public shcore::Error {
   bool is_value() const;
   bool is_type() const;
   bool is_mysql() const;
-  bool is_mysqlsh() const;
   bool is_parser() const;
   bool is_runtime() const;
   bool is_metadata() const;

@@ -1441,15 +1441,15 @@ shell.register_global('errtest', obj)
   // The produced error is inconsistent after mysql_native_password was disabled
   // by default, posibilities include:
   // - Access denied for user
-  // 'raaat'@'localhost' (using password: YES) (MySQL Error 1045)
+  // 'raaat'@'localhost' (using password: YES) (Error 1045)
   // - Plugin 'mysql_native_password' is not
-  // loaded (MySQL Error 1524)
+  // loaded (Error 1524)
   // For that reason, only the common part on the errors is verified
 
   MY_EXPECT_CMD_OUTPUT_NOT_CONTAINS("WARNING: Found errors loading plugins");
   MY_EXPECT_CMD_OUTPUT_CONTAINS("RuntimeError: py error got thrown");
   MY_EXPECT_CMD_OUTPUT_CONTAINS(
-      "Shell Error (99999): py another "
+      "(99999) py another "
       "error got thrown");
 
 #ifdef HAVE_JS

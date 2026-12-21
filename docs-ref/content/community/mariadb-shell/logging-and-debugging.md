@@ -137,7 +137,7 @@ With the default patterns, the log then contains a `DROP USER` statement from th
 
 ```text
 2026-10-05 16:52:39 [76714:20558725]: Info: main: tid=71: SQL: SELECT nosuchcol FROM shop.customers
-2026-10-05 16:52:39 [76714:20558725]: Info: main: tid=71: MySQL Error 1054 (42S22): Unknown column 'nosuchcol' in 'SELECT'
+2026-10-05 16:52:39 [76714:20558725]: Info: main: tid=71: DBError 1054 (42S22): Unknown column 'nosuchcol' in 'SELECT'
 ```
 
 `tid` is the connection ID on the server, which helps you match log entries with the server's process list or general query log.

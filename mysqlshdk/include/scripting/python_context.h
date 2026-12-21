@@ -94,7 +94,8 @@ class Python_context {
                                const std::string &location = "");
   static void set_python_error(const std::exception &exc,
                                const std::string &location = "");
-  static void set_shell_error(const shcore::Error &e);
+  static void set_shell_error(const shcore::Error &e,
+                              const std::string &sqlstate = {});
   static void set_python_error(PyObject *obj, const std::string &location);
   static void set_python_error(const std::string &module,
                                const std::string &exception,
