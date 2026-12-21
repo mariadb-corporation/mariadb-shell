@@ -481,6 +481,7 @@ inline Array_t make_array(C<T> &&container) {
 
 class SHCORE_PUBLIC Exception : public shcore::Error {
   std::shared_ptr<Value::Map_type> _error;
+  std::shared_ptr<void> m_python_exception;
 
  public:
   Exception(const std::string &message, int code,
@@ -546,6 +547,19 @@ class SHCORE_PUBLIC Exception : public shcore::Error {
    * error() for output: its type is python_type().
    */
   std::shared_ptr<Value::Map_type> output_error() const;
+
+  /**
+   * The Python exception this error was raised as, when it comes from Python
+   * code (a plugin), opaque here: raising it again when the error gets back to
+   * Python keeps its class, arguments and attributes.
+   */
+  const std::shared_ptr<void> &python_exception() const noexcept {
+    return m_python_exception;
+  }
+
+  void set_python_exception(std::shared_ptr<void> object) noexcept {
+    m_python_exception = std::move(object);
+  }
 
   std::string format() const override;
 };

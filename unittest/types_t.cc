@@ -1503,6 +1503,8 @@ TEST(ExceptionTests, format_uses_python_type) {
             Exception::mysql_error_with_code_and_state("m", 1146, "42S02")
                 .format());
   EXPECT_EQ("Error 53025: m", Exception("m", 53025).format());
+  // a mysqlsh.Error without a code
+  EXPECT_EQ("Error: m", Exception("Error", "m", -1).format());
 }
 
 TEST(ExceptionTests, output_error) {

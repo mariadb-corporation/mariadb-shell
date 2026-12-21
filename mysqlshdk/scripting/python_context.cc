@@ -1138,6 +1138,13 @@ void Python_context::set_python_error(const std::exception &exc,
 
 void Python_context::set_python_error(const shcore::Exception &exc,
                                       const std::string &location) {
+  // an error raised by Python code is raised again as the same exception
+  if (const auto &python_exception = exc.python_exception()) {
+    const auto e = static_cast<PyObject *>(python_exception.get());
+    PyErr_SetObject(reinterpret_cast<PyObject *>(Py_TYPE(e)), e);
+    return;
+  }
+
   std::string error_message;
 
   int64_t code = exc.error()->get_int("code", -1);
@@ -1152,6 +1159,18 @@ void Python_context::set_python_error(const shcore::Exception &exc,
   auto error_location = exc.error()->get_string("location", "");
 
   if (error_location.empty()) error_location = location;
+
+  // a mysqlsh.Error without a code, whose exception was not kept
+  if (type == "Error" && !message.empty()) {
+    py::Release args{PyTuple_New(2)};
+    if (!args) return;
+
+    Py_INCREF(Py_None);
+    PyTuple_SET_ITEM(args.get(), 0, Py_None);
+    PyTuple_SET_ITEM(args.get(), 1, PyString_FromString(message.c_str()));
+    PyErr_SetObject(get()->error().get(), args.get());  // doesn't steal
+    return;
+  }
 
   // the Python class the error is named after, a built-in one: the shell's
   // own types map to one, and a plugin's built-in exception passing through
@@ -2067,10 +2086,10 @@ void Python_context::throw_if_mysqlsh_error() {
     int code = 0;
     std::string msg;
     if (get_code_and_msg(&code, &msg)) {
-      if (code <= 0)
-        throw shcore::Exception::runtime_error(msg);
-      else
-        throw shcore::Exception(msg, code);
+      // without a code, it is still a mysqlsh.Error, and named so
+      if (code <= 0) throw shcore::Exception("Error", msg, -1);
+
+      throw shcore::Exception(msg, code);
     }
   }
 }

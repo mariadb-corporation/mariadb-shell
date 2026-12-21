@@ -450,11 +450,31 @@ def raise_value_error():
 def parse_empty_uri():
     shell.parse_uri("")
 
+class PluginError(Exception):
+    def __init__(self, msg, detail):
+        super().__init__(msg)
+        self.detail = detail
+
+class PluginCodedError(mysqlsh.Error):
+    pass
+
+def raise_plugin_error():
+    raise PluginError("plugin message", "plugin detail")
+
+def raise_plugin_coded_error():
+    raise PluginCodedError(54321, "coded message")
+
+def raise_key_error():
+    raise KeyError("x")
+
 obj = shell.create_extension_object()
 for name, function in (("raiseError", raise_error),
                        ("raiseCodedError", raise_coded_error),
                        ("raiseValueError", raise_value_error),
-                       ("parseEmptyUri", parse_empty_uri)):
+                       ("parseEmptyUri", parse_empty_uri),
+                       ("raisePluginError", raise_plugin_error),
+                       ("raisePluginCodedError", raise_plugin_coded_error),
+                       ("raiseKeyError", raise_key_error)):
     shell.add_extension_object_member(obj, name, function, {
       "brief": "Testing shell errors.",
       "cli": True
@@ -466,14 +486,14 @@ shell.register_global('shell_error_plugin', obj, {"brief": "CLI Integration Test
 testutil.rmfile(plugin_path)
 testutil.create_file(plugin_path, plugin_code)
 
-#@<> a shell error without a code is shown as its message
+#@<> a shell error without a code is an Error with its message
 rc = call_mysqlsh(["--", "shell_error_plugin", "raise-error"])
-EXPECT_STDOUT_CONTAINS("ERROR: RuntimeError: plain message")
+EXPECT_STDOUT_CONTAINS("ERROR: Error: plain message")
 EXPECT_STDOUT_NOT_CONTAINS("Shell Error")
 WIPE_OUTPUT()
 
 rc = call_mysqlsh(["--py", "-e", "shell_error_plugin.raise_error()"])
-EXPECT_STDOUT_CONTAINS("RuntimeError: plain message")
+EXPECT_STDOUT_CONTAINS("mysqlsh.Error: plain message")
 EXPECT_STDOUT_NOT_CONTAINS("Shell Error")
 WIPE_OUTPUT()
 
@@ -491,6 +511,29 @@ WIPE_OUTPUT()
 catch = "try:\n    shell_error_plugin.{0}()\nexcept {1} as e:\n    print('caught {1}:', str(e).strip())"
 rc = call_mysqlsh(["--py", "-e", catch.format("raise_value_error", "ValueError")])
 EXPECT_STDOUT_CONTAINS("caught ValueError: bad value")
+WIPE_OUTPUT()
+
+#@<> a plugin's exception reaches a Python caller as the same exception
+describe = "try:\n    shell_error_plugin.{0}()\nexcept Exception as e:\n    print('caught', type(e).__name__, repr(str(e)), e.args, getattr(e, 'detail', None))"
+rc = call_mysqlsh(["--py", "-e", describe.format("raise_plugin_error")])
+EXPECT_STDOUT_CONTAINS("caught PluginError 'plugin message' ('plugin message',) plugin detail")
+WIPE_OUTPUT()
+
+rc = call_mysqlsh(["--py", "-e", describe.format("raise_plugin_coded_error")])
+EXPECT_STDOUT_CONTAINS("caught PluginCodedError '(54321) coded message' (54321, 'coded message') None")
+WIPE_OUTPUT()
+
+rc = call_mysqlsh(["--py", "-e", describe.format("raise_key_error")])
+EXPECT_STDOUT_CONTAINS("""caught KeyError "'x'" ('x',) None""")
+WIPE_OUTPUT()
+
+#@<> the command line still shows a plugin's exception by class and message
+rc = call_mysqlsh(["--", "shell_error_plugin", "raise-plugin-error"])
+EXPECT_STDOUT_CONTAINS("ERROR: PluginError: plugin message")
+WIPE_OUTPUT()
+
+rc = call_mysqlsh(["--", "shell_error_plugin", "raise-plugin-coded-error"])
+EXPECT_STDOUT_CONTAINS("ERROR: Error 54321: coded message")
 WIPE_OUTPUT()
 
 #@<> an argument error is a ValueError everywhere

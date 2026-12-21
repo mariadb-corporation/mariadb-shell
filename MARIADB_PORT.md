@@ -1758,10 +1758,11 @@ Each kind now has one name, the Python class that scripts catch, in both builds:
 |---|---|---|---|
 | database error | `DBError 1146 (42S02): …` | `DBError` | `mysqlsh.DBError: (1146) …` |
 | shell error with a code | `Error 53025: …` | `Error` | `mysqlsh.Error: (53025) …` |
+| a plugin's `mysqlsh.Error` without a code | `Error: …` | `Error` | `mysqlsh.Error: …` |
 | invalid argument or value | `ValueError: …` | `ValueError` | `ValueError: …` |
 | wrong type | `TypeError: …` | `TypeError` | `TypeError: …` |
 | any other error | `RuntimeError: …` | `RuntimeError` | `RuntimeError: …` |
-| a plugin's Python exception | its class, `KeyError: …` | its class | its class, if a built-in one |
+| a plugin's Python exception | its class, `KeyError: …` | its class | the same exception |
 
 - The exception types: `Exception::mysql_error_with_code[_and_state]()`
   ([mysqlshdk/include/scripting/types.h](mysqlshdk/include/scripting/types.h))
@@ -1784,9 +1785,16 @@ Each kind now has one name, the Python class that scripts catch, in both builds:
   built-in class of that name, and names any other class in the message. The
   internal types stay for the code that checks them (`is_metadata()`,
   `is_runtime()` in the AdminAPI). The help says `ValueError` and `RuntimeError`
-  where it said `ArgumentError` and `LogicError`. A plugin's own exception class
-  still reaches a Python caller as `RuntimeError`, with the class in the message:
-  the exception object is not kept on the way through C++.
+  where it said `ArgumentError` and `LogicError`.
+- An exception that Python code raises, a plugin's, reached a Python caller
+  that called the plugin through the shell as a new exception built from its
+  text: `RuntimeError: PluginError: …` for the plugin's own class, losing its
+  attributes, `mysqlsh.Error` for a subclass of it, and a built-in exception with
+  its text quoted again (`KeyError('x')` read `"'x'\n"`). `throw_python_error()`
+  ([mysqlshdk/scripting/python_types.cc](mysqlshdk/scripting/python_types.cc))
+  now keeps the exception object in the `shcore::Exception`
+  (`python_exception()`), and `set_python_error()` raises that object again, so
+  the caller gets the plugin's exception itself.
 - `Exception::is_mysql()` tells a database error by its code, below 50000, as
   Python does when it picks `DBError`, instead of comparing the type: a Python
   exception that a plugin raises passes through with its class name as type, so
@@ -1818,8 +1826,9 @@ A plugin's `mysqlsh.Error("message")`, without a code, printed as
 mode): it stored `args` as `("message", None)`, which
 `get_code_and_msg()` ([mysqlshdk/scripting/python_context.cc](mysqlshdk/scripting/python_context.cc))
 does not read, so the shell printed the Python exception as such.
-`Error.__init__` now stores `(None, "message")`, and the error prints as the
-shell's own runtime errors do, `RuntimeError: message`.
+`Error.__init__` now stores `(None, "message")`, and the error is a
+`mysqlsh.Error` without a code: `Error: message` on the command line, and the
+plugin's own exception in Python (see below).
 
 ## 15. Shell behaviour changes
 

@@ -1447,7 +1447,7 @@ shell.register_global('errtest', obj)
   // For that reason, only the common part on the errors is verified
 
   MY_EXPECT_CMD_OUTPUT_NOT_CONTAINS("WARNING: Found errors loading plugins");
-  MY_EXPECT_CMD_OUTPUT_CONTAINS("RuntimeError: py error got thrown");
+  MY_EXPECT_CMD_OUTPUT_CONTAINS("mysqlsh.Error: py error got thrown");
   MY_EXPECT_CMD_OUTPUT_CONTAINS(
       "(99999) py another "
       "error got thrown");
@@ -1664,7 +1664,7 @@ shell.register_global('kwtest', obj)
   // TEST: Passing named argument for parameter already defined but in a
   // dictionary (See BUG#31500843 For More Details)
   add_py_test("kwtest.print_args('Black', 'Pearl', {'name': 'allowed'})",
-              "RuntimeError: print_args() got multiple "
+              "TypeError: print_args() got multiple "
               "values for argument 'name'");
 
   // run the test
