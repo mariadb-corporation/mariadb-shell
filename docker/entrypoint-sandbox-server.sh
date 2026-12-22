@@ -87,13 +87,18 @@ ccache --set-config=max_size=15G
 # /opt/static-libs/libcurses.a, see the Dockerfile), and
 # WITH_READLINE uses the server's bundled readline rather than whatever
 # readline or libedit the image happens to have.
+#
+# WITH_WSREP builds the wsrep API into mariadbd, so the node can join a Galera
+# cluster once given a wsrep_provider library; with wsrep_on left OFF, the
+# default, the server behaves as one built without it. The state transfer
+# scripts it runs come from the server-galera component (step 3).
 cmake -S "$SRC_DIR" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_C_COMPILER_LAUNCHER=ccache \
   -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
   -DWITH_UNIT_TESTS=OFF \
   -DWITH_EMBEDDED_SERVER=OFF \
-  -DWITH_WSREP=OFF \
+  -DWITH_WSREP=ON \
   -DWITHOUT_DYNAMIC_PLUGINS=OFF \
   -DPLUGIN_ROCKSDB=NO \
   -DPLUGIN_MROONGA=NO \
@@ -132,10 +137,12 @@ echo "==> Build finished successfully."
 #    them. The Backup component is mariadb-backup and mbstream. The mariadb
 #    client and mariadb-check are hand-copied too: their component would bring
 #    every other client tool, only for the prune step to remove them again.
-#    mariadb-upgrade is already in the Server component.
+#    mariadb-upgrade is already in the Server component. The server-galera
+#    component is the wsrep_sst_* state transfer scripts.
 DESTDIR="$BUILD_DIR/install_root" cmake --install "$BUILD_DIR" --component Server
 DESTDIR="$BUILD_DIR/install_root" cmake --install "$BUILD_DIR" --component Readme
 DESTDIR="$BUILD_DIR/install_root" cmake --install "$BUILD_DIR" --component Backup
+DESTDIR="$BUILD_DIR/install_root" cmake --install "$BUILD_DIR" --component server-galera
 cp "$BUILD_DIR/extra/my_print_defaults" "$BUILD_DIR/install_root/usr/local/mysql/bin"
 cp "$BUILD_DIR/client/mariadb" "$BUILD_DIR/client/mariadb-check" \
    "$BUILD_DIR/install_root/usr/local/mysql/bin"

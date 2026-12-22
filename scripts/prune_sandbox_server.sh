@@ -96,6 +96,12 @@ mariadb-admin
 # node, the mariadb client the dba plugin runs its SQL through on each node, and
 # mariadb-upgrade and mariadb-check for rolling upgrades. Legacy names are
 # listed for the same reason as above, should a layout install them.
+#
+# Then the Galera state transfer scripts mariadbd runs when a node joins:
+# wsrep_sst_common is sourced by the others, mariabackup is the method the dba
+# plugin uses, rsync and backup cost nothing. wsrep_sst_mysqldump is dropped:
+# it needs mariadb-dump, which the package does not carry, so a node set to
+# that method fails at once rather than halfway through a transfer.
 KEEP_BIN_NODE="
 mariadb-backup
 mariabackup
@@ -106,6 +112,11 @@ mariadb-upgrade
 mysql_upgrade
 mariadb-check
 mysqlcheck
+wsrep_sst_common
+wsrep_sst_mariabackup
+wsrep_sst_rsync
+wsrep_sst_rsync_wan
+wsrep_sst_backup
 "
 
 # The ones a Linux package must have (the legacy names are links, if present).
@@ -115,6 +126,8 @@ mbstream
 mariadb
 mariadb-upgrade
 mariadb-check
+wsrep_sst_common
+wsrep_sst_mariabackup
 "
 
 # Dynamic plugins worth shipping: the three authentication plugins a user may

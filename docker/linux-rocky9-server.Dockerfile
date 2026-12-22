@@ -8,9 +8,10 @@ RUN dnf install -y epel-release dnf-plugins-core && \
 # MariaDB sandbox server build dependencies.
 #
 # WITH_PCRE=bundled and the excluded plugins/features (RocksDB, Mroonga,
-# Connect, OQGraph, wsrep, embedded server) keep this list short: no
-# pcre-devel, no boost-devel (extra/boost ships bundled in the source tree),
-# no judy/snappy/lz4-devel.
+# Connect, OQGraph, embedded server) keep this list short: no pcre-devel, no
+# boost-devel (extra/boost ships bundled in the source tree), no
+# judy/snappy/lz4-devel. wsrep needs nothing more: wsrep-lib is a submodule of
+# the server source.
 #
 # No openssl-devel: the server builds against the OpenSSL built below, which
 # the package ships. Leaving the system one out means a build that failed to
