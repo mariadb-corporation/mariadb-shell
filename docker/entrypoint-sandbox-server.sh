@@ -91,7 +91,9 @@ ccache --set-config=max_size=15G
 # WITH_WSREP builds the wsrep API into mariadbd, so the node can join a Galera
 # cluster once given a wsrep_provider library; with wsrep_on left OFF, the
 # default, the server behaves as one built without it. The state transfer
-# scripts it runs come from the server-galera component (step 3).
+# scripts it runs come from the server-galera component (step 3). It also adds
+# the wsrep_info plugin (the WSREP_MEMBERSHIP and WSREP_STATUS information
+# schema tables) to what cmake --install expects built.
 cmake -S "$SRC_DIR" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_C_COMPILER_LAUNCHER=ccache \
@@ -125,7 +127,7 @@ cmake --build "$BUILD_DIR" --parallel "$(nproc)" --target \
   auth_parsec file_key_management locales handlersocket mariadbd-safe-helper \
   metadata_lock_info password_reuse_check query_cache_info query_response_time \
   server_audit simple_password_check sql_errlog type_mysql_json innochecksum \
-  resolveip mariadb-backup mbstream mariadb mariadb-check
+  resolveip mariadb-backup mbstream mariadb mariadb-check wsrep_info
 
 echo "==> Build finished successfully."
 

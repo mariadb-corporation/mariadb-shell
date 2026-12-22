@@ -143,6 +143,13 @@ auth_parsec
 type_mysql_json
 "
 
+# The Linux package's one node plugin: wsrep_info, the WSREP_MEMBERSHIP and
+# WSREP_STATUS information schema tables, for watching a Galera node's view of
+# its cluster. Kept wherever present, required in a Linux package.
+KEEP_PLUGINS_NODE="
+wsrep_info
+"
+
 # Bootstrap scripts mariadb-install-db requires to exist (all seven, see above).
 REQUIRED_SQL="
 fill_help_tables.sql
@@ -233,6 +240,7 @@ if [ -d "$ROOT/lib/plugin" ]; then
     base="$(basename "$path")"
     base="${base%.so}"; base="${base%.dll}"; base="${base%.dylib}"
     in_list "$base" "$KEEP_PLUGINS" && continue
+    in_list "$base" "$KEEP_PLUGINS_NODE" && continue
     drop "$path"
   done
 fi
@@ -312,6 +320,9 @@ if [ -f "$ROOT/bin/mariadbd" ] \
    && [ "$(head -c4 "$ROOT/bin/mariadbd" | od -An -tx1 | tr -d ' \n')" = "7f454c46" ]; then
   for tool in $REQUIRED_BIN_NODE; do
     have_one "$ROOT/bin/$tool" || true
+  done
+  for plugin in $KEEP_PLUGINS_NODE; do
+    have_one "$ROOT/lib/plugin/$plugin.so" || true
   done
 fi
 for plugin in $KEEP_PLUGINS; do
