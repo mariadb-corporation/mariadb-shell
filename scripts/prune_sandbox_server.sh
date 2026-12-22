@@ -47,9 +47,9 @@
 #     passes --skip-test-db: mariadb-install-db stats every one of them up
 #     front and exits 1 if any is missing, before it looks at that flag.
 #
-# The Linux package also keeps the tools the dba plugin runs on the replicated
-# nodes it manages (KEEP_BIN_NODE below). Only the Linux build produces them,
-# so they are kept wherever present and required only in a Linux package.
+# The Linux package also keeps the tools a server needs to run as a replication
+# or Galera node (KEEP_BIN_NODE below). Only the Linux build produces them, and
+# they are kept, and required, only in a Linux package.
 #
 # Anything removed here can come back by being added to a keep-list; nothing
 # here changes how the package is built. The assertions at the end fail the
@@ -93,13 +93,13 @@ mariadb-admin
 
 # The node tools, in the Linux package only (docker/entrypoint-sandbox-server.sh
 # builds them): mariadb-backup and mbstream for backups and for cloning a new
-# node, the mariadb client the dba plugin runs its SQL through on each node, and
+# node, the mariadb client for running SQL on the node itself, and
 # mariadb-upgrade and mariadb-check for rolling upgrades. Legacy names are
 # listed for the same reason as above, should a layout install them.
 #
 # Then the Galera state transfer scripts mariadbd runs when a node joins:
-# wsrep_sst_common is sourced by the others, mariabackup is the method the dba
-# plugin uses, rsync and backup cost nothing. wsrep_sst_mysqldump is dropped:
+# wsrep_sst_common is sourced by the others, mariabackup is the usual method,
+# rsync and backup cost nothing. wsrep_sst_mysqldump is dropped:
 # it needs mariadb-dump, which the package does not carry, so a node set to
 # that method fails at once rather than halfway through a transfer.
 KEEP_BIN_NODE="
@@ -145,7 +145,7 @@ type_mysql_json
 
 # The Linux package's one node plugin: wsrep_info, the WSREP_MEMBERSHIP and
 # WSREP_STATUS information schema tables, for watching a Galera node's view of
-# its cluster. Kept wherever present, required in a Linux package.
+# its cluster. Kept, and required, only in a Linux package.
 KEEP_PLUGINS_NODE="
 wsrep_info
 "
@@ -192,6 +192,14 @@ drop() {
   done
 }
 
+# A Linux package (its mariadbd is an ELF binary, wherever this script runs):
+# only there are the node tools and plugin kept, and required.
+IS_LINUX=0
+if [ -f "$ROOT/bin/mariadbd" ] \
+   && [ "$(head -c4 "$ROOT/bin/mariadbd" | od -An -tx1 | tr -d ' \n')" = "7f454c46" ]; then
+  IS_LINUX=1
+fi
+
 before_kb="$(size_kb "$ROOT")"
 echo "==> Pruning sandbox server package: $ROOT (${before_kb} KB)"
 [ "$DRY_RUN" = "1" ] && echo "    (dry run -- nothing will be removed)"
@@ -211,7 +219,7 @@ for dir in "$ROOT/bin" "$ROOT/sbin"; do
       *.dll|*.so|*.so.*|*.dylib) continue ;;
     esac
     in_list "${base%.exe}" "$KEEP_BIN" && continue
-    in_list "${base%.exe}" "$KEEP_BIN_NODE" && continue
+    [ "$IS_LINUX" = 1 ] && in_list "${base%.exe}" "$KEEP_BIN_NODE" && continue
     drop "$path"
   done
 done
@@ -240,7 +248,7 @@ if [ -d "$ROOT/lib/plugin" ]; then
     base="$(basename "$path")"
     base="${base%.so}"; base="${base%.dll}"; base="${base%.dylib}"
     in_list "$base" "$KEEP_PLUGINS" && continue
-    in_list "$base" "$KEEP_PLUGINS_NODE" && continue
+    [ "$IS_LINUX" = 1 ] && in_list "$base" "$KEEP_PLUGINS_NODE" && continue
     drop "$path"
   done
 fi
@@ -314,10 +322,8 @@ have_one "$ROOT/share/$KEEP_LANG/errmsg.sys" || true
 # install component, installed next to Server by every caller).
 have_one "$ROOT/COPYING" || true
 have_one "$ROOT/THIRDPARTY" || true
-# A Linux package (its mariadbd is an ELF binary, wherever this script runs)
-# must carry the node tools.
-if [ -f "$ROOT/bin/mariadbd" ] \
-   && [ "$(head -c4 "$ROOT/bin/mariadbd" | od -An -tx1 | tr -d ' \n')" = "7f454c46" ]; then
+# A Linux package must carry the node tools.
+if [ "$IS_LINUX" = 1 ]; then
   for tool in $REQUIRED_BIN_NODE; do
     have_one "$ROOT/bin/$tool" || true
   done

@@ -80,7 +80,7 @@ ccache --set-config=max_size=15G
 # compiles the server's own zlib copy in, so libz.so.1 is not needed either.
 #
 # The Linux package also carries the tools for managing replicated nodes, which
-# the dba plugin runs on each node: mariadb-backup and mbstream
+# a replication or Galera node runs: mariadb-backup and mbstream
 # (WITH_MARIABACKUP), and the mariadb client, mariadb-upgrade and
 # mariadb-check. The client links curses, which is linked statically for the
 # same reason as libaio and libcrypt (libncurses.a and libtinfo.a merged into
@@ -174,6 +174,9 @@ mkdir -p "$PKG_DIR/lib"
 # OpenSSL is Apache-2.0: its license goes with the copy shipped here (the
 # Dockerfile keeps it, since `make install_sw` does not install it).
 cp /opt/sandbox-openssl/LICENSE.txt "$PKG_DIR/LICENSE.OpenSSL"
+# The mariadb client links ncurses statically (step 1), and its MIT-style
+# license asks for its notice to go with every copy.
+cp /opt/static-libs/LICENSE.ncurses "$PKG_DIR/LICENSE.ncurses"
 for lib in libssl.so.3 libcrypto.so.3; do
   cp -L "/opt/sandbox-openssl/lib/$lib" "$PKG_DIR/lib/$lib"
   chmod 755 "$PKG_DIR/lib/$lib"

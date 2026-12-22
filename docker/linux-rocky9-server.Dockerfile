@@ -33,10 +33,12 @@ RUN dnf install -y \
 # source as the ncurses-devel above; the repo is enabled for this package only.
 # The two archives are merged into one, since the server's CMake takes curses
 # as a single library: libtinfo.a has the terminal functions (tputs, setupterm)
-# and libncurses.a the rest (vidattr).
+# and libncurses.a the rest (vidattr). ncurses is under an MIT-style license,
+# whose notice goes with the package (LICENSE.ncurses, from ncurses-base).
 RUN dnf install -y --enablerepo=devel ncurses-static && dnf clean all && \
     mkdir -p /opt/static-libs && \
-    printf 'CREATE /opt/static-libs/libcurses.a\nADDLIB /usr/lib64/libncurses.a\nADDLIB /usr/lib64/libtinfo.a\nSAVE\nEND\n' | ar -M
+    printf 'CREATE /opt/static-libs/libcurses.a\nADDLIB /usr/lib64/libncurses.a\nADDLIB /usr/lib64/libtinfo.a\nSAVE\nEND\n' | ar -M && \
+    cp /usr/share/licenses/ncurses-base/COPYING /opt/static-libs/LICENSE.ncurses
 
 # Ensure 'ninja' command is available if the distro defaults to 'ninja-build'
 RUN command -v ninja || ln -s /usr/bin/ninja-build /usr/bin/ninja
