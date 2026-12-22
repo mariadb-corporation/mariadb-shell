@@ -71,7 +71,9 @@ running /release again resumes where the last run stopped.
   2 Plugins &   newest MariaDB/server 11.x/12.x/13.x tags vs the sandbox
     sandboxes   index: build only new or pending tags, and published ones
                 built with packaging files that have changed since (or named
-                with --refresh); others are never rebuilt; run
+                with --refresh); others are never rebuilt; ask whether to
+                move the Galera pin when MariaDB/galera has a newer
+                release; run
                 update-version; open and merge a plugins PR if anything
                 changed, after Shell Plugins CI passes
   3 Build &     fast-forward release/candidate (plugins, then shell) and
@@ -381,6 +383,26 @@ are independent. Keep the list of tags built in this step (`BUILT_TAGS`). When
 every `new`, `pending` and `refresh` series shows `built by`, and every `inconsistent`
 one the user chose to rebuild has a new build, go on. A re-run of `preflight`
 confirms it.
+
+#### Galera library pin
+
+The Linux packages ship the Galera library, built by the Linux builder from
+one pinned release of MariaDB's fork (`ARG GALERA_TAG` and `ARG
+GALERA_COMMIT` in `docker/linux-rocky9-server.Dockerfile`), the same for
+every series. `step2_galera` compares that pin on main with the fork's newest
+release. Report it on the line after the tags.
+
+| `status` | Action |
+|---|---|
+| `current` | none |
+| `unpinned` | none: main builds no Galera |
+| `newer` | **ask the user** whether to move the pin to `latest`, before any sandbox build starts |
+
+On *move*, open a PR on main that sets `GALERA_TAG` to `latest` and
+`GALERA_COMMIT` to `latest_commit`, merge it once its checks pass, and
+re-run `preflight`. The Dockerfile is a packaging file, so every series then
+reports `refresh` and gets rebuilt with the new library. On *keep*, go on; a
+later `/release` asks again.
 
 ### 2.3 Run update-version, PR the result
 

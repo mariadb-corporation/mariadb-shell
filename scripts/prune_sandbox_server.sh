@@ -47,6 +47,10 @@
 #     passes --skip-test-db: mariadb-install-db stats every one of them up
 #     front and exits 1 if any is missing, before it looks at that flag.
 #
+# The Linux package also keeps the tools a server needs to run as a replication
+# or Galera node (KEEP_BIN_NODE below). Only the Linux build produces them, and
+# they are kept, and required, only in a Linux package.
+#
 # Anything removed here can come back by being added to a keep-list; nothing
 # here changes how the package is built. The assertions at the end fail the
 # build rather than shipping a tree that cannot bootstrap, since the Windows
@@ -87,6 +91,45 @@ mysql_install_db
 mariadb-admin
 "
 
+# The node tools, in the Linux package only (docker/entrypoint-sandbox-server.sh
+# builds them): mariadb-backup and mbstream for backups and for cloning a new
+# node, the mariadb client for running SQL on the node itself, and
+# mariadb-upgrade and mariadb-check for rolling upgrades. Legacy names are
+# listed for the same reason as above, should a layout install them.
+#
+# Then the Galera state transfer scripts mariadbd runs when a node joins:
+# wsrep_sst_common is sourced by the others, mariabackup is the usual method,
+# rsync and backup cost nothing. wsrep_sst_mysqldump is dropped:
+# it needs mariadb-dump, which the package does not carry, so a node set to
+# that method fails at once rather than halfway through a transfer.
+KEEP_BIN_NODE="
+mariadb-backup
+mariabackup
+mbstream
+mariadb
+mysql
+mariadb-upgrade
+mysql_upgrade
+mariadb-check
+mysqlcheck
+wsrep_sst_common
+wsrep_sst_mariabackup
+wsrep_sst_rsync
+wsrep_sst_rsync_wan
+wsrep_sst_backup
+"
+
+# The ones a Linux package must have (the legacy names are links, if present).
+REQUIRED_BIN_NODE="
+mariadb-backup
+mbstream
+mariadb
+mariadb-upgrade
+mariadb-check
+wsrep_sst_common
+wsrep_sst_mariabackup
+"
+
 # Dynamic plugins worth shipping: the three authentication plugins a user may
 # reasonably want on a sandbox account (ed25519 and parsec are MariaDB's own;
 # see the auth_mysql_sha2 note above), plus the type plugin needed to read
@@ -98,6 +141,13 @@ auth_ed25519
 auth_mysql_sha2
 auth_parsec
 type_mysql_json
+"
+
+# The Linux package's one node plugin: wsrep_info, the WSREP_MEMBERSHIP and
+# WSREP_STATUS information schema tables, for watching a Galera node's view of
+# its cluster. Kept, and required, only in a Linux package.
+KEEP_PLUGINS_NODE="
+wsrep_info
 "
 
 # Bootstrap scripts mariadb-install-db requires to exist (all seven, see above).
@@ -142,6 +192,14 @@ drop() {
   done
 }
 
+# A Linux package (its mariadbd is an ELF binary, wherever this script runs):
+# only there are the node tools and plugin kept, and required.
+IS_LINUX=0
+if [ -f "$ROOT/bin/mariadbd" ] \
+   && [ "$(head -c4 "$ROOT/bin/mariadbd" | od -An -tx1 | tr -d ' \n')" = "7f454c46" ]; then
+  IS_LINUX=1
+fi
+
 before_kb="$(size_kb "$ROOT")"
 echo "==> Pruning sandbox server package: $ROOT (${before_kb} KB)"
 [ "$DRY_RUN" = "1" ] && echo "    (dry run -- nothing will be removed)"
@@ -161,6 +219,7 @@ for dir in "$ROOT/bin" "$ROOT/sbin"; do
       *.dll|*.so|*.so.*|*.dylib) continue ;;
     esac
     in_list "${base%.exe}" "$KEEP_BIN" && continue
+    [ "$IS_LINUX" = 1 ] && in_list "${base%.exe}" "$KEEP_BIN_NODE" && continue
     drop "$path"
   done
 done
@@ -189,6 +248,7 @@ if [ -d "$ROOT/lib/plugin" ]; then
     base="$(basename "$path")"
     base="${base%.so}"; base="${base%.dll}"; base="${base%.dylib}"
     in_list "$base" "$KEEP_PLUGINS" && continue
+    [ "$IS_LINUX" = 1 ] && in_list "$base" "$KEEP_PLUGINS_NODE" && continue
     drop "$path"
   done
 fi
@@ -262,6 +322,15 @@ have_one "$ROOT/share/$KEEP_LANG/errmsg.sys" || true
 # install component, installed next to Server by every caller).
 have_one "$ROOT/COPYING" || true
 have_one "$ROOT/THIRDPARTY" || true
+# A Linux package must carry the node tools.
+if [ "$IS_LINUX" = 1 ]; then
+  for tool in $REQUIRED_BIN_NODE; do
+    have_one "$ROOT/bin/$tool" || true
+  done
+  for plugin in $KEEP_PLUGINS_NODE; do
+    have_one "$ROOT/lib/plugin/$plugin.so" || true
+  done
+fi
 for plugin in $KEEP_PLUGINS; do
   have_one "$ROOT/lib/plugin/$plugin.so" "$ROOT/lib/plugin/$plugin.dll" \
            "$ROOT/lib/plugin/$plugin.dylib" || true
