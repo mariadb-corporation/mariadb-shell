@@ -180,6 +180,16 @@ for lib in libssl.so.3 libcrypto.so.3; do
   strip --strip-unneeded "$PKG_DIR/lib/$lib"
   patchelf --force-rpath --set-rpath '$ORIGIN' "$PKG_DIR/lib/$lib"
 done
+# The Galera library (built by the Dockerfile) goes next to OpenSSL, whose
+# libssl.so.3 it loads through the same $ORIGIN RPATH; a node points
+# wsrep_provider at <package>/lib/libgalera_smm.so. Galera is GPLv2, and
+# bundles asio (Boost Software License): both licenses ship with it.
+cp /opt/galera/libgalera_smm.so "$PKG_DIR/lib/libgalera_smm.so"
+chmod 755 "$PKG_DIR/lib/libgalera_smm.so"
+strip --strip-unneeded "$PKG_DIR/lib/libgalera_smm.so"
+patchelf --force-rpath --set-rpath '$ORIGIN' "$PKG_DIR/lib/libgalera_smm.so"
+cp /opt/galera/LICENSE.Galera "$PKG_DIR/LICENSE.Galera"
+cp /opt/galera/LICENSE.asio "$PKG_DIR/LICENSE.asio"
 for f in "$PKG_DIR"/bin/*; do
   [ "$(head -c4 "$f" | od -An -tx1 | tr -d ' ')" = "7f454c46" ] || continue
   patchelf --force-rpath --set-rpath '$ORIGIN/../lib' "$f"

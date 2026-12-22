@@ -57,6 +57,11 @@ PLUGINS_REPO = "mariadb-corporation/mariadb-shell-plugins"
 LSP_REPO = "mariadb-corporation/lsp-server"
 LSP_SUBMODULE = "src/lsp-server"
 SERVER_SOURCE_REPO = "https://github.com/MariaDB/server"
+# The Galera library in the Linux sandbox server packages: the Linux builder
+# pins one release of MariaDB's fork (GALERA_TAG and GALERA_COMMIT), shared by
+# every series. Preflight compares the pin with the fork's newest release.
+GALERA_REPO = "MariaDB/galera"
+GALERA_PIN_FILE = "docker/linux-rocky9-server.Dockerfile"
 RC_BRANCH = "release/candidate"
 
 # Files whose change cannot affect a build: when a pin move only brings in
@@ -411,6 +416,31 @@ def latest_server_tags():
     return {major: "mariadb-{}.{}.{}".format(*version) for major, version in latest.items()}
 
 
+def galera_pin_state(main_sha):
+    """The Galera release main's Linux builder pins, against the newest release
+    of MariaDB's fork. status: "current", "newer" (a newer release exists, so
+    ask whether to move the pin), or "unpinned" (main builds no Galera)."""
+    raw = raw_file(SHELL_REPO, GALERA_PIN_FILE, main_sha)
+    tag = re.search(r"^ARG GALERA_TAG=(\S+)", raw, re.MULTILINE)
+    commit = re.search(r"^ARG GALERA_COMMIT=(\S+)", raw, re.MULTILINE)
+    latest = gh_json("api", f"repos/{GALERA_REPO}/releases/latest")
+    state = {
+        "pin": tag.group(1) if tag else None,
+        "pin_commit": commit.group(1) if commit else None,
+        "latest": latest["tag_name"],
+        "latest_published": latest["published_at"],
+        "latest_commit": gh("api", f"repos/{GALERA_REPO}/commits/{latest['tag_name']}",
+                            "--jq", ".sha").strip(),
+    }
+    if state["pin"] is None:
+        state["status"] = "unpinned"
+    elif state["pin"] == state["latest"]:
+        state["status"] = "current"
+    else:
+        state["status"] = "newer"
+    return state
+
+
 def index_series(index):
     """{major: (version tuple, {platform key: package})}, the newest patch of
     each supported series in the sandbox server index."""
@@ -694,6 +724,7 @@ def cmd_preflight(args):
     lsp = lsp_pin_state(shell["main_sha"])
     index = json.loads(raw_file(PLUGINS_REPO, SERVER_INDEX_FILE, plugins["main_sha"]))
     servers = sandbox_status(latest_server_tags(), index, shell["main_sha"], set(args.refresh))
+    galera = galera_pin_state(shell["main_sha"])
 
     report = {
         "today": today.isoformat(),
@@ -704,6 +735,7 @@ def cmd_preflight(args):
         "step1_lsp_pin": lsp,
         "step2_plugins_in_sync": plugins["main_version"] == shell["main_version"],
         "step2_servers": servers,
+        "step2_galera": galera,
     }
 
     if args.json:
@@ -750,6 +782,15 @@ def cmd_preflight(args):
     print("  newest MariaDB/server tag of each series, against the plugins main sandbox index:")
     for major, entry in servers.items():
         print(f"  {major}.x  {entry['tag'] or '-':<16} {entry['decision']}")
+    print(f"  Galera library (Linux packages), newest {GALERA_REPO} release "
+          f"{galera['latest']} ({galera['latest_published'][:10]}): ", end="")
+    if galera["status"] == "current":
+        print("pinned by main")
+    elif galera["status"] == "unpinned":
+        print(f"main's {GALERA_PIN_FILE} pins none")
+    else:
+        print(f"main pins {galera['pin']} -- ask whether to move the pin to it "
+              f"(GALERA_TAG={galera['latest']}, GALERA_COMMIT={galera['latest_commit']})")
     print()
     print("Step 3 - release/candidate")
     for name, repo in (("shell", shell), ("plugins", plugins)):

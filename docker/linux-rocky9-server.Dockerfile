@@ -102,6 +102,37 @@ RUN mkdir -p /tmp/openssl-src && cd /tmp/openssl-src && \
     cp LICENSE.txt /opt/sandbox-openssl/LICENSE.txt && \
     cd / && rm -rf /tmp/openssl-src
 
+# The Galera library (libgalera_smm.so), the wsrep provider a node loads to join
+# a Galera cluster, shipped in the Linux package's lib/. It is not part of the
+# server source, and does not depend on the server version: every series built
+# with this image gets the same library, and moving to a new Galera release is
+# a matter of these two values (release.py then rebuilds every series).
+#
+# The source is MariaDB's fork, the Galera MariaDB ships and tests its servers
+# with, at a release tag; the tag is cloned and checked against the commit it
+# must point at, which also pins the wsrep-API submodule.
+#
+# Only the library is built. It links the OpenSSL built above, so it loads the
+# libssl.so.3 the package ships, and uses Boost and asio as headers only, so
+# nothing Boost goes with it. Galera's configure step still insists on Boost's
+# program_options and filesystem and on the check library, which only garbd
+# (not shipped) and the unit tests (not built) link.
+ARG GALERA_TAG=mariadb-26.4.27a
+ARG GALERA_COMMIT=f032a4600c5d1fca481440e7a6c766f430f8776a
+RUN dnf install -y boost-devel check-devel && dnf clean all && \
+    git clone --depth 1 --branch "${GALERA_TAG}" --recurse-submodules \
+      --shallow-submodules https://github.com/MariaDB/galera.git /tmp/galera-src && \
+    cd /tmp/galera-src && \
+    test "$(git rev-parse HEAD)" = "${GALERA_COMMIT}" && \
+    cmake -S . -B bld -G Ninja -DCMAKE_BUILD_TYPE=Release \
+      -DGALERA_WITH_SSL=ON -DOPENSSL_ROOT_DIR=/opt/sandbox-openssl && \
+    cmake --build bld --parallel "$(nproc)" --target galera_smm && \
+    mkdir -p /opt/galera && \
+    cp "$(find bld -name libgalera_smm.so -type f)" /opt/galera/libgalera_smm.so && \
+    cp COPYING /opt/galera/LICENSE.Galera && \
+    cp asio/LICENSE_1_0.txt /opt/galera/LICENSE.asio && \
+    cd / && rm -rf /tmp/galera-src
+
 # The entrypoint is baked into the image rather than resolved through the
 # bind-mounted source tree (as docker/entrypoint.sh is for the shell build):
 # the source bind-mounted at /workspace/src here is the MariaDB/server repo,
