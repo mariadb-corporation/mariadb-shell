@@ -61,11 +61,15 @@ jobs:
       CI_PLATFORM: sandbox-server-rocky9-${{ matrix.arch }}
       MARIADB_VERSION: ${{ inputs.mariadb_version || 'main' }}
 
-    # ccache is shared mutable state on the self-hosted runner: two concurrent
-    # runs would race on the same cache dir. Queue instead. Per-arch, since
-    # each arch has its own cache tree.
+    # One build per server version and arch at a time. GitHub keeps one running
+    # and one waiting job per group, and a newer waiting job cancels the older
+    # one, so a group shared by every version cancelled a version's build as
+    # soon as two others were started with it. Different versions build side
+    # by side: on the self-hosted runner they share the ccache directory, which
+    # ccache's own locking makes safe, and each run tags its builder image with
+    # its run id, so one run's cleanup cannot remove another's image.
     concurrency:
-      group: docker-build-sandbox-server-rocky9-${{ matrix.arch }}
+      group: docker-build-sandbox-server-rocky9-${{ matrix.arch }}-${{ inputs.mariadb_version || 'main' }}
       cancel-in-progress: false
 
     steps:
@@ -91,7 +95,7 @@ jobs:
           docker build \
             --platform ${{ matrix.docker-platform }} \
             -f docker/linux-rocky9-server.Dockerfile \
-            -t rocky9-sandbox-server-builder-${{ matrix.arch }}:${{ github.sha }} .
+            -t rocky9-sandbox-server-builder-${{ matrix.arch }}:${{ github.run_id }} .
 
       # 4. Create host output dir + the persistent per-platform ccache dir.
       - name: Prepare Host Directories
@@ -125,7 +129,7 @@ jobs:
             -v "${{ github.workspace }}/server-src:/workspace/src" \
             -v "${{ github.workspace }}/out:/workspace/output" \
             -v "$CCACHE_DIR:/workspace/ccache" \
-            rocky9-sandbox-server-builder-${{ matrix.arch }}:${{ github.sha }}
+            rocky9-sandbox-server-builder-${{ matrix.arch }}:${{ github.run_id }}
 
       # 6. Fix permissions on created artifacts (Docker runs as root by default)
       - name: Fix Output Directory Permissions
@@ -163,4 +167,4 @@ jobs:
       - name: Cleanup Docker Image
         if: always()
         run: |
-          docker rmi rocky9-sandbox-server-builder-${{ matrix.arch }}:${{ github.sha }} || true
+          docker rmi rocky9-sandbox-server-builder-${{ matrix.arch }}:${{ github.run_id }} || true
