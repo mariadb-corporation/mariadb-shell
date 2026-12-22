@@ -1138,32 +1138,59 @@ void Python_context::set_python_error(const std::exception &exc,
 
 void Python_context::set_python_error(const shcore::Exception &exc,
                                       const std::string &location) {
+  // an error raised by Python code is raised again as the same exception
+  if (const auto &python_exception = exc.python_exception()) {
+    const auto e = static_cast<PyObject *>(python_exception.get());
+    PyErr_SetObject(reinterpret_cast<PyObject *>(Py_TYPE(e)), e);
+    return;
+  }
+
   std::string error_message;
 
   int64_t code = exc.error()->get_int("code", -1);
   if (code > 0) {
-    set_shell_error(exc);
+    set_shell_error(exc, exc.error()->get_string("state", ""));
     return;
   }
 
-  auto type = exc.error()->get_string("type", "");
+  const std::string type =
+      exc.error()->has_key("type") ? exc.python_type() : "";
   auto message = exc.error()->get_string("message", "");
   auto error_location = exc.error()->get_string("location", "");
 
   if (error_location.empty()) error_location = location;
 
+  // a mysqlsh.Error without a code, whose exception was not kept
+  if (type == "Error" && !message.empty()) {
+    py::Release args{PyTuple_New(2)};
+    if (!args) return;
+
+    Py_INCREF(Py_None);
+    PyTuple_SET_ITEM(args.get(), 0, Py_None);
+    PyTuple_SET_ITEM(args.get(), 1, PyString_FromString(message.c_str()));
+    PyErr_SetObject(get()->error().get(), args.get());  // doesn't steal
+    return;
+  }
+
+  // the Python class the error is named after, a built-in one: the shell's
+  // own types map to one, and a plugin's built-in exception passing through
+  // is raised again as such; any other class is named in the message
+  py::Release exctype_ref;
   PyObject *exctype = PyExc_RuntimeError;
 
   if (!message.empty()) {
     if (!type.empty()) {
-      if (exc.is_argument())
-        exctype = PyExc_ValueError;
-      else if (exc.is_type())
-        exctype = PyExc_TypeError;
-      else if (exc.is_runtime())
-        exctype = PyExc_RuntimeError;
-      else
+      if (py::Release builtins{PyImport_ImportModule("builtins")}) {
+        exctype_ref = py::Release{
+            PyObject_GetAttrString(builtins.get(), type.c_str())};
+      }
+
+      if (exctype_ref && PyExceptionClass_Check(exctype_ref.get())) {
+        exctype = exctype_ref.get();
+      } else {
+        PyErr_Clear();
         error_message += type;
+      }
     }
 
     if (code != -1)
@@ -1184,14 +1211,21 @@ void Python_context::set_python_error(const shcore::Exception &exc,
                    .c_str());
 }
 
-void Python_context::set_shell_error(const shcore::Error &e) {
-  py::Release args{PyTuple_New(2)};
+void Python_context::set_shell_error(const shcore::Error &e,
+                                     const std::string &sqlstate) {
+  const auto is_db_error = e.code() < 50000;
+  // DBError(code, msg, sqlstate); the shell's own Error takes no SQLSTATE
+  const auto with_sqlstate = is_db_error && !sqlstate.empty();
+  py::Release args{PyTuple_New(with_sqlstate ? 3 : 2)};
   if (!args) return;
 
   PyTuple_SET_ITEM(args.get(), 0, PyInt_FromLong(e.code()));
   PyTuple_SET_ITEM(args.get(), 1, PyString_FromString(e.what()));
+  if (with_sqlstate) {
+    PyTuple_SET_ITEM(args.get(), 2, PyString_FromString(sqlstate.c_str()));
+  }
 
-  auto target = (e.code() < 50000) ? get()->db_error() : get()->error();
+  auto target = is_db_error ? get()->db_error() : get()->error();
   PyErr_SetObject(target.get(), args.get());  // doesn't steal
 }
 
@@ -1969,7 +2003,8 @@ bool Python_context::load_plugin(const Plugin_definition &plugin) {
 }
 
 namespace {
-bool get_code_and_msg(int *out_code, std::string *out_msg) {
+bool get_code_and_msg(int *out_code, std::string *out_msg,
+                      std::string *out_sqlstate = nullptr) {
   bool ret = false;
 
 #if PY_VERSION_HEX >= 0x030c0000
@@ -1982,6 +2017,16 @@ bool get_code_and_msg(int *out_code, std::string *out_msg) {
 
   py::Release exc_type{type}, exc_value{value}, exc_tb{tb};
 #endif
+
+  if (out_sqlstate) {
+    // mysqlsh.DBError keeps the SQLSTATE as an attribute, not in args
+    if (py::Release state{PyObject_GetAttrString(exc_value.get(), "sqlstate")};
+        state && PyUnicode_Check(state.get())) {
+      if (const auto s = PyUnicode_AsUTF8(state.get())) *out_sqlstate = s;
+    } else {
+      PyErr_Clear();
+    }
+  }
 
   {
     py::Release args{PyObject_GetAttrString(exc_value.get(), "args")};
@@ -2029,17 +2074,22 @@ void Python_context::throw_if_mysqlsh_error() {
   if (PyErr_ExceptionMatches(db_error_ref.get())) {
     int code = 0;
     std::string msg;
-    if (get_code_and_msg(&code, &msg))
-      throw shcore::Exception::mysql_error_with_code(msg, code);
+    std::string sqlstate;
+    if (get_code_and_msg(&code, &msg, &sqlstate)) {
+      if (sqlstate.empty())
+        throw shcore::Exception::mysql_error_with_code(msg, code);
+      throw shcore::Exception::mysql_error_with_code_and_state(
+          msg, code, sqlstate.c_str());
+    }
 
   } else if (PyErr_ExceptionMatches(error_ref.get())) {
     int code = 0;
     std::string msg;
     if (get_code_and_msg(&code, &msg)) {
-      if (code <= 0)
-        throw shcore::Exception::runtime_error(msg);
-      else
-        throw shcore::Exception(msg, code);
+      // without a code, it is still a mysqlsh.Error, and named so
+      if (code <= 0) throw shcore::Exception("Error", msg, -1);
+
+      throw shcore::Exception(msg, code);
     }
   }
 }

@@ -17,7 +17,7 @@
 |<Schema:node_session_schema>|
 
 #@ Session: create schema failure
-||MySQL Error (1007): Can't create database 'node_session_schema'; database exists
+||(1007) Can't create database 'node_session_schema'; database exists
 
 #@ Session: Transaction handling: rollback
 |Inserted Documents: 0|

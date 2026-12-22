@@ -92,7 +92,8 @@ def EXPECT_DUMP_SUCCESS(output_url=default_dump_dir, options={}, nothing_dumped=
 def EXPECT_DUMP_FAIL(error, msg, output_url=default_dump_dir, options={}):
     WIPE_STDOUT()
     is_re = is_re_instance(msg)
-    full_msg = f"{re.escape(error) if is_re else error}: {msg.pattern if is_re else msg}"
+    sep = " " if error.endswith(")") else ": "
+    full_msg = f"{re.escape(error) if is_re else error}{sep}{msg.pattern if is_re else msg}"
     if is_re:
         full_msg = re.compile("^" + full_msg)
     if "showProgress" not in options:
@@ -111,7 +112,8 @@ def EXPECT_LOAD_SUCCESS(input_url=default_dump_dir, options={}):
 def EXPECT_LOAD_FAIL(error, msg, input_url=default_dump_dir, options={}):
     WIPE_STDOUT()
     is_re = is_re_instance(msg)
-    full_msg = f"{re.escape(error) if is_re else error}: {msg.pattern if is_re else msg}"
+    sep = " " if error.endswith(")") else ": "
+    full_msg = f"{re.escape(error) if is_re else error}{sep}{msg.pattern if is_re else msg}"
     if is_re:
         full_msg = re.compile("^" + full_msg)
     if "showProgress" not in options:

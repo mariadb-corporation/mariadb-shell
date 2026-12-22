@@ -362,7 +362,7 @@ pointer identity instead of scanning for `----args-separator----`.
   one's own keeps that tree's values
 - `mysqlsh --help`
 - Classic-protocol connect (e.g. to an unreachable host) → proper libmariadb
-  error (`MySQL Error 2002: Can't connect to server`), no crash
+  error (`Error 2002: Can't connect to server`), no crash
 - `ninja all` — clean
 
 ---
@@ -1741,6 +1741,95 @@ spells `mysql-sql [schema]>`/`mysql-py>`: `Prompt_manager`'s default style
 word from `shcore::k_shell_plain_prompt_prefix` instead: `mariadb-sql [shop]>`,
 `mariadb-py>`, as `prompt_classic.json` does.
 
+### 14.12 Error names follow the Python classes
+
+Upstream names the same error differently in each output. A server or
+client-library error is `MySQL Error 1146 (42S02): …` on the command line and
+from `\connect`, `"type":"MySQL Error"` in `--json` output, and
+`mysqlsh.DBError: MySQL Error (1146): …` in Python, whichever server it came
+from (Connector/C's own errors, 2xxx, come from no server at all). A shell error
+with a code (50000 and up) is `MYSQLSH 53025: …` on the command line, the
+internal type of `Exception(message, code)`, and
+`mysqlsh.Error: Shell Error (53025): …` in Python.
+
+Each kind now has one name, the Python class that scripts catch, in both builds:
+
+| Kind | Command line | `--json` type | Python |
+|---|---|---|---|
+| database error | `DBError 1146 (42S02): …` | `DBError` | `mysqlsh.DBError: (1146) …` |
+| shell error with a code | `Error 53025: …` | `Error` | `mysqlsh.Error: (53025) …` |
+| a plugin's `mysqlsh.Error` without a code | `Error: …` | `Error` | `mysqlsh.Error: …` |
+| invalid argument or value | `ValueError: …` | `ValueError` | `ValueError: …` |
+| wrong type | `TypeError: …` | `TypeError` | `TypeError: …` |
+| any other error | `RuntimeError: …` | `RuntimeError` | `RuntimeError: …` |
+| a plugin's Python exception | its class, `KeyError: …` | its class | the same exception |
+
+- The exception types: `Exception::mysql_error_with_code[_and_state]()`
+  ([mysqlshdk/include/scripting/types.h](mysqlshdk/include/scripting/types.h))
+  and `Exception(message, code)`
+  ([mysqlshdk/scripting/types.cc](mysqlshdk/scripting/types.cc)). A plain
+  `shcore::Error` with a code already formatted as `Error <code>: …`.
+- Errors without a code: upstream prints the internal type of the exception
+  (`ArgumentError: …`, `LogicError: …`, `MetadataError: …`, `ParserError: …`) on
+  the command line and in JSON output, while Python raises `ValueError` for an
+  `ArgumentError` and `RuntimeError` for the others, with the type written into
+  the message (`RuntimeError: LogicError: …`, and `RuntimeError: ValueError: …`
+  for the internal `ValueError`). A plugin's built-in Python exception, such as
+  `ValueError`, also reached a Python caller as `RuntimeError: ValueError: …`, as
+  did the shell's own argument errors once they had passed through a plugin.
+  `Exception::python_type()` now maps each internal type to the Python class it
+  reaches Python as (`ArgumentError` and `ValueError` to `ValueError`; `LogicError`,
+  `MetadataError`, `ParserError` and `ScriptingError` to `RuntimeError`), and
+  `format()`, the JSON error object (`output_error()`, printed by `Base_shell` and
+  `Shell_sql`) and `Python_context::set_python_error()` use it; Python raises the
+  built-in class of that name, and names any other class in the message. The
+  internal types stay for the code that checks them (`is_metadata()`,
+  `is_runtime()` in the AdminAPI). The help says `ValueError` and `RuntimeError`
+  where it said `ArgumentError` and `LogicError`.
+- An exception that Python code raises, a plugin's, reached a Python caller
+  that called the plugin through the shell as a new exception built from its
+  text: `RuntimeError: PluginError: …` for the plugin's own class, losing its
+  attributes, `mysqlsh.Error` for a subclass of it, and a built-in exception with
+  its text quoted again (`KeyError('x')` read `"'x'\n"`). `throw_python_error()`
+  ([mysqlshdk/scripting/python_types.cc](mysqlshdk/scripting/python_types.cc))
+  now keeps the exception object in the `shcore::Exception`
+  (`python_exception()`), and `set_python_error()` raises that object again, so
+  the caller gets the plugin's exception itself.
+- `Exception::is_mysql()` tells a database error by its code, below 50000, as
+  Python does when it picks `DBError`, instead of comparing the type: a Python
+  exception that a plugin raises passes through with its class name as type, so
+  a class named like the database type was taken for a database error.
+- `mysqlshdk::db::Error::format()`
+  ([mysqlshdk/libs/db/session.h](mysqlshdk/libs/db/session.h)), which
+  `main.cc` and `Mysql_shell::cmd_connect()` now call instead of building the
+  same text themselves.
+- Python's `str()` holds no kind word, since the class name says it, as with
+  Python's own `OSError` (`[Errno 2] No such file or directory`): `(1146) …`,
+  `(53025) …`, and the message alone without a code (`Error.__str__`,
+  [python/packages/mysqlsh/__init__.py](python/packages/mysqlsh/__init__.py),
+  which `DBError` now inherits). Places that show `str()` alone, such as an MCP
+  tool error, no longer carry a `Shell Error: ` prefix. The code stays in
+  parentheses, so code that looks for it, such as the VS Code extension's check
+  for `(1227)`, keeps working.
+
+SQL mode already printed errors as the `mariadb` client does
+(`ERROR: 1146 (42S02): …`), and still does. The JavaScript, `py_oci` and `py_aws`
+suites, which no build runs, keep upstream's expectations.
+
+Upstream meant to hide shell error codes: `Exception::format()` skipped the code
+when `is_mysqlsh()` was true. In 2019 `is_mysqlsh()` was changed to compare
+`MySQL Shell Error`, a type nothing creates, so the codes have been shown since,
+and the guides refer to them. `is_mysqlsh()` and its check are removed.
+
+A plugin's `mysqlsh.Error("message")`, without a code, printed as
+`Error: Shell Error: message` (`RuntimeError: Error: Shell Error: …` in Python
+mode): it stored `args` as `("message", None)`, which
+`get_code_and_msg()` ([mysqlshdk/scripting/python_context.cc](mysqlshdk/scripting/python_context.cc))
+does not read, so the shell printed the Python exception as such.
+`Error.__init__` now stores `(None, "message")`, and the error is a
+`mysqlsh.Error` without a code: `Error: message` on the command line, and the
+plugin's own exception in Python (see below).
+
 ## 15. Shell behaviour changes
 
 Changes to the shell's own behaviour, in both builds, that are not tied to the
@@ -1762,3 +1851,21 @@ value that isn't an integer, a finite number or a string of the form
 JSON invalid. Python `Decimal` values are still refused, as any other object:
 the value conversion has no decimal type, and the string does the same job.
 The MRS SQL handler builds its results from values alone, none of them decimal.
+
+### 15.2 Database errors keep their SQLSTATE through Python
+
+Upstream drops the SQLSTATE whenever a database error crosses the Python
+boundary. `Python_context::set_shell_error()` builds `mysqlsh.DBError` from the
+code and message only, so `DBError.sqlstate` is always `None`, and
+`throw_if_mysqlsh_error()` turns a `DBError` back into an exception without a
+state, so a query error that a plugin lets through, or a `DBError` it raises
+with a SQLSTATE, prints without it (`MySQL Error 1146: …`).
+On the way the error also passes through `Cpp_object_bridge::call_function()`
+([mysqlshdk/scripting/types/cpp.cc](mysqlshdk/scripting/types/cpp.cc)) and the
+`CATCH_AND_TRANSLATE` macros
+([modules/mysqlxtest_utils.h](modules/mysqlxtest_utils.h)), which also dropped it.
+All four now carry it: `set_shell_error()` takes the SQLSTATE and passes it as
+the third argument of `DBError`, and `throw_if_mysqlsh_error()` reads
+`DBError.sqlstate` back
+([mysqlshdk/scripting/python_context.cc](mysqlshdk/scripting/python_context.cc)).
+`str(DBError)` has no SQLSTATE: `(1146) …` (§14.12).

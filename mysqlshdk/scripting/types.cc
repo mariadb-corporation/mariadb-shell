@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2014, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -538,7 +539,7 @@ Exception::Exception(const std::string &message, int code,
 
 Exception::Exception(const std::string &message, int code)
     : shcore::Error(message, code) {
-  _error = shcore::make_dict("type", Value("MYSQLSH"), "message",
+  _error = shcore::make_dict("type", Value("Error"), "message",
                              Value(message), "code", Value(code));
 }
 
@@ -685,18 +686,49 @@ bool Exception::is_metadata() const {
   return strcmp(type(), "MetadataError") == 0;
 }
 
-bool Exception::is_mysql() const { return strcmp(type(), "MySQL Error") == 0; }
-
-bool Exception::is_mysqlsh() const {
-  return strcmp(type(), "MySQL Shell Error") == 0;
+bool Exception::is_mysql() const {
+  // the code tells a database error, from the client library or the server,
+  // from the shell's own (50000 and up, as Python_context::set_shell_error()
+  // tells them apart); the type cannot, as a Python exception passing through
+  // takes its class name as type
+  return code() > 0 && code() < 50000;
 }
 
 bool Exception::is_parser() const { return strcmp(type(), "ParserError") == 0; }
 
+const char *Exception::python_type() const noexcept {
+  // the shell's own types, by the Python class they reach Python as; any
+  // other type is a Python exception's class name already (a plugin's
+  // exception passing through), or the shell's DBError and Error
+  static constexpr std::pair<std::string_view, const char *> k_python_types[] =
+      {
+          {"ArgumentError", "ValueError"},  {"ValueError", "ValueError"},
+          {"TypeError", "TypeError"},       {"RuntimeError", "RuntimeError"},
+          {"LogicError", "RuntimeError"},   {"MetadataError", "RuntimeError"},
+          {"ParserError", "RuntimeError"},  {"ScriptingError", "RuntimeError"},
+      };
+
+  const auto t = type();
+
+  for (const auto &[from, to] : k_python_types) {
+    if (from == t) return to;
+  }
+
+  return t;
+}
+
+std::shared_ptr<Value::Map_type> Exception::output_error() const {
+  auto error = std::make_shared<Value::Map_type>(*_error);
+
+  if (error->has_key("type")) (*error)["type"] = Value(python_type());
+
+  return error;
+}
+
 std::string Exception::format() const {
   std::string error_message;
 
-  std::string type = _error->get_string("type", "");
+  std::string type = _error->has_key("type") ? python_type() : "";
   std::string message = what();
   std::string state = _error->get_string("state", "");
   std::string error_location = _error->get_string("location", "");
@@ -704,8 +736,8 @@ std::string Exception::format() const {
   if (!message.empty()) {
     if (!type.empty()) error_message += type;
 
-    if (code() != -1 &&
-        !is_mysqlsh()) {  // don't show shell error codes for now
+    // a parser error carries code 0, which is no code
+    if (code() > 0) {
       error_message += " " + std::to_string(code());
       if (!state.empty()) error_message += " (" + state + ")";
     }

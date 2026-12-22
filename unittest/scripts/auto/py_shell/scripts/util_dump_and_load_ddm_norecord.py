@@ -56,7 +56,8 @@ def prepare_for_copy(wipe_target=True):
 
 def prepare_error_msg(error, msg):
     is_re = is_re_instance(msg)
-    full_msg = "{0}: {1}".format(re.escape(error) if is_re else error, msg.pattern if is_re else msg)
+    sep = " " if error.endswith(")") else ": "
+    full_msg = "{0}{1}{2}".format(re.escape(error) if is_re else error, sep, msg.pattern if is_re else msg)
     if is_re:
         full_msg = re.compile("^" + full_msg)
     return full_msg
@@ -207,7 +208,7 @@ for table in [table_with_allow_role_policy, table_with_deny_role_policy, table_w
     src_session.run_sql("INSERT INTO !.! VALUES (1, 112233445), (2, 566778899), (3, 101112131)", [target_schema, table])
 
 #@<> WL17279-FR1.2 - 'allowDataMasking' option - default value is False
-EXPECT_FAIL("Shell Error (52042)", "Unable to dump unmasked table data")
+EXPECT_FAIL("(52042)", "Unable to dump unmasked table data")
 
 EXPECT_STDOUT_CONTAINS(f"""
 ERROR: One or more data masking policies deny access to table data.
@@ -227,7 +228,7 @@ To continue with the dump you must do one of the following:
 # remove all default roles
 src_session.run_sql(f"SET DEFAULT ROLE NONE TO {current_user}")
 
-EXPECT_FAIL("Shell Error (52042)", "Unable to dump unmasked table data", {"dataMaskingPolicies": True})
+EXPECT_FAIL("(52042)", "Unable to dump unmasked table data", {"dataMaskingPolicies": True})
 
 EXPECT_STDOUT_CONTAINS(f"""
 ERROR: One or more data masking policies deny access to table data.
@@ -246,7 +247,7 @@ To continue with the dump you must do one of the following:
 # remove all default roles
 src_session.run_sql(f"SET DEFAULT ROLE gdpr TO {current_user}")
 
-EXPECT_FAIL("Shell Error (52042)", "Unable to dump unmasked table data", {"dataMaskingPolicies": True})
+EXPECT_FAIL("(52042)", "Unable to dump unmasked table data", {"dataMaskingPolicies": True})
 
 EXPECT_STDOUT_CONTAINS(f"""
 ERROR: One or more data masking policies deny access to table data.
@@ -267,13 +268,13 @@ EXPECT_SUCCESS({ "dataMaskingPolicies": False, "allowDataMasking": True })
 revoke_ddm_privilege(src_session)
 
 #@<> WL17279-FR1.3 - missing privilege and dumping policies
-EXPECT_FAIL("Shell Error (52007)", f"User {current_user} is missing the following global privilege(s): MANAGE_DATA_MASKING_POLICY.", { "dataMaskingPolicies": True })
+EXPECT_FAIL("(52007)", f"User {current_user} is missing the following global privilege(s): MANAGE_DATA_MASKING_POLICY.", { "dataMaskingPolicies": True })
 
 #@<> WL17279-FR1.3 - missing privilege and not dumping policies
 EXPECT_SUCCESS({ "dataMaskingPolicies": False, "allowDataMasking": True })
 
 #@<> WL17279-FR1.3 - missing privilege, not dumping policies, dumping tables which use policies and do not allow data to be masked
-EXPECT_FAIL("Shell Error (52041)", "The current user does not have the 'MANAGE_DATA_MASKING_POLICY' policy, unable to check whether dumped data will be masked.", { "dataMaskingPolicies": False, "allowDataMasking": False })
+EXPECT_FAIL("(52041)", "The current user does not have the 'MANAGE_DATA_MASKING_POLICY' policy, unable to check whether dumped data will be masked.", { "dataMaskingPolicies": False, "allowDataMasking": False })
 
 #@<> WL17279-FR1.3 - missing privilege, not dumping policies, not dumping tables which use policies and do not allow data to be masked
 EXPECT_SUCCESS({ "dataMaskingPolicies": False, "allowDataMasking": False, "includeTables": [table_without_policy_quoted] })
@@ -303,7 +304,7 @@ EXPECT_DDM_NOT_DUMPED()
 EXPECT_STDOUT_NOT_CONTAINS("mask")
 
 #@<> WL17279-FR1.3 - missing privilege, not dumping DLL, dumping tables which use policies
-EXPECT_FAIL("Shell Error (52041)", "The current user does not have the 'MANAGE_DATA_MASKING_POLICY' policy, unable to check whether dumped data will be masked.", { "dataOnly": True, "dataMaskingPolicies": True })
+EXPECT_FAIL("(52041)", "The current user does not have the 'MANAGE_DATA_MASKING_POLICY' policy, unable to check whether dumped data will be masked.", { "dataOnly": True, "dataMaskingPolicies": True })
 
 #@<> WL17279-FR1.3 - missing privilege, not dumping DLL, not dumping tables which use policies
 EXPECT_SUCCESS({ "dataOnly": True, "dataMaskingPolicies": True, "includeTables": [table_without_policy_quoted] })
@@ -322,7 +323,7 @@ EXPECT_SUCCESS({"allowDataMasking": True})
 #@<> WL17279-FR2.1 - target version does not support DDM - {__dbug}
 testutil.dbug_set("+d,dump_loader_ddm_unsupported_version")
 
-EXPECT_LOAD_FAIL("Shell Error (53038)", "The dump contains dynamic data masking DDL which requires server 9.7.0 or newer.")
+EXPECT_LOAD_FAIL("(53038)", "The dump contains dynamic data masking DDL which requires server 9.7.0 or newer.")
 
 testutil.dbug_set("")
 
@@ -350,7 +351,7 @@ enable_dynamic_data_masking(tgt_session)
 revoke_ddm_privilege(tgt_session)
 
 #@<> WL17279-FR2.3 - load when user is missing the privilege
-EXPECT_LOAD_FAIL("MySQL Error (1227)", "Access denied; you need (at least one of) the MANAGE_DATA_MASKING_POLICY privilege(s) for this operation")
+EXPECT_LOAD_FAIL("(1227)", "Access denied; you need (at least one of) the MANAGE_DATA_MASKING_POLICY privilege(s) for this operation")
 
 #@<> WL17279-FR2.3 - restore MANAGE_DATA_MASKING_POLICY privilege, load DDL, revoke again
 grant_ddm_privilege(tgt_session)
@@ -375,7 +376,7 @@ tgt_session.run_sql("""CREATE MASKING POLICY mask_ssn(ssn)
   END""")
 
 #@<> WL17279-FR2.4 - load when target has a policy with the same name
-EXPECT_LOAD_FAIL("Shell Error (53021)", "While 'Checking for pre-existing objects': Duplicate objects found in destination database", wipe_target=False)
+EXPECT_LOAD_FAIL("(53021)", "While 'Checking for pre-existing objects': Duplicate objects found in destination database", wipe_target=False)
 
 #@<> WL17279-FR2.4 - load when target has a policy with the same name - ignore existing
 EXPECT_LOAD_SUCCESS({"ignoreExistingObjects": True}, wipe_target=False)
@@ -425,7 +426,7 @@ EXPECT_JSON_EQ(snapshot_schemas(src_session), snapshot_schemas(tgt_session))
 
 #@<> WL17279-FR4 - util.dumpSchemas() - do not allow data masking
 prepare_for_dump()
-EXPECT_THROWS(lambda: util.dump_schemas([target_schema], dump_dir, {"allowDataMasking": False, "showProgress": False}), "Shell Error (52042): Unable to dump unmasked table data")
+EXPECT_THROWS(lambda: util.dump_schemas([target_schema], dump_dir, {"allowDataMasking": False, "showProgress": False}), "(52042) Unable to dump unmasked table data")
 
 #@<> WL17279-FR4 - util.dumpSchemas() - allow data masking
 prepare_for_dump()
@@ -443,7 +444,7 @@ The "allowDataMasking" dump option is enabled, ignoring this issue.
 
 #@<> WL17279-FR4 - util.dumpTables() - do not allow data masking
 prepare_for_dump()
-EXPECT_THROWS(lambda: util.dump_tables(target_schema, [table_with_allow_user_policy], dump_dir, {"allowDataMasking": False, "showProgress": False}), "Shell Error (52042): Unable to dump unmasked table data")
+EXPECT_THROWS(lambda: util.dump_tables(target_schema, [table_with_allow_user_policy], dump_dir, {"allowDataMasking": False, "showProgress": False}), "(52042) Unable to dump unmasked table data")
 
 #@<> WL17279-FR4 - util.dumpTables() - allow data masking
 prepare_for_dump()
@@ -460,7 +461,7 @@ The "allowDataMasking" dump option is enabled, ignoring this issue.
 
 #@<> WL17279-FR4 - util.exportTable() - do not allow data masking
 prepare_for_dump()
-EXPECT_THROWS(lambda: util.export_table(table_with_allow_user_policy_quoted, dump_dir, {"allowDataMasking": False, "showProgress": False}), "Shell Error (52042): Unable to dump unmasked table data")
+EXPECT_THROWS(lambda: util.export_table(table_with_allow_user_policy_quoted, dump_dir, {"allowDataMasking": False, "showProgress": False}), "(52042) Unable to dump unmasked table data")
 
 #@<> WL17279-FR4 - util.exportTable() - allow data masking
 prepare_for_dump()
@@ -477,7 +478,7 @@ The "allowDataMasking" dump option is enabled, ignoring this issue.
 
 #@<> WL17279-FR4 - util.copySchemas() - do not allow data masking
 prepare_for_copy()
-EXPECT_THROWS(lambda: util.copy_schemas([target_schema], __sandbox_uri2, {"allowDataMasking": False, "showProgress": False}), "Shell Error (52042): Unable to dump unmasked table data")
+EXPECT_THROWS(lambda: util.copy_schemas([target_schema], __sandbox_uri2, {"allowDataMasking": False, "showProgress": False}), "(52042) Unable to dump unmasked table data")
 
 #@<> WL17279-FR4 - util.copySchemas() - allow data masking
 prepare_for_copy()
@@ -495,7 +496,7 @@ SRC: The "allowDataMasking" dump option is enabled, ignoring this issue.
 
 #@<> WL17279-FR4 - util.copyTables() - do not allow data masking
 prepare_for_copy()
-EXPECT_THROWS(lambda: util.copy_tables(target_schema, [table_with_allow_user_policy], __sandbox_uri2, {"allowDataMasking": False, "showProgress": False}), "Shell Error (52042): Unable to dump unmasked table data")
+EXPECT_THROWS(lambda: util.copy_tables(target_schema, [table_with_allow_user_policy], __sandbox_uri2, {"allowDataMasking": False, "showProgress": False}), "(52042) Unable to dump unmasked table data")
 
 #@<> WL17279-FR4 - util.copyTables() - allow data masking
 prepare_for_copy()

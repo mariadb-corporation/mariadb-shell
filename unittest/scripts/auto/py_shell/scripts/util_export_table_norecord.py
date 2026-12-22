@@ -133,7 +133,8 @@ def EXPECT_FAIL(error, msg, table, outputUrl, options = {}, expect_file_created 
     shutil.rmtree(test_output_absolute_parent, True)
     os.mkdir(test_output_absolute_parent)
     is_re = is_re_instance(msg)
-    full_msg = "{0}: {1}".format(re.escape(error) if is_re else error, msg.pattern if is_re else msg)
+    sep = " " if error.endswith(")") else ": "
+    full_msg = "{0}{1}{2}".format(re.escape(error) if is_re else error, sep, msg.pattern if is_re else msg)
     if is_re:
         full_msg = re.compile("^" + full_msg)
     EXPECT_THROWS(lambda: util.export_table(table, outputUrl, options), full_msg)
@@ -414,7 +415,7 @@ EXPECT_FALSE(os.path.isdir(test_output_absolute_parent))
 shutil.rmtree(test_output_absolute_parent, True)
 EXPECT_FALSE(os.path.isdir(test_output_absolute_parent))
 os.makedirs(test_output_absolute)
-EXPECT_THROWS(lambda: util.export_table(quote(types_schema, types_schema_tables[0]), test_output_absolute, { "showProgress": False }), re.compile(r"Error: Shell Error \(52006\): (While '.*': )?Fatal error during dump"))
+EXPECT_THROWS(lambda: util.export_table(quote(types_schema, types_schema_tables[0]), test_output_absolute, { "showProgress": False }), re.compile(r"Error: \(52006\) (While '.*': )?Fatal error during dump"))
 EXPECT_STDOUT_CONTAINS("Cannot open file '{0}': ".format(absolute_path_for_output(test_output_absolute)))
 
 #@<> WL13804-FR4.4 - If the output file exists, it must be overwritten. (1)
@@ -647,8 +648,8 @@ session.run_sql("SET NAMES 'utf8mb4';")
 
 #@<> WL13804-FR5.8.1 - If the value of the `defaultCharacterSet` option is not a character set supported by the MySQL server, an exception must be thrown. (1)
 # WL13804-TSFR_5_8_1_3
-EXPECT_FAIL("MySQL Error (1115)", "Unknown character set: ''", quote(types_schema, types_schema_tables[0]), test_output_relative, { "defaultCharacterSet": "" })
-EXPECT_FAIL("MySQL Error (1115)", "Unknown character set: 'dummy'", quote(types_schema, types_schema_tables[0]), test_output_relative, { "defaultCharacterSet": "dummy" })
+EXPECT_FAIL("(1115)", "Unknown character set: ''", quote(types_schema, types_schema_tables[0]), test_output_relative, { "defaultCharacterSet": "" })
+EXPECT_FAIL("(1115)", "Unknown character set: 'dummy'", quote(types_schema, types_schema_tables[0]), test_output_relative, { "defaultCharacterSet": "dummy" })
 
 #@<> WL13804-FR5.8.2 - If the `defaultCharacterSet` option is not given, a default value of `"utf8mb4"` must be used instead. (1)
 # WL13804-TSFR_5_8_2_1
@@ -1062,11 +1063,11 @@ open(test_output_absolute, 'a').close()
 # change permissions to read only
 os.chmod(test_output_absolute, stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)
 # expect failure
-EXPECT_THROWS(lambda: util.export_table(quote(types_schema, types_schema_tables[0]), test_output_absolute), re.compile(r"Error: Shell Error \(52006\): (While '.*': )?Fatal error during dump"))
+EXPECT_THROWS(lambda: util.export_table(quote(types_schema, types_schema_tables[0]), test_output_absolute), re.compile(r"Error: \(52006\) (While '.*': )?Fatal error during dump"))
 EXPECT_STDOUT_CONTAINS("Cannot open file '{0}': Permission denied".format(absolute_path_for_output(test_output_absolute)))
 
 #@<> WL13804-TSFR_4_4_2 - compressed file {__os_type != "windows"} (6)
-EXPECT_THROWS(lambda: util.export_table(quote(types_schema, types_schema_tables[0]), test_output_absolute, { "compression": "zstd" }), re.compile(r"Error: Shell Error \(52006\): (While '.*': )?Fatal error during dump"))
+EXPECT_THROWS(lambda: util.export_table(quote(types_schema, types_schema_tables[0]), test_output_absolute, { "compression": "zstd" }), re.compile(r"Error: \(52006\) (While '.*': )?Fatal error during dump"))
 EXPECT_STDOUT_CONTAINS("Cannot open file '{0}': Permission denied".format(absolute_path_for_output(test_output_absolute)))
 
 #@<> WL13804-TSFR_4_1_1 (6)
@@ -1131,7 +1132,7 @@ os.mkdir(tested_dir)
 # change permissions to read only
 os.chmod(tested_dir, stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)
 # expect failure
-EXPECT_THROWS(lambda: util.export_table(quote(types_schema, types_schema_tables[0]), os.path.join(tested_dir, "test")), re.compile(r"Error: Shell Error \(52006\): (While '.*': )?Fatal error during dump"))
+EXPECT_THROWS(lambda: util.export_table(quote(types_schema, types_schema_tables[0]), os.path.join(tested_dir, "test")), re.compile(r"Error: \(52006\) (While '.*': )?Fatal error during dump"))
 EXPECT_STDOUT_CONTAINS("Cannot open file '{0}': Permission denied".format(absolute_path_for_output(os.path.join(tested_dir, "test"))))
 
 #@<> WL13804-TSFR_4_3_3 (6)
@@ -1253,12 +1254,12 @@ TEST_LOAD(schema_name, no_partitions_table_name, { "where": "id > 12345 AND (id 
 EXPECT_GT(count_rows(schema_name, no_partitions_table_name), count_rows(verification_schema, verification_table))
 
 #@<> WL15311_TSFR_1_2_1 (7)
-EXPECT_FAIL("Error: Shell Error (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), quote(schema_name, no_partitions_table_name), test_output_absolute, { "where": "THIS_IS_NO_SQL", "showProgress": False }, expect_file_created = True)
-EXPECT_STDOUT_CONTAINS(f"MySQL Error 1054 (42S22): {unknown_column_in_where('THIS_IS_NO_SQL')}")
+EXPECT_FAIL("Error: (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), quote(schema_name, no_partitions_table_name), test_output_absolute, { "where": "THIS_IS_NO_SQL", "showProgress": False }, expect_file_created = True)
+EXPECT_STDOUT_CONTAINS(f"DBError 1054 (42S22): {unknown_column_in_where('THIS_IS_NO_SQL')}")
 
 WIPE_STDOUT()
-EXPECT_FAIL("Error: Shell Error (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), quote(schema_name, no_partitions_table_name), test_output_absolute, { "where": "1 = 1 ; DROP TABLE mysql.user ; SELECT 1 FROM DUAL", "showProgress": False }, expect_file_created = True)
-EXPECT_STDOUT_CONTAINS(f"MySQL Error 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your {server_vendor_name} server version for the right syntax to use near '; DROP TABLE mysql.user ; SELECT 1 FROM DUAL) ORDER BY")
+EXPECT_FAIL("Error: (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), quote(schema_name, no_partitions_table_name), test_output_absolute, { "where": "1 = 1 ; DROP TABLE mysql.user ; SELECT 1 FROM DUAL", "showProgress": False }, expect_file_created = True)
+EXPECT_STDOUT_CONTAINS(f"DBError 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your {server_vendor_name} server version for the right syntax to use near '; DROP TABLE mysql.user ; SELECT 1 FROM DUAL) ORDER BY")
 
 WIPE_STDOUT()
 EXPECT_FAIL("ValueError", f"Malformed condition used for table '{schema_name}'.'{no_partitions_table_name}': 1 = 1) --", quote(schema_name, no_partitions_table_name), test_output_absolute, { "where": "1 = 1) --", "showProgress": False })

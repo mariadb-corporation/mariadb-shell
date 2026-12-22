@@ -1012,7 +1012,7 @@ LOAD DATA statement. If a content size of data file is bigger than this option
 value, then multiple LOAD DATA statements will be executed per single file.
 If this option is not specified explicitly, dump data file sub-chunking will be
 disabled. Use this option with value less or equal to global variable
-'max_binlog_cache_size' to mitigate "MySQL Error 1197 (HY000): Multi-statement
+'max_binlog_cache_size' to mitigate "DBError 1197 (HY000): Multi-statement
 transaction required more than 'max_binlog_cache_size' bytes of storage".
 Unit suffixes: k (Kilobytes), M (Megabytes), G (Gigabytes).
 Minimum value: 4096.

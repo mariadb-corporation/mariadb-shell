@@ -354,7 +354,7 @@ TEST_F(Command_line_connection_test, uri_ssl_mode_classic) {
                          ? "HY000"
                          : "08004";
     auto error = shcore::str_format(
-        "MySQL Error 3159 (%s): Connections using "
+        "DBError 3159 (%s): Connections using "
         "insecure transport are prohibited while "
         "--require_secure_transport=ON.",
         sql_state);
@@ -379,7 +379,7 @@ TEST_F(Command_line_connection_test, uri_ssl_mode_classic) {
           "SSL:                          Not in use.");
     } else {
       MY_EXPECT_CMD_OUTPUT_CONTAINS(
-          "MySQL Error 2026: SSL connection error: SSL is required "
+          "DBError 2026: SSL connection error: SSL is required "
           "but the server doesn't support it");
       _output.clear();
     }
@@ -417,7 +417,7 @@ TEST_F(Command_line_connection_test, uri_ssl_mode_node) {
           "prohibited while --require_secure_transport=ON");
     } else {
       MY_EXPECT_CMD_OUTPUT_CONTAINS(
-          "MySQL Error 1045: Secure transport required. To log in you must use "
+          "DBError 1045: Secure transport required. To log in you must use "
           "TCP+SSL or UNIX socket connection.");
     }
     _output.clear();
@@ -436,7 +436,7 @@ TEST_F(Command_line_connection_test, uri_ssl_mode_node) {
     execute_in_session(ssl_uri, "--mysqlx");
     MY_EXPECT_CMD_OUTPUT_CONTAINS("Creating an X protocol session to");
     MY_EXPECT_CMD_OUTPUT_CONTAINS(
-        "MySQL Error 5001: Capability prepare failed for 'tls'");
+        "DBError 5001: Capability prepare failed for 'tls'");
     _output.clear();
 #endif
   }
@@ -745,9 +745,9 @@ TEST_F(Command_line_connection_test, auth_method) {
 #ifdef HAVE_X_PROTOCOL
   const auto protocol_mismatch_error =
       _target_server_version >= mysqlshdk::utils::Version("8.0.0")
-          ? "MySQL Error 2007 (HY000): Protocol mismatch; server version = 11, "
+          ? "DBError 2007 (HY000): Protocol mismatch; server version = 11, "
             "client version = 10"
-          : "MySQL Error 2013 (HY000): Lost connection to MySQL server at "
+          : "DBError 2013 (HY000): Lost connection to MySQL server at "
             "'waiting for initial communication packet', system error: ";
 
   // auto: X port - invalid authentication method
@@ -796,7 +796,7 @@ TEST_F(Command_line_connection_test, auth_method) {
            "--auth-method=invalid", "--mysqlx", "-e", "\\status", NULL});
   MY_EXPECT_CMD_OUTPUT_CONTAINS("Creating an X protocol session");
   MY_EXPECT_CMD_OUTPUT_CONTAINS(
-      "MySQL Error 2505: Failed to set the authentication method: Invalid "
+      "DBError 2505: Failed to set the authentication method: Invalid "
       "value for option");
 
   // mysqlx: X port - valid authentication method
@@ -816,7 +816,7 @@ TEST_F(Command_line_connection_test, auth_method) {
            "--auth-method=invalid", "--mysqlx", "-e", "\\status", NULL});
   MY_EXPECT_CMD_OUTPUT_CONTAINS("Creating an X protocol session");
   MY_EXPECT_CMD_OUTPUT_CONTAINS(
-      "MySQL Error 2505: Failed to set the authentication method: Invalid "
+      "DBError 2505: Failed to set the authentication method: Invalid "
       "value for option");
 
   // mysqlx: classic port - valid authentication method
@@ -824,7 +824,7 @@ TEST_F(Command_line_connection_test, auth_method) {
            "--auth-method=PLAIN", "--mysqlx", "-e", "\\status", NULL});
   MY_EXPECT_CMD_OUTPUT_CONTAINS("Creating an X protocol session");
   MY_EXPECT_CMD_OUTPUT_CONTAINS(
-      "MySQL Error 2027: Requested session assumes MySQL X Protocol but");
+      "DBError 2027: Requested session assumes MySQL X Protocol but");
   MY_EXPECT_CMD_OUTPUT_CONTAINS(
       "seems to speak the classic MySQL protocol (Unexpected response received "
       "from server, msg-id:");

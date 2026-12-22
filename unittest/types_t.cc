@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2014, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -1456,6 +1457,63 @@ TEST(Types_yaml, multiline_string) {
 )";
 
   EXPECT_EQ(expected, Value{array}.yaml());
+}
+
+TEST(ExceptionTests, is_mysql) {
+  // the code tells a database error, from the client library or the server,
+  // from the shell's own, whatever the type is called
+  EXPECT_TRUE(Exception::mysql_error_with_code("m", 1146).is_mysql());
+  EXPECT_TRUE(
+      Exception::mysql_error_with_code_and_state("m", 2013, "HY000").is_mysql());
+  EXPECT_TRUE(Exception::error_with_code("RuntimeError", "m", 2003).is_mysql());
+
+  EXPECT_FALSE(Exception("m", 53025).is_mysql());
+  EXPECT_FALSE(Exception::runtime_error("m").is_mysql());
+  // a plugin's Python exception passes through with its class name as type
+  EXPECT_FALSE(Exception::scripting_error("DBError", "m", "").is_mysql());
+}
+
+TEST(ExceptionTests, python_type) {
+  // every output names an error after the Python class it reaches Python as
+  EXPECT_STREQ("DBError", Exception::mysql_error_with_code("m", 1146).python_type());
+  EXPECT_STREQ("Error", Exception("m", 53025).python_type());
+  EXPECT_STREQ("ValueError", Exception::argument_error("m").python_type());
+  EXPECT_STREQ("ValueError", Exception::value_error("m").python_type());
+  EXPECT_STREQ("TypeError", Exception::type_error("m").python_type());
+  EXPECT_STREQ("RuntimeError", Exception::runtime_error("m").python_type());
+  EXPECT_STREQ("RuntimeError", Exception::logic_error("m").python_type());
+  EXPECT_STREQ("RuntimeError", Exception::metadata_error("m").python_type());
+  EXPECT_STREQ("RuntimeError", Exception::parser_error("m").python_type());
+  EXPECT_STREQ("RuntimeError", Exception::scripting_error("m").python_type());
+  // a plugin's Python exception keeps its class
+  EXPECT_STREQ("KeyError", Exception::scripting_error("KeyError", "'x'", "").python_type());
+
+  // the internal type is still there for the code that checks it
+  EXPECT_TRUE(Exception::argument_error("m").is_argument());
+  EXPECT_TRUE(Exception::metadata_error("m").is_metadata());
+}
+
+TEST(ExceptionTests, format_uses_python_type) {
+  EXPECT_EQ("ValueError: m", Exception::argument_error("m").format());
+  EXPECT_EQ("RuntimeError: m", Exception::logic_error("m").format());
+  EXPECT_EQ("RuntimeError: m", Exception::parser_error("m").format());
+  EXPECT_EQ("KeyError: 'x'",
+            Exception::scripting_error("KeyError", "'x'", "").format());
+  EXPECT_EQ("DBError 1146 (42S02): m",
+            Exception::mysql_error_with_code_and_state("m", 1146, "42S02")
+                .format());
+  EXPECT_EQ("Error 53025: m", Exception("m", 53025).format());
+  // a mysqlsh.Error without a code
+  EXPECT_EQ("Error: m", Exception("Error", "m", -1).format());
+}
+
+TEST(ExceptionTests, output_error) {
+  // the error object JSON output prints names the Python class too
+  const auto e = Exception::argument_error("m");
+  EXPECT_EQ("ValueError", e.output_error()->get_string("type"));
+  EXPECT_EQ("m", e.output_error()->get_string("message"));
+  // without changing the exception's own
+  EXPECT_EQ("ArgumentError", e.error()->get_string("type"));
 }
 
 }  // namespace tests

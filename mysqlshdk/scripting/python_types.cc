@@ -58,11 +58,51 @@ py::Release convert(const Argument_list &args,
   return argv;
 }
 
+namespace {
+
+/**
+ * Keeps the exception being raised, which stays raised, so that the error can
+ * be raised again as the same object when it gets back to Python.
+ */
+std::shared_ptr<void> keep_raised_exception() {
+#if PY_VERSION_HEX >= 0x030c0000
+  PyObject *exception = PyErr_GetRaisedException();
+  Py_XINCREF(exception);
+  PyErr_SetRaisedException(exception);  // steals a reference
+#else
+  PyObject *type, *exception, *tb;
+  PyErr_Fetch(&type, &exception, &tb);
+  PyErr_NormalizeException(&type, &exception, &tb);
+  if (exception && tb) PyException_SetTraceback(exception, tb);
+  Py_XINCREF(exception);
+  PyErr_Restore(type, exception, tb);  // steals the references
+#endif
+
+  if (!exception) return {};
+
+  return std::shared_ptr<void>(exception, [](void *e) {
+    // the object went with the interpreter
+    if (!Py_IsInitialized()) return;
+
+    WillEnterPython lock;
+    Py_DECREF(static_cast<PyObject *>(e));
+  });
+}
+
+}  // namespace
+
 [[noreturn]] void throw_python_error(const char *fallback,
                                      Python_context *context) {
-  // converts mysqlsh.Error to shcore::Error and throws the exception, if the
-  // Python exception is something else, then just returns
-  context->throw_if_mysqlsh_error();
+  auto python_exception = keep_raised_exception();
+
+  try {
+    // converts mysqlsh.Error to shcore::Error and throws the exception, if the
+    // Python exception is something else, then just returns
+    context->throw_if_mysqlsh_error();
+  } catch (shcore::Exception &e) {
+    e.set_python_exception(std::move(python_exception));
+    throw;
+  }
 
   std::string traceback;
   std::string type;
@@ -72,7 +112,9 @@ py::Release convert(const Argument_list &args,
     error = fallback;
   }
 
-  throw Exception::scripting_error(type, error, traceback);
+  auto e = Exception::scripting_error(type, error, traceback);
+  e.set_python_exception(std::move(python_exception));
+  throw e;
 }
 
 [[noreturn]] void throw_python_error(const char *fallback) {

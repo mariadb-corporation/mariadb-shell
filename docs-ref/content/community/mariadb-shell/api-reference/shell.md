@@ -395,7 +395,7 @@ URL needs to be in the following form: `user@(host[:port]|socket)`.
 
 **Errors:**
 
-* Throws ArgumentError if URL has invalid form.
+* Throws ValueError if URL has invalid form.
 * Throws RuntimeError in the following scenarios:
 * - if configured credential helper is invalid.
 * - if deleting the credential fails.
@@ -888,7 +888,7 @@ All reports registered in those files using the register\_report() method will b
 
 **Errors:**
 
-* Throws ArgumentError in the following scenarios:
+* Throws ValueError in the following scenarios:
 * - if a report with the same name is already registered.
 * - if 'name' of a report is not a valid scripting identifier.
 * - if 'type' is not one of: 'list', 'report' or 'print'.
@@ -989,7 +989,7 @@ The URL must have the form `user@(host[:port]|socket)`. A password dictionary ma
 
 **Errors:**
 
-* Throws ArgumentError if URL has invalid form.
+* Throws ValueError if URL has invalid form.
 * Throws RuntimeError in the following scenarios:
 * - if configured credential helper is invalid.
 * - if storing the credential fails.

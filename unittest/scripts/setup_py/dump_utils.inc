@@ -45,8 +45,8 @@ server_vendor_name = "MariaDB" if __server_is_maria_db else "MySQL"
 # property of the build, not of the server.
 def cannot_connect_error(host, port):
     if __mariadb_build:
-        return ("DBError: MySQL Error (2002)", f"Can't connect to server on '{host}'")
-    return ("DBError: MySQL Error (2003)", f"Can't connect to MySQL server on '{host}:{port}'")
+        return ("DBError: (2002)", f"Can't connect to server on '{host}'")
+    return ("DBError: (2003)", f"Can't connect to MySQL server on '{host}:{port}'")
 
 # Same server-side error (1054/42S22) for an unknown column in a WHERE clause,
 # worded differently: MySQL says "in 'where clause'", MariaDB "in 'WHERE'".

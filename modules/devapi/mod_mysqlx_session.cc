@@ -1177,8 +1177,8 @@ the query string.
 
 @returns An SqlResult object.
 
-@throw LogicError if there's no open session.
-@throw ArgumentError if the parameters are invalid.
+@throw RuntimeError if there's no open session.
+@throw ValueError if the parameters are invalid.
 )*");
 /**
  * $(SESSION_RUNSQL_BRIEF)

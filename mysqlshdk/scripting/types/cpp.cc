@@ -31,6 +31,7 @@
 #include <tuple>
 
 #include "mysqlshdk/include/shellcore/utils_help.h"
+#include "mysqlshdk/libs/db/session.h"
 #include "mysqlshdk/libs/utils/log_sql.h"
 #include "mysqlshdk/libs/utils/utils_general.h"
 
@@ -610,6 +611,10 @@ Value Cpp_object_bridge::call_function(
       return func->invoke(args);
     } catch (const shcore::Exception &e) {
       throw;
+    } catch (const mysqlshdk::db::Error &e) {
+      // a server or client library error keeps its SQLSTATE
+      throw shcore::Exception::mysql_error_with_code_and_state(
+          e.what(), e.code(), e.sqlstate());
     } catch (const shcore::Error &e) {
       throw shcore::Exception(e.what(), e.code());
     } catch (const std::runtime_error &e) {

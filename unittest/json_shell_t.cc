@@ -293,7 +293,7 @@ where)*",
                           "error in your SQL syntax; check the manual that "
                           "corresponds to your %s server version for the right "
                           "syntax to use near '' at line "
-                          "3\",\"state\":\"42000\",\"type\":\"MySQL Error\"}}",
+                          "3\",\"state\":\"42000\",\"type\":\"DBError\"}}",
                           server_vendor.c_str())},
       {R"*(select * from mysql.user
 where user = 'weirdo)*",
@@ -301,7 +301,7 @@ where user = 'weirdo)*",
                           "error in your SQL syntax; check the manual that "
                           "corresponds to your %s server version for the right "
                           "syntax to use near ''weirdo' at line "
-                          "2\",\"state\":\"42000\",\"type\":\"MySQL Error\"}}",
+                          "2\",\"state\":\"42000\",\"type\":\"DBError\"}}",
                           server_vendor.c_str())}};
 
   for (const auto &input : invalid_inputs) {

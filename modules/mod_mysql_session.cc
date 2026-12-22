@@ -296,8 +296,8 @@ the query string.
 
 @returns A ClassicResult object.
 
-@throw LogicError if there's no open session.
-@throw ArgumentError if the parameters are invalid.
+@throw RuntimeError if there's no open session.
+@throw ValueError if the parameters are invalid.
 )*");
 /**
  * $(CLASSICSESSION_RUNSQL_BRIEF)
@@ -343,7 +343,7 @@ this session, so the returned session is fully independent: it has its own
 connection id, transaction context, current schema and session variables, and
 closing one session does not affect the other.
 
-@throw LogicError if there's no open session.
+@throw RuntimeError if there's no open session.
 )*");
 /**
  * $(CLASSICSESSION_CLONE_BRIEF)
@@ -376,7 +376,7 @@ Normally no query is sent, so the session's warnings, FOUND_ROWS() and
 ROW_COUNT() are kept. After a failed statement a statement is sent to get the
 current state from the server, which clears the session's warnings and errors.
 
-@throw LogicError if there's no open session.
+@throw RuntimeError if there's no open session.
 @throw a database error if that statement fails, e.g. after a lost connection.
 )*");
 /**

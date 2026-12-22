@@ -165,11 +165,11 @@ for cnf in ["[client]\nssl-verify-server-cert\n", "[client]\nssl_verify_server_c
     connect_with_cnf(cnf)
     EXPECT_STDOUT_NOT_CONTAINS("unknown option")
     EXPECT_STDOUT_NOT_CONTAINS("connected: True")
-    EXPECT_STDOUT_CONTAINS("Error 2026 (HY000)")  # CR_SSL_CONNECTION_ERROR
+    EXPECT_STDOUT_CONTAINS("DBError 2026 (HY000)")  # CR_SSL_CONNECTION_ERROR
     WIPE_OUTPUT()
 
 connect_with_cnf("", ["--ssl-verify-server-cert"])
-EXPECT_STDOUT_CONTAINS("Error 2026 (HY000)")
+EXPECT_STDOUT_CONTAINS("DBError 2026 (HY000)")
 WIPE_OUTPUT()
 
 #@<> A later --ssl-mode wins over ssl-verify-server-cert
@@ -188,7 +188,7 @@ for entry in ["skip-ssl-verify-server-cert", "disable-ssl-verify-server-cert", "
 # VERIFY_CA fails on the sandbox's self-signed certificate; cleared, it would
 # connect. Not on Windows, for the reason above.
 connect_with_cnf("[client]\nssl-mode=VERIFY_CA\nssl-verify-server-cert\nskip-ssl-verify-server-cert\n")
-EXPECT_STDOUT_CONTAINS("Error 2026 (HY000)")
+EXPECT_STDOUT_CONTAINS("DBError 2026 (HY000)")
 WIPE_OUTPUT()
 
 # -----------------------------------------------------------------------------
@@ -238,7 +238,7 @@ for cnf in ["[client]\nssl\n", "[client]\nskip-ssl\nssl\n", "[client]\nssl=0\nss
 # VERIFY_CA fails on the sandbox's self-signed certificate. Not on Windows, for
 # the reason above.
 connect_with_cnf("[client]\nssl-mode=VERIFY_CA\nskip-ssl\nssl\n")
-EXPECT_STDOUT_CONTAINS("Error 2026 (HY000)")
+EXPECT_STDOUT_CONTAINS("DBError 2026 (HY000)")
 WIPE_OUTPUT()
 
 #@<> a --ssl-mode after skip-ssl wins, and a later ssl leaves it alone

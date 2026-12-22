@@ -319,7 +319,8 @@ def EXPECT_SUCCESS(schemas, outputUrl, options = {}):
 def EXPECT_FAIL(error, msg, outputUrl, options = {}, expect_dir_created = False):
     shutil.rmtree(test_output_absolute, True)
     is_re = is_re_instance(msg)
-    full_msg = "{0}: {1}".format(re.escape(error) if is_re else error, msg.pattern if is_re else msg)
+    sep = " " if error.endswith(")") else ": "
+    full_msg = "{0}{1}{2}".format(re.escape(error) if is_re else error, sep, msg.pattern if is_re else msg)
     if is_re:
         full_msg = re.compile("^" + full_msg)
     EXPECT_THROWS(lambda: util.dump_instance(outputUrl, options), full_msg)
@@ -952,8 +953,8 @@ EXPECT_FILE_CONTAINS("CREATE TABLE IF NOT EXISTS `{0}`".format(test_table_non_un
 #@<> WL13807: WL13804-FR5.8.1 - If the value of the `defaultCharacterSet` option is not a character set supported by the MySQL server, an exception must be thrown. (1)
 # WL13807-TSFR4_41
 # WL14841-TSFR_4_1
-EXPECT_FAIL("MySQL Error (1115)", "Unknown character set: ''", test_output_relative, { "defaultCharacterSet": "" })
-EXPECT_FAIL("MySQL Error (1115)", "Unknown character set: 'dummy'", test_output_relative, { "defaultCharacterSet": "dummy" })
+EXPECT_FAIL("(1115)", "Unknown character set: ''", test_output_relative, { "defaultCharacterSet": "" })
+EXPECT_FAIL("(1115)", "Unknown character set: 'dummy'", test_output_relative, { "defaultCharacterSet": "dummy" })
 
 #@<> WL13807: WL13804-FR5.8.2 - If the `defaultCharacterSet` option is not given, a default value of `"utf8mb4"` must be used instead. (1)
 # WL13807-TSFR4_39
@@ -1366,7 +1367,7 @@ EXPECT_FAIL("ValueError", "Argument #2: Malformed hostname. Cannot use \"'\" or 
 session.run_sql("CREATE USER IF NOT EXISTS 'foo''bar'@'localhost' IDENTIFIED BY 'pwd';")
 
 # WL14841-TSFR_1_1
-EXPECT_FAIL("Error: Shell Error (52036)", "Account 'foo\\'bar'@'localhost' contains the ' character, which is not supported", test_output_absolute, {}, True)
+EXPECT_FAIL("Error: (52036)", "Account 'foo\\'bar'@'localhost' contains the ' character, which is not supported", test_output_absolute, {}, True)
 
 # ok if we exclude it
 EXPECT_SUCCESS([test_schema], test_output_absolute, {"excludeUsers":["foo'bar@localhost"]})
@@ -1763,7 +1764,7 @@ recreate_verification_schema()
 WIPE_SHELL_LOG()
 
 target_version = "8.1.0"
-EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", test_output_relative, { "targetVersion": target_version, "ocimds": True, "excludeSchemas": excluded_schemas, "excludeTables": excluded_tables })
+EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", test_output_relative, { "targetVersion": target_version, "ocimds": True, "excludeSchemas": excluded_schemas, "excludeTables": excluded_tables })
 
 # BUG#35663805 print a note to always use the lastest shell
 EXPECT_STDOUT_CONTAINS("NOTE: When migrating to MySQL HeatWave Service, please always use the latest available version of MySQL Shell.")
@@ -1877,7 +1878,7 @@ session.run_sql(f"CREATE SCHEMA !;", [ tested_schema ])
 session.run_sql(f"CREATE TABLE !.! ({', '.join(f'col{i} int' for i in range(columns_count))}) ENGINE=MyISAM;", [ tested_schema, tested_table ])
 
 # test
-EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", test_output_relative, { "ocimds": True })
+EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", test_output_relative, { "ocimds": True })
 EXPECT_STDOUT_CONTAINS(too_many_columns(tested_schema, tested_table, columns_count).error())
 
 # cleanup
@@ -1922,7 +1923,7 @@ EXPECT_STDOUT_CONTAINS("""
 """)
 
 #@<> BUG#31403104: if users is false, errors about the users should not be included {__have_heatwave and not __server_is_maria_db} (2)
-EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", test_output_relative, { "ocimds": True, "users": False })
+EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", test_output_relative, { "ocimds": True, "users": False })
 EXPECT_STDOUT_NOT_CONTAINS(strip_restricted_grants(test_user_account, test_privileges).error())
 
 for plugin in disallowed_authentication_plugins:
@@ -1988,12 +1989,12 @@ for table in missing_pks[incompatible_schema]:
 table = missing_pks[incompatible_schema][0]
 session.run_sql("ALTER TABLE !.! ADD COLUMN my_row_id int;", [incompatible_schema, table])
 
-EXPECT_FAIL("Error: Shell Error (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), test_output_relative, { "compatibility": [ "create_invisible_pks" ] }, True)
+EXPECT_FAIL("Error: (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), test_output_relative, { "compatibility": [ "create_invisible_pks" ] }, True)
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_name_conflict(incompatible_schema, table).error())
 EXPECT_STDOUT_CONTAINS("ERROR: Compatibility issues were found")
 
 WIPE_OUTPUT()
-EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", test_output_relative, { "ocimds": True, "compatibility": [ "create_invisible_pks" ] })
+EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", test_output_relative, { "ocimds": True, "compatibility": [ "create_invisible_pks" ] })
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_name_conflict(incompatible_schema, table).error())
 
 session.run_sql("ALTER TABLE !.! DROP COLUMN my_row_id;", [incompatible_schema, table])
@@ -2002,12 +2003,12 @@ session.run_sql("ALTER TABLE !.! DROP COLUMN my_row_id;", [incompatible_schema, 
 table = missing_pks[incompatible_schema][0]
 session.run_sql("ALTER TABLE !.! ADD COLUMN idx int AUTO_INCREMENT UNIQUE NULL;", [incompatible_schema, table])
 
-EXPECT_FAIL("Error: Shell Error (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), test_output_relative, { "compatibility": [ "create_invisible_pks" ] }, True)
+EXPECT_FAIL("Error: (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), test_output_relative, { "compatibility": [ "create_invisible_pks" ] }, True)
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_auto_increment_conflict(incompatible_schema, table).error())
 EXPECT_STDOUT_CONTAINS("ERROR: Compatibility issues were found")
 
 WIPE_OUTPUT()
-EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", test_output_relative, { "ocimds": True, "compatibility": [ "create_invisible_pks" ] })
+EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", test_output_relative, { "ocimds": True, "compatibility": [ "create_invisible_pks" ] })
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_auto_increment_conflict(incompatible_schema, table).error())
 
 session.run_sql("ALTER TABLE !.! DROP COLUMN idx;", [incompatible_schema, table])
@@ -2016,13 +2017,13 @@ session.run_sql("ALTER TABLE !.! DROP COLUMN idx;", [incompatible_schema, table]
 table = missing_pks[incompatible_schema][0]
 session.run_sql("ALTER TABLE !.! ADD COLUMN my_row_id int AUTO_INCREMENT UNIQUE NULL;", [incompatible_schema, table])
 
-EXPECT_FAIL("Error: Shell Error (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), test_output_relative, { "compatibility": [ "create_invisible_pks" ] }, True)
+EXPECT_FAIL("Error: (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), test_output_relative, { "compatibility": [ "create_invisible_pks" ] }, True)
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_name_conflict(incompatible_schema, table).error())
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_auto_increment_conflict(incompatible_schema, table).error())
 EXPECT_STDOUT_CONTAINS("ERROR: Compatibility issues were found")
 
 WIPE_OUTPUT()
-EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", test_output_relative, { "ocimds": True, "compatibility": [ "create_invisible_pks" ] })
+EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", test_output_relative, { "ocimds": True, "compatibility": [ "create_invisible_pks" ] })
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_name_conflict(incompatible_schema, table).error())
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_auto_increment_conflict(incompatible_schema, table).error())
 
@@ -2033,13 +2034,13 @@ table = missing_pks[incompatible_schema][0]
 session.run_sql("ALTER TABLE !.! ADD COLUMN my_row_id int;", [incompatible_schema, table])
 session.run_sql("ALTER TABLE !.! ADD COLUMN idx int AUTO_INCREMENT UNIQUE NULL;", [incompatible_schema, table])
 
-EXPECT_FAIL("Error: Shell Error (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), test_output_relative, { "compatibility": [ "create_invisible_pks" ] }, True)
+EXPECT_FAIL("Error: (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), test_output_relative, { "compatibility": [ "create_invisible_pks" ] }, True)
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_name_conflict(incompatible_schema, table).error())
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_auto_increment_conflict(incompatible_schema, table).error())
 EXPECT_STDOUT_CONTAINS("ERROR: Compatibility issues were found")
 
 WIPE_OUTPUT()
-EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", test_output_relative, { "ocimds": True, "compatibility": [ "create_invisible_pks" ] })
+EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", test_output_relative, { "ocimds": True, "compatibility": [ "create_invisible_pks" ] })
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_name_conflict(incompatible_schema, table).error())
 EXPECT_STDOUT_CONTAINS(create_invisible_pks_auto_increment_conflict(incompatible_schema, table).error())
 
@@ -2153,30 +2154,30 @@ class PrivilegeError:
 required_privileges = {
     "EVENT": PrivilegeError(  # database-level privilege
         re.compile(r"User {0} is missing the following privilege\(s\) for schema `.+`: EVENT.".format(test_user_account)),
-        exception_type = "Error: Shell Error (52008)"
+        exception_type = "Error: (52008)"
     ),
     "RELOAD": PrivilegeError(  # global privilege; if this privilege is missing, FTWRL will fail and dump will fallback to LOCK TABLES
         re.compile(r"While 'Initializing': Unable to lock tables: User {0} is missing the following privilege\(s\) for table `.+`\.`.+`: LOCK TABLES.".format(test_user_account)),
         "WARNING: The current user lacks privileges to acquire a global read lock using 'FLUSH TABLES WITH READ LOCK'. Falling back to LOCK TABLES...",
-        exception_type = "Error: Shell Error (52002)"
+        exception_type = "Error: (52002)"
     ),
     "SELECT": PrivilegeError(  # table-level privilege
         re.compile(r"User {0} is missing the following privilege\(s\) for table `.+`\.`.+`: SELECT.".format(test_user_account)),
-        exception_type = "Error: Shell Error (52009)"
+        exception_type = "Error: (52009)"
     ),
     "SHOW VIEW": PrivilegeError(  # table-level privilege
         re.compile(r"While 'Writing .*': Fatal error during dump"),
-        f"MySQL Error 1142 (42000): SHOW VIEW command denied to user {test_user_account}",
+        f"DBError 1142 (42000): SHOW VIEW command denied to user {test_user_account}",
         output_dir_created=True,
-        exception_type = "Error: Shell Error (52006)"
+        exception_type = "Error: (52006)"
     ),
     "TRIGGER": PrivilegeError(  # table-level privilege
         re.compile(r"User {0} is missing the following privilege\(s\) for table `.+`\.`.+`: TRIGGER.".format(test_user_account)),
-        exception_type = "Error: Shell Error (52009)"
+        exception_type = "Error: (52009)"
     ),
     "REPLICATION CLIENT": PrivilegeError(  # global privilege
         "NO EXCEPTION!",
-        f"WARNING: Could not fetch the binary log information: MySQL Error 1227 (42000): Access denied; you need (at least one of) the {'BINLOG MONITOR' if __server_is_maria_db else 'SUPER, REPLICATION CLIENT'} privilege(s) for this operation",
+        f"WARNING: Could not fetch the binary log information: DBError 1227 (42000): Access denied; you need (at least one of) the {'BINLOG MONITOR' if __server_is_maria_db else 'SUPER, REPLICATION CLIENT'} privilege(s) for this operation",
         fatal=False
     ),
 }
@@ -2198,7 +2199,7 @@ if __server_is_maria_db or __version_num >= 80000:
     # preflight phase, so it fires before the table-level one below
     required_privileges["SELECT"] = PrivilegeError(  # schema-level privilege
         re.compile(r"While 'Initializing': User {0} is missing the following privilege\(s\) for schema `mysql`: SELECT.".format(test_user_account)),
-        exception_type = "Error: Shell Error (52008)",
+        exception_type = "Error: (52008)",
     )
 
 # setup the user, grant only required privileges
@@ -2295,8 +2296,8 @@ else:
 
 testutil.set_trap("mysql", ["sql == FLUSH TABLES WITH READ LOCK;"], { "code": 1226, "msg": f"User 'root' has exceeded the '{max_questions_variable}' resource (current value: 2)", "state": "42000" })
 
-EXPECT_FAIL("Error: Shell Error (52001)", "While 'Initializing': Unable to acquire global read lock", test_output_absolute, { "showProgress": False })
-EXPECT_STDOUT_CONTAINS(f"ERROR: Failed to acquire global read lock: MySQL Error 1226 (42000): User 'root' has exceeded the '{max_questions_variable}' resource (current value: 2)")
+EXPECT_FAIL("Error: (52001)", "While 'Initializing': Unable to acquire global read lock", test_output_absolute, { "showProgress": False })
+EXPECT_STDOUT_CONTAINS(f"ERROR: Failed to acquire global read lock: DBError 1226 (42000): User 'root' has exceeded the '{max_questions_variable}' resource (current value: 2)")
 
 testutil.clear_traps("mysql")
 
@@ -2327,7 +2328,7 @@ testutil.set_trap("mysql", ["sql regex LOCK TABLES mysql\\..*"], { "code": 1044,
 
 EXPECT_SUCCESS([types_schema], test_output_absolute, { "showProgress": False })
 EXPECT_STDOUT_CONTAINS("WARNING: The current user lacks privileges to acquire a global read lock using 'FLUSH TABLES WITH READ LOCK'. Falling back to LOCK TABLES...")
-EXPECT_STDOUT_CONTAINS(f"WARNING: Could not lock mysql system tables: MySQL Error 1044 (42000): Access denied for user 'root'@'%' to database 'mysql'.")
+EXPECT_STDOUT_CONTAINS(f"WARNING: Could not lock mysql system tables: DBError 1044 (42000): Access denied for user 'root'@'%' to database 'mysql'.")
 EXPECT_STDOUT_CONTAINS(f"WARNING: The dump will continue, but the dump may not be completely consistent if changes to accounts or routines are made during it.")
 
 testutil.clear_traps("mysql")
@@ -2377,12 +2378,12 @@ session.run_sql(f"REVOKE LOCK TABLES ON *.* FROM {test_user_account};")
 shell.connect(test_user_uri(__mysql_sandbox_port1))
 
 #@<> try to run consistent dump using a user which does not have any required privileges (3)
-EXPECT_FAIL("Error: Shell Error (52002)", re.compile(r"While 'Initializing': Unable to lock tables: User {0} is missing the following privilege\(s\) for table `.+`\.`.+`: LOCK TABLES.".format(test_user_account)), test_output_absolute, { "showProgress": False })
+EXPECT_FAIL("Error: (52002)", re.compile(r"While 'Initializing': Unable to lock tables: User {0} is missing the following privilege\(s\) for table `.+`\.`.+`: LOCK TABLES.".format(test_user_account)), test_output_absolute, { "showProgress": False })
 EXPECT_STDOUT_CONTAINS("WARNING: The current user lacks privileges to acquire a global read lock using 'FLUSH TABLES WITH READ LOCK'. Falling back to LOCK TABLES...")
 EXPECT_STDOUT_CONTAINS("ERROR: Unable to acquire global read lock neither table read locks")
 
 #@<> BUG#32695301 - dry run should fail as well (3)
-EXPECT_FAIL("Error: Shell Error (52002)", re.compile(r"While 'Initializing': Unable to lock tables: User {0} is missing the following privilege\(s\) for table `.+`\.`.+`: LOCK TABLES.".format(test_user_account)), test_output_absolute, { "dryRun": True, "showProgress": False })
+EXPECT_FAIL("Error: (52002)", re.compile(r"While 'Initializing': Unable to lock tables: User {0} is missing the following privilege\(s\) for table `.+`\.`.+`: LOCK TABLES.".format(test_user_account)), test_output_absolute, { "dryRun": True, "showProgress": False })
 EXPECT_STDOUT_CONTAINS("WARNING: The current user lacks privileges to acquire a global read lock using 'FLUSH TABLES WITH READ LOCK'. Falling back to LOCK TABLES...")
 EXPECT_STDOUT_CONTAINS("ERROR: Unable to acquire global read lock neither table read locks")
 
@@ -2420,7 +2421,7 @@ shell.connect(test_user_uri(__mysql_sandbox_port1))
 constantly_create_tables.generate_ddl()
 
 #@<> BUG#33697289 test - backup lock is not available (4)
-EXPECT_FAIL("Error: Shell Error (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), test_output_absolute, { "includeSchemas": [ tested_schema ], "consistent": True, "showProgress": False, "threads": 1 }, expect_dir_created = True)
+EXPECT_FAIL("Error: (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), test_output_absolute, { "includeSchemas": [ tested_schema ], "consistent": True, "showProgress": False, "threads": 1 }, expect_dir_created = True)
 EXPECT_STDOUT_CONTAINS(f"NOTE: Backup lock is not {reason} and DDL changes will not be blocked. The dump may fail with an error if schema changes are made while dumping.")
 EXPECT_STDOUT_CONTAINS("WARNING: The current user lacks privileges to acquire a global read lock using 'FLUSH TABLES WITH READ LOCK'. Falling back to LOCK TABLES...")
 EXPECT_STDOUT_MATCHES(re.compile(r"NOTE: The value of the gtid_executed system variable has changed during the dump, from: '.+' to: '.+'."))
@@ -2453,7 +2454,7 @@ constantly_create_tables.generate_ddl()
 #@<> BUG#33697289 fail if gtid is disabled and DDL changes {__dbug} (4)
 testutil.dbug_set("+d,dumper_gtid_disabled")
 
-EXPECT_FAIL("Error: Shell Error (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), test_output_absolute, { "includeSchemas": [ tested_schema ], "consistent": True, "showProgress": False, "threads": 1 }, expect_dir_created = True)
+EXPECT_FAIL("Error: (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), test_output_absolute, { "includeSchemas": [ tested_schema ], "consistent": True, "showProgress": False, "threads": 1 }, expect_dir_created = True)
 EXPECT_STDOUT_CONTAINS(f"NOTE: Backup lock is not {reason} and DDL changes will not be blocked. The dump may fail with an error if schema changes are made while dumping.")
 EXPECT_STDOUT_CONTAINS("WARNING: The current user lacks privileges to acquire a global read lock using 'FLUSH TABLES WITH READ LOCK'. Falling back to LOCK TABLES...")
 EXPECT_STDOUT_MATCHES(re.compile(r"NOTE: The binlog position has changed during the dump, from: '.+' to: '.+'."))
@@ -2497,7 +2498,7 @@ EXPECT_STDOUT_CONTAINS(f"NOTE: Backup lock is not {reason} and DDL changes were 
 #@<> BUG#33697289 fail if binlog and gtid are disabled while SHOW * STATUS privilege is available {__dbug} (4)
 testutil.dbug_set("+d,dumper_binlog_disabled,dumper_gtid_disabled")
 
-EXPECT_FAIL("Error: Shell Error (52002)", "While 'Initializing': Unable to lock tables: Consistency check has failed.", test_output_absolute, { "includeSchemas": [ tested_schema ], "consistent": True, "showProgress": False })
+EXPECT_FAIL("Error: (52002)", "While 'Initializing': Unable to lock tables: Consistency check has failed.", test_output_absolute, { "includeSchemas": [ tested_schema ], "consistent": True, "showProgress": False })
 EXPECT_STDOUT_CONTAINS("WARNING: The current user lacks privileges to acquire a global read lock using 'FLUSH TABLES WITH READ LOCK'. Falling back to LOCK TABLES...")
 EXPECT_STDOUT_CONTAINS(f"""
 WARNING: The current user does not have required privileges to execute FLUSH TABLES WITH READ LOCK and:
@@ -2518,7 +2519,7 @@ testutil.dbug_set("")
 # balance: keep-with-previous
 testutil.dbug_set("+d,dumper_binlog_disabled,dumper_replication_client_unavailable")
 
-EXPECT_FAIL("Error: Shell Error (52002)", "While 'Initializing': Unable to lock tables: Consistency check has failed.", test_output_absolute, { "includeSchemas": [ tested_schema ], "consistent": True, "showProgress": False })
+EXPECT_FAIL("Error: (52002)", "While 'Initializing': Unable to lock tables: Consistency check has failed.", test_output_absolute, { "includeSchemas": [ tested_schema ], "consistent": True, "showProgress": False })
 
 EXPECT_STDOUT_CONTAINS(f"""
 WARNING: The current user does not have required privileges to execute FLUSH TABLES WITH READ LOCK and:
@@ -2543,7 +2544,7 @@ gtid_mode_disabled = "" if __server_is_maria_db else "\n * The gtid_mode system 
 enable_gtids = "" if __server_is_maria_db else " and set the gtid_mode system variable to ON or ON_PERMISSIVE"
 replication_client = "BINLOG MONITOR" if __server_is_maria_db else "REPLICATION CLIENT"
 
-EXPECT_FAIL("Error: Shell Error (52002)", "While 'Initializing': Unable to lock tables: Consistency check has failed.", test_output_absolute, { "includeSchemas": [ tested_schema ], "consistent": True, "showProgress": False })
+EXPECT_FAIL("Error: (52002)", "While 'Initializing': Unable to lock tables: Consistency check has failed.", test_output_absolute, { "includeSchemas": [ tested_schema ], "consistent": True, "showProgress": False })
 
 EXPECT_STDOUT_CONTAINS(f"""
 WARNING: The current user does not have required privileges to execute FLUSH TABLES WITH READ LOCK and:
@@ -2564,7 +2565,7 @@ testutil.dbug_set("")
 #@<> BUG#39035448 fail if binlog is enabled, gtid is disabled and SHOW * STATUS privilege is missing {__dbug and not __server_is_maria_db} (4)
 testutil.dbug_set("+d,dumper_gtid_disabled,dumper_replication_client_unavailable")
 
-EXPECT_FAIL("Error: Shell Error (52002)", "While 'Initializing': Unable to lock tables: Consistency check has failed.", test_output_absolute, { "includeSchemas": [ tested_schema ], "consistent": True, "showProgress": False })
+EXPECT_FAIL("Error: (52002)", "While 'Initializing': Unable to lock tables: Consistency check has failed.", test_output_absolute, { "includeSchemas": [ tested_schema ], "consistent": True, "showProgress": False })
 
 EXPECT_STDOUT_CONTAINS(f"""
 WARNING: The current user does not have required privileges to execute FLUSH TABLES WITH READ LOCK and:
@@ -2670,7 +2671,7 @@ with open(os.path.join(test_output_absolute, "@.json"), encoding="utf-8") as jso
 testutil.set_trap("mysql", ["sql == SHOW GLOBAL VARIABLES"], { "code": 7777, "msg": "Internal error.", "state": "HY000" })
 testutil.set_trap("dumper", ["op == WORKER_SLEEP_AT_START", "id == 0"], { "sleep": 1000 })
 
-EXPECT_FAIL("DBError: MySQL Error (7777)", "Internal error.", test_output_absolute, { "showProgress": False })
+EXPECT_FAIL("DBError: (7777)", "Internal error.", test_output_absolute, { "showProgress": False })
 
 testutil.clear_traps("mysql")
 testutil.clear_traps("dumper")
@@ -2700,8 +2701,8 @@ dry_run = False
 testutil.dbug_set("+d,dumper_dump_mariadb")
 
 # trying to dump users results in error
-EXPECT_FAIL("Error: Shell Error (52037)", "While 'Initializing': Dumping user accounts is currently not supported in MariaDB. Set the 'users' option to false to continue.", test_output_absolute, { "users": True, "dryRun": dry_run, "showProgress": False })
-EXPECT_FAIL("Error: Shell Error (52037)", "While 'Initializing': Dumping user accounts is currently not supported in MariaDB. Set the 'users' option to false to continue.", test_output_absolute, { "users": True, "showProgress": False })
+EXPECT_FAIL("Error: (52037)", "While 'Initializing': Dumping user accounts is currently not supported in MariaDB. Set the 'users' option to false to continue.", test_output_absolute, { "users": True, "dryRun": dry_run, "showProgress": False })
+EXPECT_FAIL("Error: (52037)", "While 'Initializing': Dumping user accounts is currently not supported in MariaDB. Set the 'users' option to false to continue.", test_output_absolute, { "users": True, "showProgress": False })
 
 # dumping without users works fine
 EXPECT_SUCCESS([types_schema], test_output_absolute, { "users": False, "dryRun": dry_run, "showProgress": False })
@@ -2865,7 +2866,7 @@ EXPECT_STDOUT_CONTAINS(routine_references_excluded_library("Procedure", "existin
 
 #@<> WL14244-TSFR_1_4 (5)
 # BUG#33502098
-EXPECT_FAIL("Error: Shell Error (52010)", "While 'Gathering information': Filters for schemas result in an empty set.", test_output_relative, { "includeSchemas": [ "non_existing_schema" ], "users": False })
+EXPECT_FAIL("Error: (52010)", "While 'Gathering information': Filters for schemas result in an empty set.", test_output_relative, { "includeSchemas": [ "non_existing_schema" ], "users": False })
 
 #@<> WL14244 - includeTables - invalid values (5)
 EXPECT_FAIL("ValueError", "Argument #2: The table to be included must be in the following form: schema.table, with optional backtick quotes, wrong value: 'table'.", test_output_absolute, { "includeTables": [ "table" ] })
@@ -3905,12 +3906,12 @@ EXPECT_EQ(0, count_rows(verification_schema, no_partitions_table_name))
 EXPECT_EQ(count_rows(schema_name, partitions_table_name), count_rows(verification_schema, partitions_table_name))
 
 #@<> WL15311_TSFR_3_2_3_1 (7)
-EXPECT_FAIL("Error: Shell Error (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), test_output_absolute, { "where": { no_partitions_table_name_quoted: "THIS_IS_NO_SQL" }, "showProgress": False }, True)
-EXPECT_STDOUT_CONTAINS(f"MySQL Error 1054 (42S22): {unknown_column_in_where('THIS_IS_NO_SQL')}")
+EXPECT_FAIL("Error: (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), test_output_absolute, { "where": { no_partitions_table_name_quoted: "THIS_IS_NO_SQL" }, "showProgress": False }, True)
+EXPECT_STDOUT_CONTAINS(f"DBError 1054 (42S22): {unknown_column_in_where('THIS_IS_NO_SQL')}")
 
 WIPE_STDOUT()
-EXPECT_FAIL("Error: Shell Error (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), test_output_absolute, { "where": { no_partitions_table_name_quoted: "1 = 1 ; DROP TABLE mysql.user ; SELECT 1 FROM DUAL" }, "showProgress": False }, True)
-EXPECT_STDOUT_CONTAINS(f"MySQL Error 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your {server_vendor_name} server version for the right syntax to use near '; DROP TABLE mysql.user ; SELECT 1 FROM DUAL) ORDER BY")
+EXPECT_FAIL("Error: (52006)", re.compile(r"(While '.*': )?Fatal error during dump"), test_output_absolute, { "where": { no_partitions_table_name_quoted: "1 = 1 ; DROP TABLE mysql.user ; SELECT 1 FROM DUAL" }, "showProgress": False }, True)
+EXPECT_STDOUT_CONTAINS(f"DBError 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your {server_vendor_name} server version for the right syntax to use near '; DROP TABLE mysql.user ; SELECT 1 FROM DUAL) ORDER BY")
 
 WIPE_STDOUT()
 EXPECT_FAIL("ValueError", f"Argument #2: Malformed condition used for table '{schema_name}'.'{no_partitions_table_name}': 1 = 1) --", test_output_absolute, { "where": { no_partitions_table_name_quoted: "1 = 1) --" }, "showProgress": False })
@@ -4058,7 +4059,7 @@ schema_level_grant_with_unescaped_percent = f"GRANT SELECT ON `{schema_name_with
 session.run_sql(schema_level_grant_with_escaped_percent)
 
 #@<> BUG#34952027 - dumping with ocimds fails {__have_heatwave and not __server_is_maria_db} (8)
-EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", test_output_relative, { "ocimds": True, "targetVersion": target_version, "users": True, "includeUsers": [ wild_account ], "includeSchemas": [ "invalid" ], "dryRun": True, "showProgress": False })
+EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", test_output_relative, { "ocimds": True, "targetVersion": target_version, "users": True, "includeUsers": [ wild_account ], "includeSchemas": [ "invalid" ], "dryRun": True, "showProgress": False })
 
 EXPECT_STDOUT_CONTAINS("""
 ERROR: One or more accounts with database level grants containing wildcard characters were found.
@@ -4089,7 +4090,7 @@ EXPECT_STDOUT_CONTAINS(unescape_wildcard_grants(wild_account, schema_name_with_e
 EXPECT_STDOUT_CONTAINS(unescape_wildcard_grants(wild_account, schema_name_with_escaped_percent).warning())
 
 #@<> BUG#36524862 - unescape_wildcard_grants is used, escaped wildcards are replaced with wildcard characters {__have_heatwave and not __server_is_maria_db} (8)
-EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", test_output_relative, { "compatibility": [ "unescape_wildcard_grants" ], "ocimds": True, "targetVersion": target_version, "users": True, "includeUsers": [ wild_account ], "includeSchemas": [ "invalid" ], "dryRun": True, "showProgress": False })
+EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", test_output_relative, { "compatibility": [ "unescape_wildcard_grants" ], "ocimds": True, "targetVersion": target_version, "users": True, "includeUsers": [ wild_account ], "includeSchemas": [ "invalid" ], "dryRun": True, "showProgress": False })
 
 EXPECT_STDOUT_CONTAINS("""
 ERROR: One or more accounts with database level grants containing wildcard characters were found.
@@ -4279,7 +4280,7 @@ for account in ["mysql.infoschema", "mysql.session", "mysql.sys", "ociadmin", "o
     account = f"`{account}`@`localhost`"
     setup_db(account)
     WIPE_OUTPUT()
-    EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", test_output_relative, { "targetVersion": __mysh_version, "ocimds": True, "dryRun": True, "includeSchemas": [ schema_name ], "users": False, "showProgress": False })
+    EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", test_output_relative, { "targetVersion": __mysh_version, "ocimds": True, "dryRun": True, "includeSchemas": [ schema_name ], "users": False, "showProgress": False })
     EXPECT_STDOUT_CONTAINS(definer_clause_uses_restricted_user_name(schema_name, test_schema_event, "Event", account).error())
     EXPECT_STDOUT_CONTAINS(definer_clause_uses_restricted_user_name(schema_name, test_schema_function, "Function", account).error())
     EXPECT_STDOUT_CONTAINS(definer_clause_uses_restricted_user_name(schema_name, test_schema_procedure, "Procedure", account).error())
@@ -4319,7 +4320,7 @@ EXPECT_STDOUT_CONTAINS(definer_clause_uses_unknown_account_once().warning())
 for account in [ account_name, "`invalid-account`@`localhost`" ]:
     setup_db(account)
     WIPE_OUTPUT()
-    EXPECT_FAIL("Error: Shell Error (52004)", "Compatibility issues were found", test_output_relative, { "includeUsers": [ test_user_account ], "targetVersion": __mysh_version, "ocimds": True, "dryRun": True, "includeSchemas": [ schema_name ], "users": True, "showProgress": False })
+    EXPECT_FAIL("Error: (52004)", "Compatibility issues were found", test_output_relative, { "includeUsers": [ test_user_account ], "targetVersion": __mysh_version, "ocimds": True, "dryRun": True, "includeSchemas": [ schema_name ], "users": True, "showProgress": False })
     EXPECT_STDOUT_CONTAINS(definer_clause_uses_unknown_account(schema_name, test_schema_event, "Event", account).warning())
     EXPECT_STDOUT_CONTAINS(definer_clause_uses_unknown_account(schema_name, test_schema_function, "Function", account).warning())
     EXPECT_STDOUT_CONTAINS(definer_clause_uses_unknown_account(schema_name, test_schema_procedure, "Procedure", account).warning())
@@ -4605,7 +4606,7 @@ EXPECT_SUCCESS([types_schema], test_output_absolute, { "dryRun": True, "users": 
 EXPECT_SUCCESS([types_schema], test_output_absolute, { "users": False, "showProgress": False })
 
 #@<> BUG#36247713 - it's not possible to dump users without SELECT on mysql.* {VER(>=8.0.19) and not __server_is_maria_db} (8)
-EXPECT_FAIL("Error: Shell Error (52008)", f"While 'Initializing': User {test_user_account} is missing the following privilege(s) for schema `mysql`: SELECT.", test_output_absolute, { "users": True, "showProgress": False })
+EXPECT_FAIL("Error: (52008)", f"While 'Initializing': User {test_user_account} is missing the following privilege(s) for schema `mysql`: SELECT.", test_output_absolute, { "users": True, "showProgress": False })
 
 #@<> BUG#36247713 - cleanup {VER(>=8.0.19) and not __server_is_maria_db} (8)
 setup_session()

@@ -283,7 +283,7 @@ shell.connect(__sandbox_uri2)
 #@<> load data which is not in the dump (fail) (1)
 # balance: begin-block - these load the ddlonly/dataonly dumps into the state the previous one left
 EXPECT_THROWS(lambda: util.load_dump(outdir+"/ddlonly",
-                                     {"loadData": True, "loadDdl": False, "excludeSchemas":["all_features","all_features2","xtest"]}), "Error: Shell Error (53005): Error loading dump")
+                                     {"loadData": True, "loadDdl": False, "excludeSchemas":["all_features","all_features2","xtest"]}), "Error: (53005) Error loading dump")
 EXPECT_STDOUT_MATCHES(re.compile(r"ERROR: \[Worker00\d\]: While executing DDL script for `.+`\.`.+`: Unknown database 'world'"))
 
 testutil.rmfile(outdir+"/ddlonly/load-progress*.json")
@@ -303,7 +303,7 @@ shell.connect(__sandbox_uri2)
 # WL14841-TSFR_2_1
 # will fail because tables already exist
 EXPECT_THROWS(lambda: util.load_dump(outdir+"/dataonly",
-                                     {"dryRun": True}), "Error: Shell Error (53021): While 'Checking for pre-existing objects': Duplicate objects found in destination database")
+                                     {"dryRun": True}), "Error: (53021) While 'Checking for pre-existing objects': Duplicate objects found in destination database")
 
 # will pass because we're explicitly only loading data
 util.load_dump(outdir+"/dataonly", {"dryRun": True, "loadDdl": False})
@@ -519,7 +519,7 @@ EXPECT_THROWS(lambda: util.load_dump(dump_dir, { "handleGrantErrors": "invalid",
 EXPECT_NO_THROWS(lambda: util.load_dump(dump_dir, { "handleGrantErrors": "ignore", "excludeTables": [ "schema1.table1" ], "loadUsers": True, "excludeUsers": [ "root" ], "showProgress": False }), "Load")
 # BUG#38624926 - ERROR has been downgraded to a WARNING
 EXPECT_STDOUT_CONTAINS(f"""
-WARNING: While applying grants to user accounts: MySQL Error 1146 (42S02): Table 'schema1.table1' doesn't exist: {grant_on_table};
+WARNING: While applying grants to user accounts: DBError 1146 (42S02): Table 'schema1.table1' doesn't exist: {grant_on_table};
 NOTE: The above error was ignored, the load operation will continue.
 """)
 EXPECT_STDOUT_CONTAINS("1 accounts were loaded, 1 GRANT statement errors were ignored")
@@ -536,7 +536,7 @@ EXPECT_EQ(expected_accounts, actual_accounts)
 #@<> BUG#34952027 - same as above, drop the account (1)
 EXPECT_NO_THROWS(lambda: util.load_dump(dump_dir, { "handleGrantErrors": "drop_account", "excludeTables": [ "schema1.table1" ], "loadUsers": True, "excludeUsers": [ "root" ], "showProgress": False }), "Load")
 EXPECT_STDOUT_CONTAINS(f"""
-ERROR: While applying grants to user accounts: MySQL Error 1146 (42S02): Table 'schema1.table1' doesn't exist: {grant_on_table};
+ERROR: While applying grants to user accounts: DBError 1146 (42S02): Table 'schema1.table1' doesn't exist: {grant_on_table};
 NOTE: Due to the above error the account 'user_34952027'@'localhost' was dropped, the load operation will continue.
 """)
 EXPECT_STDOUT_CONTAINS("0 accounts were loaded, 1 accounts were dropped due to GRANT statement errors")
@@ -838,12 +838,12 @@ shell.connect("mysql://admin:pass@{0}:{1}".format(__host, __mysql_sandbox_port2)
 
 # join all but the last privilege with ', ', append ' or ' if there is more than one privilege, append the last privilege
 missing_privileges = ', '.join(sql_log_bin_privileges[:-1]) + (' or ' if len(sql_log_bin_privileges) > 1 else '') + sql_log_bin_privileges[-1]
-EXPECT_THROWS(lambda: util.load_dump(dump_dir, { "skipBinlog": True, "showProgress": False, "resetProgress": True  }), "Error: Shell Error (53004): 'SET sql_log_bin=0' failed with error: MySQL Error 1227 (42000): Access denied; you need (at least one of) the {0} privilege(s) for this operation".format(missing_privileges))
+EXPECT_THROWS(lambda: util.load_dump(dump_dir, { "skipBinlog": True, "showProgress": False, "resetProgress": True  }), "Error: (53004) 'SET sql_log_bin=0' failed with error: DBError 1227 (42000): Access denied; you need (at least one of) the {0} privilege(s) for this operation".format(missing_privileges))
 
 # when loading into MDS instance, if skipBinlog is set, but user doesn't have required privileges, exception should be thrown
 testutil.dbug_set("+d,dump_loader_force_mds")
 
-EXPECT_THROWS(lambda: util.load_dump(dump_dir, { "skipBinlog": True, "showProgress": False, "resetProgress": True  }), "Error: Shell Error (53004): 'SET sql_log_bin=0' failed with error: MySQL Error 1227 (42000): Access denied; you need (at least one of) the {0} privilege(s) for this operation".format(missing_privileges))
+EXPECT_THROWS(lambda: util.load_dump(dump_dir, { "skipBinlog": True, "showProgress": False, "resetProgress": True  }), "Error: (53004) 'SET sql_log_bin=0' failed with error: DBError 1227 (42000): Access denied; you need (at least one of) the {0} privilege(s) for this operation".format(missing_privileges))
 
 testutil.dbug_set("")
 
@@ -861,7 +861,7 @@ testutil.dbug_set("+d,dump_loader_force_mds")
 
 # loading non-MDS dump into MDS should fail
 
-EXPECT_THROWS(lambda: util.load_dump(dump_dir, { "showProgress": False }), "Error: Shell Error (53010): Dump is not compatible with MySQL HeatWave Service")
+EXPECT_THROWS(lambda: util.load_dump(dump_dir, { "showProgress": False }), "Error: (53010) Dump is not compatible with MySQL HeatWave Service")
 EXPECT_STDOUT_CONTAINS("ERROR: Destination is a MySQL HeatWave Service DB System instance but the dump was produced without the compatibility option. Please enable the 'ocimds' option when dumping your database. Alternatively, enable the 'ignoreVersion' option to load anyway.")
 
 # loading non-MDS dump into MDS with the 'ignoreVersion' option enabled should succeed
@@ -1527,7 +1527,7 @@ EXPECT_EQ(expected_libraries, entries(snapshot, ["existing_schema_4", "libraries
 #@<> WL16731-TSFR_2_5_1 - includeLibraries - full dump {instance_supports_libraries and __dbug} (4)
 testutil.dbug_set("+d,dump_loader_libraries_unsupported_version")
 
-EXPECT_THROWS(lambda: util.load_dump(dump_dir, { "showProgress": False }), "Error: Shell Error (53032): The dump contains library DDL which requires server 9.2.0 or newer.")
+EXPECT_THROWS(lambda: util.load_dump(dump_dir, { "showProgress": False }), "Error: (53032) The dump contains library DDL which requires server 9.2.0 or newer.")
 
 testutil.dbug_set("")
 
@@ -2474,7 +2474,7 @@ wipeout_server(session2)
 # BUG#33976718: This also tests that SPATIAL key is added in a separate query
 testutil.set_trap("mysql", ["sql == ALTER TABLE `test_schema`.`test_table2` ADD SPATIAL KEY `location` (`location`)"], { "code": 1045, "msg": "Access denied for user `root`@`%` (using password: YES)", "state": "28000" })
 
-EXPECT_THROWS(lambda: util.load_dump(dump_dir, { "deferTableIndexes": "all", "loadUsers": False, "resetProgress": True, "showProgress": False }), "Error: Shell Error (53005): Error loading dump")
+EXPECT_THROWS(lambda: util.load_dump(dump_dir, { "deferTableIndexes": "all", "loadUsers": False, "resetProgress": True, "showProgress": False }), "Error: (53005) Error loading dump")
 EXPECT_STDOUT_MATCHES(re.compile(r"ERROR: \[Worker00\d\]: While building indexes for table `test_schema`.`test_table2`: Access denied for user `root`@`%` \(using password: YES\)"))
 
 testutil.clear_traps("mysql")
@@ -2520,9 +2520,9 @@ testutil.set_trap("mysql", ["sql regex ALTER TABLE `test_schema`.`test_table` .*
 WIPE_OUTPUT()
 EXPECT_THROWS(lambda: util.load_dump(dump_dir, { "deferTableIndexes": "all", "loadUsers": False, "showProgress": False }), "Error loading dump")
 # first error is silent
-EXPECT_STDOUT_NOT_CONTAINS("ERROR: While building indexes for table `test_schema`.`test_table`: MySQL Error 1878 (HY000): Temporary file write failure.: ALTER TABLE `test_schema`.`test_table` ADD FULLTEXT KEY `description` (`description`),ADD UNIQUE KEY `data` (`data`)")
+EXPECT_STDOUT_NOT_CONTAINS("ERROR: While building indexes for table `test_schema`.`test_table`: DBError 1878 (HY000): Temporary file write failure.: ALTER TABLE `test_schema`.`test_table` ADD FULLTEXT KEY `description` (`description`),ADD UNIQUE KEY `data` (`data`)")
 # second error is fatal and reported
-EXPECT_STDOUT_CONTAINS("ERROR: While building indexes for table `test_schema`.`test_table`: MySQL Error 1878 (HY000): Temporary file write failure.: ALTER TABLE `test_schema`.`test_table` ADD FULLTEXT KEY `description` (`description`)")
+EXPECT_STDOUT_CONTAINS("ERROR: While building indexes for table `test_schema`.`test_table`: DBError 1878 (HY000): Temporary file write failure.: ALTER TABLE `test_schema`.`test_table` ADD FULLTEXT KEY `description` (`description`)")
 
 testutil.clear_traps("mysql")
 
@@ -2535,7 +2535,7 @@ testutil.set_trap("mysql", ["sql regex ALTER TABLE `test_schema`.`test_table` .*
 WIPE_OUTPUT()
 EXPECT_NO_THROWS(lambda: util.load_dump(dump_dir, { "deferTableIndexes": "all", "loadUsers": False, "resetProgress": True, "showProgress": False }), "load should succeed")
 # no errors are reported
-EXPECT_STDOUT_NOT_CONTAINS("ERROR: While building indexes for table `test_schema`.`test_table`: MySQL Error 1878 (HY000): Temporary file write failure.")
+EXPECT_STDOUT_NOT_CONTAINS("ERROR: While building indexes for table `test_schema`.`test_table`: DBError 1878 (HY000): Temporary file write failure.")
 
 testutil.clear_traps("mysql")
 
@@ -2888,7 +2888,7 @@ if __server_is_maria_db:
 else:
     max_questions_variable = 'max_questions'
 
-EXPECT_SHELL_LOG_MATCHES(re.compile(rf"Info: util.dumpInstance\(\): tid=\d+: MySQL Error 1226 \(42000\): User 'admin' has exceeded the '{max_questions_variable}' resource \(current value: 100\), SQL: "))
+EXPECT_SHELL_LOG_MATCHES(re.compile(rf"Info: util.dumpInstance\(\): tid=\d+: DBError 1226 \(42000\): User 'admin' has exceeded the '{max_questions_variable}' resource \(current value: 100\), SQL: "))
 
 # dump schemas
 wipe_dir(dump_dir)
@@ -2896,7 +2896,7 @@ session1.run_sql("ALTER USER admin@'%' WITH MAX_QUERIES_PER_HOUR 90")
 WIPE_SHELL_LOG()
 # we don't specify the error message here, it can vary depending on when the error is reported
 EXPECT_THROWS(lambda: util.dump_schemas(["world"], dump_dir), "")
-EXPECT_SHELL_LOG_MATCHES(re.compile(rf"Info: util.dumpSchemas\(\): tid=\d+: MySQL Error 1226 \(42000\): User 'admin' has exceeded the '{max_questions_variable}' resource \(current value: 90\), SQL: "))
+EXPECT_SHELL_LOG_MATCHES(re.compile(rf"Info: util.dumpSchemas\(\): tid=\d+: DBError 1226 \(42000\): User 'admin' has exceeded the '{max_questions_variable}' resource \(current value: 90\), SQL: "))
 
 # dump tables
 wipe_dir(dump_dir)
@@ -2907,7 +2907,7 @@ if __os_type == "windows":
     tables = [ t.lower() for t in tables ]
 # we don't specify the error message here, it can vary depending on when the error is reported
 EXPECT_THROWS(lambda: util.dump_tables("world", tables, dump_dir), "")
-EXPECT_SHELL_LOG_MATCHES(re.compile(rf"Info: util.dumpTables\(\): tid=\d+: MySQL Error 1226 \(42000\): User 'admin' has exceeded the '{max_questions_variable}' resource \(current value: 80\), SQL: "))
+EXPECT_SHELL_LOG_MATCHES(re.compile(rf"Info: util.dumpTables\(\): tid=\d+: DBError 1226 \(42000\): User 'admin' has exceeded the '{max_questions_variable}' resource \(current value: 80\), SQL: "))
 
 session1.run_sql("DROP USER admin@'%'")
 
@@ -2922,7 +2922,7 @@ WIPE_SHELL_LOG()
 # we don't specify the error message here, it can vary depending on when the error is reported
 EXPECT_THROWS(lambda: util.load_dump(dump_dir), "")
 EXPECT_STDOUT_CONTAINS(f"User 'admin' has exceeded the '{max_questions_variable}' resource (current value: 71)")
-EXPECT_SHELL_LOG_MATCHES(re.compile(rf"Info: util.loadDump\(\): tid=\d+: MySQL Error 1226 \(42000\): User 'admin' has exceeded the '{max_questions_variable}' resource \(current value: 71\), SQL: "))
+EXPECT_SHELL_LOG_MATCHES(re.compile(rf"Info: util.loadDump\(\): tid=\d+: DBError 1226 \(42000\): User 'admin' has exceeded the '{max_questions_variable}' resource \(current value: 71\), SQL: "))
 
 #@<> BUG#33788895 - cleanup (7)
 shell.options["logSql"] = old_log_sql
@@ -3021,7 +3021,7 @@ EXPECT_NO_THROWS(do_load(True), "Load should not fail")
 EXPECT_TRUE(has_primary_key(tested_schema, tested_table))
 
 #@<> BUG#34408669 - dump was created without 'create_invisible_pks', but since user doesn't have required privileges it fails {VER(>= 8.0.30) and not __server_is_maria_db} (7)
-EXPECT_THROWS(do_load(None), "Error: Shell Error (53037): Insufficient privileges to disable automatic invisible primary key creation.")
+EXPECT_THROWS(do_load(None), "Error: (53037) Insufficient privileges to disable automatic invisible primary key creation.")
 
 # BUG#38560511 - provide a solution if sql_generate_invisible_primary_key is enabled, and user cannot disable it {VER(>= 8.0.30) and not __server_is_maria_db}
 EXPECT_STDOUT_CONTAINS("""
@@ -3035,7 +3035,7 @@ To load this dump, you can either:
 """)
 
 #@<> BUG#34408669 - user requests no primary keys to be created, but since they don't have required privileges it fails {VER(>= 8.0.30) and not __server_is_maria_db} (7)
-EXPECT_THROWS(do_load(False), "Error: Shell Error (53037): Insufficient privileges to disable automatic invisible primary key creation.")
+EXPECT_THROWS(do_load(False), "Error: (53037) Insufficient privileges to disable automatic invisible primary key creation.")
 
 # BUG#38560511 - provide a solution if sql_generate_invisible_primary_key is enabled, and user cannot disable it {VER(>= 8.0.30) and not __server_is_maria_db}
 EXPECT_STDOUT_CONTAINS("""
@@ -3501,7 +3501,7 @@ with backup_file(checksum_file) as backup:
     # WL15947-TSFR_2_4_2_1
     EXPECT_STDOUT_CONTAINS("WARNING: Checksum information is not going to be verified, dryRun enabled.")
     # regular run - throws
-    EXPECT_THROWS(lambda: util.load_dump(dump_dir, { "checksum": True, "resetProgress": True, "showProgress": False }), "Error: Shell Error (53031): Checksum verification failed")
+    EXPECT_THROWS(lambda: util.load_dump(dump_dir, { "checksum": True, "resetProgress": True, "showProgress": False }), "Error: (53031) Checksum verification failed")
 
 #@<> WL15947-TSFR_2_3_1 - file-related errors (8)
 wipeout_server(session2)
@@ -3539,7 +3539,7 @@ EXPECT_STDOUT_CONTAINS(" checksums were verified in ")
 
 # WL15947-TSFR_2_4_2 - checksum existing tables without loading the data
 # this throws because both dumps were created with different contents (one had `where` option)
-EXPECT_THROWS(test, "Shell Error (53031): Checksum verification failed")
+EXPECT_THROWS(test, "(53031) Checksum verification failed")
 EXPECT_STDOUT_CONTAINS(f"ERROR: Checksum verification failed for: `{schema_name}`.`{test_table_no_index}`. Mismatched number of rows, expected: 1500, actual: 1399.")
 
 # WL15947-TSFR_2_4_1 - tables are empty - checksum errors
@@ -3547,7 +3547,7 @@ for table in [ test_table_primary, test_table_unique, test_table_unique_null, te
     session2.run_sql("TRUNCATE TABLE !.!", [ schema_name, table ])
 
 WIPE_OUTPUT()
-EXPECT_THROWS(test, "Error: Shell Error (53031): Checksum verification failed")
+EXPECT_THROWS(test, "Error: (53031) Checksum verification failed")
 EXPECT_STDOUT_CONTAINS(f"ERROR: Checksum verification failed for: `{schema_name}`.`{test_table_primary}`. Mismatched number of rows, expected: 1500, actual: 0.")
 EXPECT_STDOUT_CONTAINS(f"ERROR: Checksum verification failed for: `{schema_name}`.`{test_table_unique}`. Mismatched number of rows, expected: 1500, actual: 0.")
 EXPECT_STDOUT_CONTAINS(f"ERROR: Checksum verification failed for: `{schema_name}`.`{test_table_unique_null}`. Mismatched number of rows, expected: 1500, actual: 0.")
@@ -3562,7 +3562,7 @@ for table in [ test_table_unique, test_table_no_index ]:
     session2.run_sql("DROP TABLE !.!", [ schema_name, table ])
 
 WIPE_OUTPUT()
-EXPECT_THROWS(test, "Error: Shell Error (53031): Checksum verification failed")
+EXPECT_THROWS(test, "Error: (53031) Checksum verification failed")
 EXPECT_STDOUT_CONTAINS(f"ERROR: Could not verify checksum of `{schema_name}`.`{test_table_unique}`: table does not exist")
 EXPECT_STDOUT_CONTAINS(f"ERROR: Could not verify checksum of `{schema_name}`.`{test_table_no_index}`: table does not exist")
 EXPECT_STDOUT_CONTAINS("ERROR: 7 checksum verification errors were reported during the load.")
@@ -3585,7 +3585,7 @@ for table in [ test_table_primary, test_table_unique, test_table_unique_null, te
     session2.run_sql("TRUNCATE TABLE !.!", [ schema_name, table ])
 WIPE_OUTPUT()
 
-EXPECT_THROWS(test, "Error: Shell Error (53031): Checksum verification failed")
+EXPECT_THROWS(test, "Error: (53031) Checksum verification failed")
 EXPECT_STDOUT_CONTAINS(f"ERROR: Checksum verification failed for: `{schema_name}`.`{test_table_primary}` (chunk 0)")
 EXPECT_STDOUT_CONTAINS(f"ERROR: Checksum verification failed for: `{schema_name}`.`{test_table_unique}` (chunk 0)")
 EXPECT_STDOUT_CONTAINS(f"ERROR: Checksum verification failed for: `{schema_name}`.`{test_table_unique_null}` (chunk 0)")
@@ -3600,7 +3600,7 @@ for table in [ test_table_unique, test_table_no_index ]:
     session2.run_sql("DROP TABLE !.!", [ schema_name, table ])
 
 WIPE_OUTPUT()
-EXPECT_THROWS(test, "Error: Shell Error (53031): Checksum verification failed")
+EXPECT_THROWS(test, "Error: (53031) Checksum verification failed")
 EXPECT_STDOUT_CONTAINS(f"ERROR: Could not verify checksum of `{schema_name}`.`{test_table_unique}` (chunk 0): table does not exist")
 EXPECT_STDOUT_CONTAINS(f"ERROR: Could not verify checksum of `{schema_name}`.`{test_table_no_index}`: table does not exist")
 EXPECT_STDOUT_CONTAINS("ERROR: 7 checksum verification errors were reported during the load.")
@@ -3728,8 +3728,8 @@ testutil.set_trap("mysql", ["sql regex -- -+", "++match_counter > 3"], { "code":
 # try to load, comment fails each time, load fails as well
 WIPE_OUTPUT()
 WIPE_SHELL_LOG()
-EXPECT_THROWS(lambda: util.load_dump(dump_dir, { "showProgress": False }), "DBError: MySQL Error (2013): Server lost")
-EXPECT_STDOUT_CONTAINS("ERROR: While executing postamble SQL: MySQL Error 2013 (HY000): Server lost")
+EXPECT_THROWS(lambda: util.load_dump(dump_dir, { "showProgress": False }), "DBError: (2013) Server lost")
+EXPECT_STDOUT_CONTAINS("ERROR: While executing postamble SQL: DBError 2013 (HY000): Server lost")
 # log mentions reconnections
 EXPECT_SHELL_LOG_CONTAINS("Session disconnected: ")
 
@@ -4227,7 +4227,7 @@ session.run_sql(f"GRANT ALL ON *.* TO {test_user_account} WITH GRANT OPTION")
 session.run_sql(f"REVOKE SUPER, ALLOW_NONEXISTENT_DEFINER ON *.* FROM {test_user_account}")
 
 # this is required, otherwise load will fail when creating the function:
-# MySQL Error 1419 (HY000): You do not have the SUPER privilege and binary logging is enabled (you *might* want to use the less safe log_bin_trust_function_creators variable)
+# DBError 1419 (HY000): You do not have the SUPER privilege and binary logging is enabled (you *might* want to use the less safe log_bin_trust_function_creators variable)
 session.run_sql("SET @@GLOBAL.log_bin_trust_function_creators = 1")
 
 # load
@@ -4449,17 +4449,17 @@ for i in range(privileges_count):
     WIPE_SHELL_LOG()
     EXPECT_NO_THROWS(lambda: util.load_dump(dump_dir, { "handleGrantErrors": "ignore", "loadUsers": True, "showProgress": False }), "Load should not fail")
     if __server_is_maria_db:
-        EXPECT_STDOUT_CONTAINS(f"WARNING: While applying grants to user accounts: MySQL Error 1045 (28000): Access denied for user {test_user_account} (using password: YES): GRANT {separator.join(privileges)} ON *.* TO ")
+        EXPECT_STDOUT_CONTAINS(f"WARNING: While applying grants to user accounts: DBError 1045 (28000): Access denied for user {test_user_account} (using password: YES): GRANT {separator.join(privileges)} ON *.* TO ")
     else:
-        EXPECT_STDOUT_CONTAINS(f"WARNING: While applying grants to user accounts: MySQL Error 1227 (42000): Access denied; you need (at least one of) the GRANT OPTION privilege(s) for this operation: GRANT {separator.join(privileges)} ON *.* TO ")
+        EXPECT_STDOUT_CONTAINS(f"WARNING: While applying grants to user accounts: DBError 1227 (42000): Access denied; you need (at least one of) the GRANT OPTION privilege(s) for this operation: GRANT {separator.join(privileges)} ON *.* TO ")
     EXPECT_STDOUT_CONTAINS("NOTE: The above error was ignored, applying privileges one by one.")
     for j in range(privileges_count):
         if i == j:
             EXPECT_STDOUT_CONTAINS(f"NOTE: Failed to apply {privileges[j]} privilege.")
             if __server_is_maria_db:
-                EXPECT_SHELL_LOG_CONTAINS(f"MySQL Error 1045 (28000): Access denied for user {test_user_account} (using password: YES), SQL: GRANT {privileges[j]}  ON *.* TO {get_user_account_for_output(tested_user)}")
+                EXPECT_SHELL_LOG_CONTAINS(f"DBError 1045 (28000): Access denied for user {test_user_account} (using password: YES), SQL: GRANT {privileges[j]}  ON *.* TO {get_user_account_for_output(tested_user)}")
             else:
-                EXPECT_SHELL_LOG_CONTAINS(f"MySQL Error 1227 (42000): Access denied; you need (at least one of) the GRANT OPTION privilege(s) for this operation, SQL: GRANT {privileges[j]}  ON *.* TO {get_user_account_for_output(tested_user)}")
+                EXPECT_SHELL_LOG_CONTAINS(f"DBError 1227 (42000): Access denied; you need (at least one of) the GRANT OPTION privilege(s) for this operation, SQL: GRANT {privileges[j]}  ON *.* TO {get_user_account_for_output(tested_user)}")
         else:
             EXPECT_STDOUT_CONTAINS(f"NOTE: Successfully applied {privileges[j]} privilege.")
     EXPECT_STDOUT_CONTAINS("1 accounts were loaded, 1 GRANT statement errors were ignored")

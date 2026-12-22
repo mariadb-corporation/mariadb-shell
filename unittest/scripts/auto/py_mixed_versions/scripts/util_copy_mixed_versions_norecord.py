@@ -22,7 +22,7 @@ EXPECT_STDOUT_CONTAINS("Destination MySQL version is newer than the one where th
 EXPECT_STDOUT_NOT_CONTAINS("ignoreVersion")
 
 #@<> loading from 5.7 into 8.1.0+ fails without the `ignoreVersion` option {VER(>=8.1.0)}
-EXPECT_FAIL("Shell Error (53011)", "MySQL version mismatch", __sandbox_uri2)
+EXPECT_FAIL("(53011)", "MySQL version mismatch", __sandbox_uri2)
 EXPECT_STDOUT_CONTAINS(f"Target is MySQL {__version_full}. Dump was produced from MySQL {MYSQLD_SECONDARY_SERVER_A['version']}")
 EXPECT_STDOUT_CONTAINS("Destination MySQL version is newer than the one where the dump was created. Loading dumps from non-consecutive major MySQL versions is not fully supported and may not work. Enable the 'ignoreVersion' option to load anyway.")
 

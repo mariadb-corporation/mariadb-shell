@@ -266,7 +266,7 @@ A failed operation prints the reason and returns a non-zero exit code:
 
 ```text
 $ mariadb-shell -- sandbox deploy 80 --password=x
-ERROR: Error: Shell Error: Invalid 'port' value 80: it must be >= 1024 and <= 65535.
+ERROR: Error: Invalid 'port' value 80: it must be >= 1024 and <= 65535.
 ```
 
 <sub>_This page is licensed: GPLv2_</sub>

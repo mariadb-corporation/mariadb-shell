@@ -65,10 +65,10 @@
 |Query OK, 1 item affected|
 
 #@ add_or_replace_one: error adding with key (BUG#27013165) {VER(>=8.0.3) and VER(<8.0.20)}
-||MySQL Error (5018): Unable upsert data in document collection 'add_or_replace_one'
+||(5018) Unable upsert data in document collection 'add_or_replace_one'
 
 #@ add_or_replace_one: error adding with key (BUG#27013165) {VER(>=8.0.20)}
-||MySQL Error (5116): Document contains a field value that is not unique but required to be
+||(5116) Document contains a field value that is not unique but required to be
 
 #@ add_or_replace_one: error replacing with key
 ||Document contains a field value that is not unique but required to be
@@ -196,7 +196,7 @@
 |Final Document Count: 3|
 
 #@ WL12412-TS2_1: Count throws error on unexisting collection
-||MySQL Error (1146): Table 'py_shell_test.count_collection' doesn't exist
+||(1146) Table 'py_shell_test.count_collection' doesn't exist
 
 #@<OUT> BUG32377134 Add empty list of document crash MySQL Shell
 Records: 2  Duplicates: 0  Warnings: 0

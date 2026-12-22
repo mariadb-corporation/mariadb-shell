@@ -152,11 +152,11 @@ set_test_table_count(1)
 #@<> row > max_binlog_cache_size - fail from chunk too big
 # note: use 4098 as binlog_cache_size b/c setting it to trx_size_limit is somehow allowing bigger transactions through
 EXPECT_THROWS(lambda:TEST_LOAD(4098, 4098), "Error loading dump")
-EXPECT_STDOUT_CONTAINS("testdb@data0.tsv: MySQL Error 1197 (HY000): Multi-statement transaction required more than 'max_binlog_cache_size' bytes of storage")
+EXPECT_STDOUT_CONTAINS("testdb@data0.tsv: DBError 1197 (HY000): Multi-statement transaction required more than 'max_binlog_cache_size' bytes of storage")
 
 #@<> row > max_binlog_cache_size < net-buffer-length - fail from chunk too big
 EXPECT_THROWS(lambda:TEST_LOAD(trx_size_limit, 4098), "Error loading dump")
-EXPECT_STDOUT_CONTAINS("testdb@data0.tsv: MySQL Error 1197 (HY000): Multi-statement transaction required more than 'max_binlog_cache_size' bytes of storage")
+EXPECT_STDOUT_CONTAINS("testdb@data0.tsv: DBError 1197 (HY000): Multi-statement transaction required more than 'max_binlog_cache_size' bytes of storage")
 
 #@<> impossible load: deceptively small row sizes
 
@@ -177,11 +177,11 @@ set_test_table_count(1)
 
 #@<> rowset > max_binlog_cache_size - fail from chunk too big
 EXPECT_THROWS(lambda:TEST_LOAD(4098, trx_size_limit//2), "Error loading dump")
-EXPECT_STDOUT_CONTAINS("testdb@data0.tsv: MySQL Error 1197 (HY000): Multi-statement transaction required more than 'max_binlog_cache_size' bytes of storage")
+EXPECT_STDOUT_CONTAINS("testdb@data0.tsv: DBError 1197 (HY000): Multi-statement transaction required more than 'max_binlog_cache_size' bytes of storage")
 
 #@<> rowset > max_binlog_cache_size < net-buffer-length - fail from chunk too big
 EXPECT_THROWS(lambda:TEST_LOAD(trx_size_limit, trx_size_limit//2), "Error loading dump")
-EXPECT_STDOUT_CONTAINS("testdb@data0.tsv: MySQL Error 1197 (HY000): Multi-statement transaction required more than 'max_binlog_cache_size' bytes of storage")
+EXPECT_STDOUT_CONTAINS("testdb@data0.tsv: DBError 1197 (HY000): Multi-statement transaction required more than 'max_binlog_cache_size' bytes of storage")
 
 #@<> rowset > max_binlog_cache_size - should work if we reduce bytesPerChunk
 TEST_LOAD(4098, trx_size_limit//2, { "maxBytesPerTransaction": str(chunk_size//2) })

@@ -139,7 +139,8 @@ def EXPECT_SUCCESS(schema, tables, output_url, options = {}, views = [], check_n
 def EXPECT_FAIL(error, msg, schema, tables, output_url, options = {}, expect_dir_created = False):
     shutil.rmtree(test_output_absolute, True)
     is_re = is_re_instance(msg)
-    full_msg = "{0}: {1}".format(re.escape(error) if is_re else error, msg.pattern if is_re else msg)
+    sep = " " if error.endswith(")") else ": "
+    full_msg = "{0}{1}{2}".format(re.escape(error) if is_re else error, sep, msg.pattern if is_re else msg)
     if is_re:
         full_msg = re.compile("^" + full_msg)
     EXPECT_THROWS(lambda: util.dump_tables(schema, tables, output_url, options), full_msg)

@@ -256,7 +256,7 @@ TEST_F(Interactive_shell_test, shell_command_connect_node) {
 
   execute("\\connect --mx " + _mysql_uri);
   // wrong protocol can manifest as this error or a 2006 'gone away' error
-  if (output_handler.std_err.find("MySQL Error 2006") == std::string::npos)
+  if (output_handler.std_err.find("Error 2006") == std::string::npos)
     MY_EXPECT_STDERR_CONTAINS(
         "Requested session assumes MySQL X Protocol but '" + _host + ":" +
         _mysql_port + "' seems to speak the classic MySQL protocol");
@@ -268,7 +268,7 @@ TEST_F(Interactive_shell_test, shell_command_connect_node) {
   if (g_target_server_version >= mysqlshdk::utils::Version(8, 0, 12)) {
     MY_EXPECT_STDERR_CONTAINS("Access denied for user 'root'@'localhost'");
   } else {
-    MY_EXPECT_STDERR_CONTAINS("MySQL Error 1045: Invalid user or password");
+    MY_EXPECT_STDERR_CONTAINS("DBError 1045: Invalid user or password");
   }
   output_handler.wipe_all();
 }
@@ -586,9 +586,9 @@ TEST_F(Interactive_shell_test, shell_command_connect_auto) {
                 data.as_uri(mysqlshdk::db::uri::formats::full()));
         MY_EXPECT_STDOUT_CONTAINS("Creating an X protocol session to ");
         // wrong protocol can manifest as this error or a 2006 'gone away' error
-        if (output_handler.std_err.find("MySQL Error 2006") ==
+        if (output_handler.std_err.find("Error 2006") ==
             std::string::npos) {
-          MY_EXPECT_STDERR_CONTAINS("MySQL Error 2027");
+          MY_EXPECT_STDERR_CONTAINS("Error 2027");
           MY_EXPECT_STDERR_CONTAINS(
               "Requested session assumes MySQL X Protocol but");
           MY_EXPECT_STDERR_CONTAINS(

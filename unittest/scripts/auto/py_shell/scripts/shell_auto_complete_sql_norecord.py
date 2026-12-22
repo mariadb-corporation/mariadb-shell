@@ -17,7 +17,8 @@ def EXPECT_FAIL(error, msg, sql, options = {}):
     # add extra options
     run_options.update(options)
     is_re = is_re_instance(msg)
-    full_msg = f"{re.escape(error) if is_re else error}: {msg.pattern if is_re else msg}"
+    sep = " " if error.endswith(")") else ": "
+    full_msg = f"{re.escape(error) if is_re else error}{sep}{msg.pattern if is_re else msg}"
     if is_re:
         full_msg = re.compile("^" + full_msg)
     EXPECT_THROWS(lambda: shell.auto_complete_sql(sql, run_options), full_msg)

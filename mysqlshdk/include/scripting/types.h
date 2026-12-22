@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2014, 2026, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -480,6 +481,7 @@ inline Array_t make_array(C<T> &&container) {
 
 class SHCORE_PUBLIC Exception : public shcore::Error {
   std::shared_ptr<Value::Map_type> _error;
+  std::shared_ptr<void> m_python_exception;
 
  public:
   Exception(const std::string &message, int code,
@@ -499,13 +501,13 @@ class SHCORE_PUBLIC Exception : public shcore::Error {
   static Exception external_action_required(const std::string &message);
 
   static Exception mysql_error_with_code(const std::string &message, int code) {
-    return error_with_code("MySQL Error", message, code);
+    return error_with_code("DBError", message, code);
   }
 
   static Exception mysql_error_with_code_and_state(const std::string &message,
                                                    int code,
                                                    const char *sqlstate) {
-    return error_with_code_and_state("MySQL Error", message, code, sqlstate);
+    return error_with_code_and_state("DBError", message, code, sqlstate);
   }
 
   static Exception error_with_code(const std::string &type,
@@ -526,14 +528,38 @@ class SHCORE_PUBLIC Exception : public shcore::Error {
   bool is_value() const;
   bool is_type() const;
   bool is_mysql() const;
-  bool is_mysqlsh() const;
   bool is_parser() const;
   bool is_runtime() const;
   bool is_metadata() const;
 
   const char *type() const noexcept;
 
+  /**
+   * The name of the Python class the error reaches Python as, which every
+   * output uses: the command line, JSON output and Python. The type stays for
+   * the code that checks it (is_metadata(), is_runtime(), ...).
+   */
+  const char *python_type() const noexcept;
+
   std::shared_ptr<Value::Map_type> error() const { return _error; }
+
+  /**
+   * error() for output: its type is python_type().
+   */
+  std::shared_ptr<Value::Map_type> output_error() const;
+
+  /**
+   * The Python exception this error was raised as, when it comes from Python
+   * code (a plugin), opaque here: raising it again when the error gets back to
+   * Python keeps its class, arguments and attributes.
+   */
+  const std::shared_ptr<void> &python_exception() const noexcept {
+    return m_python_exception;
+  }
+
+  void set_python_exception(std::shared_ptr<void> object) noexcept {
+    m_python_exception = std::move(object);
+  }
 
   std::string format() const override;
 };
