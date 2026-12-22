@@ -8,9 +8,9 @@ RUN dnf install -y epel-release dnf-plugins-core && \
 # MariaDB sandbox server build dependencies.
 #
 # WITH_PCRE=bundled and the excluded plugins/features (RocksDB, Mroonga,
-# Connect, OQGraph, mariabackup, wsrep, embedded server) keep this list short:
-# no pcre-devel, no boost-devel (extra/boost ships bundled in the source
-# tree), no judy/snappy/lz4-devel.
+# Connect, OQGraph, wsrep, embedded server) keep this list short: no
+# pcre-devel, no boost-devel (extra/boost ships bundled in the source tree),
+# no judy/snappy/lz4-devel.
 #
 # No openssl-devel: the server builds against the OpenSSL built below, which
 # the package ships. Leaving the system one out means a build that failed to
@@ -24,6 +24,18 @@ RUN dnf install -y \
     libxcrypt-static cpio \
     zip unzip tar pkgconfig patchelf \
     && dnf clean all
+
+# Static libncurses.a and libtinfo.a for the mariadb client, so the package
+# does not depend on the target's libncurses/libtinfo (they changed SONAME
+# before, and minimal images may lack them; see entrypoint-sandbox-server.sh).
+# Rocky 9 ships ncurses-static only in its devel repo, built from the same
+# source as the ncurses-devel above; the repo is enabled for this package only.
+# The two archives are merged into one, since the server's CMake takes curses
+# as a single library: libtinfo.a has the terminal functions (tputs, setupterm)
+# and libncurses.a the rest (vidattr).
+RUN dnf install -y --enablerepo=devel ncurses-static && dnf clean all && \
+    mkdir -p /opt/static-libs && \
+    printf 'CREATE /opt/static-libs/libcurses.a\nADDLIB /usr/lib64/libncurses.a\nADDLIB /usr/lib64/libtinfo.a\nSAVE\nEND\n' | ar -M
 
 # Ensure 'ninja' command is available if the distro defaults to 'ninja-build'
 RUN command -v ninja || ln -s /usr/bin/ninja-build /usr/bin/ninja

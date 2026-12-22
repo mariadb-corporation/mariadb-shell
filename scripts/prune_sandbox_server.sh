@@ -47,6 +47,10 @@
 #     passes --skip-test-db: mariadb-install-db stats every one of them up
 #     front and exits 1 if any is missing, before it looks at that flag.
 #
+# The Linux package also keeps the tools the dba plugin runs on the replicated
+# nodes it manages (KEEP_BIN_NODE below). Only the Linux build produces them,
+# so they are kept wherever present and required only in a Linux package.
+#
 # Anything removed here can come back by being added to a keep-list; nothing
 # here changes how the package is built. The assertions at the end fail the
 # build rather than shipping a tree that cannot bootstrap, since the Windows
@@ -85,6 +89,32 @@ resolveip
 mariadb-install-db
 mysql_install_db
 mariadb-admin
+"
+
+# The node tools, in the Linux package only (docker/entrypoint-sandbox-server.sh
+# builds them): mariadb-backup and mbstream for backups and for cloning a new
+# node, the mariadb client the dba plugin runs its SQL through on each node, and
+# mariadb-upgrade and mariadb-check for rolling upgrades. Legacy names are
+# listed for the same reason as above, should a layout install them.
+KEEP_BIN_NODE="
+mariadb-backup
+mariabackup
+mbstream
+mariadb
+mysql
+mariadb-upgrade
+mysql_upgrade
+mariadb-check
+mysqlcheck
+"
+
+# The ones a Linux package must have (the legacy names are links, if present).
+REQUIRED_BIN_NODE="
+mariadb-backup
+mbstream
+mariadb
+mariadb-upgrade
+mariadb-check
 "
 
 # Dynamic plugins worth shipping: the three authentication plugins a user may
@@ -161,6 +191,7 @@ for dir in "$ROOT/bin" "$ROOT/sbin"; do
       *.dll|*.so|*.so.*|*.dylib) continue ;;
     esac
     in_list "${base%.exe}" "$KEEP_BIN" && continue
+    in_list "${base%.exe}" "$KEEP_BIN_NODE" && continue
     drop "$path"
   done
 done
@@ -262,6 +293,14 @@ have_one "$ROOT/share/$KEEP_LANG/errmsg.sys" || true
 # install component, installed next to Server by every caller).
 have_one "$ROOT/COPYING" || true
 have_one "$ROOT/THIRDPARTY" || true
+# A Linux package (its mariadbd is an ELF binary, wherever this script runs)
+# must carry the node tools.
+if [ -f "$ROOT/bin/mariadbd" ] \
+   && [ "$(head -c4 "$ROOT/bin/mariadbd" | od -An -tx1 | tr -d ' \n')" = "7f454c46" ]; then
+  for tool in $REQUIRED_BIN_NODE; do
+    have_one "$ROOT/bin/$tool" || true
+  done
+fi
 for plugin in $KEEP_PLUGINS; do
   have_one "$ROOT/lib/plugin/$plugin.so" "$ROOT/lib/plugin/$plugin.dll" \
            "$ROOT/lib/plugin/$plugin.dylib" || true

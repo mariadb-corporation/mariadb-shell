@@ -78,6 +78,15 @@ ccache --set-config=max_size=15G
 # WITH_SSL points at the OpenSSL the Dockerfile builds into
 # /opt/sandbox-openssl; step 3c ships it in the package. WITH_ZLIB=bundled
 # compiles the server's own zlib copy in, so libz.so.1 is not needed either.
+#
+# The Linux package also carries the tools for managing replicated nodes, which
+# the dba plugin runs on each node: mariadb-backup and mbstream
+# (WITH_MARIABACKUP), and the mariadb client, mariadb-upgrade and
+# mariadb-check. The client links curses, which is linked statically for the
+# same reason as libaio and libcrypt (libncurses.a and libtinfo.a merged into
+# /opt/static-libs/libcurses.a, see the Dockerfile), and
+# WITH_READLINE uses the server's bundled readline rather than whatever
+# readline or libedit the image happens to have.
 cmake -S "$SRC_DIR" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_C_COMPILER_LAUNCHER=ccache \
@@ -90,7 +99,9 @@ cmake -S "$SRC_DIR" -B "$BUILD_DIR" -G Ninja \
   -DPLUGIN_MROONGA=NO \
   -DPLUGIN_CONNECT=NO \
   -DPLUGIN_OQGRAPH=NO \
-  -DWITH_MARIABACKUP=OFF \
+  -DWITH_MARIABACKUP=ON \
+  -DWITH_READLINE=ON \
+  -DCURSES_LIBRARY=/opt/static-libs/libcurses.a \
   -DPLUGIN_DUCKDB=NO \
   -DCOMPILATION_COMMENT="Development Sandbox" \
   -DWITH_PCRE=bundled \
@@ -109,7 +120,7 @@ cmake --build "$BUILD_DIR" --parallel "$(nproc)" --target \
   auth_parsec file_key_management locales handlersocket mariadbd-safe-helper \
   metadata_lock_info password_reuse_check query_cache_info query_response_time \
   server_audit simple_password_check sql_errlog type_mysql_json innochecksum \
-  resolveip
+  resolveip mariadb-backup mbstream mariadb mariadb-check
 
 echo "==> Build finished successfully."
 
@@ -118,17 +129,26 @@ echo "==> Build finished successfully."
 #    procedure does on bare-metal Linux. The Readme component holds the
 #    license files (COPYING, THIRDPARTY, CREDITS, README.md), installed at the
 #    top of the package; the server is GPLv2, so its binaries must ship with
-#    them.
+#    them. The Backup component is mariadb-backup and mbstream. The mariadb
+#    client and mariadb-check are hand-copied too: their component would bring
+#    every other client tool, only for the prune step to remove them again.
+#    mariadb-upgrade is already in the Server component.
 DESTDIR="$BUILD_DIR/install_root" cmake --install "$BUILD_DIR" --component Server
 DESTDIR="$BUILD_DIR/install_root" cmake --install "$BUILD_DIR" --component Readme
+DESTDIR="$BUILD_DIR/install_root" cmake --install "$BUILD_DIR" --component Backup
 cp "$BUILD_DIR/extra/my_print_defaults" "$BUILD_DIR/install_root/usr/local/mysql/bin"
+cp "$BUILD_DIR/client/mariadb" "$BUILD_DIR/client/mariadb-check" \
+   "$BUILD_DIR/install_root/usr/local/mysql/bin"
+strip --strip-unneeded "$BUILD_DIR/install_root/usr/local/mysql/bin/mariadb" \
+   "$BUILD_DIR/install_root/usr/local/mysql/bin/mariadb-check"
 
 mv "$BUILD_DIR/install_root/usr/local/mysql" "$BUILD_DIR/$PKG_NAME"
 
 # 3b. Drop everything a sandbox never touches. The Server component installs
 #     the full tool set -- and the build above has to produce all of it, since
 #     cmake --install refuses to run otherwise -- but a sandbox only ever runs
-#     mariadbd and mariadb-install-db. See the script (baked into the image by
+#     mariadbd and mariadb-install-db, and a managed node the tools added in
+#     step 3. See the script (baked into the image by
 #     the Dockerfile, for the same reason this entrypoint is) for the keep-lists
 #     and the assertions that fail the build rather than ship a tree that cannot
 #     bootstrap.
