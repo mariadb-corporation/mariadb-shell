@@ -82,7 +82,7 @@ SERVER_MAJORS = (11, 12, 13)
 SERVER_TAG_PATTERN = re.compile(r"^mariadb-(\d+)\.(\d+)\.(\d+)$")
 RUN_SEARCH_LIMIT = 50
 EXPECTED_PLATFORMS = ("darwin-arm64", "darwin-x64", "linux-arm64", "linux-x64", "win32-arm64", "win32-x64")
-SERVER_INDEX_FILE = "mcp_plugin/lib/sandbox_server_versions.json"
+SERVER_INDEX_FILE = "dba_plugin/dba_core/lib/sandbox_server_versions.json"
 SERVER_CHECKSUMS_ASSET = "SERVER_SHA256SUMS"
 
 # The files of this repo that decide what goes into a sandbox server package:
