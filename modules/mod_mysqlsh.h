@@ -34,16 +34,20 @@
 #include "modules/adminapi/mod_dba.h"
 #include "mysqlshdk/include/scripting/types.h"
 
+#include "modules/mod_ssh_session.h"
+
 namespace mysqlsh {
 
 #if DOXYGEN_JS
 Dba connectDba(ConnectionData connectionData);
 Undefined threadInit();
 Undefined threadEnd();
+SshSession openSshSession(Dictionary options);
 #elif DOXYGEN_PY
 Dba connect_dba(ConnectionData connectionData);
 None thread_init();
 None thread_end();
+SshSession open_ssh_session(dict options);
 #endif
 
 DECLARE_MODULE(Mysqlsh, mysqlsh);
@@ -59,6 +63,8 @@ std::shared_ptr<dba::Dba> connect_dba(
 
 void thread_init();
 void thread_end();
+std::shared_ptr<SshSession> open_ssh_session(
+    const shcore::Dictionary_t &options);
 #endif
 
 END_DECLARE_MODULE();

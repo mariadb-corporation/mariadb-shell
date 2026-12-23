@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2021, 2024, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -51,6 +52,12 @@
 
 namespace mysqlshdk {
 namespace ssh {
+
+/**
+ * Restricts a session's ciphers, key exchange, MAC, host key and public key
+ * algorithms to those the shell's policy allows. Throws std::runtime_error.
+ */
+void set_allowed_algorithms(ssh_session session);
 
 /**
  * @brief General SSH connection class that performs connection and user

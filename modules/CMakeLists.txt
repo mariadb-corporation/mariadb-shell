@@ -57,6 +57,7 @@ file(GLOB api_module_SOURCES
       "mod_shell_options.cc"
       "mod_shell_reports.cc"
       "mod_shell_result.cc"
+      "mod_ssh_session.cc"
       "mod_utils.cc"
       "mod_mysql_constants.cc"
       "reports/native_report.cc"

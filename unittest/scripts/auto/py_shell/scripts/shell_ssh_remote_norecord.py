@@ -1,0 +1,546 @@
+#@ {"SSH_URI" in __import__("os").environ}
+
+# mysqlsh.open_ssh_session(): commands, streaming, stdin, signals, SFTP,
+# transfers, bastions and errors, against the SSH test target
+# (unittest/data/docker/sshd_pw_login/Dockerfile).
+
+import hashlib
+import os
+import socket
+import threading
+import time
+
+import mysqlsh
+
+#@<> setup
+SSH = shell.parse_uri(os.environ["SSH_URI"])
+SSH_USER = shell.parse_uri(os.environ["SSH_USER_URI"])
+HOST = "{}:{}".format(SSH.host, SSH.port)
+
+keys = os.path.join(__test_data_path, "docker", "keys")
+os.chmod(keys, 0o700)
+KEY = os.path.join(keys, "no_password")
+KEY_PW = os.path.join(keys, "with_password")
+os.chmod(KEY, 0o600)
+os.chmod(KEY_PW, 0o600)
+
+shell.options["credentialStore.helper"] = "plaintext"
+shell.delete_all_credentials()
+
+TMP = os.environ.get("TMPDIR", "/tmp")
+REMOTE = "/tmp/ssh_remote_test"
+
+def expect_code(code, func, text=None):
+    try:
+        func()
+        testutil.fail("<red>No error, expected {}</red>".format(code))
+    except mysqlsh.Error as e:
+        EXPECT_EQ(code, e.code, str(e))
+        if text:
+            EXPECT_CONTAINS(text, str(e))
+        return e
+
+def opts(**extra):
+    o = {"host": HOST, "user": "root", "keyFile": KEY, "acceptNewHostKey": True}
+    o.update(extra)
+    return o
+
+s = mysqlsh.open_ssh_session(opts())
+HOST_KEY = s.host_key
+EXPECT_TRUE(HOST_KEY.startswith("SHA256:"))
+s.run(["rm", "-rf", REMOTE])
+s.make_directory(REMOTE)
+
+#@<> connect: status callback and strict host key
+states = []
+s2 = mysqlsh.open_ssh_session(opts(acceptNewHostKey=False, hostKey=HOST_KEY,
+                                   onStatus=lambda st, d: states.append(st)))
+EXPECT_EQ(["connecting", "verifying_host_key", "authenticating", "connected"],
+          states)
+EXPECT_EQ(HOST_KEY, s2.host_key)
+EXPECT_TRUE(s2.is_open())
+s2.close()
+EXPECT_FALSE(s2.is_open())
+s2.close()
+expect_code(54606, lambda: s2.run(["true"]))
+
+#@<> connect: the host key without its prefix and padding matches too
+s2 = mysqlsh.open_ssh_session(opts(acceptNewHostKey=False,
+                                   hostKey=HOST_KEY[len("SHA256:"):] + "="))
+s2.close()
+
+#@<> connect: a changed host key names both keys
+bad = "SHA256:" + "A" * 43
+e = expect_code(54603, lambda: mysqlsh.open_ssh_session(
+    opts(acceptNewHostKey=False, hostKey=bad)))
+EXPECT_CONTAINS(bad, str(e))
+EXPECT_CONTAINS(HOST_KEY, str(e))
+
+#@<> connect: a host key or acceptNewHostKey is required
+EXPECT_THROWS(lambda: mysqlsh.open_ssh_session(opts(acceptNewHostKey=False)),
+              "Either option 'hostKey' or 'acceptNewHostKey': true is required")
+EXPECT_THROWS(lambda: mysqlsh.open_ssh_session(opts(bogus=1)), "bogus")
+
+#@<> connect: unreachable
+sock = socket.socket()
+sock.bind(("127.0.0.1", 0))
+free_port = sock.getsockname()[1]
+sock.close()
+expect_code(54600, lambda: mysqlsh.open_ssh_session(
+    opts(host="127.0.0.1", port=free_port)), "127.0.0.1:{}".format(free_port))
+
+#@<> connect: timeout, against a port that never says hello
+silent = socket.socket()
+silent.bind(("127.0.0.1", 0))
+silent.listen(5)
+start = time.time()
+expect_code(54601, lambda: mysqlsh.open_ssh_session(
+    opts(host="127.0.0.1", port=silent.getsockname()[1], connectTimeout=1)))
+EXPECT_LT(time.time() - start, 5)
+
+#@<> connect: retries are told about
+states = []
+expect_code(54601, lambda: mysqlsh.open_ssh_session(
+    opts(host="127.0.0.1", port=silent.getsockname()[1], connectTimeout=0.5,
+         connectAttempts=3, retryDelay=0.1,
+         onStatus=lambda st, d: states.append((st, d)))))
+EXPECT_EQ(2, len([x for x in states if x[0] == "retrying"]))
+EXPECT_CONTAINS("attempt 3 of 3", states[-1][1] if states[-1][0] == "retrying"
+                else [x for x in states if x[0] == "retrying"][-1][1])
+silent.close()
+
+#@<> auth: an encrypted key without a passphrase
+expect_code(54602, lambda: mysqlsh.open_ssh_session(opts(keyFile=KEY_PW)),
+            "needs a passphrase")
+
+#@<> auth: a wrong passphrase
+expect_code(54602, lambda: mysqlsh.open_ssh_session(
+    opts(keyFile=KEY_PW, passphrase="wrong")), "passphrase is wrong")
+
+#@<> auth: the passphrase from a callback, asked for once
+asked = []
+def give_passphrase():
+    asked.append(1)
+    return "password"
+mysqlsh.open_ssh_session(opts(keyFile=KEY_PW, passphrase=give_passphrase)).close()
+EXPECT_EQ(1, len(asked))
+
+#@<> auth: the passphrase from the secret store, where the shell keeps it
+url = "file:/" + KEY_PW.lstrip("/")
+shell.store_credential(url, "password")
+mysqlsh.open_ssh_session(opts(keyFile=KEY_PW)).close()
+shell.delete_credential(url)
+shell.store_credential("key@ssh-test:1", "password")
+mysqlsh.open_ssh_session(opts(keyFile=KEY_PW,
+                              passphraseSecretUrl="key@ssh-test:1")).close()
+shell.delete_credential("key@ssh-test:1")
+
+#@<> auth: a password from a callback, and a wrong one
+user_opts = {"host": HOST, "user": SSH_USER.user, "acceptNewHostKey": True}
+s2 = mysqlsh.open_ssh_session(dict(user_opts, password=lambda: SSH_USER.password))
+EXPECT_EQ(b"testuser\n", s2.run(["whoami"]).stdout)
+s2.close()
+expect_code(54602, lambda: mysqlsh.open_ssh_session(
+    dict(user_opts, password=lambda: "wrong")), "testuser@")
+
+#@<> auth: the password from the secret store
+shell.store_credential("pw@ssh-test:2", SSH_USER.password)
+mysqlsh.open_ssh_session(dict(user_opts,
+                              passwordSecretUrl="pw@ssh-test:2")).close()
+shell.delete_credential("pw@ssh-test:2")
+
+#@<> auth: a key the server does not take
+expect_code(54602, lambda: mysqlsh.open_ssh_session(
+    dict(user_opts, keyFile=KEY)), "refused")
+
+#@<> run: exit status, output, quoting, env
+r = s.run(["sh", "-c", "echo out; echo err >&2; exit 3"])
+EXPECT_EQ(3, r.exitCode)
+EXPECT_EQ(None, r.exitSignal)
+EXPECT_EQ(b"out\n", r.stdout)
+EXPECT_EQ(b"err\n", r.stderr)
+
+args = ["a b", "$HOME", "it's", "*", "", "x;y", "\"q\""]
+r = s.run(["printf", "[%s]\\n"] + args)
+EXPECT_EQ("".join("[{}]\n".format(a) for a in args).encode(), r.stdout)
+
+r = s.run("echo $((1+2)) | tr 3 4")
+EXPECT_EQ(b"4\n", r.stdout)
+
+r = s.run(["sh", "-c", "echo $A-$B"], {"env": {"A": "1", "B": "two words"}})
+EXPECT_EQ(b"1-two words\n", r.stdout)
+r = s.run("echo $A", {"env": {"A": "x y"}})
+EXPECT_EQ(b"x y\n", r.stdout)
+EXPECT_THROWS(lambda: s.run(["true"], {"env": {"A-B": "1"}}),
+              "Invalid environment variable name")
+
+#@<> run: large stdin and stdout without deadlock
+data = os.urandom(8 * 1024 * 1024)
+r = s.run(["cat"], {"stdin": data})
+EXPECT_EQ(len(data), len(r.stdout))
+EXPECT_TRUE(data == r.stdout)
+
+#@<> run: timeout kills the command
+start = time.time()
+expect_code(54605, lambda: s.run(["sh", "-c", "sleep 30 # ssh-remote-timeout"],
+                                 {"timeout": 1}))
+EXPECT_LT(time.time() - start, 5)
+time.sleep(0.5)
+r = s.run(["sh", "-c", "pgrep -f '[s]leep 30 # ssh-remote-timeout' || true"])
+EXPECT_EQ(b"", r.stdout)
+
+#@<> run: a quiet command is not ended by ioTimeout
+s2 = mysqlsh.open_ssh_session(opts(ioTimeout=1))
+EXPECT_EQ(0, s2.run(["sleep", "3"]).exitCode)
+s2.close()
+
+#@<> streaming: chunks arrive while the command runs
+seen = []
+start = time.time()
+r = s.run(["sh", "-c", "for i in 1 2 3 4; do echo $i; sleep 0.4; done"],
+          {"onOutput": lambda st, d: seen.append((time.time() - start, st, d))})
+EXPECT_EQ(b"1\n2\n3\n4\n", b"".join(d for _, _, d in seen))
+EXPECT_EQ(b"", r.stdout)
+EXPECT_LT(seen[0][0], 1.0, "the first line came at once")
+EXPECT_GT(seen[-1][0], 1.0)
+
+#@<> streaming: tens of MB through a callback, counted only
+count = [0]
+def counter(stream, data):
+    count[0] += len(data)
+r = s.run(["head", "-c", "30000000", "/dev/zero"], {"onOutput": counter})
+EXPECT_EQ(0, r.exitCode)
+EXPECT_EQ(30000000, count[0])
+
+#@<> streaming: read_new and poll
+c = s.start(["sh", "-c", "echo a; sleep 1; echo b >&2; sleep 1; exit 7"])
+got = c.read_new(5)
+EXPECT_EQ(b"a\n", got.stdout)
+EXPECT_FALSE(got.eof)
+p = c.poll()
+EXPECT_TRUE(p.running)
+EXPECT_EQ(2, p.stdoutBytes)
+EXPECT_EQ(1, p.stdoutLines)
+EXPECT_EQ(None, p.exitCode)
+time.sleep(0.5)
+EXPECT_GE(c.poll().lastOutputAt, 0.4)
+got = c.read_new(5)
+EXPECT_EQ(b"b\n", got.stderr)
+st = c.wait(10)
+EXPECT_FALSE(st.running)
+EXPECT_EQ(7, st.exitCode)
+EXPECT_EQ(2, st.stderrBytes)
+EXPECT_TRUE(c.read_new().eof)
+
+#@<> stdin: a prompt answered after it appears
+c = s.start(["sh", "-c", "printf 'Password: '; read pw; echo \"got ${#pw}\""])
+out = b""
+while b"Password:" not in out:
+    out += c.read_new(5).stdout
+c.write(b"s3cret\n")
+c.close_stdin()
+EXPECT_EQ(0, c.wait(10).exitCode)
+EXPECT_EQ(b"got 6\n", c.read_new().stdout)
+
+#@<> stdin: answered from the output callback
+def answer(stream, data):
+    if b"Name:" in data:
+        c.write(b"maria\n")
+        c.close_stdin()
+c = s.start(["sh", "-c", "printf 'Name: '; read n; echo \"hi $n\""],
+            {"onOutput": answer})
+EXPECT_EQ(0, c.wait(10).exitCode)
+
+#@<> pty: a terminal-only prompt, with echo off and output merged
+c = s.start(["bash", "-c", "[ -t 0 ] && echo tty; read -s -p 'PW: ' pw; echo; echo len ${#pw}; echo e >&2"],
+            {"pty": True})
+out = b""
+while b"PW:" not in out:
+    out += c.read_new(5).stdout
+c.write(b"topsecret\n")
+c.wait(10)
+out += c.read_new().stdout
+EXPECT_TRUE(b"tty" in out, out)
+EXPECT_TRUE(b"len 9" in out, out)
+EXPECT_TRUE(b"\ne\r\n" in out, out)
+EXPECT_FALSE(b"topsecret" in out, out)
+EXPECT_FALSE(b"mysqlsh-pid" in out, out)
+
+#@<> signals: TERM and KILL report the signal
+c = s.start(["sleep", "30"])
+time.sleep(0.5)
+c.signal("TERM")
+st = c.wait(10)
+EXPECT_EQ("TERM", st.exitSignal)
+EXPECT_EQ(None, st.exitCode)
+EXPECT_THROWS(lambda: c.signal("BOGUS"), "Unknown signal")
+
+c = s.start("sleep 30 | cat; echo never")
+c.signal("INT")
+st = c.wait(10)
+EXPECT_FALSE(st.running)
+EXPECT_EQ(b"", c.read_new().stdout)
+
+#@<> cancel from another thread wakes the waiter promptly
+c = s.start(["sleep", "30"])
+threading.Timer(0.5, c.cancel).start()
+start = time.time()
+st = c.wait()
+EXPECT_TRUE(st.cancelled)
+EXPECT_LT(time.time() - start, 1.6)
+
+c = s.start(["sleep", "30"])
+threading.Timer(0.5, c.cancel).start()
+start = time.time()
+got = c.read_new(None)
+EXPECT_TRUE(got.eof)
+EXPECT_LT(time.time() - start, 1.6)
+
+#@<> concurrency: a quiet command does not hold back an upload
+big = os.path.join(TMP, "ssh_remote_big.bin")
+with open(big, "wb") as f:
+    for _ in range(64):
+        f.write(os.urandom(1024 * 1024))
+local_sha = hashlib.sha256(open(big, "rb").read()).hexdigest()
+
+quiet = s.start(["sleep", "30"])
+waiter_result = []
+def wait_quiet():
+    try:
+        waiter_result.append(quiet.wait())
+    except Exception as e:
+        waiter_result.append(e)
+waiter = threading.Thread(target=wait_quiet)
+waiter.start()
+other = s.start(["sh", "-c", "for i in 1 2 3; do echo x; sleep 0.2; done"])
+reader = threading.Thread(target=lambda: other.wait())
+reader.start()
+start = time.time()
+st = s.upload_file(big, REMOTE + "/big.bin")
+EXPECT_EQ("done", st.state)
+EXPECT_LT(time.time() - start, 25, "the upload was not held back")
+reader.join()
+EXPECT_TRUE(quiet.poll().running)
+quiet.cancel()
+waiter.join()
+
+#@<> sftp: upload with progress, checked on the host
+progress = []
+st = s.upload_file(big, REMOTE + "/big2.bin",
+                   {"mode": 0o640, "onProgress": lambda d, t: progress.append((d, t))})
+EXPECT_EQ(64 * 1024 * 1024, st.bytesTotal)
+EXPECT_EQ(st.bytesTotal, st.bytesDone)
+EXPECT_EQ((st.bytesTotal, st.bytesTotal), progress[-1])
+EXPECT_TRUE(all(a[0] <= b[0] for a, b in zip(progress, progress[1:])))
+EXPECT_EQ(local_sha.encode(), s.run(["sha256sum", REMOTE + "/big2.bin"]).stdout[:64])
+EXPECT_EQ(0o640, s.stat(REMOTE + "/big2.bin").mode)
+EXPECT_EQ(b"", s.run("ls -a " + REMOTE + " | grep part || true").stdout)
+
+#@<> sftp: download, checked locally
+back = os.path.join(TMP, "ssh_remote_back.bin")
+if os.path.exists(back):
+    os.remove(back)
+st = s.download_file(REMOTE + "/big2.bin", back)
+EXPECT_EQ("done", st.state)
+EXPECT_EQ(local_sha, hashlib.sha256(open(back, "rb").read()).hexdigest())
+os.remove(back)
+
+#@<> sftp: an upload cancelled from another thread leaves nothing behind
+t = s.start_upload(big, REMOTE + "/cancelled.bin")
+def cancel_when_moving():
+    while t.poll().bytesDone == 0:
+        time.sleep(0.01)
+    t.cancel()
+threading.Thread(target=cancel_when_moving).start()
+st = t.wait()
+EXPECT_EQ("cancelled", st.state)
+EXPECT_LT(st.bytesDone, st.bytesTotal)
+EXPECT_FALSE(s.exists(REMOTE + "/cancelled.bin"))
+EXPECT_EQ(b"", s.run("ls -a " + REMOTE + " | grep part || true").stdout)
+
+#@<> sftp: a cancelled download leaves nothing behind
+t = s.start_download(REMOTE + "/big2.bin", back)
+threading.Thread(target=lambda: (time.sleep(0.05), t.cancel())).start()
+st = t.wait()
+EXPECT_IN(st.state, ["cancelled", "done"])
+if st.state == "cancelled":
+    EXPECT_FALSE(os.path.exists(back))
+EXPECT_EQ([], [f for f in os.listdir(TMP) if f.startswith(".ssh_remote_back.bin.part")])
+if os.path.exists(back):
+    os.remove(back)
+
+#@<> sftp: exclusive upload onto an existing file
+s.write_file(REMOTE + "/keep.txt", b"keep")
+e = expect_code(54607, lambda: s.upload_file(big, REMOTE + "/keep.txt",
+                                             {"exclusive": True}))
+EXPECT_EQ(b"keep", s.read_file(REMOTE + "/keep.txt"))
+EXPECT_EQ(b"", s.run("ls -a " + REMOTE + " | grep part || true").stdout)
+
+#@<> sftp: write and read, mode, exclusive, atomic
+s.write_file(REMOTE + "/f.txt", b"hello", {"mode": 0o640})
+EXPECT_EQ(b"hello", s.read_file(REMOTE + "/f.txt"))
+EXPECT_EQ(0o640, s.stat(REMOTE + "/f.txt").mode)
+expect_code(54607, lambda: s.write_file(REMOTE + "/f.txt", b"x", {"exclusive": True}))
+s.write_file(REMOTE + "/f.txt", "text", {"atomic": True})
+EXPECT_EQ(b"text", s.read_file(REMOTE + "/f.txt"))
+expect_code(54607, lambda: s.write_file(REMOTE + "/f.txt", b"x",
+                                        {"exclusive": True, "atomic": True}))
+blob = os.urandom(3 * 1024 * 1024 + 17)
+s.write_file(REMOTE + "/blob", blob)
+EXPECT_TRUE(blob == s.read_file(REMOTE + "/blob"))
+EXPECT_EQ(b"", s.read_file("/dev/null"))
+
+#@<> sftp: exclusive create race, two writers
+results = []
+def writer(n):
+    s_n = mysqlsh.open_ssh_session(opts())
+    try:
+        s_n.write_file(REMOTE + "/lock", "owner {}".format(n).encode(),
+                       {"exclusive": True})
+        results.append("ok")
+    except mysqlsh.Error as e:
+        results.append(e.code)
+    s_n.close()
+for round in range(5):
+    s.run(["rm", "-f", REMOTE + "/lock"])
+    results = []
+    threads = [threading.Thread(target=writer, args=(n,)) for n in range(2)]
+    [t_.start() for t_ in threads]
+    [t_.join() for t_ in threads]
+    EXPECT_EQ([54607, "ok"], sorted(results, key=str))
+
+#@<> sftp: lock renewal in place, and a takeover by rename aside
+s.write_file(REMOTE + "/lock", b"AAAAAAAA")
+s.write_file(REMOTE + "/lock", b"BB", {"mustExist": True, "truncate": False})
+EXPECT_EQ(b"BBAAAAAA", s.read_file(REMOTE + "/lock"))
+s.write_file(REMOTE + "/lock", b"CC", {"mustExist": True})
+EXPECT_EQ(b"CC", s.read_file(REMOTE + "/lock"))
+expect_code(54608, lambda: s.write_file(REMOTE + "/nolock", b"x", {"mustExist": True}))
+EXPECT_FALSE(s.exists(REMOTE + "/nolock"))
+EXPECT_THROWS(lambda: s.write_file(REMOTE + "/x", b"x", {"truncate": False}),
+              "needs option 'mustExist'")
+
+s.rename(REMOTE + "/lock", REMOTE + "/lock.aside", {"overwrite": False})
+EXPECT_FALSE(s.exists(REMOTE + "/lock"))
+expect_code(54608, lambda: s.write_file(REMOTE + "/lock", b"R", {"mustExist": True}))
+s.link(REMOTE + "/lock.aside", REMOTE + "/lock")
+expect_code(54607, lambda: s.link(REMOTE + "/lock.aside", REMOTE + "/lock"))
+EXPECT_EQ(b"CC", s.read_file(REMOTE + "/lock"))
+
+#@<> sftp: rename with and without overwrite
+s.write_file(REMOTE + "/r1", b"1")
+s.write_file(REMOTE + "/r2", b"2")
+expect_code(54607, lambda: s.rename(REMOTE + "/r1", REMOTE + "/r2", {"overwrite": False}))
+EXPECT_EQ(b"1", s.read_file(REMOTE + "/r1"))
+s.rename(REMOTE + "/r1", REMOTE + "/r2")
+EXPECT_EQ(b"1", s.read_file(REMOTE + "/r2"))
+EXPECT_FALSE(s.exists(REMOTE + "/r1"))
+expect_code(54608, lambda: s.rename(REMOTE + "/r1", REMOTE + "/r3"))
+
+#@<> sftp: stat, exists, remove, mkdir -p, chmod, chown
+st_ = s.stat(REMOTE + "/r2")
+EXPECT_EQ("file", st_.type)
+EXPECT_EQ(1, st_.size)
+EXPECT_EQ(0, st_.uid)
+EXPECT_EQ("directory", s.stat(REMOTE).type)
+EXPECT_EQ(None, s.stat(REMOTE + "/none"))
+s.remove(REMOTE + "/r2")
+EXPECT_FALSE(s.exists(REMOTE + "/r2"))
+expect_code(54608, lambda: s.remove(REMOTE + "/r2"))
+
+s.make_directory(REMOTE + "/a/b/c", {"parents": True, "mode": 0o750})
+EXPECT_EQ("directory", s.stat(REMOTE + "/a/b/c").type)
+s.make_directory(REMOTE + "/a/b/c", {"parents": True})
+expect_code(54607, lambda: s.make_directory(REMOTE + "/a"))
+expect_code(54608, lambda: s.make_directory(REMOTE + "/x/y"))
+
+s.chmod(REMOTE + "/f.txt", 0o604)
+EXPECT_EQ(0o604, s.stat(REMOTE + "/f.txt").mode)
+uid = int(s.run(["id", "-u", "testuser"]).stdout)
+s.chown(REMOTE + "/f.txt", uid, uid)
+EXPECT_EQ(uid, s.stat(REMOTE + "/f.txt").uid)
+
+#@<> sftp: permission denied and not found
+su = mysqlsh.open_ssh_session(dict(user_opts, password=SSH_USER.password))
+expect_code(54609, lambda: su.write_file("/root/denied", b"x"))
+expect_code(54609, lambda: su.read_file("/etc/shadow"))
+expect_code(54608, lambda: su.read_file("/no/such/file"))
+su.close()
+
+#@<> bastion: the target through a jump host, the same path on every platform
+inner = {"host": "127.0.0.1", "port": 2222, "user": "root", "keyFile": KEY,
+         "acceptNewHostKey": True}
+states = []
+sj = mysqlsh.open_ssh_session(dict(inner, jump=opts(),
+                                   onStatus=lambda st, d: states.append(st)))
+EXPECT_EQ(HOST_KEY, sj.jump_host_key)
+EXPECT_TRUE(sj.host_key.startswith("SHA256:"))
+EXPECT_IN("bastion_connected", states)
+r = sj.run(["cat"], {"stdin": data})
+EXPECT_TRUE(data == r.stdout)
+sj.write_file(REMOTE + "/via_jump", b"j")
+EXPECT_EQ(b"j", s.read_file(REMOTE + "/via_jump"))
+sj.close()
+
+#@<> bastion: its own errors name it
+e = expect_code(54603, lambda: mysqlsh.open_ssh_session(
+    dict(inner, jump=opts(acceptNewHostKey=False, hostKey=bad))), "Bastion host")
+expect_code(54603, lambda: mysqlsh.open_ssh_session(
+    dict(inner, acceptNewHostKey=False, hostKey=bad, jump=opts())))
+expect_code(54600, lambda: mysqlsh.open_ssh_session(
+    dict(inner, port=1, jump=opts())), "could not reach")
+
+#@<> keepalive: an idle session stays usable
+s2 = mysqlsh.open_ssh_session(opts(keepaliveInterval=1))
+time.sleep(3)
+EXPECT_EQ(b"ok\n", s2.run(["echo", "ok"]).stdout)
+s2.close()
+
+#@<> close from another thread kills what runs and ends a waiting call
+s2 = mysqlsh.open_ssh_session(opts())
+c = s2.start(["sleep", "30 # ssh-remote-close"])
+threading.Timer(0.5, s2.close).start()
+start = time.time()
+try:
+    st = c.wait()
+    EXPECT_FALSE(st.running)
+except mysqlsh.Error as e:
+    EXPECT_EQ(54606, e.code)
+EXPECT_LT(time.time() - start, 3)
+EXPECT_EQ(b"", s.run("pgrep -f '[s]sh-remote-close' || true").stdout)
+
+#@<> dropped connection: distinct from a non-zero exit
+victim = mysqlsh.open_ssh_session(opts())
+c = victim.start(["sleep", "30"])
+EXPECT_EQ(None, c.wait(0.5))
+# Kill the sshd processes of root's sessions, the victim's among them.
+killer = mysqlsh.open_ssh_session(opts())
+try:
+    killer.run(["sh", "-c", "pkill -KILL -f 'sshd.*root@notty' || true"],
+               {"timeout": 5})
+except mysqlsh.Error as e:
+    EXPECT_IN(e.code, [54604, 54606])
+e = expect_code(54604, lambda: c.wait(10))
+EXPECT_CONTAINS("was lost", str(e))
+expect_code(54604, lambda: victim.run(["true"]))
+killer.close()
+victim.close()
+
+#@<> secrets stay out of the log, even at the most verbose level
+old_level = shell.options["logLevel"]
+shell.options["logLevel"] = 8
+s = mysqlsh.open_ssh_session(opts(keyFile=KEY_PW, passphrase="password"))
+s.run(["cat"], {"stdin": b"stdin-secret-4711"})
+c = s.start(["cat"])
+c.write(b"write-secret-4712")
+c.close_stdin()
+c.wait(10)
+log = open(testutil.get_shell_log_path()).read()
+EXPECT_FALSE("stdin-secret-4711" in log)
+EXPECT_FALSE("write-secret-4712" in log)
+shell.options["logLevel"] = old_level
+
+#@<> cleanup
+s.run(["rm", "-rf", REMOTE])
+s.close()
+os.remove(big)
