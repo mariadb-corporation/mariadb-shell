@@ -171,6 +171,34 @@ int libssh_auth_callback(const char *prompt, char *buf, size_t len, int echo,
 }
 }  // namespace
 
+void set_allowed_algorithms(ssh_session session) {
+  auto set_option = [session](ssh_options_e option, const char *what,
+                              const char *value) {
+    if (ssh_options_set(session, option, value) != SSH_OK) {
+      // not expected to happen
+      log_error(
+          "SSH: session: Error setting allowed %s list for ssh session: %s",
+          what, ssh_get_error(session));
+      throw std::runtime_error(std::string("Unable to set the allowed ") +
+                               what + " list: " + ssh_get_error(session));
+    }
+  };
+
+  set_option(SSH_OPTIONS_CIPHERS_C_S, "ciphers", k_cipher_allowed);
+  set_option(SSH_OPTIONS_CIPHERS_S_C, "ciphers", k_cipher_allowed);
+
+  set_option(SSH_OPTIONS_KEY_EXCHANGE, "key exchange algorithm",
+             k_kex_algorithm_allowed);
+
+  set_option(SSH_OPTIONS_HMAC_C_S, "mac algorithm", k_mac_allowed);
+  set_option(SSH_OPTIONS_HMAC_S_C, "mac algorithm", k_mac_allowed);
+
+  set_option(SSH_OPTIONS_HOSTKEYS, "hostkey types", k_host_key_allowed);
+
+  set_option(SSH_OPTIONS_PUBLICKEY_ACCEPTED_TYPES, "pubkey types",
+             k_public_key_allowed);
+}
+
 Ssh_session::Ssh_session()
     : m_session{std::make_unique<::ssh::Session>()},
       m_is_connected(false),
@@ -352,32 +380,7 @@ bool Ssh_session::is_connected() const {
 }
 
 void Ssh_session::set_algorithm_configs() {
-  auto set_option = [this](ssh_options_e option, const char *what,
-                           const char *value) {
-    try {
-      m_session->setOption(option, value);
-    } catch (::ssh::SshException &exc) {
-      // not expected to happen
-      log_error(
-          "SSH: session: Error setting allowed %s list for ssh session: %s",
-          what, exc.getError().c_str());
-      throw;
-    }
-  };
-
-  set_option(SSH_OPTIONS_CIPHERS_C_S, "ciphers", k_cipher_allowed);
-  set_option(SSH_OPTIONS_CIPHERS_S_C, "ciphers", k_cipher_allowed);
-
-  set_option(SSH_OPTIONS_KEY_EXCHANGE, "key exchange algorithm",
-             k_kex_algorithm_allowed);
-
-  set_option(SSH_OPTIONS_HMAC_C_S, "mac algorithm", k_mac_allowed);
-  set_option(SSH_OPTIONS_HMAC_S_C, "mac algorithm", k_mac_allowed);
-
-  set_option(SSH_OPTIONS_HOSTKEYS, "hostkey types", k_host_key_allowed);
-
-  set_option(SSH_OPTIONS_PUBLICKEY_ACCEPTED_TYPES, "pubkey types",
-             k_public_key_allowed);
+  set_allowed_algorithms(m_session->getCSession());
 }
 
 const Ssh_connection_options &Ssh_session::config() const { return m_options; }
