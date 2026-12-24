@@ -165,7 +165,11 @@ bool would_block() {
 #ifdef _WIN32
   return WSAGetLastError() == WSAEWOULDBLOCK;
 #else
-  return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR;
+  const int e = errno;
+#if EWOULDBLOCK != EAGAIN  // the same value on Linux
+  if (e == EWOULDBLOCK) return true;
+#endif
+  return e == EAGAIN || e == EINTR;
 #endif
 }
 
@@ -250,15 +254,15 @@ void wait_sockets(const std::vector<Wait_socket> &fds, int timeout_ms) {
 // A connected pair of loopback TCP sockets, the same on every platform. The
 // accepted end is checked to be the one we connected, so that no other local
 // process can slip in.
+[[noreturn]] void bridge_setup_failed(const char *what) {
+  throw std::runtime_error(std::string("Unable to set up the bastion bridge: ") +
+                           what);
+}
+
 std::pair<socket_t, socket_t> loopback_pair() {
-  auto fail = [](const char *what) {
-    throw std::runtime_error(std::string("Unable to set up the bastion "
-                                         "bridge: ") +
-                             what);
-  };
 
   socket_t listener = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-  if (listener == SSH_INVALID_SOCKET) fail("socket");
+  if (listener == SSH_INVALID_SOCKET) bridge_setup_failed("socket");
   shcore::on_leave_scope close_listener([listener]() { close_socket(listener); });
 
   sockaddr_in addr{};
@@ -266,18 +270,18 @@ std::pair<socket_t, socket_t> loopback_pair() {
   addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
   addr.sin_port = 0;
   if (::bind(listener, reinterpret_cast<sockaddr *>(&addr), sizeof(addr)) != 0)
-    fail("bind");
-  if (::listen(listener, 4) != 0) fail("listen");
+    bridge_setup_failed("bind");
+  if (::listen(listener, 4) != 0) bridge_setup_failed("listen");
   socklen_t len = sizeof(addr);
   if (::getsockname(listener, reinterpret_cast<sockaddr *>(&addr), &len) != 0)
-    fail("getsockname");
+    bridge_setup_failed("getsockname");
 
   socket_t outer = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-  if (outer == SSH_INVALID_SOCKET) fail("socket");
+  if (outer == SSH_INVALID_SOCKET) bridge_setup_failed("socket");
   if (::connect(outer, reinterpret_cast<sockaddr *>(&addr), sizeof(addr)) !=
       0) {
     close_socket(outer);
-    fail("connect");
+    bridge_setup_failed("connect");
   }
   sockaddr_in local{};
   len = sizeof(local);
@@ -299,7 +303,7 @@ std::pair<socket_t, socket_t> loopback_pair() {
     close_socket(inner);  // someone else's
   }
   close_socket(outer);
-  fail("accept");
+  bridge_setup_failed("accept");
 }
 
 // ---------------------------------------------------------------------------
