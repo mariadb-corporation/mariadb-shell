@@ -409,10 +409,14 @@ s2 = mysqlsh.open_ssh_session(opts())
 s2.write_file(REMOTE + "/before.txt", b"x")
 pid = s2.run("echo $PPID").stdout.decode().strip()
 t = s2.start_upload(big, REMOTE + "/ended.bin", {"atomic": True})
-while t.poll().bytesDone < (1 << 20):
-    EXPECT_EQ(None, t.wait(0))
+t2 = s2.start_upload(big, REMOTE + "/ended2.bin", {"atomic": True})
+for x in (t, t2):
+    while x.poll().bytesDone < (1 << 20):
+        EXPECT_EQ(None, x.wait(0))
 s.run(["pkill", "-KILL", "-P", pid, "-x", "sftp-server"])
 expect_code(54610, lambda: t.wait(30), "the SFTP server ended")
+# The second one fails on the server that ended, not on its replacement.
+expect_code(54610, lambda: t2.wait(30), "the SFTP server ended")
 # Removed through the new SFTP server.
 EXPECT_EQ(b"", s.run("ls -a " + REMOTE + " | grep ended || true").stdout)
 s2.write_file(REMOTE + "/after.txt", b"y")
