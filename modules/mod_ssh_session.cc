@@ -50,12 +50,15 @@ shcore::Argument_list args(std::initializer_list<shcore::Value> values) {
   return list;
 }
 
+// Seconds as milliseconds that fit an int, which is what the session takes.
 int64_t to_ms(double seconds, const char *option, bool allow_zero = false) {
-  if (!std::isfinite(seconds) || seconds < 0 || (!allow_zero && seconds == 0) ||
-      seconds > 86400.0 * 365)
+  if (!std::isfinite(seconds) || seconds < 0 || (!allow_zero && seconds == 0))
     throw shcore::Exception::argument_error(
         std::string("Option '") + option +
         "' must be a positive number of seconds.");
+  if (seconds > 86400.0 * 24)
+    throw shcore::Exception::argument_error(
+        std::string("Option '") + option + "' must be at most 24 days.");
   return static_cast<int64_t>(std::ceil(seconds * 1000.0));
 }
 
