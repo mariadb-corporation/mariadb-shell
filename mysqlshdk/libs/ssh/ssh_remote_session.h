@@ -189,8 +189,9 @@ class Ssh_remote_command final {
   // With the session's lock held.
   void pump(int wait_ms);
   void fail(int code, const std::string &message);
-  // Without any lock held.
-  void drive(int wait_ms);
+  // Without any lock held. With unread_wakes, output kept for read_new()
+  // ends the wait.
+  void drive(int wait_ms, bool unread_wakes = true);
   void deliver();
   void throw_if_failed();
   Status status_locked() const;
@@ -205,6 +206,8 @@ class Ssh_remote_command final {
   std::shared_ptr<Ssh_remote_session> m_owner;
   ssh_channel_struct *m_channel;
   Options m_options;
+  // One of the session's own kill(1) commands.
+  std::atomic<bool> m_helper{false};
   std::chrono::steady_clock::time_point m_started;
 
   mutable std::mutex m_state_mutex;  // guards what follows
@@ -421,9 +424,25 @@ class Ssh_remote_session final
   sftp_session_struct *sftp();
   void reset_sftp();
   std::string endpoint() const;
+  // The session's last error, for a message.
+  std::string session_error() const;
   [[noreturn]] void throw_session_error(const std::string &context);
+  // What the last SFTP call failed with. Taken before anything else is
+  // asked of the server, as that replaces it.
+  struct Sftp_failure {
+    int code;
+    std::string error;
+    // The server answered the call; otherwise code and error are stale.
+    bool answered;
+  };
+  Sftp_failure sftp_failure();
+  // Before an SFTP call, so that its failure can be told from an older one.
+  void forget_sftp_answer();
   [[noreturn]] void throw_sftp_error(const std::string &context,
                                      const std::string &path);
+  [[noreturn]] void throw_sftp_error(const std::string &context,
+                                     const std::string &path,
+                                     const Sftp_failure &failure);
   bool exists_locked(const std::string &path);
   void link_or_rename_locked(const std::string &from, const std::string &to,
                              bool overwrite);
@@ -437,6 +456,10 @@ class Ssh_remote_session final
   Remote_session_options m_options;
   ssh_session_struct *m_session = nullptr;
   sftp_session_struct *m_sftp = nullptr;
+  // Given up after an error, freed on close: open files may still use them.
+  std::vector<sftp_session_struct *> m_retired_sftp;
+  // The session's error text while no SFTP call has failed with an answer.
+  std::string m_no_answer;
   std::string m_host_key;
   std::string m_jump_host_key;
   std::unique_ptr<Jump_context> m_jump;
@@ -445,6 +468,7 @@ class Ssh_remote_session final
   std::atomic<int64_t> m_socket{-1};
   std::atomic<bool> m_closing{false};
   mutable std::mutex m_mutex;
+  std::mutex m_close_mutex;
 
   std::mutex m_commands_mutex;
   std::vector<std::weak_ptr<Ssh_remote_command>> m_commands;

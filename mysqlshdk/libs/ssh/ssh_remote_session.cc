@@ -217,16 +217,23 @@ void set_tcp_keepalive(socket_t fd, int interval_s) {
 #endif
 }
 
-// Waits until one of the sockets is readable (or writable, where asked), or
-// the time passes. Takes no lock.
-void wait_sockets(const std::vector<std::pair<int64_t, bool>> &fds,
-                  int timeout_ms) {
+struct Wait_socket {
+  int64_t fd;
+  bool read;
+  bool write;
+};
+
+// Waits until one of the sockets is readable or writable, as asked, or the
+// time passes. A socket asked for neither is left out: one that stays
+// readable would end every wait at once. Takes no lock.
+void wait_sockets(const std::vector<Wait_socket> &fds, int timeout_ms) {
   std::vector<pollfd> polls;
-  for (const auto &[fd, want_write] : fds) {
-    if (fd < 0) continue;
+  for (const auto &[fd, want_read, want_write] : fds) {
+    if (fd < 0 || (!want_read && !want_write)) continue;
     pollfd p{};
     p.fd = static_cast<socket_t>(fd);
-    p.events = POLLIN | (want_write ? POLLOUT : 0);
+    p.events = static_cast<short>((want_read ? POLLIN : 0) |
+                                  (want_write ? POLLOUT : 0));
     polls.push_back(p);
   }
   if (polls.empty()) {
@@ -277,7 +284,7 @@ std::pair<socket_t, socket_t> loopback_pair() {
   ::getsockname(outer, reinterpret_cast<sockaddr *>(&local), &len);
 
   for (int attempt = 0; attempt < 8; ++attempt) {
-    wait_sockets({{static_cast<int64_t>(listener), false}}, 2000);
+    wait_sockets({{static_cast<int64_t>(listener), true, false}}, 2000);
     sockaddr_in peer{};
     len = sizeof(peer);
     socket_t inner =
@@ -350,6 +357,15 @@ std::string who(const Remote_host_options &o) {
                       " was lost while logging in: " + ssh_get_error(session));
 }
 
+// A login step the server did not answer in time is a timeout, which the
+// caller may retry, not a refusal.
+void auth_answered(int rc, const std::string &where) {
+  if (rc == SSH_AUTH_AGAIN)
+    raise_ssh_error(SHERR_SSH_TIMEOUT,
+                    "Timed out logging in to " + where +
+                        ": the server did not answer in time.");
+}
+
 bool try_password(ssh_session session, const Remote_host_options &o,
                   int methods, std::string *tried) {
   if (!o.password) return false;
@@ -364,6 +380,7 @@ bool try_password(ssh_session session, const Remote_host_options &o,
     *tried += (tried->empty() ? "" : ", ") + std::string("a password");
     int rc = ssh_userauth_password(session, nullptr, pass->c_str());
     if (rc == SSH_AUTH_SUCCESS) return true;
+    auth_answered(rc, endpoint_of(o));
     if (rc == SSH_AUTH_ERROR && !ssh_is_connected(session))
       auth_lost(session, endpoint_of(o));
   }
@@ -385,6 +402,7 @@ bool try_password(ssh_session session, const Remote_host_options &o,
       rc = ssh_userauth_kbdint(session, nullptr, nullptr);
     }
     if (rc == SSH_AUTH_SUCCESS) return true;
+    auth_answered(rc, endpoint_of(o));
     if (rc == SSH_AUTH_ERROR && !ssh_is_connected(session))
       auth_lost(session, endpoint_of(o));
   }
@@ -399,9 +417,10 @@ void authenticate(ssh_session session, const Remote_host_options &o) {
   // Asks the server which methods it takes; rarely, lets us in.
   int rc = ssh_userauth_none(session, nullptr);
   if (rc == SSH_AUTH_SUCCESS) return;
+  auth_answered(rc, where);
   if (rc == SSH_AUTH_ERROR && !ssh_is_connected(session))
     auth_lost(session, where);
-  const int methods = ssh_userauth_list(session, nullptr);
+  int methods = ssh_userauth_list(session, nullptr);
 
   if (!o.key_file.empty()) {
     tried = "the key " + o.key_file;
@@ -432,8 +451,11 @@ void authenticate(ssh_session session, const Remote_host_options &o) {
     if (methods & SSH_AUTH_METHOD_PUBLICKEY) {
       rc = ssh_userauth_publickey(session, nullptr, key);
       if (rc == SSH_AUTH_SUCCESS) return;
+      auth_answered(rc, where);
       if (rc == SSH_AUTH_ERROR && !ssh_is_connected(session))
         auth_lost(session, where);
+      // The key was taken and the server wants more: it now says what.
+      if (rc == SSH_AUTH_PARTIAL) methods = ssh_userauth_list(session, nullptr);
     }
   } else {
 #ifndef _WIN32
@@ -446,10 +468,12 @@ void authenticate(ssh_session session, const Remote_host_options &o) {
       tried = "the ssh-agent's keys";
       rc = ssh_userauth_agent(session, nullptr);
       if (rc == SSH_AUTH_SUCCESS) return;
+      auth_answered(rc, where);
       if (rc == SSH_AUTH_ERROR) {
         if (!ssh_is_connected(session)) auth_lost(session, where);
         detail = std::string(" (ssh-agent: ") + ssh_get_error(session) + ")";
       }
+      if (rc == SSH_AUTH_PARTIAL) methods = ssh_userauth_list(session, nullptr);
     } else if (!have_agent) {
       detail = " (no key file was given and SSH_AUTH_SOCK is not set)";
     }
@@ -512,6 +536,15 @@ void validate_host(const Remote_host_options &o, const char *what) {
                                 " does not exist.");
 }
 
+// Ends a session and whatever it holds. A socket given with SSH_OPTIONS_FD
+// is not closed by ssh_disconnect(), only by ssh_free() without it: it is
+// handed over first, so that it is closed however the session ends.
+void disconnect_and_free(ssh_session session) {
+  ssh_options_set(session, SSH_OPTIONS_FD, nullptr);
+  if (ssh_is_connected(session)) ssh_disconnect(session);
+  ssh_free(session);
+}
+
 const char *const k_signals[] = {"ABRT", "ALRM", "FPE",  "HUP",  "ILL",
                                  "INT",  "KILL", "PIPE", "QUIT", "SEGV",
                                  "TERM", "USR1", "USR2"};
@@ -556,8 +589,12 @@ struct Ssh_remote_session::Jump_context {
     bool channel_done = false;
 
     while (!stop) {
-      wait_sockets({{static_cast<int64_t>(inner), !to_socket.empty()},
-                    {bastion->m_socket.load(), false}},
+      // The target's side only while there is room for what it sends: held
+      // back, or at its end, it stays readable.
+      wait_sockets({{static_cast<int64_t>(inner),
+                     !socket_eof && to_channel.size() < k_bridge_high_water,
+                     !to_socket.empty()},
+                    {bastion->m_socket.load(), true, false}},
                    k_wait_slice_ms);
 
       // The target's side to us.
@@ -695,6 +732,10 @@ void Ssh_remote_session::close() {
   }
   m_closing = true;
 
+  // One thread at a time takes the session apart; a second close() waits
+  // and finds nothing left to do.
+  std::lock_guard<std::mutex> one_closer(m_close_mutex);
+
   {
     std::lock_guard<std::mutex> k(m_keepalive_mutex);
     m_keepalive_stop = true;
@@ -717,11 +758,12 @@ void Ssh_remote_session::close() {
       sftp_free(m_sftp);
       m_sftp = nullptr;
     }
+    for (auto retired : m_retired_sftp) sftp_free(retired);
+    m_retired_sftp.clear();
     if (m_session) {
       log_debug("SSH remote: closing the session to %s", endpoint().c_str());
-      if (ssh_is_connected(m_session)) ssh_disconnect(m_session);
       // Frees every channel of the session, too.
-      ssh_free(m_session);
+      disconnect_and_free(m_session);
       m_session = nullptr;
     }
   }
@@ -737,21 +779,29 @@ void Ssh_remote_session::set_timeout(int timeout_ms) {
   ssh_options_set(m_session, SSH_OPTIONS_TIMEOUT_USEC, &usec);
 }
 
+std::string Ssh_remote_session::session_error() const {
+  std::string error = m_session ? ssh_get_error(m_session) : "";
+  // Not an error of the connection: see forget_sftp_answer().
+  if (!m_no_answer.empty() && error == m_no_answer) error.clear();
+  return error;
+}
+
 void Ssh_remote_session::throw_session_error(const std::string &context) {
-  const std::string error = m_session ? ssh_get_error(m_session) : "";
+  const std::string error = session_error();
+  const std::string detail = error.empty() ? std::string() : ": " + error;
   if (m_closing)
     raise_ssh_error(SHERR_SSH_SESSION_CLOSED,
                     "The SSH session to " + endpoint() + " has been closed.");
   if (!m_session || !ssh_is_connected(m_session))
     raise_ssh_error(SHERR_SSH_CONNECTION_LOST,
                     "The SSH connection to " + endpoint() + " was lost (" +
-                        context + "): " + error +
+                        context + ")" + detail +
                         ". Check that the host is up and reachable.");
   if (contains_timeout(error))
-    raise_ssh_error(SHERR_SSH_TIMEOUT, context + " on " + endpoint() +
-                                           " timed out: " + error);
+    raise_ssh_error(SHERR_SSH_TIMEOUT,
+                    context + " on " + endpoint() + " timed out" + detail);
   raise_ssh_error(SHERR_SSH_CONNECTION_LOST,
-                  context + " on " + endpoint() + " failed: " + error);
+                  context + " on " + endpoint() + " failed" + detail);
 }
 
 void Ssh_remote_session::connect() {
@@ -813,16 +863,24 @@ void Ssh_remote_session::connect_once() {
       std::lock_guard<std::mutex> lock(jump->bastion->m_mutex);
       ssh_session bs = jump->bastion->m_session;
       jump->channel = ssh_channel_new(bs);
-      if (!jump->channel ||
-          ssh_channel_open_forward(jump->channel, m_options.host.c_str(),
-                                   m_options.port, "127.0.0.1", 0) != SSH_OK) {
+      // The bastion connecting to the target is part of the connect.
+      jump->bastion->set_timeout(m_options.connect_timeout_ms);
+      const int opened =
+          jump->channel
+              ? ssh_channel_open_forward(jump->channel, m_options.host.c_str(),
+                                         m_options.port, "127.0.0.1", 0)
+              : SSH_ERROR;
+      jump->bastion->set_timeout(m_options.io_timeout_ms);
+      if (opened != SSH_OK) {
         const std::string error = ssh_get_error(bs);
         if (jump->channel) ssh_channel_free(jump->channel);
         jump->channel = nullptr;
         raise_ssh_error(
-            contains_timeout(error) ? SHERR_SSH_TIMEOUT : SHERR_SSH_UNREACHABLE,
+            opened == SSH_AGAIN || contains_timeout(error)
+                ? SHERR_SSH_TIMEOUT
+                : SHERR_SSH_UNREACHABLE,
             "The bastion " + bastion_where + " could not reach " + where +
-                ": " + error);
+                ": " + (opened == SSH_AGAIN ? "it did not answer in time" : error));
       }
     }
     auto [inner, out] = loopback_pair();
@@ -841,8 +899,7 @@ void Ssh_remote_session::connect_once() {
 
   auto drop = [this]() {
     m_socket = -1;
-    if (ssh_is_connected(m_session)) ssh_disconnect(m_session);
-    ssh_free(m_session);
+    disconnect_and_free(m_session);
     m_session = nullptr;
   };
 
@@ -850,7 +907,7 @@ void Ssh_remote_session::connect_once() {
     prepare_session(m_session, m_options, m_options.connect_timeout_ms);
     if (outer != SSH_INVALID_SOCKET) {
       ssh_options_set(m_session, SSH_OPTIONS_FD, &outer);
-      outer = SSH_INVALID_SOCKET;  // libssh owns it now
+      outer = SSH_INVALID_SOCKET;  // closed by disconnect_and_free()
     }
   } catch (...) {
     close_socket(outer);
@@ -920,7 +977,7 @@ void Ssh_remote_session::keepalive_loop() {
 std::string Ssh_remote_session::quote_argument(const std::string &arg) {
   if (!arg.empty() &&
       std::all_of(arg.begin(), arg.end(), [](unsigned char c) {
-        return isalnum(c) || strchr("-_./=:,+@%", c) != nullptr;
+        return isalnum(c) || (c != 0 && strchr("-_./=:,+@%", c) != nullptr);
       }))
     return arg;
   return "'" + shcore::str_replace(arg, "'", "'\\''") + "'";
@@ -945,6 +1002,8 @@ std::shared_ptr<Ssh_remote_command> Ssh_remote_session::start(
     const std::string &command, Ssh_remote_command::Options options) {
   if (shcore::str_strip(command).empty())
     throw std::invalid_argument("The command must not be empty.");
+  if (command.find('\0') != std::string::npos)
+    throw std::invalid_argument("The command must not contain NUL bytes.");
   if (options.pty && (options.cols <= 0 || options.rows <= 0))
     throw std::invalid_argument("The terminal size must be positive.");
 
@@ -964,21 +1023,33 @@ std::shared_ptr<Ssh_remote_command> Ssh_remote_session::start(
   ssh_channel channel = ssh_channel_new(m_session);
   if (!channel) throw_session_error("creating a channel");
 
+  // libssh returns SSH_AGAIN, with no error text, when the server did not
+  // answer within the timeout.
+  auto check = [this](int rc, const char *what) {
+    if (rc == SSH_OK) return;
+    if (rc == SSH_AGAIN && !m_closing && ssh_is_connected(m_session))
+      raise_ssh_error(SHERR_SSH_TIMEOUT,
+                      std::string(what) + " on " + endpoint() +
+                          " timed out: the server did not answer within " +
+                          std::to_string(m_options.io_timeout_ms / 1000.0) +
+                          " s.");
+    throw_session_error(what);
+  };
+
   try {
-    if (ssh_channel_open_session(channel) != SSH_OK)
-      throw_session_error("opening a channel");
+    check(ssh_channel_open_session(channel), "opening a channel");
     if (options.pty) {
       // ECHO, then TTY_OP_END: typed answers are not sent back by default.
       const unsigned char modes[] = {53, 0, 0, 0,
                                      static_cast<unsigned char>(options.echo),
                                      0};
-      if (ssh_channel_request_pty_size_modes(channel, options.term.c_str(),
-                                             options.cols, options.rows, modes,
-                                             sizeof(modes)) != SSH_OK)
-        throw_session_error("requesting a terminal");
+      check(ssh_channel_request_pty_size_modes(channel, options.term.c_str(),
+                                               options.cols, options.rows,
+                                               modes, sizeof(modes)),
+            "requesting a terminal");
     }
-    if (ssh_channel_request_exec(channel, line.c_str()) != SSH_OK)
-      throw_session_error("starting the command");
+    check(ssh_channel_request_exec(channel, line.c_str()),
+          "starting the command");
   } catch (...) {
     if (m_session) ssh_channel_free(channel);
     throw;
@@ -1017,7 +1088,7 @@ void Ssh_remote_session::kill_running_commands() {
         if (c->m_finished || c->m_status.pid || c->m_marker_done) break;
       }
       try {
-        c->drive(k_wait_slice_ms);
+        c->drive(k_wait_slice_ms, false);
       } catch (...) {
         break;
       }
@@ -1039,6 +1110,7 @@ void Ssh_remote_session::kill_running_commands() {
             endpoint().c_str());
   try {
     auto helper = start("kill -s KILL --" + groups + " 2>/dev/null; true", {});
+    helper->m_helper = true;
     helper->wait(3000);
   } catch (const std::exception &e) {
     log_debug("SSH remote: unable to kill the running commands: %s", e.what());
@@ -1089,7 +1161,8 @@ Ssh_remote_command::~Ssh_remote_command() {
     std::lock_guard<std::mutex> state(m_state_mutex);
     running = !m_finished && m_status.pid.has_value();
   }
-  if (running && !m_owner->m_closing) {
+  // A helper that did not end is not sent another one after it.
+  if (running && !m_helper && !m_owner->m_closing) {
     try {
       kill_group("KILL");
     } catch (...) {
@@ -1136,9 +1209,10 @@ void Ssh_remote_command::pump(int wait_ms) {
   }
 
   auto lost = [&](const char *what) {
+    const std::string error = owner.session_error();
     fail(SHERR_SSH_CONNECTION_LOST,
          "The SSH connection to " + owner.endpoint() + " was lost " + what +
-             ": " + ssh_get_error(s) +
+             (error.empty() ? "" : ": " + error) +
              ". The command's outcome is unknown; check the host.");
   };
 
@@ -1184,31 +1258,47 @@ void Ssh_remote_command::pump(int wait_ms) {
   }
   if (!ssh_is_connected(s)) return lost("while sending input");
 
-  // Seen before draining: whatever came before the EOF is then read below.
-  const bool remote_eof = ssh_channel_is_eof(m_channel) != 0;
+  auto remote_ended = [this]() {
+    return ssh_channel_is_eof(m_channel) != 0 ||
+           ssh_channel_is_closed(m_channel) != 0;
+  };
 
+  // The EOF or the close counts only when seen before draining: whatever
+  // came before it is then read below. One that arrives while draining may
+  // have come with more output, so that is drained once more.
+  bool remote_done = false;
+  bool drained = true;
   std::vector<char> buffer(64 * 1024);
   std::vector<std::pair<bool, std::string>> chunks;
-  for (int is_stderr = 0; is_stderr < 2; ++is_stderr) {
-    for (int reads = 0; reads < 64; ++reads) {
-      int n = ssh_channel_read_nonblocking(
-          m_channel, buffer.data(), static_cast<uint32_t>(buffer.size()),
-          is_stderr);
-      if (n == SSH_ERROR) {
-        if (!ssh_is_connected(s)) return lost("while reading output");
-        break;
+  for (int pass = 0; pass < 2; ++pass) {
+    remote_done = remote_ended();
+    drained = true;
+    for (int is_stderr = 0; is_stderr < 2; ++is_stderr) {
+      for (int reads = 0;; ++reads) {
+        if (reads == 64) {
+          drained = false;  // more may be waiting: the next pump takes it
+          break;
+        }
+        int n = ssh_channel_read_nonblocking(
+            m_channel, buffer.data(), static_cast<uint32_t>(buffer.size()),
+            is_stderr);
+        if (n == SSH_ERROR) {
+          if (!ssh_is_connected(s)) return lost("while reading output");
+          break;
+        }
+        if (n <= 0) break;  // nothing now, or SSH_EOF
+        chunks.emplace_back(is_stderr != 0,
+                            std::string(buffer.data(), static_cast<size_t>(n)));
+        progress = true;
       }
-      if (n <= 0) break;  // nothing now, or SSH_EOF
-      chunks.emplace_back(is_stderr != 0,
-                          std::string(buffer.data(), static_cast<size_t>(n)));
-      progress = true;
     }
+    if (remote_done || !drained || !remote_ended()) break;
   }
 
   bool ended = false;
   std::optional<int> exit_code;
   std::string exit_signal;
-  if (remote_eof || ssh_channel_is_closed(m_channel)) {
+  if (remote_done && drained) {
     uint32_t code = 0;
     char *sig = nullptr;
     int core_dumped = 0;
@@ -1272,7 +1362,9 @@ void Ssh_remote_command::pump(int wait_ms) {
     m_changed.notify_all();
   }
 
-  owner.mark_activity();
+  // Only what moved counts: a thread waiting on a quiet command pumps all
+  // the time, and the keepalive is for exactly that quiet.
+  if (progress) owner.mark_activity();
 
   if (!progress && wait_ms > 0) {
     // Short, as the session's lock is held: drive() waits without it.
@@ -1286,7 +1378,7 @@ void Ssh_remote_command::pump(int wait_ms) {
   }
 }
 
-void Ssh_remote_command::drive(int wait_ms) {
+void Ssh_remote_command::drive(int wait_ms, bool unread_wakes) {
   {
     std::lock_guard<std::mutex> lock(m_owner->m_mutex);
     pump(0);
@@ -1296,7 +1388,9 @@ void Ssh_remote_command::drive(int wait_ms) {
   bool idle;
   {
     std::lock_guard<std::mutex> state(m_state_mutex);
-    idle = !m_finished && m_unread.out.empty() && m_unread.err.empty();
+    // Output kept for read_new() ends its wait, but nobody else's.
+    idle = !m_finished && (!unread_wakes ||
+                           (m_unread.out.empty() && m_unread.err.empty()));
   }
   if (idle && wait_ms > 0) {
     // Without any lock, so other commands and transfers on the session go
@@ -1307,7 +1401,7 @@ void Ssh_remote_command::drive(int wait_ms) {
       std::lock_guard<std::mutex> state(m_state_mutex);
       want_write = m_stdin_offset < m_stdin.size();
     }
-    wait_sockets({{m_owner->m_socket.load(), want_write}},
+    wait_sockets({{m_owner->m_socket.load(), true, want_write}},
                  std::min(wait_ms, k_wait_slice_ms));
   }
 }
@@ -1424,7 +1518,7 @@ std::optional<Ssh_remote_command::Status> Ssh_remote_command::wait(
     const auto left =
         std::chrono::duration_cast<std::chrono::milliseconds>(deadline - now)
             .count();
-    drive(static_cast<int>(std::min<int64_t>(left, k_wait_slice_ms)));
+    drive(static_cast<int>(std::min<int64_t>(left, k_wait_slice_ms)), false);
   }
 }
 
@@ -1441,6 +1535,7 @@ void Ssh_remote_command::kill_group(const std::string &sig) {
                                      " 2>/dev/null || kill -s " + sig + " " +
                                      p + " 2>/dev/null; true",
                                  {});
+    helper->m_helper = true;
     helper->wait(5000);
   } catch (const std::exception &e) {
     log_debug("SSH remote: unable to send SIG%s: %s", sig.c_str(), e.what());
@@ -1480,7 +1575,7 @@ bool Ssh_remote_command::learn_pid() {
     }
     if (Clock::now() >= until) return true;
     try {
-      drive(k_wait_slice_ms);
+      drive(k_wait_slice_ms, false);
     } catch (...) {
       return false;
     }
@@ -1519,17 +1614,44 @@ void Ssh_remote_command::cancel() {
 // ---------------------------------------------------------------------------
 // SFTP
 
+void Ssh_remote_session::forget_sftp_answer() {
+  // libssh gives no way to clear its last error, and leaves it in place when
+  // a call fails without an answer, as a wait that timed out does. An
+  // option without a value is refused with an error of its own and changes
+  // nothing else: with that one in place, an old answer is not taken for a
+  // new one.
+  ssh_options_set(m_session, SSH_OPTIONS_TIMEOUT, nullptr);
+  m_no_answer = ssh_get_error(m_session);
+}
+
 sftp_session_struct *Ssh_remote_session::sftp() {
+  forget_sftp_answer();
   if (m_sftp) return m_sftp;
+
+  auto unanswered = [this]() {
+    if (!m_closing && ssh_is_connected(m_session) &&
+        m_no_answer == ssh_get_error(m_session))
+      raise_ssh_error(SHERR_SSH_TIMEOUT,
+                      "Starting SFTP on " + endpoint() +
+                          " timed out: the server did not answer within " +
+                          std::to_string(m_options.io_timeout_ms / 1000.0) +
+                          " s.");
+  };
+
   sftp_session s = sftp_new(m_session);
-  if (!s) throw_session_error("starting SFTP");
+  if (!s) {
+    unanswered();
+    throw_session_error("starting SFTP");
+  }
   if (sftp_init(s) != SSH_OK) {
     int err = sftp_get_error(s);
+    const std::string error = ssh_get_error(m_session);
     sftp_free(s);
     if (!ssh_is_connected(m_session)) throw_session_error("starting SFTP");
+    if (m_no_answer == error) unanswered();
     raise_ssh_error(SHERR_SSH_SFTP_ERROR,
                     "Unable to start SFTP on " + endpoint() + " (SFTP error " +
-                        std::to_string(err) + "): " + ssh_get_error(m_session) +
+                        std::to_string(err) + "): " + error +
                         ". Check that the server has the sftp subsystem.");
   }
   m_sftp = s;
@@ -1537,18 +1659,46 @@ sftp_session_struct *Ssh_remote_session::sftp() {
 }
 
 void Ssh_remote_session::reset_sftp() {
+  // Not freed here: files opened on it (by the failing call, or by a
+  // transfer between two steps) still point to it and are closed later.
   if (m_sftp) {
-    sftp_free(m_sftp);
+    m_retired_sftp.push_back(m_sftp);
     m_sftp = nullptr;
   }
 }
 
+Ssh_remote_session::Sftp_failure Ssh_remote_session::sftp_failure() {
+  Sftp_failure failure{m_sftp ? sftp_get_error(m_sftp) : SSH_FX_OK,
+                       m_session ? ssh_get_error(m_session) : "", false};
+  // Only a call that set an error of its own has the server's answer in the
+  // SFTP error; otherwise that is left from an earlier call.
+  failure.answered = m_session && failure.error != m_no_answer;
+  if (m_session) forget_sftp_answer();
+  return failure;
+}
+
 void Ssh_remote_session::throw_sftp_error(const std::string &context,
                                           const std::string &path) {
-  const int err = m_sftp ? sftp_get_error(m_sftp) : SSH_FX_OK;
-  const std::string where = context + " " + path + " on " + endpoint();
+  throw_sftp_error(context, path, sftp_failure());
+}
 
-  switch (err) {
+void Ssh_remote_session::throw_sftp_error(const std::string &context,
+                                          const std::string &path,
+                                          const Sftp_failure &failure) {
+  const int err = failure.code;
+  const std::string where = context + " " + path + " on " + endpoint();
+  const std::string &error = failure.error;
+
+  // The SFTP error is the server's answer only if there was one: libssh
+  // leaves the last one in place when the connection breaks, and reports
+  // its own failures, a wait that timed out among them, as SSH_FX_FAILURE.
+  const bool lost = m_closing || !m_session || !ssh_is_connected(m_session);
+  const bool timed_out =
+      !failure.answered ||
+      (err == SSH_FX_FAILURE && contains_timeout(error) &&
+       !shcore::str_beginswith(error, "SFTP server:"));
+
+  switch (lost || timed_out ? SSH_FX_OK : err) {
     case SSH_FX_NO_SUCH_FILE:
     case SSH_FX_NO_SUCH_PATH:
       raise_ssh_error(SHERR_SSH_FILE_NOT_FOUND,
@@ -1566,22 +1716,20 @@ void Ssh_remote_session::throw_sftp_error(const std::string &context,
     case SSH_FX_OP_UNSUPPORTED:
       raise_ssh_error(SHERR_SSH_SFTP_ERROR,
                       where + " failed (SFTP error " + std::to_string(err) +
-                          "): " + ssh_get_error(m_session));
+                          "): " + error);
     default:
       break;
   }
 
   // No status from the server: the transport failed, or a wait timed out.
   // Either way the SFTP channel may hold stray replies, so start over.
-  const std::string error = m_session ? ssh_get_error(m_session) : "";
   reset_sftp();
-  if (m_closing || !m_session || !ssh_is_connected(m_session))
-    throw_session_error(context + " " + path);
-  if (contains_timeout(error))
+  if (lost) throw_session_error(context + " " + path);
+  if (timed_out)
     raise_ssh_error(SHERR_SSH_TIMEOUT,
                     where + ": the server did not answer within " +
                         std::to_string(m_options.io_timeout_ms / 1000.0) +
-                        " s: " + error);
+                        " s" + (failure.answered ? ": " + error : ".") );
   raise_ssh_error(SHERR_SSH_SFTP_ERROR, where + " failed (SFTP error " +
                                             std::to_string(err) + "): " +
                                             error);
@@ -1589,7 +1737,10 @@ void Ssh_remote_session::throw_sftp_error(const std::string &context,
 
 bool Ssh_remote_session::exists_locked(const std::string &path) {
   sftp_attributes a = sftp_lstat(sftp(), path.c_str());
-  if (!a) return false;
+  if (!a) {
+    forget_sftp_answer();  // not one for the caller's next call
+    return false;
+  }
   sftp_attributes_free(a);
   return true;
 }
@@ -1610,24 +1761,41 @@ void Ssh_remote_session::link_or_rename_locked(const std::string &from,
     // libssh uses posix-rename@openssh.com when the server has it, which
     // replaces the target atomically.
     if (sftp_rename(s, from.c_str(), to.c_str()) == SSH_OK) return;
+    // Kept, as looking at the paths below replaces the server's answer.
+    auto failure = sftp_failure();
+    // Without posix-rename the target is in the way: remove it, but only if
+    // the source is there to take its place.
     if (!sftp_extension_supported(s, "posix-rename@openssh.com", "1") &&
-        exists_locked(to)) {
+        exists_locked(from) && exists_locked(to)) {
       if (sftp_unlink(s, to.c_str()) != SSH_OK)
         throw_sftp_error("Replacing", to);
       if (sftp_rename(s, from.c_str(), to.c_str()) == SSH_OK) return;
+      failure = sftp_failure();
     }
-    throw_sftp_error("Renaming", from + " to " + to);
+    throw_sftp_error("Renaming", from + " to " + to, failure);
   }
 
   // No overwrite: a hard link only appears where nothing is, then the old
   // name goes.
   if (sftp_extension_supported(s, "hardlink@openssh.com", "1")) {
     if (sftp_hardlink(s, from.c_str(), to.c_str()) != SSH_OK) {
+      auto failure = sftp_failure();
       if (exists_locked(to))
         raise_ssh_error(SHERR_SSH_FILE_EXISTS, "Renaming " + from + " to " +
                                                    to + " on " + endpoint() +
                                                    ": the target exists.");
-      throw_sftp_error("Renaming", from + " to " + to);
+      // A directory cannot be hard linked: the target was just seen to be
+      // absent, so rename it.
+      bool is_directory = false;
+      if (sftp_attributes a = sftp_lstat(s, from.c_str())) {
+        is_directory = a->type == SSH_FILEXFER_TYPE_DIRECTORY;
+        sftp_attributes_free(a);
+      }
+      if (is_directory) {
+        if (sftp_rename(s, from.c_str(), to.c_str()) == SSH_OK) return;
+        failure = sftp_failure();
+      }
+      throw_sftp_error("Renaming", from + " to " + to, failure);
     }
     if (sftp_unlink(s, from.c_str()) != SSH_OK)
       throw_sftp_error("Removing the old name", from);
@@ -1704,18 +1872,22 @@ void Ssh_remote_session::write_file(const std::string &path,
   if (!file) {
     // SFTP version 3 servers (OpenSSH) report an existing file as a plain
     // failure: look whether it is there.
-    if (exclusive && !atomic && sftp_get_error(s) == SSH_FX_FAILURE &&
+    const auto failure = sftp_failure();
+    if (exclusive && !atomic && failure.code == SSH_FX_FAILURE &&
         exists_locked(path))
       raise_ssh_error(SHERR_SSH_FILE_EXISTS, "Creating " + path + " on " +
                                                  endpoint() +
                                                  ": the file exists.");
-    throw_sftp_error("Opening", target);
+    throw_sftp_error("Opening", target, failure);
   }
 
   bool done = false;
   shcore::on_leave_scope cleanup([&]() {
     if (file) sftp_close(file);
-    if (!done && atomic && m_sftp) sftp_unlink(m_sftp, target.c_str());
+    // What this call created goes if it could not be completed: a
+    // temporary file, or one made exclusively, which nobody else wrote.
+    if (!done && (atomic || exclusive) && m_sftp)
+      sftp_unlink(m_sftp, target.c_str());
   });
 
   // The mode given on open is cut by the server's umask, and an existing
@@ -1832,11 +2004,12 @@ void Ssh_remote_session::link(const std::string &from, const std::string &to) {
                     "The SFTP server on " + endpoint() +
                         " does not support hard links (hardlink@openssh.com).");
   if (sftp_hardlink(s, from.c_str(), to.c_str()) != SSH_OK) {
+    const auto failure = sftp_failure();
     if (exists_locked(to))
       raise_ssh_error(SHERR_SSH_FILE_EXISTS, "Linking " + from + " to " + to +
                                                  " on " + endpoint() +
                                                  ": the target exists.");
-    throw_sftp_error("Linking", from + " to " + to);
+    throw_sftp_error("Linking", from + " to " + to, failure);
   }
 }
 
@@ -1851,10 +2024,14 @@ std::optional<Remote_file_info> Ssh_remote_session::stat(
 
   sftp_attributes a = sftp_stat(s, path.c_str());
   if (!a) {
-    const int err = sftp_get_error(s);
-    if (err == SSH_FX_NO_SUCH_FILE || err == SSH_FX_NO_SUCH_PATH)
+    // Missing only if the server said so: a broken connection or a wait
+    // that timed out leaves the answer of an earlier call in place.
+    const auto failure = sftp_failure();
+    if (failure.answered && ssh_is_connected(m_session) &&
+        (failure.code == SSH_FX_NO_SUCH_FILE ||
+         failure.code == SSH_FX_NO_SUCH_PATH))
       return std::nullopt;
-    throw_sftp_error("Looking up", path);
+    throw_sftp_error("Looking up", path, failure);
   }
   shcore::on_leave_scope free_attrs([a]() { sftp_attributes_free(a); });
 
@@ -1903,7 +2080,10 @@ void Ssh_remote_session::make_directory(const std::string &path, uint32_t mode,
 
   auto is_dir = [&](const std::string &p) {
     sftp_attributes a = sftp_stat(s, p.c_str());
-    if (!a) return false;
+    if (!a) {
+      forget_sftp_answer();
+      return false;
+    }
     const bool dir = a->type == SSH_FILEXFER_TYPE_DIRECTORY;
     sftp_attributes_free(a);
     return dir;
@@ -1923,8 +2103,9 @@ void Ssh_remote_session::make_directory(const std::string &path, uint32_t mode,
     const bool last = i + 1 == paths.size();
     if (parents && is_dir(p)) continue;
     if (sftp_mkdir(s, p.c_str(), static_cast<mode_t>(mode)) == SSH_OK) continue;
-    if (sftp_get_error(s) == SSH_FX_FAILURE ||
-        sftp_get_error(s) == SSH_FX_FILE_ALREADY_EXISTS) {
+    const auto failure = sftp_failure();
+    if (failure.code == SSH_FX_FAILURE ||
+        failure.code == SSH_FX_FILE_ALREADY_EXISTS) {
       if (parents && is_dir(p)) continue;  // made meanwhile
       if (exists_locked(p)) {
         if (parents || !last)
@@ -1937,7 +2118,7 @@ void Ssh_remote_session::make_directory(const std::string &path, uint32_t mode,
                                                    ": it exists.");
       }
     }
-    throw_sftp_error("Creating the directory", p);
+    throw_sftp_error("Creating the directory", p, failure);
   }
 }
 
@@ -2062,14 +2243,15 @@ void Ssh_remote_transfer::open_locked() {
     m_file = sftp_open(s, m_remote_target.c_str(), flags,
                        static_cast<mode_t>(m_options.mode));
     if (!m_file) {
+      const auto failure = owner.sftp_failure();
       if (m_options.exclusive && !m_options.atomic &&
-          sftp_get_error(s) == SSH_FX_FAILURE &&
-          owner.exists_locked(m_remote_path))
+          failure.code == SSH_FX_FAILURE && owner.exists_locked(m_remote_path))
         raise_ssh_error(SHERR_SSH_FILE_EXISTS,
                         "Uploading to " + m_remote_path + " on " +
                             owner.endpoint() + ": the file exists.");
-      owner.throw_sftp_error("Opening", m_remote_target);
+      owner.throw_sftp_error("Opening", m_remote_target, failure);
     }
+    m_opened = true;  // from here on a failure removes what was created
     if (sftp_chmod(s, m_remote_target.c_str(),
                    static_cast<mode_t>(m_options.mode)) != SSH_OK)
       owner.throw_sftp_error("Setting the mode of", m_remote_target);
@@ -2080,6 +2262,8 @@ void Ssh_remote_transfer::open_locked() {
       std::lock_guard<std::mutex> state(m_state_mutex);
       m_status.bytes_total = a->size;
       sftp_attributes_free(a);
+    } else {
+      owner.forget_sftp_answer();
     }
 
     if (m_options.exclusive && fs::exists(m_local_path))
@@ -2269,6 +2453,7 @@ std::optional<Ssh_remote_transfer::Status> Ssh_remote_transfer::wait(
   const auto deadline =
       timeout_ms < 0 ? Clock::time_point::max()
                      : Clock::now() + std::chrono::milliseconds(timeout_ms);
+  bool stepped = false;
 
   for (;;) {
     {
@@ -2278,7 +2463,9 @@ std::optional<Ssh_remote_transfer::Status> Ssh_remote_transfer::wait(
       if (m_status.state == State::FAILED)
         raise_ssh_error(m_status.error_code, m_status.error);
     }
-    if (Clock::now() >= deadline) return std::nullopt;
+    // After the first step: wait(0) in a loop moves the data, too.
+    if (stepped && Clock::now() >= deadline) return std::nullopt;
+    stepped = true;
 
     bool all_through = false;
     {
