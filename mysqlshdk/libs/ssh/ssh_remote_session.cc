@@ -1197,7 +1197,7 @@ void Ssh_remote_command::fail(int code, const std::string &message) {
   m_changed.notify_all();
 }
 
-void Ssh_remote_command::pump(int wait_ms) {
+void Ssh_remote_command::pump() {
   {
     std::lock_guard<std::mutex> state(m_state_mutex);
     if (m_finished) return;
@@ -1368,17 +1368,6 @@ void Ssh_remote_command::pump(int wait_ms) {
   // Only what moved counts: a thread waiting on a quiet command pumps all
   // the time, and the keepalive is for exactly that quiet.
   if (progress) owner.mark_activity();
-
-  if (!progress && wait_ms > 0) {
-    // Short, as the session's lock is held: drive() waits without it.
-    ssh_event event = ssh_event_new();
-    if (event) {
-      ssh_event_add_session(event, s);
-      ssh_event_dopoll(event, wait_ms);
-      ssh_event_remove_session(event, s);
-      ssh_event_free(event);
-    }
-  }
 }
 
 void Ssh_remote_command::drive(int wait_ms, bool unread_wakes) {
@@ -1388,7 +1377,7 @@ void Ssh_remote_command::drive(int wait_ms, bool unread_wakes) {
   bool can_write = false;
   {
     std::lock_guard<std::mutex> lock(m_owner->m_mutex);
-    pump(0);
+    pump();
     if (m_owner->m_session) {
       can_write =
           (ssh_get_poll_flags(m_owner->m_session) & SSH_WRITE_PENDING) ||
@@ -1458,7 +1447,7 @@ void Ssh_remote_command::write(const std::string &data) {
     m_stdin += data;
   }
   std::unique_lock<std::mutex> lock(m_owner->m_mutex, std::try_to_lock);
-  if (lock.owns_lock()) pump(0);
+  if (lock.owns_lock()) pump();
 }
 
 void Ssh_remote_command::close_stdin() {
@@ -1468,7 +1457,7 @@ void Ssh_remote_command::close_stdin() {
     m_close_stdin = true;
   }
   std::unique_lock<std::mutex> lock(m_owner->m_mutex, std::try_to_lock);
-  if (lock.owns_lock()) pump(0);
+  if (lock.owns_lock()) pump();
 }
 
 Ssh_remote_command::Output Ssh_remote_command::read_new(int64_t timeout_ms) {
@@ -1506,7 +1495,7 @@ Ssh_remote_command::Output Ssh_remote_command::read_new(int64_t timeout_ms) {
 Ssh_remote_command::Status Ssh_remote_command::poll() {
   {
     std::unique_lock<std::mutex> lock(m_owner->m_mutex, std::try_to_lock);
-    if (lock.owns_lock()) pump(0);
+    if (lock.owns_lock()) pump();
   }
   std::lock_guard<std::mutex> state(m_state_mutex);
   return status_locked();
@@ -1681,8 +1670,12 @@ void Ssh_remote_session::reset_sftp() {
 }
 
 Ssh_remote_session::Sftp_failure Ssh_remote_session::sftp_failure() {
-  Sftp_failure failure{m_sftp ? sftp_get_error(m_sftp) : SSH_FX_OK,
-                       m_session ? ssh_get_error(m_session) : "", false};
+  Sftp_failure failure{
+      m_sftp ? sftp_get_error(m_sftp) : SSH_FX_OK,
+      m_session ? ssh_get_error(m_session) : "", false,
+      m_sftp && m_sftp->channel &&
+          (ssh_channel_is_closed(m_sftp->channel) ||
+           ssh_channel_is_eof(m_sftp->channel))};
   // Only a call that set an error of its own has the server's answer in the
   // SFTP error; otherwise that is left from an earlier call.
   failure.answered = m_session && failure.error != m_no_answer;
@@ -1710,6 +1703,16 @@ void Ssh_remote_session::throw_sftp_error(const std::string &context,
       !failure.answered ||
       (err == SSH_FX_FAILURE && contains_timeout(error) &&
        !shcore::str_beginswith(error, "SFTP server:"));
+
+  // libssh reports the SFTP channel closing as a failure of its own, which
+  // would otherwise read as the server's answer and leave the session's SFTP
+  // unusable.
+  if (!lost && failure.server_ended) {
+    reset_sftp();
+    raise_ssh_error(SHERR_SSH_SFTP_ERROR,
+                    where + " failed: the SFTP server ended. The next file "
+                            "operation starts a new one.");
+  }
 
   switch (lost || timed_out ? SSH_FX_OK : err) {
     case SSH_FX_NO_SUCH_FILE:
@@ -2435,8 +2438,20 @@ void Ssh_remote_transfer::abort_locked() {
     if (m_file && m_owner->m_session) sftp_close(m_file);
     m_file = nullptr;
     const bool created = m_options.atomic || m_options.exclusive;
-    if (m_opened && created && m_owner->m_session && m_owner->m_sftp) {
-      if (sftp_unlink(m_owner->m_sftp, m_remote_target.c_str()) != SSH_OK)
+    // An SFTP server that ended was let go by throw_sftp_error(): a new one
+    // can still remove the file. Not after a timeout or a lost connection,
+    // where starting one would only wait.
+    sftp_session sftp = m_owner->m_sftp;
+    if (!sftp && m_opened && created && m_owner->m_session &&
+        m_status.error_code == SHERR_SSH_SFTP_ERROR &&
+        ssh_is_connected(m_owner->m_session)) {
+      try {
+        sftp = m_owner->sftp();
+      } catch (const std::exception &) {
+      }
+    }
+    if (m_opened && created && m_owner->m_session && sftp) {
+      if (sftp_unlink(sftp, m_remote_target.c_str()) != SSH_OK)
         leftover = m_remote_target + " on " + m_owner->endpoint();
     } else if (m_opened && !created) {
       leftover = m_remote_target + " on " + m_owner->endpoint() +

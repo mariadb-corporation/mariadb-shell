@@ -187,7 +187,7 @@ class Ssh_remote_command final {
                      std::string marker);
 
   // With the session's lock held.
-  void pump(int wait_ms);
+  void pump();
   void fail(int code, const std::string &message);
   // Without any lock held. With unread_wakes, output kept for read_new()
   // ends the wait.
@@ -434,6 +434,9 @@ class Ssh_remote_session final
     std::string error;
     // The server answered the call; otherwise code and error are stale.
     bool answered;
+    // The SFTP server ended (it was killed or crashed): the session itself
+    // may be fine.
+    bool server_ended;
   };
   Sftp_failure sftp_failure();
   // Before an SFTP call, so that its failure can be told from an older one.
