@@ -369,6 +369,57 @@ EXPECT_EQ([], [f for f in os.listdir(TMP) if f.startswith(".ssh_remote_back.bin.
 if os.path.exists(back):
     os.remove(back)
 
+#@<> sftp: a transfer cancelled while nobody waits on it cleans up at once
+t = s.start_upload(big, REMOTE + "/unwaited.bin", {"atomic": True})
+EXPECT_EQ(None, t.wait(0))
+EXPECT_NE(b"", s.run("ls -a " + REMOTE + " | grep unwaited || true").stdout)
+t.cancel()
+st = t.poll()
+EXPECT_EQ("cancelled", st.state)
+EXPECT_EQ(54611, st.errorCode)
+EXPECT_EQ(b"", s.run("ls -a " + REMOTE + " | grep unwaited || true").stdout)
+EXPECT_EQ("cancelled", t.wait().state)
+
+#@<> sftp: downloads onto an existing local file
+back = os.path.join(TMP, "ssh_remote_back.bin")
+with open(back, "wb") as f:
+    f.write(b"keep")
+s.write_file(REMOTE + "/new.txt", b"new")
+expect_code(54607, lambda: s.download_file(REMOTE + "/new.txt", back,
+                                           {"exclusive": True}), "exists")
+EXPECT_EQ(b"keep", open(back, "rb").read())
+# Atomic alone replaces it.
+s.download_file(REMOTE + "/new.txt", back, {"atomic": True})
+EXPECT_EQ(b"new", open(back, "rb").read())
+# Atomic and exclusive: a file that appears during the download is kept.
+os.remove(back)
+t = s.start_download(REMOTE + "/big2.bin", back,
+                     {"atomic": True, "exclusive": True})
+EXPECT_EQ(None, t.wait(0))
+with open(back, "wb") as f:
+    f.write(b"first")
+expect_code(54607, lambda: t.wait(), "exists")
+EXPECT_EQ(b"first", open(back, "rb").read())
+EXPECT_EQ([], [f for f in os.listdir(TMP)
+               if f.startswith(".ssh_remote_back.bin.part")])
+os.remove(back)
+
+#@<> sftp: an SFTP server that ends is replaced on the next call
+s2 = mysqlsh.open_ssh_session(opts())
+s2.write_file(REMOTE + "/before.txt", b"x")
+pid = s2.run("echo $PPID").stdout.decode().strip()
+t = s2.start_upload(big, REMOTE + "/ended.bin", {"atomic": True})
+while t.poll().bytesDone < (1 << 20):
+    EXPECT_EQ(None, t.wait(0))
+s.run(["pkill", "-KILL", "-P", pid, "-x", "sftp-server"])
+expect_code(54610, lambda: t.wait(30), "the SFTP server ended")
+# Removed through the new SFTP server.
+EXPECT_EQ(b"", s.run("ls -a " + REMOTE + " | grep ended || true").stdout)
+s2.write_file(REMOTE + "/after.txt", b"y")
+EXPECT_EQ(b"y", s.read_file(REMOTE + "/after.txt"))
+EXPECT_EQ(b"ok\n", s2.run(["echo", "ok"]).stdout)
+s2.close()
+
 #@<> sftp: exclusive upload onto an existing file
 s.write_file(REMOTE + "/keep.txt", b"keep")
 e = expect_code(54607, lambda: s.upload_file(big, REMOTE + "/keep.txt",
