@@ -695,6 +695,17 @@ s.write_file(d + "/new", b"new")
 s2.rename(d + "/new", d + "/config", {"overwrite": True})
 EXPECT_EQ(b"new", s.read_file(d + "/config"))
 EXPECT_FALSE(s.exists(d + "/new"))
+# Without hardlink either, a rename that must not overwrite checks first.
+s.write_file(d + "/other", b"other")
+expect_code(54607, lambda: s2.rename(d + "/other", d + "/config",
+                                     {"overwrite": False}))
+EXPECT_EQ(b"new", s.read_file(d + "/config"))
+s2.rename(d + "/other", d + "/moved", {"overwrite": False})
+EXPECT_EQ(b"other", s.read_file(d + "/moved"))
+expect_code(54608, lambda: s2.rename(d + "/other", d + "/again",
+                                     {"overwrite": False}))
+expect_code(54610, lambda: s2.link(d + "/moved", d + "/linked"),
+            "does not support hard links")
 s2.close()
 stop_sshd(2234)
 
@@ -781,6 +792,140 @@ s2 = mysqlsh.open_ssh_session(opts(keepaliveInterval=1))
 time.sleep(3)
 EXPECT_EQ(b"ok\n", s2.run(["echo", "ok"]).stdout)
 s2.close()
+
+#@<> arguments and options are checked before anything is sent
+EXPECT_EQ(("root", SSH.port), (s.user, s.port))
+EXPECT_EQ(None, s.jump_host_key)
+EXPECT_THROWS(lambda: s.run([]), "Argument #1 must not be empty.")
+EXPECT_THROWS(lambda: s.run("  "), "Argument #1 must not be empty.")
+EXPECT_THROWS(lambda: s.run(["echo", 1]), "Argument #1 must hold strings only.")
+EXPECT_THROWS(lambda: s.run(5), "Argument #1 must be a list of arguments or a command line.")
+EXPECT_THROWS(lambda: s.run(["true"], {"timeout": -1}), "Option 'timeout' must be a positive number of seconds.")
+EXPECT_THROWS(lambda: s.run(["true"], {"timeout": 86400 * 25}), "Option 'timeout' must be at most 24 days.")
+EXPECT_THROWS(lambda: s.run(["true"], {"pty": 5}), "Option 'pty' must be a bool or a dictionary.")
+EXPECT_THROWS(lambda: s.run(["true"], {"pty": {"cols": 0}}), "The terminal size in option 'pty' must be positive.")
+EXPECT_THROWS(lambda: s.run(["true"], {"pty": {"bogus": 1}}), "bogus")
+c = s.start(["true"])
+EXPECT_THROWS(lambda: c.wait(-1), "The timeout must be a number of seconds, 0 or more, or None.")
+c.wait()
+EXPECT_THROWS(lambda: s.write_file(REMOTE + "/v", b"x", {"mode": 0o10000}), "0o7777")
+EXPECT_THROWS(lambda: s.chmod(REMOTE + "/v", -1), "0o7777")
+EXPECT_THROWS(lambda: s.write_file(REMOTE + "/v", b"x", {"mustExist": True, "exclusive": True}),
+              "Option 'mustExist' cannot be combined with 'exclusive' or 'atomic'.")
+EXPECT_FALSE(s.exists(REMOTE + "/v"))
+for call in [lambda: s.stat(""), lambda: s.link("", "x"), lambda: s.chmod("", 0o600),
+             lambda: s.chown("", 0, 0), lambda: s.start_upload("", "x"),
+             lambda: s.start_download("x", "")]:
+    EXPECT_THROWS(call, "must not be empty")
+EXPECT_THROWS(lambda: s.start_upload(os.path.join(TMP, "ssh_remote_none"), REMOTE + "/x"),
+              "does not exist")
+
+EXPECT_THROWS(lambda: mysqlsh.open_ssh_session(opts(connectAttempts=0)),
+              "Option 'connectAttempts' must be between 1 and 100.")
+EXPECT_THROWS(lambda: mysqlsh.open_ssh_session(opts(host="[::1")), "Invalid host '[::1'.")
+EXPECT_THROWS(lambda: mysqlsh.open_ssh_session(opts(host="[::1]x")), "Invalid host '[::1]x'.")
+EXPECT_THROWS(lambda: mysqlsh.open_ssh_session(opts(host="[::1]:0")), "Invalid port in host '[::1]:0'.")
+EXPECT_THROWS(lambda: mysqlsh.open_ssh_session(opts(host="h:99999")), "Invalid port in host 'h:99999'.")
+EXPECT_THROWS(lambda: mysqlsh.open_ssh_session(opts(port=SSH.port + 1)),
+              "The SSH host gives port {} and option 'port' gives {}.".format(SSH.port, SSH.port + 1))
+EXPECT_THROWS(lambda: mysqlsh.open_ssh_session(opts(host="")), "Option 'host' must not be empty.")
+EXPECT_THROWS(lambda: mysqlsh.open_ssh_session(dict(user_opts, passphrase="x")),
+              "Options 'passphrase' and 'passphraseSecretUrl' need option 'keyFile'.")
+EXPECT_THROWS(lambda: mysqlsh.open_ssh_session(opts(password=5)),
+              "Option 'password' must be a string or a function returning one.")
+EXPECT_THROWS(lambda: mysqlsh.open_ssh_session(opts(keyFile="/no/such/key")),
+              "The key file /no/such/key does not exist.")
+EXPECT_THROWS(lambda: mysqlsh.open_ssh_session(opts(acceptNewHostKey=False, hostKey="SHA256:")),
+              "The expected host key of the SSH host is empty.")
+EXPECT_THROWS(lambda: mysqlsh.open_ssh_session(
+    dict(user_opts, password=lambda: 5)), "A secret callback must return a string or None.")
+
+#@<> auth: no key file, no password and no ssh-agent says so
+agent = os.environ.pop("SSH_AUTH_SOCK", None)
+try:
+    expect_code(54602, lambda: mysqlsh.open_ssh_session(user_opts),
+                "no key file was given and SSH_AUTH_SOCK is not set")
+finally:
+    if agent is not None:
+        os.environ["SSH_AUTH_SOCK"] = agent
+
+#@<> bastion: an IPv6 target, as "[v6]:port" and as a bare address with a port
+# Files in /proc have no size: look for a line instead.
+if s.run("grep -q . /proc/net/if_inet6").exitCode == 0:
+    sj = mysqlsh.open_ssh_session(dict(inner, host="[::1]:2222", jump=opts()))
+    EXPECT_EQ(b"v6\n", sj.run(["echo", "v6"]).stdout)
+    sj.close()
+    sj = mysqlsh.open_ssh_session(dict(inner, host="::1", port=2222, jump=opts()))
+    sj.close()
+    expect_code(54600, lambda: mysqlsh.open_ssh_session(
+        dict(inner, host="[::1]", port=1, jump=opts())), "[::1]:1")
+
+#@<> pty: the terminal's size and type, and echo
+r = s.run(["sh", "-c", "stty size; echo $TERM"],
+          {"pty": {"term": "vt100", "cols": 132, "rows": 40}})
+EXPECT_EQ(b"40 132\r\nvt100\r\n", r.stdout)
+r = s.run(["head", "-n1"], {"pty": {"echo": False}, "stdin": "hello\n", "timeout": 10})
+EXPECT_EQ(1, r.stdout.count(b"hello"))
+r = s.run(["head", "-n1"], {"pty": {"echo": True}, "stdin": "hello\n", "timeout": 10})
+EXPECT_EQ(2, r.stdout.count(b"hello"))
+
+#@<> commands: stdin after closing it, after the end, and output that has not come yet
+c = s.start(["sleep", "5"])
+EXPECT_EQ({"stdout": b"", "stderr": b"", "eof": False}, dict(c.read_new(0.2)))
+c.close_stdin()
+EXPECT_THROWS(lambda: c.write(b"x"), "Standard input has already been closed.")
+c.cancel()
+c = s.start(["true"])
+c.wait()
+c.write(b"ignored, like writing to a closed pipe")
+c.close_stdin()
+
+#@<> close kills a command whose output nobody read yet
+s3 = mysqlsh.open_ssh_session(opts())
+c = s3.start(["sleep", "30 # ssh-remote-unread"])
+s3.close()
+EXPECT_EQ(b"", s.run("pgrep -f '[s]sh-remote-unread' || true").stdout)
+
+#@<> sftp: other file types, a directory renamed without overwrite, and failures
+EXPECT_EQ("other", s.stat("/dev/null").type)
+s.make_directory(REMOTE + "/d1")
+s.rename(REMOTE + "/d1", REMOTE + "/d2", {"overwrite": False})
+EXPECT_EQ("directory", s.stat(REMOTE + "/d2").type)
+EXPECT_FALSE(s.exists(REMOTE + "/d1"))
+expect_code(54608, lambda: s.link(REMOTE + "/missing", REMOTE + "/l"))
+expect_code(54608, lambda: s.chmod(REMOTE + "/missing", 0o600))
+s.write_file(REMOTE + "/plain", b"x")
+expect_code(54607, lambda: s.make_directory(REMOTE + "/plain/sub", {"parents": True}),
+            "plain exists and is not a directory")
+expect_code(54610, lambda: s.read_file(REMOTE + "/d2"))
+local = os.path.join(TMP, "ssh_remote_local")
+expect_code(54610, lambda: s.download_file(REMOTE + "/d2", local))
+EXPECT_FALSE(os.path.exists(local))
+su = mysqlsh.open_ssh_session(dict(user_opts, password=SSH_USER.password))
+expect_code(54609, lambda: su.stat("/root/.ssh/none"))
+expect_code(54609, lambda: su.chown(REMOTE + "/plain", 1, 1))
+su.close()
+
+#@<> transfers: local files that cannot be read or written
+s.write_file(REMOTE + "/small", b"small")
+s.download_file(REMOTE + "/small", local, {"atomic": False})
+EXPECT_EQ(b"small", open(local, "rb").read())
+os.remove(local)
+EXPECT_THROWS(lambda: s.download_file(REMOTE + "/small", os.path.join(TMP, "no_dir", "f")),
+              "Unable to write the local file")
+local_dir = os.path.join(TMP, "ssh_remote_local_dir")
+os.makedirs(local_dir, exist_ok=True)
+EXPECT_THROWS(lambda: s.download_file(REMOTE + "/small", local_dir, {"atomic": True}),
+              "Unable to move the download to " + local_dir)
+EXPECT_EQ([], [f for f in os.listdir(TMP) if f.startswith(".ssh_remote_local_dir.part")])
+os.rmdir(local_dir)
+if os.geteuid() != 0:
+    unreadable = os.path.join(TMP, "ssh_remote_unreadable")
+    open(unreadable, "wb").write(b"x")
+    os.chmod(unreadable, 0)
+    EXPECT_THROWS(lambda: s.upload_file(unreadable, REMOTE + "/u"),
+                  "Unable to read the local file")
+    os.remove(unreadable)
 
 #@<> close from another thread kills what runs and ends a waiting call
 s2 = mysqlsh.open_ssh_session(opts())
