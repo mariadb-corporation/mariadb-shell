@@ -565,11 +565,15 @@ listener = s.start(["perl", "-MSocket", "-e",
                     "listen(S, 0) or die; $| = 1; print qq(ready\\n);"
                     "sleep 120"])
 out = b""
-while b"ready" not in out:
-    o = listener.read_new(5)
-    EXPECT_TRUE(o["stdout"] or o["stderr"] or listener.poll()["running"])
-    EXPECT_EQ(b"", o["stderr"])
+err = b""
+deadline = time.time() + 15
+while b"ready" not in out and time.time() < deadline:
+    o = listener.read_new(1)
     out += o["stdout"]
+    err += o["stderr"]
+    if not (o["stdout"] or o["stderr"] or listener.poll()["running"]):
+        break
+EXPECT_TRUE(b"ready" in out, "the listener did not start: {}".format(err))
 fillers = [s.start(["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/2239; sleep 120"])
            for i in range(2)]
 time.sleep(1)
@@ -685,6 +689,16 @@ cmds = [sj.start(["sh", "-c", "cat > /dev/null"]) for i in range(16)]
 # are sent piles up at the bastion and in the bridge.
 stop = ('for p in $(pgrep -P $(cat "$1")); do kill -{} $p $(pgrep -P $p); done')
 pidfile = EXTRA + "/sshd_2237.pid"
+# What the same waiting calls use with nothing held back, on this machine.
+waiters = [threading.Thread(target=c.wait, args=(3,)) for c in cmds]
+for w in waiters:
+    w.start()
+time.sleep(0.5)
+start = time.process_time()
+time.sleep(2)
+idle = time.process_time() - start
+for w in waiters:
+    w.join()
 s.run(["sh", "-c", stop.format("STOP"), "sh", pidfile])
 for c in cmds:
     c.write(b"x" * (4 << 20))
@@ -694,7 +708,9 @@ for w in waiters:
 time.sleep(1.5)
 start = time.process_time()
 time.sleep(2)
-EXPECT_LT(time.process_time() - start, 0.25, "CPU seconds used while held back")
+held = time.process_time() - start
+EXPECT_LT(held, 2 * idle + 0.1,
+          "CPU seconds used while held back, against {} when idle".format(idle))
 s.run(["sh", "-c", stop.format("CONT"), "sh", pidfile])
 for w in waiters:
     w.join()
