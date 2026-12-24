@@ -490,6 +490,225 @@ expect_code(54603, lambda: mysqlsh.open_ssh_session(
 expect_code(54600, lambda: mysqlsh.open_ssh_session(
     dict(inner, port=1, jump=opts())), "could not reach")
 
+#@<> extra servers: further sshd instances in the target, reached through it
+# Each is set up to show one behaviour. Scripts that sshd runs must sit in a
+# directory only root can write to, so they go to /usr/local/bin.
+EXTRA = "/tmp/ssh_remote_extra"
+BIN = "/usr/local/bin/ssh-remote-test-"
+s.run(["mkdir", "-p", EXTRA])
+
+def start_sshd(port, *config, log=False):
+    cfg = "{}/sshd_{}".format(EXTRA, port)
+    if not any(l.startswith("Subsystem") for l in config):
+        config += ("Subsystem sftp /usr/lib/openssh/sftp-server",)
+    # Put first, as the first value of an option wins; the stock config
+    # keeps everything else but its sftp subsystem, which may not repeat.
+    s.write_file(cfg, "".join(l + "\n" for l in config).encode())
+    s.run(["sh", "-c", 'grep -v "^Subsystem" /etc/ssh/sshd_config >> "$1"',
+           "sh", cfg])
+    cmd = ["/usr/sbin/sshd", "-f", cfg, "-p", str(port),
+           "-o", "PidFile={}/sshd_{}.pid".format(EXTRA, port)]
+    if log:
+        cmd += ["-E", "{}/sshd_{}.log".format(EXTRA, port)]
+    r = s.run(cmd)
+    EXPECT_EQ(0, r["exitCode"], r["stderr"])
+    r = s.run(["bash", "-c", "for i in $(seq 50); do "
+               "(exec 3<>/dev/tcp/127.0.0.1/{}) 2>/dev/null && exit 0; "
+               "sleep 0.1; done; exit 1".format(port)])
+    EXPECT_EQ(0, r["exitCode"], "sshd on port {} did not start".format(port))
+
+def stop_sshd(port):
+    s.run(["sh", "-c", 'kill $(cat "$1") 2>/dev/null; true', "sh",
+           "{}/sshd_{}.pid".format(EXTRA, port)])
+
+def via(port, **extra):
+    o = {"host": "127.0.0.1", "port": port, "user": "root", "keyFile": KEY,
+         "hostKey": HOST_KEY, "jump": opts()}
+    o.update(extra)
+    return o
+
+#@<> auth: a login step the server does not answer in time is a timeout
+s.write_file(BIN + "slow-keys", b"#!/bin/sh\nsleep 30\n", {"mode": 0o755})
+start_sshd(2231, "AuthorizedKeysFile none",
+           "AuthorizedKeysCommand {}slow-keys %u".format(BIN),
+           "AuthorizedKeysCommandUser root")
+start = time.time()
+expect_code(54601, lambda: mysqlsh.open_ssh_session(via(2231, connectTimeout=3)),
+            "Timed out logging in")
+EXPECT_LT(time.time() - start, 15)
+stop_sshd(2231)
+
+#@<> auth: a key, then a password, for a server that wants both
+start_sshd(2232, "AuthenticationMethods publickey,password")
+s2 = mysqlsh.open_ssh_session(via(2232, password="root"))
+EXPECT_EQ(b"ok\n", s2.run(["echo", "ok"])["stdout"])
+s2.close()
+expect_code(54602, lambda: mysqlsh.open_ssh_session(via(2232)))
+stop_sshd(2232)
+
+#@<> keepalive: sent while a call waits on a quiet command
+start_sshd(2233, "LogLevel DEBUG3", log=True)
+s2 = mysqlsh.open_ssh_session(via(2233, keepaliveInterval=1))
+s2.run(["sleep", "5"])
+s2.close()
+stop_sshd(2233)
+n = s.run(["grep", "-c", "Received SSH2_MSG_IGNORE",
+           EXTRA + "/sshd_2233.log"])["stdout"]
+EXPECT_LE(2, int(n), "keepalives received by the target")
+
+#@<> bastion: connectTimeout covers the bastion reaching the target
+# A listener whose queue is full: further connects to it hang.
+listener = s.start(["perl", "-MSocket", "-e",
+                    "socket(S, PF_INET, SOCK_STREAM, 0) or die;"
+                    "setsockopt(S, SOL_SOCKET, SO_REUSEADDR, 1);"
+                    "bind(S, sockaddr_in(2239, INADDR_LOOPBACK)) or die;"
+                    "listen(S, 0) or die; $| = 1; print qq(ready\\n);"
+                    "sleep 120"])
+out = b""
+while b"ready" not in out:
+    o = listener.read_new(5)
+    EXPECT_TRUE(o["stdout"] or o["stderr"] or listener.poll()["running"])
+    EXPECT_EQ(b"", o["stderr"])
+    out += o["stdout"]
+fillers = [s.start(["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/2239; sleep 120"])
+           for i in range(2)]
+time.sleep(1)
+start = time.time()
+expect_code(54601, lambda: mysqlsh.open_ssh_session(
+    dict(inner, port=2239, connectTimeout=2, jump=opts())), "could not reach")
+EXPECT_LT(time.time() - start, 15)
+for c in [listener] + fillers:
+    c.cancel()
+
+#@<> cancel: a kill helper that is slow to end is not sent another one
+# In this user's shell, kill takes 8 s: longer than the 5 s a helper is
+# waited for.
+s.write_file(BIN + "slow-kill-sh",
+             b"#!/bin/sh\n"
+             b"exec /bin/bash -c 'kill() { sleep 8; command kill \"$@\"; }; '\"$2\"\n",
+             {"mode": 0o755})
+s.run(["sh", "-c", "useradd -m -s {}slow-kill-sh slowkill && "
+       "mkdir -m 700 ~slowkill/.ssh && "
+       "cp /root/.ssh/authorized_keys ~slowkill/.ssh/ && "
+       "chown -R slowkill: ~slowkill/.ssh".format(BIN)])
+s2 = mysqlsh.open_ssh_session(opts(user="slowkill"))
+c = s2.start("sleep 300 # ssh-remote-slow-kill")
+for i in range(50):
+    if c.poll()["pid"]:
+        break
+    c.read_new(0.1)
+EXPECT_TRUE(c.poll()["pid"])
+canceller = threading.Thread(target=c.cancel)
+start = time.time()
+canceller.start()
+canceller.join(15)
+EXPECT_FALSE(canceller.is_alive(), "cancel() still running after 15 s")
+EXPECT_TRUE(c.poll()["cancelled"])
+# The one helper's kill still lands, once its 8 s are up.
+time.sleep(max(0, 10 - (time.time() - start)))
+EXPECT_EQ(b"", s.run("pgrep -f '[s]sh-remote-slow-kill' || true")["stdout"])
+s2.close()
+s.run(["sh", "-c", "pkill -KILL -u slowkill; sleep 0.5; userdel -r -f slowkill "
+       "2>/dev/null; true"])
+
+#@<> sftp: rename with overwrite on a server without posix-rename
+# sftp-server with the extensions taken out of its first answer.
+s.write_file(BIN + "sftp-no-extensions", br"""#!/bin/sh
+/usr/lib/openssh/sftp-server | perl -e '
+sub rd { my ($n) = @_; my $s = "";
+  while (length($s) < $n) {
+    my $r = sysread(STDIN, $s, $n - length($s), length($s)); exit 0 unless $r;
+  } $s }
+my $len = unpack("N", rd(4)); my $body = rd($len);
+syswrite(STDOUT, pack("N", 5) . substr($body, 0, 5));
+while ((my $r = sysread(STDIN, my $buf, 65536)) > 0) {
+  my $o = 0;
+  while ($o < $r) { my $w = syswrite(STDOUT, $buf, $r - $o, $o);
+                    exit 1 unless defined $w; $o += $w; }
+}'
+""", {"mode": 0o755})
+start_sshd(2234, "Subsystem sftp {}sftp-no-extensions".format(BIN))
+s2 = mysqlsh.open_ssh_session(via(2234))
+d = REMOTE + "/no_extensions"
+s.make_directory(d)
+s.write_file(d + "/config", b"keep")
+# A missing source does not cost the target.
+expect_code(54608, lambda: s2.rename(d + "/missing", d + "/config",
+                                     {"overwrite": True}))
+EXPECT_EQ(b"keep", s.read_file(d + "/config"))
+s.write_file(d + "/new", b"new")
+s2.rename(d + "/new", d + "/config", {"overwrite": True})
+EXPECT_EQ(b"new", s.read_file(d + "/config"))
+EXPECT_FALSE(s.exists(d + "/new"))
+s2.close()
+stop_sshd(2234)
+
+#@<> sftp: a file whose mode cannot be set is not left behind
+start_sshd(2235, "Subsystem sftp /usr/lib/openssh/sftp-server -P setstat,fsetstat")
+s2 = mysqlsh.open_ssh_session(via(2235))
+d = REMOTE + "/no_chmod"
+s.make_directory(d)
+small = os.path.join(TMP, "ssh_remote_small.bin")
+with open(small, "wb") as f:
+    f.write(b"small")
+expect_code(54609, lambda: s2.upload_file(small, d + "/atomic", {"atomic": True}))
+expect_code(54609, lambda: s2.upload_file(small, d + "/exclusive",
+                                          {"exclusive": True}))
+expect_code(54609, lambda: s2.write_file(d + "/written", b"x",
+                                         {"exclusive": True}))
+EXPECT_EQ(b"", s.run(["ls", "-A", d])["stdout"])
+os.remove(small)
+s2.close()
+stop_sshd(2235)
+
+#@<> sftp: an exclusively created file that cannot be written is removed
+start_sshd(2236, "Subsystem sftp /usr/lib/openssh/sftp-server -P write")
+s2 = mysqlsh.open_ssh_session(via(2236))
+d = REMOTE + "/no_write"
+s.make_directory(d)
+expect_code(54609, lambda: s2.write_file(d + "/job.lock", b"owner",
+                                         {"exclusive": True}))
+EXPECT_FALSE(s.exists(d + "/job.lock"))
+s2.close()
+stop_sshd(2236)
+
+#@<> run: stdin the command does not read is waited for without spinning
+start = time.process_time()
+s.run(["sleep", "6"], {"stdin": b"x" * (8 << 20)})
+EXPECT_LT(time.process_time() - start, 0.6, "CPU seconds used while waiting")
+
+#@<> bastion: the bridge waits while the target holds data back
+start_sshd(2237, "MaxSessions 32")
+sj = mysqlsh.open_ssh_session(via(2237))
+cmds = [sj.start(["sh", "-c", "cat > /dev/null"]) for i in range(16)]
+# Stop the target's sshd processes for this connection: what the commands
+# are sent piles up at the bastion and in the bridge.
+stop = ('for p in $(pgrep -P $(cat "$1")); do kill -{} $p $(pgrep -P $p); done')
+pidfile = EXTRA + "/sshd_2237.pid"
+s.run(["sh", "-c", stop.format("STOP"), "sh", pidfile])
+for c in cmds:
+    c.write(b"x" * (4 << 20))
+waiters = [threading.Thread(target=c.wait, args=(5,)) for c in cmds]
+for w in waiters:
+    w.start()
+time.sleep(1.5)
+start = time.process_time()
+time.sleep(2)
+EXPECT_LT(time.process_time() - start, 0.6, "CPU seconds used while held back")
+s.run(["sh", "-c", stop.format("CONT"), "sh", pidfile])
+for w in waiters:
+    w.join()
+for c in cmds:
+    c.close_stdin()
+for c in cmds:
+    EXPECT_EQ(0, c.wait(30)["exitCode"])
+sj.close()
+stop_sshd(2237)
+
+#@<> extra servers: cleanup
+s.run(["sh", "-c", 'for f in {0}/*.pid; do kill $(cat "$f") 2>/dev/null; done; '
+       'rm -rf {0} {1}*'.format(EXTRA, BIN)])
+
 #@<> keepalive: an idle session stays usable
 s2 = mysqlsh.open_ssh_session(opts(keepaliveInterval=1))
 time.sleep(3)
