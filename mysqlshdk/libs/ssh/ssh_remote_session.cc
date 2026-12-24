@@ -2314,7 +2314,10 @@ void Ssh_remote_transfer::open_locked() {
 
 bool Ssh_remote_transfer::step_locked() {
   auto &owner = *m_owner;
-  auto s = owner.sftp();
+  // The file belongs to the SFTP it was opened on, even after a failure of
+  // another call replaced the session's: a step never starts a new one.
+  owner.forget_sftp_answer();
+  auto s = m_sftp;
   const size_t chunk = sftp_chunk(s, m_upload);
   std::deque<sftp_aio> in_flight;
   shcore::on_leave_scope free_rest([&in_flight]() {
