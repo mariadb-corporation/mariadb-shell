@@ -293,6 +293,8 @@ class Ssh_remote_transfer final {
   // Used under the session's lock only.
   bool m_opened = false;
   sftp_file_struct *m_file = nullptr;
+  // The SFTP the file was opened on.
+  sftp_session_struct *m_sftp = nullptr;
   std::fstream m_local;
   std::string m_local_target;  // where the local data goes (download)
   std::string m_remote_target;  // where the remote data goes (upload)
@@ -437,8 +439,12 @@ class Ssh_remote_session final
     // The SFTP server ended (it was killed or crashed): the session itself
     // may be fine.
     bool server_ended;
+    // The call was on an SFTP that has been replaced since: the current one
+    // is not at fault.
+    bool replaced;
   };
-  Sftp_failure sftp_failure();
+  // Of the session's SFTP, or of the one an open file belongs to.
+  Sftp_failure sftp_failure(sftp_session_struct *of = nullptr);
   // Before an SFTP call, so that its failure can be told from an older one.
   void forget_sftp_answer();
   [[noreturn]] void throw_sftp_error(const std::string &context,

@@ -1669,13 +1669,17 @@ void Ssh_remote_session::reset_sftp() {
   }
 }
 
-Ssh_remote_session::Sftp_failure Ssh_remote_session::sftp_failure() {
+Ssh_remote_session::Sftp_failure Ssh_remote_session::sftp_failure(
+    sftp_session_struct *of) {
+  // A file that stays open over several calls fails on the SFTP it was
+  // opened on, which another failure may have replaced meanwhile.
+  sftp_session s = of ? of : m_sftp;
   Sftp_failure failure{
-      m_sftp ? sftp_get_error(m_sftp) : SSH_FX_OK,
+      s ? sftp_get_error(s) : SSH_FX_OK,
       m_session ? ssh_get_error(m_session) : "", false,
-      m_sftp && m_sftp->channel &&
-          (ssh_channel_is_closed(m_sftp->channel) ||
-           ssh_channel_is_eof(m_sftp->channel))};
+      s && s->channel &&
+          (ssh_channel_is_closed(s->channel) || ssh_channel_is_eof(s->channel)),
+      of && of != m_sftp};
   // Only a call that set an error of its own has the server's answer in the
   // SFTP error; otherwise that is left from an earlier call.
   failure.answered = m_session && failure.error != m_no_answer;
@@ -1708,7 +1712,7 @@ void Ssh_remote_session::throw_sftp_error(const std::string &context,
   // would otherwise read as the server's answer and leave the session's SFTP
   // unusable.
   if (!lost && failure.server_ended) {
-    reset_sftp();
+    if (!failure.replaced) reset_sftp();
     raise_ssh_error(SHERR_SSH_SFTP_ERROR,
                     where + " failed: the SFTP server ended. The next file "
                             "operation starts a new one.");
@@ -1739,7 +1743,7 @@ void Ssh_remote_session::throw_sftp_error(const std::string &context,
 
   // No status from the server: the transport failed, or a wait timed out.
   // Either way the SFTP channel may hold stray replies, so start over.
-  reset_sftp();
+  if (!failure.replaced) reset_sftp();
   if (lost) throw_session_error(context + " " + path);
   if (timed_out)
     raise_ssh_error(SHERR_SSH_TIMEOUT,
@@ -2240,6 +2244,7 @@ void Ssh_remote_transfer::set_failed(int code, const std::string &message) {
 void Ssh_remote_transfer::open_locked() {
   auto &owner = *m_owner;
   auto s = owner.sftp();
+  m_sftp = s;
 
   if (m_upload) {
     m_local.open(m_local_path, std::ios::in | std::ios::binary);
@@ -2332,7 +2337,8 @@ bool Ssh_remote_transfer::step_locked() {
       if (n == 0) break;
       sftp_aio aio = nullptr;
       if (sftp_aio_begin_write(m_file, buffer.data(), n, &aio) == SSH_ERROR)
-        owner.throw_sftp_error("Writing", m_remote_target);
+        owner.throw_sftp_error("Writing", m_remote_target,
+                             owner.sftp_failure(m_sftp));
       in_flight.push_back(aio);
       sent += n;
     }
@@ -2341,7 +2347,8 @@ bool Ssh_remote_transfer::step_locked() {
       in_flight.pop_front();
       if (sftp_aio_wait_write(&aio) == SSH_ERROR) {
         if (aio) sftp_aio_free(aio);
-        owner.throw_sftp_error("Writing", m_remote_target);
+        owner.throw_sftp_error("Writing", m_remote_target,
+                             owner.sftp_failure(m_sftp));
       }
     }
     m_offset += sent;
@@ -2352,11 +2359,13 @@ bool Ssh_remote_transfer::step_locked() {
 
   std::vector<char> buffer(chunk);
   if (sftp_seek64(m_file, m_offset) != 0)
-    owner.throw_sftp_error("Reading", m_remote_path);
+    owner.throw_sftp_error("Reading", m_remote_path,
+                             owner.sftp_failure(m_sftp));
   for (size_t i = 0; i < k_sftp_requests_in_flight; ++i) {
     sftp_aio aio = nullptr;
     if (sftp_aio_begin_read(m_file, chunk, &aio) == SSH_ERROR)
-      owner.throw_sftp_error("Reading", m_remote_path);
+      owner.throw_sftp_error("Reading", m_remote_path,
+                             owner.sftp_failure(m_sftp));
     in_flight.push_back(aio);
   }
   bool stop = false;
@@ -2367,7 +2376,8 @@ bool Ssh_remote_transfer::step_locked() {
     ssize_t got = sftp_aio_wait_read(&aio, buffer.data(), buffer.size());
     if (got == SSH_ERROR) {
       if (aio) sftp_aio_free(aio);
-      owner.throw_sftp_error("Reading", m_remote_path);
+      owner.throw_sftp_error("Reading", m_remote_path,
+                             owner.sftp_failure(m_sftp));
     }
     if (stop) continue;  // asked past a short read: asked again next step
     if (got == 0) {
@@ -2393,7 +2403,8 @@ void Ssh_remote_transfer::finish_locked() {
     m_local.close();
     const int rc = sftp_close(m_file);
     m_file = nullptr;
-    if (rc != SSH_NO_ERROR) owner.throw_sftp_error("Closing", m_remote_target);
+    if (rc != SSH_NO_ERROR) owner.throw_sftp_error("Closing", m_remote_target,
+                             owner.sftp_failure(m_sftp));
     if (m_options.atomic)
       owner.link_or_rename_locked(m_remote_target, m_remote_path,
                                   !m_options.exclusive);
