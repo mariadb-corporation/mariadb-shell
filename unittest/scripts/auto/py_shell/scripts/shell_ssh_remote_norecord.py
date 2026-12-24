@@ -694,7 +694,7 @@ for w in waiters:
 time.sleep(1.5)
 start = time.process_time()
 time.sleep(2)
-EXPECT_LT(time.process_time() - start, 0.6, "CPU seconds used while held back")
+EXPECT_LT(time.process_time() - start, 0.25, "CPU seconds used while held back")
 s.run(["sh", "-c", stop.format("CONT"), "sh", pidfile])
 for w in waiters:
     w.join()
