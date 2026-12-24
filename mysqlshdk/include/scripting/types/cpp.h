@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2014, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -782,8 +783,10 @@ class SHCORE_PUBLIC Cpp_object_bridge : public Object_bridge {
     (..., pcodes.append(1, Type_info<A>::code));
     auto mangled_name = class_name() + "::" + name + ":";
     mangled_name.append(pcodes);
-    auto &md = get_metadata(mangled_name);
+    // The metadata is shared by every object of the class, which may be
+    // created on several threads at once.
     std::lock_guard<std::mutex> lock(s_mtx);
+    auto &md = get_metadata(mangled_name);
     if (md.name[0].empty()) {
       std::vector<std::pair<std::string, Value_type>> ptypes;
       std::vector<Value_type> vtypes = {Type_info<A>::vtype...};
