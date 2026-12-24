@@ -930,13 +930,16 @@ void Ssh_remote_session::connect_once() {
                         ". Check the address and that sshd is running.");
   }
 
-  if (!m_options.jump) {
-    m_socket = static_cast<int64_t>(ssh_get_fd(m_session));
+  m_socket = static_cast<int64_t>(ssh_get_fd(m_session));
+  if (!m_options.jump)
     set_tcp_keepalive(ssh_get_fd(m_session),
                       m_options.keepalive_interval_ms / 1000);
-  } else {
-    m_socket = static_cast<int64_t>(ssh_get_fd(m_session));
-  }
+  // libssh makes its socket blocking once connected, and a socket given to it
+  // stays as it is: a send() to a peer that stopped reading would then hold
+  // the session's lock until the peer reads again. libssh writes only after
+  // poll() says the socket is writable and takes partial writes, so
+  // non-blocking it keeps the rest queued instead.
+  set_non_blocking(ssh_get_fd(m_session));
 
   try {
     status("verifying_host_key", where);
@@ -1379,9 +1382,19 @@ void Ssh_remote_command::pump(int wait_ms) {
 }
 
 void Ssh_remote_command::drive(int wait_ms, bool unread_wakes) {
+  // Writing is waited for only when it can go on: with the channel's window
+  // full, the socket stays writable and the wait would spin; the window
+  // opening arrives as data to read.
+  bool can_write = false;
   {
     std::lock_guard<std::mutex> lock(m_owner->m_mutex);
     pump(0);
+    if (m_owner->m_session) {
+      can_write =
+          (ssh_get_poll_flags(m_owner->m_session) & SSH_WRITE_PENDING) ||
+          (m_channel && !ssh_channel_is_closed(m_channel) &&
+           ssh_channel_window_size(m_channel) > 0);
+    }
   }
   deliver();
 
@@ -1399,7 +1412,7 @@ void Ssh_remote_command::drive(int wait_ms, bool unread_wakes) {
     bool want_write;
     {
       std::lock_guard<std::mutex> state(m_state_mutex);
-      want_write = m_stdin_offset < m_stdin.size();
+      want_write = can_write && m_stdin_offset < m_stdin.size();
     }
     wait_sockets({{m_owner->m_socket.load(), true, want_write}},
                  std::min(wait_ms, k_wait_slice_ms));
