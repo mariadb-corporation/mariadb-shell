@@ -86,8 +86,14 @@ sock = socket.socket()
 sock.bind(("127.0.0.1", 0))
 free_port = sock.getsockname()[1]
 sock.close()
+start = time.time()
 expect_code(54600, lambda: mysqlsh.open_ssh_session(
-    opts(host="127.0.0.1", port=free_port)), "127.0.0.1:{}".format(free_port))
+    opts(host="127.0.0.1", port=free_port, connectTimeout=20)),
+    "127.0.0.1:{}".format(free_port))
+# Refused at once, not after the connect timeout.
+EXPECT_LT(time.time() - start, 5)
+expect_code(54600, lambda: mysqlsh.open_ssh_session(
+    opts(host="no-such-host.invalid")), "Unable to resolve")
 
 #@<> connect: timeout, against a port that never says hello
 silent = socket.socket()
