@@ -1,4 +1,5 @@
 # Copyright (c) 2021, 2024, Oracle and/or its affiliates.
+# Copyright (c) 2026, MariaDB plc.
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License, version 2.0,
@@ -27,6 +28,7 @@ set(ssh_SOURCE
     ssh_session_options.cc
     ssh_manager.cc
     ssh_session.cc
+    ssh_remote_session.cc
     ssh_tunnel_handler.cc
     ssh_tunnel_manager.cc
     ssh_config_reader.cc
