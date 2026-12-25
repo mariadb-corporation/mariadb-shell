@@ -173,13 +173,78 @@ bool would_block() {
 #endif
 }
 
-void set_non_blocking(socket_t fd) {
+void set_non_blocking(socket_t fd, bool non_blocking = true) {
 #ifdef _WIN32
-  u_long on = 1;
+  u_long on = non_blocking ? 1 : 0;
   ioctlsocket(fd, FIONBIO, &on);
 #else
-  fcntl(fd, F_SETFL, fcntl(fd, F_GETFL, 0) | O_NONBLOCK);
+  const int flags = fcntl(fd, F_GETFL, 0);
+  fcntl(fd, F_SETFL, non_blocking ? flags | O_NONBLOCK : flags & ~O_NONBLOCK);
 #endif
+}
+
+int last_socket_error() {
+#ifdef _WIN32
+  return WSAGetLastError();
+#else
+  return errno;
+#endif
+}
+
+std::string socket_error_text(int err) {
+#ifdef _WIN32
+  char buf[256] = {};
+  const DWORD n = FormatMessageA(
+      FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, nullptr,
+      static_cast<DWORD>(err), 0, buf, sizeof(buf), nullptr);
+  std::string text(buf, n);
+  while (!text.empty() && strchr("\r\n. ", text.back())) text.pop_back();
+  return text.empty() ? "error " + std::to_string(err) : text;
+#else
+  return shcore::errno_to_string(err);
+#endif
+}
+
+// Waits for a non-blocking connect() to finish: 0 once connected, the error
+// if it failed, -1 if the deadline passed first.
+int wait_connected(socket_t fd,
+                   std::chrono::steady_clock::time_point deadline) {
+  for (;;) {
+    const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(
+                          deadline - std::chrono::steady_clock::now())
+                          .count();
+    if (left <= 0) return -1;
+#ifdef _WIN32
+    // A refused connect shows up only in the exception set.
+    fd_set writable, failed;
+    FD_ZERO(&writable);
+    FD_ZERO(&failed);
+    FD_SET(fd, &writable);
+    FD_SET(fd, &failed);
+    timeval tv{static_cast<long>(left / 1000),
+               static_cast<long>((left % 1000) * 1000)};
+    const int n = ::select(0, nullptr, &writable, &failed, &tv);
+#else
+    pollfd p{};
+    p.fd = fd;
+    p.events = POLLOUT;
+    const int n = ::poll(&p, 1, static_cast<int>(left));
+#endif
+    if (n == 0) return -1;
+    if (n < 0) {
+      const int err = last_socket_error();
+#ifndef _WIN32
+      if (err == EINTR) continue;
+#endif
+      return err;
+    }
+    int err = 0;
+    socklen_t len = sizeof(err);
+    if (::getsockopt(fd, SOL_SOCKET, SO_ERROR, reinterpret_cast<char *>(&err),
+                     &len) != 0)
+      err = last_socket_error();
+    return err;
+  }
 }
 
 void set_no_delay(socket_t fd) {
@@ -304,6 +369,72 @@ std::pair<socket_t, socket_t> loopback_pair() {
   }
   close_socket(outer);
   bridge_setup_failed("accept");
+}
+
+// The TCP connection to a host, made here and not by libssh: on Windows
+// libssh waits with select() without the exception set, where a refused
+// connect is reported, and would wait for the whole timeout. Each address of
+// the host is tried in turn until the deadline. The socket is left blocking,
+// as libssh expects of one given to it.
+socket_t connect_tcp(const std::string &host, int port, int timeout_ms,
+                     const std::string &where) {
+  addrinfo hints{};
+  hints.ai_family = AF_UNSPEC;
+  hints.ai_socktype = SOCK_STREAM;
+  hints.ai_protocol = IPPROTO_TCP;
+  addrinfo *addresses = nullptr;
+  const int rc = ::getaddrinfo(host.c_str(), std::to_string(port).c_str(),
+                               &hints, &addresses);
+  if (rc != 0 || !addresses) {
+#ifdef _WIN32
+    const std::string error = socket_error_text(rc);
+#else
+    const std::string error = rc == EAI_SYSTEM ? shcore::errno_to_string(errno)
+                                               : ::gai_strerror(rc);
+#endif
+    raise_ssh_error(SHERR_SSH_UNREACHABLE,
+                    "Unable to resolve the host name of " + where + ": " +
+                        error + ". Check the address.");
+  }
+  shcore::on_leave_scope free_addresses(
+      [addresses]() { ::freeaddrinfo(addresses); });
+
+  const auto deadline =
+      std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout_ms);
+  std::string error;
+  for (const addrinfo *a = addresses; a; a = a->ai_next) {
+    socket_t fd = ::socket(a->ai_family, a->ai_socktype, a->ai_protocol);
+    if (fd == SSH_INVALID_SOCKET) {
+      error = socket_error_text(last_socket_error());
+      continue;
+    }
+    set_non_blocking(fd);
+    int err = 0;
+    if (::connect(fd, a->ai_addr, static_cast<socklen_t>(a->ai_addrlen)) !=
+        0) {
+      err = last_socket_error();
+#ifdef _WIN32
+      if (err == WSAEWOULDBLOCK) err = wait_connected(fd, deadline);
+#else
+      if (err == EINPROGRESS || err == EINTR)
+        err = wait_connected(fd, deadline);
+#endif
+    }
+    if (err == 0) {
+      set_non_blocking(fd, false);
+      return fd;
+    }
+    close_socket(fd);
+    if (err < 0)
+      raise_ssh_error(SHERR_SSH_TIMEOUT,
+                      "Timed out connecting to " + where +
+                          ". Check the address and that port " +
+                          std::to_string(port) + " is open to you.");
+    error = socket_error_text(err);
+  }
+  raise_ssh_error(SHERR_SSH_UNREACHABLE,
+                  "Unable to connect to " + where + ": " + error +
+                      ". Check the address and that sshd is running.");
 }
 
 // ---------------------------------------------------------------------------
@@ -893,6 +1024,8 @@ void Ssh_remote_session::connect_once() {
     jump->thread = std::thread([ctx = jump.get()]() { ctx->run(); });
   } else {
     status("connecting", where);
+    outer = connect_tcp(m_options.host, m_options.port,
+                        m_options.connect_timeout_ms, where);
   }
 
   m_session = ssh_new();
