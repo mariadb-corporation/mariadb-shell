@@ -3222,9 +3222,7 @@ void Dumper::fetch_user_privileges() {
     // lock_wait_timeout (measured on 11.8.10: "Waiting for non trans tables to
     // be flushed"). FTWRL stays the snapshot lock there, so the dump goes on
     // without the backup lock, as it does for an account that lacks it.
-    const auto r = query("SHOW GLOBAL VARIABLES LIKE 'wsrep_on'");
-    const auto row = r->fetch_one();
-    m_galera_node = row && shcore::str_caseeq(row->get_string(1), "ON");
+    m_galera_node = instance.get_sysvar_bool("wsrep_on", false);
     m_backup_lock_available = !m_galera_node;
   }
 
