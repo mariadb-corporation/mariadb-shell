@@ -3215,6 +3215,19 @@ void Dumper::fetch_user_privileges() {
         !m_user_privileges->validate({privilege}).has_missing_privileges();
   }
 
+  if (m_backup_lock_available &&
+      common::supports_backup_stage(m_server_version)) {
+    // On a Galera node BACKUP STAGE BLOCK_DDL and FLUSH TABLES WITH READ LOCK
+    // held by two sessions wait for each other, in either order and past
+    // lock_wait_timeout (measured on 11.8.10: "Waiting for non trans tables to
+    // be flushed"). FTWRL stays the snapshot lock there, so the dump goes on
+    // without the backup lock, as it does for an account that lacks it.
+    const auto r = query("SHOW GLOBAL VARIABLES LIKE 'wsrep_on'");
+    const auto row = r->fetch_one();
+    m_galera_node = row && shcore::str_caseeq(row->get_string(1), "ON");
+    m_backup_lock_available = !m_galera_node;
+  }
+
   warn_about_backup_lock();
 }
 
@@ -3245,6 +3258,11 @@ void Dumper::warn_about_backup_lock() const {
 }
 
 std::string Dumper::why_backup_lock_is_missing() const {
+  if (m_galera_node) {
+    return "usable on a Galera node, where BACKUP STAGE and FLUSH TABLES WITH "
+           "READ LOCK cannot be held together,";
+  }
+
   return backup_lock_privilege()
              ? "available to the account " +
                    shcore::make_account(m_user_account)

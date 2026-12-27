@@ -643,6 +643,9 @@ class Dumper {
   // whether the account can hold a backup lock for the length of the dump:
   // BACKUP_ADMIN on MySQL, RELOAD on MariaDB
   bool m_backup_lock_available = false;
+  // a Galera node, where BACKUP STAGE cannot be held next to FTWRL - see
+  // fetch_user_privileges()
+  bool m_galera_node = false;
 
   // input data
   const Dump_options &m_options;
