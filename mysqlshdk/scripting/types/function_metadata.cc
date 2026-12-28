@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2014, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -80,7 +81,11 @@ void Function_metadata::set(
   return_type = rtype;
 }
 
-void Function_metadata::cli(bool enable) { cli_enabled = enable; }
+void Function_metadata::cli(bool enable) {
+  // Called each time an object of the class is created, on any thread: the
+  // shared value is written once, and only read after that.
+  if (cli_enabled != enable) cli_enabled = enable;
+}
 
 Raw_signature generate_signature(
     const std::vector<std::pair<std::string, Value_type>> &args) {

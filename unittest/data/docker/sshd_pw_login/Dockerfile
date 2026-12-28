@@ -12,7 +12,7 @@ ARG MARIADB_IMAGE=mariadb:11.4
 FROM ${MARIADB_IMAGE}
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends openssh-server \
+ && apt-get install -y --no-install-recommends openssh-server tcsh \
  && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /var/run/sshd
 
@@ -27,11 +27,16 @@ RUN echo 'root:root' | chpasswd \
            /etc/ssh/sshd_config \
  && sed -i 's@session\s*required\s*pam_loginuid.so@session optional pam_loginuid.so@' /etc/pam.d/sshd
 
-# Key logins for root, with the two test keys (one has a passphrase).
+# Key logins for root, with the two test keys (one has a passphrase), and
+# for cshuser, whose login shell is tcsh.
 COPY keys/no_password.pub keys/with_password.pub /tmp/keys/
 RUN mkdir -m 700 /root/.ssh \
  && cat /tmp/keys/*.pub > /root/.ssh/authorized_keys \
  && chmod 600 /root/.ssh/authorized_keys \
+ && useradd -ms /usr/bin/tcsh cshuser \
+ && install -d -m 700 -o cshuser -g cshuser /home/cshuser/.ssh \
+ && install -m 600 -o cshuser -g cshuser /root/.ssh/authorized_keys \
+      /home/cshuser/.ssh/authorized_keys \
  && rm -r /tmp/keys
 
 # The tests log in to the server as root with this password.

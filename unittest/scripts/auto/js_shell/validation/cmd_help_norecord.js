@@ -400,8 +400,10 @@ CLASSES
  - Row    Represents a Row in a Result.
 
 MODULES
- - mysql Encloses the functions and classes available to interact with a
-         MariaDB server.
+ - mysql   Encloses the functions and classes available to interact with a
+           MariaDB server.
+ - mysqlsh Functions for scripts and plugins: SSH sessions to other hosts, and
+           setup for threads.
 
 //@<OUT> Help on dir
 NAME

@@ -474,8 +474,10 @@ CLASSES
 
 ?{}
 MODULES
- - mysql Encloses the functions and classes available to interact with a
-         MariaDB server.
+ - mysql   Encloses the functions and classes available to interact with a
+           MariaDB server.
+ - mysqlsh Functions for scripts and plugins: SSH sessions to other hosts, and
+           setup for threads.
 
 #@<OUT> Help on X DevAPI Category
 The X DevAPI allows working with MySQL databases through a modern and fluent
