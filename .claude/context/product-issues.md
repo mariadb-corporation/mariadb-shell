@@ -29,12 +29,6 @@ These were found by testing a 26.9.5 build (osx, arm64, for MariaDB 13.1.0) agai
 
 These items still describe MySQL Shell, or disagree with the code. The docs follow the code.
 
-- **`mysqlx` scheme accepted at parse time** (to fix as one change across the shell and code_ext):
-  - The invalid-scheme error lists `mysqlx`, and `shell.parse_uri("mysqlx://…")` succeeds; `shell.connect` and the command line prompt for the password and only then fail with `Unknown MariaDB URI type mysqlx`.
-  - Cause: the default allowed set `{"mariadb","mysql","mysqlx"}` of `IConnection` (`mysqlshdk/libs/utils/connection.h`); the connect-time rejection is `Connection_options::get_session_type`.
-  - Fix: build that set without `mysqlx` unless `HAVE_X_PROTOCOL`. Product code that builds a `mysqlx` scheme is already behind `HAVE_X_PROTOCOL`; three unguarded branches in `connection_options.cc` become unreachable.
-  - Tests that use `mysqlx` as a sample scheme without a guard: about 142 lines in `uri_parser_t.cc`, 17 in `shell_cmdline_options_t.cc`, 6 in `connection_options_t.cc`, one weak assertion in `interactive_shell_t.cc`, and the SSH scripted tests `shell_ssh_errors_norecord.py` / `shell_ssh_import_export_norecord.py`. Swap them to `mariadb` in the MariaDB build, or guard the X-specific ones.
-  - mariadb-shell-plugins: code_ext's `CONNECTION_SCHEMES` (`code_ext/src/connections/connectionUri.ts`) mirrors the shell's set and lets the connection editor save a `mysqlx://` connection; drop it there too, with its icon entry (`treeItems.ts`) and about 8 test assertions. mcp_plugin already treats an unparsable URI as "not a connection", and its tests pass either way.
 - **Dump and load help:**
   - it still lists `lakehouseTarget`, `dataMaskingPolicies`, `allowDataMasking`, `libraries`, `convertInnoDbVectorStore`, `heatwaveLoad`, `lakehouseSource`, `disableBulkLoad`, `analyzeTables: "histogram"` and the full HeatWave `compatibility` section
   - it refers to "Section 13.2.10.1"

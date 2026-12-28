@@ -441,6 +441,7 @@ void Connection_options::set_scheme_extension(const std::string &extension) {
                                 "] is not supported");
   }
 
+#ifdef HAVE_X_PROTOCOL
   if (has_scheme() && get_scheme() == kSchemeMySQLx) {
     // The X protocol has no tunnelling path here, and silently ignoring the
     // extension would be the worst of the options.
@@ -448,6 +449,7 @@ void Connection_options::set_scheme_extension(const std::string &extension) {
         "Scheme extension [" + extension + "] is not supported with the " +
         kSchemeMySQLx + " protocol");
   }
+#endif
 
   m_scheme_extension = extension;
 }
@@ -557,8 +559,10 @@ void Connection_options::set_ssh_options(
   } else if (has_scheme()) {
     if (get_scheme() == kSchemeMariaDb || get_scheme() == kSchemeMySQL) {
       mysql_port = k_default_mysql_port;
+#ifdef HAVE_X_PROTOCOL
     } else if (get_scheme() == kSchemeMySQLx) {
       mysql_port = k_default_mysql_x_port;
+#endif
     }
   }
 
@@ -1457,13 +1461,14 @@ bool Connection_options::uses_local_transport() const {
   // Windows always uses TCP by default
   return false;
 #else
-  if (!has_scheme() || get_scheme() == kSchemeMySQLx) {
-    // xproto connections connect via TCP by default
-    return false;
-  } else {
-    // classic connections connect via socket by default
-    return true;
-  }
+  // Without a scheme the connection connects via TCP by default
+  if (!has_scheme()) return false;
+#ifdef HAVE_X_PROTOCOL
+  // xproto connections connect via TCP by default
+  if (get_scheme() == kSchemeMySQLx) return false;
+#endif
+  // classic connections connect via socket by default
+  return true;
 #endif
 }
 

@@ -311,13 +311,13 @@ void validate_ipv6(const std::string &address,
                    const std::string &expected = "") {
   std::string result =
       expected.empty() ? address.substr(1, address.length() - 2) : expected;
-  validate_uri("mysqlx://user:sample@" + address + ":2540/testing", "mysqlx",
+  validate_uri("mariadb://user:sample@" + address + ":2540/testing", "mariadb",
                "user", "sample", result.c_str(), 2540, NO_SOCK, "testing",
                HAS_PASSWORD, HAS_PORT, Transport_type::Tcp, expected.empty());
 }
 
 TEST(Uri_parser, parse_scheme) {
-  validate_uri("mysqlx://mysql.com", "mysqlx", NO_USER, NO_PASSWORD,
+  validate_uri("mariadb://mysql.com", "mariadb", NO_USER, NO_PASSWORD,
                "mysql.com", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp, true, false);
   validate_uri("mysql://mysql.com", "mysql", NO_USER, NO_PASSWORD, "mysql.com",
@@ -336,18 +336,27 @@ TEST(Uri_parser, parse_scheme) {
   //                0    0    1    1    2    2    3    3    4    4    5    5
   //                0    5    0    5    0    5    0    5    0    5    0    5
   validate_bad_uri("://mysql.com", "Scheme is missing");
+#ifdef HAVE_X_PROTOCOL
   validate_bad_uri("other://mysql.com",
                    "Invalid scheme [other], supported schemes include: "
                    "mariadb, mysql, mysqlx");
-  validate_bad_uri("mysqlx ://mysql.com", "Illegal space found at position 6");
-  validate_bad_uri("mysq=lx://mysql.com",
-                   "Illegal character [=] found at position 4");
-  validate_bad_uri("mysqlx+ssh+other://mysql.com",
-                   "Invalid scheme format [mysqlx+ssh+other], only one "
-                   "extension is supported");
   validate_bad_uri(
       "mysqlx+ssh://mysql.com",
       "Scheme extension [ssh] is not supported with the mysqlx protocol");
+#else
+  validate_bad_uri("other://mysql.com",
+                   "Invalid scheme [other], supported schemes include: "
+                   "mariadb, mysql");
+  validate_bad_uri("mysqlx://mysql.com",
+                   "Invalid scheme [mysqlx], supported schemes include: "
+                   "mariadb, mysql");
+#endif
+  validate_bad_uri("mariadb ://mysql.com", "Illegal space found at position 7");
+  validate_bad_uri("mysq=lx://mysql.com",
+                   "Illegal character [=] found at position 4");
+  validate_bad_uri("mariadb+ssh+other://mysql.com",
+                   "Invalid scheme format [mariadb+ssh+other], only one "
+                   "extension is supported");
   // An extension that means nothing is still refused, as all of them were.
   validate_bad_uri("mariadb+srv://mysql.com",
                    "Scheme extension [srv] is not supported");
@@ -370,54 +379,54 @@ TEST(Uri_parser, parse_scheme) {
 }
 
 TEST(Uri_parser, parse_user_info) {
-  validate_uri("mysqlx://user@mysql.com", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@mysql.com", "mariadb", "user", NO_PASSWORD,
                "mysql.com", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user.name@mysql.com", "mysqlx", "user.name",
+  validate_uri("mariadb://user.name@mysql.com", "mariadb", "user.name",
                NO_PASSWORD, "mysql.com", NO_PORT, NO_SOCK, NO_DB,
                HAS_NO_PASSWORD, HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user-name@mysql.com", "mysqlx", "user-name",
+  validate_uri("mariadb://user-name@mysql.com", "mariadb", "user-name",
                NO_PASSWORD, "mysql.com", NO_PORT, NO_SOCK, NO_DB,
                HAS_NO_PASSWORD, HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user~name@mysql.com", "mysqlx", "user~name",
+  validate_uri("mariadb://user~name@mysql.com", "mariadb", "user~name",
                NO_PASSWORD, "mysql.com", NO_PORT, NO_SOCK, NO_DB,
                HAS_NO_PASSWORD, HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user!name@mysql.com", "mysqlx", "user!name",
+  validate_uri("mariadb://user!name@mysql.com", "mariadb", "user!name",
                NO_PASSWORD, "mysql.com", NO_PORT, NO_SOCK, NO_DB,
                HAS_NO_PASSWORD, HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user$name@mysql.com", "mysqlx", "user$name",
+  validate_uri("mariadb://user$name@mysql.com", "mariadb", "user$name",
                NO_PASSWORD, "mysql.com", NO_PORT, NO_SOCK, NO_DB,
                HAS_NO_PASSWORD, HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user&name@mysql.com", "mysqlx", "user&name",
+  validate_uri("mariadb://user&name@mysql.com", "mariadb", "user&name",
                NO_PASSWORD, "mysql.com", NO_PORT, NO_SOCK, NO_DB,
                HAS_NO_PASSWORD, HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user'name@mysql.com", "mysqlx", "user'name",
+  validate_uri("mariadb://user'name@mysql.com", "mariadb", "user'name",
                NO_PASSWORD, "mysql.com", NO_PORT, NO_SOCK, NO_DB,
                HAS_NO_PASSWORD, HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user(name)@mysql.com", "mysqlx", "user(name)",
+  validate_uri("mariadb://user(name)@mysql.com", "mariadb", "user(name)",
                NO_PASSWORD, "mysql.com", NO_PORT, NO_SOCK, NO_DB,
                HAS_NO_PASSWORD, HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user*name@mysql.com", "mysqlx", "user*name",
+  validate_uri("mariadb://user*name@mysql.com", "mariadb", "user*name",
                NO_PASSWORD, "mysql.com", NO_PORT, NO_SOCK, NO_DB,
                HAS_NO_PASSWORD, HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user+name@mysql.com", "mysqlx", "user+name",
+  validate_uri("mariadb://user+name@mysql.com", "mariadb", "user+name",
                NO_PASSWORD, "mysql.com", NO_PORT, NO_SOCK, NO_DB,
                HAS_NO_PASSWORD, HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user,name@mysql.com", "mysqlx", "user,name",
+  validate_uri("mariadb://user,name@mysql.com", "mariadb", "user,name",
                NO_PASSWORD, "mysql.com", NO_PORT, NO_SOCK, NO_DB,
                HAS_NO_PASSWORD, HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user;name@mysql.com", "mysqlx", "user;name",
+  validate_uri("mariadb://user;name@mysql.com", "mariadb", "user;name",
                NO_PASSWORD, "mysql.com", NO_PORT, NO_SOCK, NO_DB,
                HAS_NO_PASSWORD, HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user=name@mysql.com", "mysqlx", "user=name",
+  validate_uri("mariadb://user=name@mysql.com", "mariadb", "user=name",
                NO_PASSWORD, "mysql.com", NO_PORT, NO_SOCK, NO_DB,
                HAS_NO_PASSWORD, HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user%2Aname@mysql.com", "mysqlx", "user*name",
+  validate_uri("mariadb://user%2Aname@mysql.com", "mariadb", "user*name",
                NO_PASSWORD, "mysql.com", NO_PORT, NO_SOCK, NO_DB,
                HAS_NO_PASSWORD, HAS_NO_PORT, Transport_type::Tcp, false);
-  validate_uri("mysqlx://user%2Aname:password@mysql.com", "mysqlx", "user*name",
-               "password", "mysql.com", NO_PORT, NO_SOCK, NO_DB, HAS_PASSWORD,
-               HAS_NO_PORT, Transport_type::Tcp, false);
+  validate_uri("mariadb://user%2Aname:password@mysql.com", "mariadb",
+               "user*name", "password", "mysql.com", NO_PORT, NO_SOCK, NO_DB,
+               HAS_PASSWORD, HAS_NO_PORT, Transport_type::Tcp, false);
 
   validate_ssh_uri("ssh://user@mysql.com", "ssh", "user", NO_PASSWORD,
                    "mysql.com", NO_PORT);
@@ -459,16 +468,16 @@ TEST(Uri_parser, parse_user_info) {
 
   //                0    0    1    1    2    2    3    3    4    4    5    5
   //                0    5    0    5    0    5    0    5    0    5    0    5
-  validate_bad_uri("mysqlx://@mysql.com", "Missing user information");
-  validate_bad_uri("mysqlx ://user_name@mysql.com",
-                   "Illegal space found at position 6");
-  validate_bad_uri("mysqlx://user%name@mysql.com",
-                   "Illegal character [%] found at position 13");
-  validate_bad_uri("mysqlx://user%1name@mysql.com",
-                   "Illegal character [%] found at position 13");
-  validate_bad_uri("mysqlx://user%2Aname:p@ssword@mysql.com",
-                   "Illegal character [@] found at position 29");
-  validate_bad_uri("mysqlx://:password@mysql.com", "Missing user name");
+  validate_bad_uri("mariadb://@mysql.com", "Missing user information");
+  validate_bad_uri("mariadb ://user_name@mysql.com",
+                   "Illegal space found at position 7");
+  validate_bad_uri("mariadb://user%name@mysql.com",
+                   "Illegal character [%] found at position 14");
+  validate_bad_uri("mariadb://user%1name@mysql.com",
+                   "Illegal character [%] found at position 14");
+  validate_bad_uri("mariadb://user%2Aname:p@ssword@mysql.com",
+                   "Illegal character [@] found at position 30");
+  validate_bad_uri("mariadb://:password@mysql.com", "Missing user name");
 
   validate_bad_uri("ssh://@mysql.com", "Missing user information", Type::Ssh);
   validate_bad_uri("ssh ://user_name@mysql.com",
@@ -482,75 +491,75 @@ TEST(Uri_parser, parse_user_info) {
   validate_bad_uri("ssh://:password@mysql.com", "Missing user name", Type::Ssh);
 
   // BUG#36105235 - an unescaped '@' character in the target path
-  validate_uri("mysqlx://mysql.com/@.manifest.json", "mysqlx", NO_USER,
+  validate_uri("mariadb://mysql.com/@.manifest.json", "mariadb", NO_USER,
                NO_PASSWORD, "mysql.com", NO_PORT, NO_SOCK, "@.manifest.json",
                HAS_NO_PASSWORD, HAS_NO_PORT, Transport_type::Tcp, false);
 }
 
 TEST(Uri_parser, parse_host_name) {
 #ifdef WIN32
-  validate_uri("mysqlx://user@localhost", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@localhost", "mariadb", "user", NO_PASSWORD,
                "localhost", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
 #else
-  validate_uri("mysqlx://user@localhost", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@localhost", "mariadb", "user", NO_PASSWORD,
                "localhost", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Pipe);
 #endif
-  validate_uri("mysqlx://user@localhost:3306", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@localhost:3306", "mariadb", "user", NO_PASSWORD,
                "localhost", 3306, NO_SOCK, NO_DB, HAS_NO_PASSWORD, HAS_PORT,
                Transport_type::Tcp);
-  validate_uri("mysqlx://user@mysql.com", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@mysql.com", "mariadb", "user", NO_PASSWORD,
                "mysql.com", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@mysql1.com", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@mysql1.com", "mariadb", "user", NO_PASSWORD,
                "mysql1.com", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@mysql1-com", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@mysql1-com", "mariadb", "user", NO_PASSWORD,
                "mysql1-com", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@mysql1~com", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@mysql1~com", "mariadb", "user", NO_PASSWORD,
                "mysql1~com", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@mysql1_com", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@mysql1_com", "mariadb", "user", NO_PASSWORD,
                "mysql1_com", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@mysql1!com", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@mysql1!com", "mariadb", "user", NO_PASSWORD,
                "mysql1!com", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@mysql1$com", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@mysql1$com", "mariadb", "user", NO_PASSWORD,
                "mysql1$com", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@mysql1&com", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@mysql1&com", "mariadb", "user", NO_PASSWORD,
                "mysql1&com", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@mysql1'com", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@mysql1'com", "mariadb", "user", NO_PASSWORD,
                "mysql1'com", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@mysql1(com)", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@mysql1(com)", "mariadb", "user", NO_PASSWORD,
                "mysql1(com)", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@mysql1*com", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@mysql1*com", "mariadb", "user", NO_PASSWORD,
                "mysql1*com", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@mysql1+com", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@mysql1+com", "mariadb", "user", NO_PASSWORD,
                "mysql1+com", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@mysql1,com", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@mysql1,com", "mariadb", "user", NO_PASSWORD,
                "mysql1,com", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@mysql1;com", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@mysql1;com", "mariadb", "user", NO_PASSWORD,
                "mysql1;com", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@mysql1=com", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@mysql1=com", "mariadb", "user", NO_PASSWORD,
                "mysql1=com", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@mysql1%2ecom", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@mysql1%2ecom", "mariadb", "user", NO_PASSWORD,
                "mysql1.com", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp, false);
-  validate_uri("mysqlx://user@mysql1%2ecom:2845", "mysqlx", "user", NO_PASSWORD,
-               "mysql1.com", 2845, NO_SOCK, NO_DB, HAS_NO_PASSWORD, HAS_PORT,
-               Transport_type::Tcp, false);
+  validate_uri("mariadb://user@mysql1%2ecom:2845", "mariadb", "user",
+               NO_PASSWORD, "mysql1.com", 2845, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
+               HAS_PORT, Transport_type::Tcp, false);
 
   validate_ssh_uri("ssh://user@localhost:3306", "ssh", "user", NO_PASSWORD,
                    "localhost", 3306);
@@ -591,17 +600,17 @@ TEST(Uri_parser, parse_host_name) {
 
   //                0    0    1    1    2    2    3    3    4    4    5    5
   //                0    5    0    5    0    5    0    5    0    5    0    5
-  validate_bad_uri("mysqlx://user@mysql1%com",
-                   "Illegal character [%] found at position 20");
-  validate_bad_uri("mysqlx://user@mysql1%cgcom",
-                   "Illegal character [%] found at position 20");
-  validate_bad_uri("mysqlx://user@mysql1%2ecom:65538",
+  validate_bad_uri("mariadb://user@mysql1%com",
+                   "Illegal character [%] found at position 21");
+  validate_bad_uri("mariadb://user@mysql1%cgcom",
+                   "Illegal character [%] found at position 21");
+  validate_bad_uri("mariadb://user@mysql1%2ecom:65538",
                    "Port is out of the valid range: 0 - 65535");
-  validate_bad_uri("mysqlx://user@mysql1%2ecom:", "Missing port number");
-  validate_bad_uri("mysqlx://user@mysql1%2ecom:2845f",
-                   "Illegal character [f] found at position 31");
-  validate_bad_uri("mysqlx://user@mysql1%2ecom:invalid",
-                   "Illegal character [i] found at position 27");
+  validate_bad_uri("mariadb://user@mysql1%2ecom:", "Missing port number");
+  validate_bad_uri("mariadb://user@mysql1%2ecom:2845f",
+                   "Illegal character [f] found at position 32");
+  validate_bad_uri("mariadb://user@mysql1%2ecom:invalid",
+                   "Illegal character [i] found at position 28");
 
   // ssh part
   validate_bad_uri("ssh://user@mysql1%com",
@@ -619,25 +628,25 @@ TEST(Uri_parser, parse_host_name) {
 }
 
 TEST(Uri_parser, parse_host_ipv4) {
-  validate_uri("mysqlx://user@10.150.123.45", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@10.150.123.45", "mariadb", "user", NO_PASSWORD,
                "10.150.123.45", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@10.150.123", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@10.150.123", "mariadb", "user", NO_PASSWORD,
                "10.150.123", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@10.150.123.whatever", "mysqlx", "user",
+  validate_uri("mariadb://user@10.150.123.whatever", "mariadb", "user",
                NO_PASSWORD, "10.150.123.whatever", NO_PORT, NO_SOCK, NO_DB,
                HAS_NO_PASSWORD, HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@0.0.0.0", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@0.0.0.0", "mariadb", "user", NO_PASSWORD,
                "0.0.0.0", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD, HAS_NO_PORT,
                Transport_type::Tcp);
-  validate_uri("mysqlx://user@255.255.255.255", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@255.255.255.255", "mariadb", "user", NO_PASSWORD,
                "255.255.255.255", NO_PORT, NO_SOCK, NO_DB, HAS_NO_PASSWORD,
                HAS_NO_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@10.150.123.45:2845", "mysqlx", "user",
+  validate_uri("mariadb://user@10.150.123.45:2845", "mariadb", "user",
                NO_PASSWORD, "10.150.123.45", 2845, NO_SOCK, NO_DB,
                HAS_NO_PASSWORD, HAS_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@10.150.123.45:0", "mysqlx", "user", NO_PASSWORD,
+  validate_uri("mariadb://user@10.150.123.45:0", "mariadb", "user", NO_PASSWORD,
                "10.150.123.45", 0, NO_SOCK, NO_DB, HAS_NO_PASSWORD, HAS_PORT,
                Transport_type::Tcp);
 
@@ -658,41 +667,41 @@ TEST(Uri_parser, parse_host_ipv4) {
 
   //                0    0    1    1    2    2    3    3    4    4    5    5
   //                0    5    0    5    0    5    0    5    0    5    0    5
-  validate_bad_uri("mysqlx://user@256.255.255.255",
+  validate_bad_uri("mariadb://user@256.255.255.255",
                    "Octet value out of bounds [256], valid range for IPv4 is "
-                   "0 to 255 at position 14");
-  validate_bad_uri("mysqlx://user@255.256.255.255",
+                   "0 to 255 at position 15");
+  validate_bad_uri("mariadb://user@255.256.255.255",
                    "Octet value out of bounds [256], valid range for IPv4 is "
-                   "0 to 255 at position 18");
-  validate_bad_uri("mysqlx://user@255.255.256.255",
+                   "0 to 255 at position 19");
+  validate_bad_uri("mariadb://user@255.255.256.255",
                    "Octet value out of bounds [256], valid range for IPv4 is "
-                   "0 to 255 at position 22");
-  validate_bad_uri("mysqlx://user@255.255.255.256",
+                   "0 to 255 at position 23");
+  validate_bad_uri("mariadb://user@255.255.255.256",
                    "Octet value out of bounds [256], valid range for IPv4 is "
-                   "0 to 255 at position 26");
-  validate_bad_uri("mysqlx://user@10.150.123.45:68000",
+                   "0 to 255 at position 27");
+  validate_bad_uri("mariadb://user@10.150.123.45:68000",
                    "Port is out of the valid range: 0 - 65535");
-  validate_bad_uri("mysqlx://user@10.150.123.45:", "Missing port number");
-  validate_bad_uri("mysqlx://user@10.150.123.45:2845f",
-                   "Illegal character [f] found at position 32");
-  validate_bad_uri("mysqlx://user@10.150.123.45:2147483647",
+  validate_bad_uri("mariadb://user@10.150.123.45:", "Missing port number");
+  validate_bad_uri("mariadb://user@10.150.123.45:2845f",
+                   "Illegal character [f] found at position 33");
+  validate_bad_uri("mariadb://user@10.150.123.45:2147483647",
                    "Port is out of the valid range: 0 - 65535");
-  validate_bad_uri("mysqlx://user@10.150.123.45:2147483648",
+  validate_bad_uri("mariadb://user@10.150.123.45:2147483648",
                    "Port is out of the valid range: 0 - 65535");
-  validate_bad_uri("mysqlx://user@10.150.123.45:4294967295",
+  validate_bad_uri("mariadb://user@10.150.123.45:4294967295",
                    "Port is out of the valid range: 0 - 65535");
-  validate_bad_uri("mysqlx://user@10.150.123.45:4294967296",
+  validate_bad_uri("mariadb://user@10.150.123.45:4294967296",
                    "Port is out of the valid range: 0 - 65535");
-  validate_bad_uri("mysqlx://user@10.150.123.45:928482174821947214627846278",
+  validate_bad_uri("mariadb://user@10.150.123.45:928482174821947214627846278",
                    "Port is out of the valid range: 0 - 65535");
-  validate_bad_uri("mysqlx://user@10.150.123.45:-4294967296",
-                   "Illegal character [-] found at position 28");
-  validate_bad_uri("mysqlx://user@10.150.123.45:-1",
-                   "Illegal character [-] found at position 28");
-  validate_bad_uri("mysqlx://user@10.150.123.45:-0",
-                   "Illegal character [-] found at position 28");
-  validate_bad_uri("mysqlx://user@10.150.123.45:invalid",
-                   "Illegal character [i] found at position 28");
+  validate_bad_uri("mariadb://user@10.150.123.45:-4294967296",
+                   "Illegal character [-] found at position 29");
+  validate_bad_uri("mariadb://user@10.150.123.45:-1",
+                   "Illegal character [-] found at position 29");
+  validate_bad_uri("mariadb://user@10.150.123.45:-0",
+                   "Illegal character [-] found at position 29");
+  validate_bad_uri("mariadb://user@10.150.123.45:invalid",
+                   "Illegal character [i] found at position 29");
 
   // ssh
   validate_bad_uri("ssh://user@256.255.255.255",
@@ -835,42 +844,42 @@ TEST(Uri_parser, parse_host_ipv6) {
   validate_ipv6("[A:B:C:D:E:F:7:8]");
   //                0    0    1    1    2    2    3    3    4    4    5    5
   //                0    5    0    5    0    5    0    5    0    5    0    5
-  validate_bad_uri("mysqlx://user:sample@[A:B:C:D:E:G:7:8]:2540/testing",
-                   "Unexpected data [G] found at position 32");
+  validate_bad_uri("mariadb://user:sample@[A:B:C:D:E:G:7:8]:2540/testing",
+                   "Unexpected data [G] found at position 33");
   validate_bad_uri(
-      "mysqlx://user:sample@[A:B:C:D:E:A1B23:7:8]:2540/testing",
+      "mariadb://user:sample@[A:B:C:D:E:A1B23:7:8]:2540/testing",
       "Invalid IPv6 value [A1B23], maximum 4 hexadecimal digits accepted");
   validate_bad_uri(
-      "mysqlx://user:sample@[A:B:C:D:E:F:7:8:9]:2540/testing",
+      "mariadb://user:sample@[A:B:C:D:E:F:7:8:9]:2540/testing",
       "Invalid IPv6: the number of segments does not match the specification");
   validate_bad_uri(
-      "mysqlx://user:sample@[::1:2:3:4:5:6:7:8]:2540/testing",
+      "mariadb://user:sample@[::1:2:3:4:5:6:7:8]:2540/testing",
       "Invalid IPv6: the number of segments does not match the specification");
-  validate_bad_uri("mysqlx://user:sample@[1::3:4::6:7:8]:2540/testing",
-                   "Unexpected data [:] found at position 29");
-  validate_bad_uri("mysqlx://user:sample@[1:2:3:4:5:6:7]:8]:2540/testing",
+  validate_bad_uri("mariadb://user:sample@[1::3:4::6:7:8]:2540/testing",
+                   "Unexpected data [:] found at position 30");
+  validate_bad_uri("mariadb://user:sample@[1:2:3:4:5:6:7]:8]:2540/testing",
                    "Invalid IPv6: the number of segments does not match the "
                    "specification");
-  validate_bad_uri("mysqlx://user:sample@[[1:2:3:4:5:6:7:8]]:2540/testing",
-                   "Unexpected data [[] found at position 22");
-  validate_bad_uri("mysqlx://user:sample@[.1:2:3:4:5:6:7:8]:2540/testing",
-                   "Unexpected data [.] found at position 22");
-  validate_bad_uri("mysqlx://user:sample@[1[:2:3:4:5:6:7:8]:2540/testing",
-                   "Expected token type : at position 23 but found type [ ([)");
-  validate_bad_uri("mysqlx://user:sample@[1.:2:3:4:5:6:7:8]:2540/testing",
-                   "Expected token type : at position 23 but found type . (.)");
-  validate_bad_uri("mysqlx://user:sample@[1:[2:3:4:5:6:7:8]:2540/testing",
-                   "Unexpected data [[] found at position 24");
-  validate_bad_uri("mysqlx://user:sample@[1:.2:3:4:5:6:7:8]:2540/testing",
-                   "Unexpected data [.] found at position 24");
-  validate_bad_uri("mysqlx://user:sample@[1:2[2:3:4:5:6:7:8]:2540/testing",
-                   "Expected token type : at position 25 but found type [ ([)");
-  validate_bad_uri("mysqlx://user:sample@[1:2.2:3:4:5:6:7:8]:2540/testing",
-                   "Expected token type : at position 25 but found type . (.)");
-  validate_bad_uri("mysqlx://user:sample@[1:2[:3:4:5:6:7:8]:2540/testing",
-                   "Expected token type : at position 25 but found type [ ([)");
-  validate_bad_uri("mysqlx://user:sample@[1:2.:3:4:5:6:7:8]:2540/testing",
-                   "Expected token type : at position 25 but found type . (.)");
+  validate_bad_uri("mariadb://user:sample@[[1:2:3:4:5:6:7:8]]:2540/testing",
+                   "Unexpected data [[] found at position 23");
+  validate_bad_uri("mariadb://user:sample@[.1:2:3:4:5:6:7:8]:2540/testing",
+                   "Unexpected data [.] found at position 23");
+  validate_bad_uri("mariadb://user:sample@[1[:2:3:4:5:6:7:8]:2540/testing",
+                   "Expected token type : at position 24 but found type [ ([)");
+  validate_bad_uri("mariadb://user:sample@[1.:2:3:4:5:6:7:8]:2540/testing",
+                   "Expected token type : at position 24 but found type . (.)");
+  validate_bad_uri("mariadb://user:sample@[1:[2:3:4:5:6:7:8]:2540/testing",
+                   "Unexpected data [[] found at position 25");
+  validate_bad_uri("mariadb://user:sample@[1:.2:3:4:5:6:7:8]:2540/testing",
+                   "Unexpected data [.] found at position 25");
+  validate_bad_uri("mariadb://user:sample@[1:2[2:3:4:5:6:7:8]:2540/testing",
+                   "Expected token type : at position 26 but found type [ ([)");
+  validate_bad_uri("mariadb://user:sample@[1:2.2:3:4:5:6:7:8]:2540/testing",
+                   "Expected token type : at position 26 but found type . (.)");
+  validate_bad_uri("mariadb://user:sample@[1:2[:3:4:5:6:7:8]:2540/testing",
+                   "Expected token type : at position 26 but found type [ ([)");
+  validate_bad_uri("mariadb://user:sample@[1:2.:3:4:5:6:7:8]:2540/testing",
+                   "Expected token type : at position 26 but found type . (.)");
 
   // ssh
   validate_bad_uri("ssh://user:sample@[A:B:C:D:E:G:7:8]:2540/testing",
@@ -934,23 +943,28 @@ TEST(Uri_parser, parse_host_ipv6) {
   validate_ipv6("[fe80::850a:5a7c:6ab7:aec4%2513]",
                 "fe80::850a:5a7c:6ab7:aec4%13");
 
-  validate_bad_uri("mysqlx://user:sample@[1:2:3:4:5:6:7:8%25eth:]:2540/testing",
-                   "Unexpected data [:] found at position 43");
-  validate_bad_uri("mysqlx://user:sample@[1:2:3:4:5:6:7:8%25eth[]:2540/testing",
-                   "Unexpected data [[] found at position 43");
-  validate_bad_uri("mysqlx://user:sample@[1:2:3:4:5:6:7:8%25eth]]:2540/testing",
-                   "Illegal character []] found at position 44");
-  validate_bad_uri("mysqlx://user:sample@[1:2:3:4:5:6:7:8%25eth#]:2540/testing",
-                   "Illegal character [#] found at position 43");
-  validate_bad_uri("mysqlx://user:sample@[1:2:x:4:5:6:7:8%25eth0]:2540/testing",
-                   "Unexpected data [x] found at position 26");
   validate_bad_uri(
-      "mysqlx://user:sample@[1:2%3A3:4:5:6:7:8%25eth0]:2540/testing",
-      "Unexpected data [%3A] found at position 25");
+      "mariadb://user:sample@[1:2:3:4:5:6:7:8%25eth:]:2540/testing",
+      "Unexpected data [:] found at position 44");
   validate_bad_uri(
-      "mysqlx://user:sample@[1%252:3:4:5:6:7:8%25eth0]:2540/testing",
-      "Unexpected data [:] found at position 27");
-  validate_bad_uri("mysqlx://user:sample@[1:2:3:4:5:6:7:8%25]:2540/testing",
+      "mariadb://user:sample@[1:2:3:4:5:6:7:8%25eth[]:2540/testing",
+      "Unexpected data [[] found at position 44");
+  validate_bad_uri(
+      "mariadb://user:sample@[1:2:3:4:5:6:7:8%25eth]]:2540/testing",
+      "Illegal character []] found at position 45");
+  validate_bad_uri(
+      "mariadb://user:sample@[1:2:3:4:5:6:7:8%25eth#]:2540/testing",
+      "Illegal character [#] found at position 44");
+  validate_bad_uri(
+      "mariadb://user:sample@[1:2:x:4:5:6:7:8%25eth0]:2540/testing",
+      "Unexpected data [x] found at position 27");
+  validate_bad_uri(
+      "mariadb://user:sample@[1:2%3A3:4:5:6:7:8%25eth0]:2540/testing",
+      "Unexpected data [%3A] found at position 26");
+  validate_bad_uri(
+      "mariadb://user:sample@[1%252:3:4:5:6:7:8%25eth0]:2540/testing",
+      "Unexpected data [:] found at position 28");
+  validate_bad_uri("mariadb://user:sample@[1:2:3:4:5:6:7:8%25]:2540/testing",
                    "Zone ID cannot be empty");
 
   // ssh
@@ -1069,121 +1083,124 @@ TEST(Uri_parser, parse_host_ipv6) {
 }
 
 TEST(Uri_parser, parse_socket) {
-  validate_uri("mysqlx://user:password@/socket", "mysqlx", "user", "password",
+  validate_uri("mariadb://user:password@/socket", "mariadb", "user", "password",
                NO_HOST, NO_PORT, "/socket", NO_SCHEMA, HAS_PASSWORD,
                HAS_NO_PORT, Transport_type::Socket);
 
-  validate_uri("mysqlx://user:password@/socket/schema", "mysqlx", "user",
+  validate_uri("mariadb://user:password@/socket/schema", "mariadb", "user",
                "password", NO_HOST, NO_PORT, "/socket", "schema", HAS_PASSWORD,
                HAS_NO_PORT, Transport_type::Socket, true, false);
 
   // TODO(rennox): Should parser/encoder include the trailing / on these cases??
-  validate_uri("mysqlx://user:password@/socket/", "mysqlx", "user", "password",
-               NO_HOST, NO_PORT, "/socket", NO_SCHEMA, HAS_PASSWORD,
+  validate_uri("mariadb://user:password@/socket/", "mariadb", "user",
+               "password", NO_HOST, NO_PORT, "/socket", NO_SCHEMA, HAS_PASSWORD,
                HAS_NO_PORT, Transport_type::Socket, false);
-  validate_uri("mysqlx://user:password@/socket", "mysqlx", "user", "password",
+  validate_uri("mariadb://user:password@/socket", "mariadb", "user", "password",
                NO_HOST, NO_PORT, "/socket", NO_SCHEMA, HAS_PASSWORD,
                HAS_NO_PORT, Transport_type::Socket);
-  validate_uri("mysqlx://user:password@a/schema", "mysqlx", "user", "password",
-               "a", NO_PORT, NO_SOCK, "schema", HAS_PASSWORD, HAS_NO_PORT,
-               Transport_type::Tcp);
-  validate_uri("mysqlx://user:password@a/", "mysqlx", "user", "password", "a",
+  validate_uri("mariadb://user:password@a/schema", "mariadb", "user",
+               "password", "a", NO_PORT, NO_SOCK, "schema", HAS_PASSWORD,
+               HAS_NO_PORT, Transport_type::Tcp);
+  validate_uri("mariadb://user:password@a/", "mariadb", "user", "password", "a",
                NO_PORT, NO_SOCK, NO_SCHEMA, HAS_PASSWORD, HAS_NO_PORT,
                Transport_type::Tcp, false);
 
-  validate_uri("mysqlx://user:password@/path%2Fto%2Fsocket/schema", "mysqlx",
+  validate_uri("mariadb://user:password@/path%2Fto%2Fsocket/schema", "mariadb",
                "user", "password", NO_HOST, NO_PORT, "/path/to/socket",
                "schema", HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket,
                true, false);
-  validate_uri("mysqlx://user:password@/path%2Fto%2Fsocket/", "mysqlx", "user",
-               "password", NO_HOST, NO_PORT, "/path/to/socket", NO_SCHEMA,
-               HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket, false);
-  validate_uri("mysqlx://user:password@/path%2Fto%2Fsocket", "mysqlx", "user",
+  validate_uri("mariadb://user:password@/path%2Fto%2Fsocket/", "mariadb",
+               "user", "password", NO_HOST, NO_PORT, "/path/to/socket",
+               NO_SCHEMA, HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket,
+               false);
+  validate_uri("mariadb://user:password@/path%2Fto%2Fsocket", "mariadb", "user",
                "password", NO_HOST, NO_PORT, "/path/to/socket", NO_SCHEMA,
                HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket);
 
   // TODO(rennox): Should encoder re-create the same path? probably it should,
   // considering the path between parenthesis is to avoid percent encoding by
   // DevAPI standard
-  validate_uri("mysqlx://user:password@(/path/to/mysql.sock)/schema", "mysqlx",
-               "user", "password", NO_HOST, NO_PORT, "/path/to/mysql.sock",
-               "schema", HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket,
-               false);
-  validate_uri("mysqlx://user:password@(/path/to/mysql.sock)/", "mysqlx",
+  validate_uri("mariadb://user:password@(/path/to/mysql.sock)/schema",
+               "mariadb", "user", "password", NO_HOST, NO_PORT,
+               "/path/to/mysql.sock", "schema", HAS_PASSWORD, HAS_NO_PORT,
+               Transport_type::Socket, false);
+  validate_uri("mariadb://user:password@(/path/to/mysql.sock)/", "mariadb",
                "user", "password", NO_HOST, NO_PORT, "/path/to/mysql.sock",
                NO_SCHEMA, HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket,
                false);
-  validate_uri("mysqlx://user:password@(/path/to/mysql.sock)", "mysqlx", "user",
-               "password", NO_HOST, NO_PORT, "/path/to/mysql.sock", NO_SCHEMA,
-               HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket, false);
+  validate_uri("mariadb://user:password@(/path/to/mysql.sock)", "mariadb",
+               "user", "password", NO_HOST, NO_PORT, "/path/to/mysql.sock",
+               NO_SCHEMA, HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket,
+               false);
 
-  validate_uri("mysqlx://user:password@(/path\\to\\mysql.sock)/schema",
-               "mysqlx", "user", "password", NO_HOST, NO_PORT,
+  validate_uri("mariadb://user:password@(/path\\to\\mysql.sock)/schema",
+               "mariadb", "user", "password", NO_HOST, NO_PORT,
                "/path\\to\\mysql.sock", "schema", HAS_PASSWORD, HAS_NO_PORT,
                Transport_type::Socket, false);
-  validate_uri("mysqlx://user:password@(/path\\to\\mysql.sock)/", "mysqlx",
+  validate_uri("mariadb://user:password@(/path\\to\\mysql.sock)/", "mariadb",
                "user", "password", NO_HOST, NO_PORT, "/path\\to\\mysql.sock",
                NO_SCHEMA, HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket,
                false);
-  validate_uri("mysqlx://user:password@(/path\\to\\mysql.sock)", "mysqlx",
+  validate_uri("mariadb://user:password@(/path\\to\\mysql.sock)", "mariadb",
                "user", "password", NO_HOST, NO_PORT, "/path\\to\\mysql.sock",
                NO_SCHEMA, HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket,
                false);
 
-  validate_uri("mysqlx://user:password@.%2Fpath%2Fto%2Fsocket/schema", "mysqlx",
-               "user", "password", NO_HOST, NO_PORT, "./path/to/socket",
-               "schema", HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket,
-               true, false);
-  validate_uri("mysqlx://user:password@.%2Fpath%2Fto%2Fsocket/", "mysqlx",
+  validate_uri("mariadb://user:password@.%2Fpath%2Fto%2Fsocket/schema",
+               "mariadb", "user", "password", NO_HOST, NO_PORT,
+               "./path/to/socket", "schema", HAS_PASSWORD, HAS_NO_PORT,
+               Transport_type::Socket, true, false);
+  validate_uri("mariadb://user:password@.%2Fpath%2Fto%2Fsocket/", "mariadb",
                "user", "password", NO_HOST, NO_PORT, "./path/to/socket",
                NO_SCHEMA, HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket,
                false);
-  validate_uri("mysqlx://user:password@.%2Fpath%2Fto%2Fsocket", "mysqlx",
+  validate_uri("mariadb://user:password@.%2Fpath%2Fto%2Fsocket", "mariadb",
                "user", "password", NO_HOST, NO_PORT, "./path/to/socket",
                NO_SCHEMA, HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket,
                true, false);
 
-  validate_uri("mysqlx://user:password@(./path/to/socket)/schema", "mysqlx",
+  validate_uri("mariadb://user:password@(./path/to/socket)/schema", "mariadb",
                "user", "password", NO_HOST, NO_PORT, "./path/to/socket",
                "schema", HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket,
                false);
-  validate_uri("mysqlx://user:password@(./path/to/socket)/", "mysqlx", "user",
+  validate_uri("mariadb://user:password@(./path/to/socket)/", "mariadb", "user",
                "password", NO_HOST, NO_PORT, "./path/to/socket", NO_SCHEMA,
                HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket, false);
-  validate_uri("mysqlx://user:password@(./path/to/socket)", "mysqlx", "user",
+  validate_uri("mariadb://user:password@(./path/to/socket)", "mariadb", "user",
                "password", NO_HOST, NO_PORT, "./path/to/socket", NO_SCHEMA,
                HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket, false);
 
-  validate_uri("mysqlx://user:password@..%2Fpath%2Fto%2Fsocket/schema",
-               "mysqlx", "user", "password", NO_HOST, NO_PORT,
+  validate_uri("mariadb://user:password@..%2Fpath%2Fto%2Fsocket/schema",
+               "mariadb", "user", "password", NO_HOST, NO_PORT,
                "../path/to/socket", "schema", HAS_PASSWORD, HAS_NO_PORT,
                Transport_type::Socket, false);
-  validate_uri("mysqlx://user:password@..%2Fpath%2Fto%2Fsocket/", "mysqlx",
+  validate_uri("mariadb://user:password@..%2Fpath%2Fto%2Fsocket/", "mariadb",
                "user", "password", NO_HOST, NO_PORT, "../path/to/socket",
                NO_SCHEMA, HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket,
                false);
-  validate_uri("mysqlx://user:password@..%2Fpath%2Fto%2Fsocket", "mysqlx",
+  validate_uri("mariadb://user:password@..%2Fpath%2Fto%2Fsocket", "mariadb",
                "user", "password", NO_HOST, NO_PORT, "../path/to/socket",
                NO_SCHEMA, HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket,
                false);
 
-  validate_uri("mysqlx://user:password@(../path/to/socket)/schema", "mysqlx",
+  validate_uri("mariadb://user:password@(../path/to/socket)/schema", "mariadb",
                "user", "password", NO_HOST, NO_PORT, "../path/to/socket",
                "schema", HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket,
                false);
-  validate_uri("mysqlx://user:password@(../path/to/socket)/", "mysqlx", "user",
-               "password", NO_HOST, NO_PORT, "../path/to/socket", NO_SCHEMA,
-               HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket, false);
-  validate_uri("mysqlx://user:password@(../path/to/socket)", "mysqlx", "user",
+  validate_uri("mariadb://user:password@(../path/to/socket)/", "mariadb",
+               "user", "password", NO_HOST, NO_PORT, "../path/to/socket",
+               NO_SCHEMA, HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket,
+               false);
+  validate_uri("mariadb://user:password@(../path/to/socket)", "mariadb", "user",
                "password", NO_HOST, NO_PORT, "../path/to/socket", NO_SCHEMA,
                HAS_PASSWORD, HAS_NO_PORT, Transport_type::Socket, false);
 
-  validate_bad_uri("mysqlx://user:password@/path/to/socket/schema",
-                   "Illegal character [/] found at position 28");
-  validate_bad_uri("mysqlx://user:password@./path/to/socket/schema",
-                   "Illegal character [/] found at position 24");
-  validate_bad_uri("mysqlx://user:password@../path/to/socket/schema",
+  validate_bad_uri("mariadb://user:password@/path/to/socket/schema",
+                   "Illegal character [/] found at position 29");
+  validate_bad_uri("mariadb://user:password@./path/to/socket/schema",
                    "Illegal character [/] found at position 25");
+  validate_bad_uri("mariadb://user:password@../path/to/socket/schema",
+                   "Illegal character [/] found at position 26");
 }
 
 TEST(Uri_parser, parse_pipe) {
@@ -1261,7 +1278,7 @@ TEST(Uri_parser, parse_pipe) {
       "mysql://user:password@\\\\.\\d%3A\\path%5Cto%5Csocket/schema",
       "Illegal character [\\] found at position 30");
 
-  validate_bad_uri("mysqlx://user:password@(\\\\.\\d:/path/to/socket)",
+  validate_bad_uri("mariadb://user:password@(\\\\.\\d:/path/to/socket)",
                    "Pipe can only be used with Classic session");
   validate_bad_uri("mysql://user:password@\\(\\\\.\\d:\\path\\to\\socket)",
                    "Illegal character [\\] found at position 22");
@@ -1273,30 +1290,30 @@ TEST(Uri_parser, parse_pipe) {
 }
 
 TEST(Uri_parser, parse_path) {
-  validate_uri("mysqlx://user@10.150.123.45:2845/", "mysqlx", "user",
+  validate_uri("mariadb://user@10.150.123.45:2845/", "mariadb", "user",
                NO_PASSWORD, "10.150.123.45", 2845, NO_SOCK, NO_DB,
                HAS_NO_PASSWORD, HAS_PORT, Transport_type::Tcp, false);
-  validate_uri("mysqlx://user@10.150.123.45:2845/world", "mysqlx", "user",
+  validate_uri("mariadb://user@10.150.123.45:2845/world", "mariadb", "user",
                NO_PASSWORD, "10.150.123.45", 2845, NO_SOCK, "world",
                HAS_NO_PASSWORD, HAS_PORT, Transport_type::Tcp);
-  validate_uri("mysqlx://user@10.150.123.45:2845/world@x", "mysqlx", "user",
+  validate_uri("mariadb://user@10.150.123.45:2845/world@x", "mariadb", "user",
                NO_PASSWORD, "10.150.123.45", 2845, NO_SOCK, "world@x",
                HAS_NO_PASSWORD, HAS_PORT, Transport_type::Tcp, true, false);
-  validate_uri("mysqlx://user@10.150.123.45:2845/world:x", "mysqlx", "user",
+  validate_uri("mariadb://user@10.150.123.45:2845/world:x", "mariadb", "user",
                NO_PASSWORD, "10.150.123.45", 2845, NO_SOCK, "world:x",
                HAS_NO_PASSWORD, HAS_PORT, Transport_type::Tcp, true, false);
-  validate_uri("mysqlx://user@10.150.123.45:2845/world%20x", "mysqlx", "user",
+  validate_uri("mariadb://user@10.150.123.45:2845/world%20x", "mariadb", "user",
                NO_PASSWORD, "10.150.123.45", 2845, NO_SOCK, "world x",
                HAS_NO_PASSWORD, HAS_PORT, Transport_type::Tcp);
 
   //                0    0    1    1    2    2    3    3    4    4    5    5
   //                0    5    0    5    0    5    0    5    0    5    0    5
-  validate_bad_uri("mysqlx://user@10.150.123.45:2845/world%x",
-                   "Illegal character [%] found at position 38");
-  validate_bad_uri("mysqlx://user@10.150.123.45:2845/world%2x",
-                   "Illegal character [%] found at position 38");
-  validate_bad_uri("mysqlx://user@10.150.123.45:2845/world%20x/subpath",
-                   "Illegal character [/] found at position 32");
+  validate_bad_uri("mariadb://user@10.150.123.45:2845/world%x",
+                   "Illegal character [%] found at position 39");
+  validate_bad_uri("mariadb://user@10.150.123.45:2845/world%2x",
+                   "Illegal character [%] found at position 39");
+  validate_bad_uri("mariadb://user@10.150.123.45:2845/world%20x/subpath",
+                   "Illegal character [/] found at position 33");
 }
 
 // NOTE(rennox): The URI parser is able to parse arrays and null values
@@ -1320,11 +1337,11 @@ TEST(Uri_parser, parse_query) {
   atts[mysqlshdk::db::kSslUsePqcSign] = {"false"};
 #endif
 
-  // validate_uri("mysqlx://user@10.150.123.45:2845/world?ssl-ca=value&auth-method=my%20space&ssl-cert&sslCapath=[one,two,three]&ssl-cipher=(/what/e/ver)",
-  // "mysqlx", "user", NO_PASSWORD, "10.150.123.45", 2845, NO_SOCK, "world",
+  // validate_uri("mariadb://user@10.150.123.45:2845/world?ssl-ca=value&auth-method=my%20space&ssl-cert&sslCapath=[one,two,three]&ssl-cipher=(/what/e/ver)",
+  // "mariadb", "user", NO_PASSWORD, "10.150.123.45", 2845, NO_SOCK, "world",
   // HAS_NO_PASSWORD, HAS_PORT, Transport_type::Tcp, &atts);
   validate_uri(
-      "mysqlx://user@10.150.123.45:2845/"
+      "mariadb://user@10.150.123.45:2845/"
       "world?ssl-ca=value&auth-method=my%20space&ssl-cert=cert&ssl-capath=ca_"
       "path&"
       "ssl-cipher=(/what/e/ver)"
@@ -1332,7 +1349,7 @@ TEST(Uri_parser, parse_query) {
       "&tls-kex=X25519MLKEM768%3AX25519&force-pqc=true&use-pqc-sign=false"
 #endif
       ,
-      "mysqlx", "user", NO_PASSWORD, "10.150.123.45", 2845, NO_SOCK, "world",
+      "mariadb", "user", NO_PASSWORD, "10.150.123.45", 2845, NO_SOCK, "world",
       HAS_NO_PASSWORD, HAS_PORT, Transport_type::Tcp, false, false, &atts);
 }
 

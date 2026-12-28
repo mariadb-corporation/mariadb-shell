@@ -317,10 +317,12 @@ TEST_F(Interactive_shell_test, shell_command_connect_classic) {
 
   execute("session.close()");
 
+#ifdef HAVE_X_PROTOCOL
   execute("\\connect --mc mysqlx://" + _uri);
   MY_EXPECT_STDERR_NOT_CONTAINS(
       "URI scheme mysqlx:// cannot be combined with option --mc");
   output_handler.wipe_all();
+#endif
 
   // FR_EXTRA_SUCCEED_7 : \connect --mc mysql://user@host:3306/db
   {

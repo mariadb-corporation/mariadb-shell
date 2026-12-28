@@ -169,9 +169,9 @@ TEST(Connection_options, scheme_functions) {
   std::string msg;
 
   EXPECT_NO_THROW(options.set_scheme("mysql"));
-  options.set_scheme("mysqlx");
+  options.set_scheme("mariadb");
   EXPECT_TRUE(options.has_scheme());
-  EXPECT_STREQ("mysqlx", options.get_scheme().c_str());
+  EXPECT_STREQ("mariadb", options.get_scheme().c_str());
   EXPECT_NO_THROW(options.clear_scheme());
   EXPECT_FALSE(options.has_scheme());
   msg = "The connection option '";
@@ -291,7 +291,7 @@ TEST(Connection_options, uri_constructor) {
                                    "fe80::850a:5a7c:6ab7:aec4%enp0s3"}};
 
   for (const auto &test : hosts) {
-    std::string uri = "mysqlx://user:password@" + test[0] +
+    std::string uri = "mariadb://user:password@" + test[0] +
                       ":3300/"
                       "myschema?ssl-mode=REQUIRED";
 
@@ -300,7 +300,7 @@ TEST(Connection_options, uri_constructor) {
     mysqlshdk::db::Connection_options data(uri);
 
     ASSERT_TRUE(data.has_scheme());
-    ASSERT_STREQ("mysqlx", data.get_scheme().c_str());
+    ASSERT_STREQ("mariadb", data.get_scheme().c_str());
 
     ASSERT_TRUE(data.has_user());
     ASSERT_STREQ("user", data.get_user().c_str());
@@ -1035,9 +1035,15 @@ TEST(Connection_options, mariadb_is_a_scheme_and_mysql_is_its_synonym) {
     EXPECT_EQ(mysqlsh::SessionType::Classic, options.get_session_type());
   }
 
+#ifdef HAVE_X_PROTOCOL
   // And mysqlx is untouched, still naming the X protocol.
   Connection_options x("mysqlx://dba@localhost:33060");
   EXPECT_STREQ("mysqlx", x.get_scheme().c_str());
+#else
+  // Without the X protocol, mysqlx is not a scheme at all.
+  EXPECT_THROW(Connection_options("mysqlx://dba@localhost:33060"),
+               std::invalid_argument);
+#endif
 
   EXPECT_THROW(Connection_options("nonsense://dba@localhost"),
                std::invalid_argument);
