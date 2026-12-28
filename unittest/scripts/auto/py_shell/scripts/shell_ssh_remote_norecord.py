@@ -287,6 +287,52 @@ st = c.wait(10)
 EXPECT_FALSE(st.running)
 EXPECT_EQ(b"", c.read_new().stdout)
 
+#@<> login shell: tcsh, which takes none of sh's redirections
+sc = mysqlsh.open_ssh_session(opts(user="cshuser"))
+sc.run(["rm", "-f", "/home/cshuser/2"])
+# a command line is still run by the login shell
+EXPECT_EQ(b"1\n", sc.run("setenv X 1; echo $X").stdout)
+
+# stderr streams as it comes, and the process id is known
+c = sc.start(["sh", "-c", "echo early >&2; sleep 30"])
+err = b""
+deadline = time.time() + 5
+while b"early" not in err and time.time() < deadline:
+    err += c.read_new(1).stderr
+EXPECT_EQ(b"early\n", err)
+EXPECT_NE(None, c.poll().pid)
+
+# signal() and cancel() kill the process group
+c.signal("TERM")
+EXPECT_EQ("TERM", c.wait(10).exitSignal)
+c = sc.start("sleep 31 | cat")
+time.sleep(0.5)
+c.cancel()
+# the container's init does not reap orphans: a killed one stays a zombie
+EXPECT_EQ(b"", sc.run(["sh", "-c", "ps -u cshuser -o stat=,comm= | "
+                       "grep -v '^Z' | grep -w sleep; true"]).stdout)
+
+# and nothing is left in the home directory
+EXPECT_FALSE(sc.exists("/home/cshuser/2"))
+sc.close()
+
+#@<> signals: delivered once, also where the server takes SSH signal requests
+# OpenSSH refuses signal requests in a root login and takes them in any other,
+# so this runs as the unprivileged user. The script counts the INTs it gets;
+# a background sleep ignores INT, and an interrupted wait goes on to the next.
+su = mysqlsh.open_ssh_session(dict(user_opts, password=SSH_USER.password))
+c = su.start(["bash", "-c", "n=0; trap 'n=$((n+1))' INT; echo ready; "
+              "for i in 1 2 3 4 5 6; do sleep 0.5 & wait $!; done; echo n=$n"])
+out = b""
+while b"ready" not in out:
+    out += c.read_new(5).stdout
+c.signal("INT")
+st = c.wait(10)
+out += c.read_new().stdout
+EXPECT_EQ(0, st.exitCode)
+EXPECT_TRUE(b"n=1\n" in out, out.decode())
+su.close()
+
 #@<> cancel from another thread wakes the waiter promptly
 c = s.start(["sleep", "30"])
 threading.Timer(0.5, c.cancel).start()
@@ -342,6 +388,19 @@ EXPECT_EQ(local_sha.encode(), s.run(["sha256sum", REMOTE + "/big2.bin"]).stdout[
 EXPECT_EQ(0o640, s.stat(REMOTE + "/big2.bin").mode)
 EXPECT_EQ(b"", s.run("ls -a " + REMOTE + " | grep part || true").stdout)
 
+#@<> sftp: onProgress may cancel the transfer it reports on
+transfer = {}
+def cancel_on_progress(done, total):
+    if done > 0:
+        transfer["t"].cancel()
+transfer["t"] = s.start_upload(big, REMOTE + "/cancelled_cb.bin",
+                               {"onProgress": cancel_on_progress})
+st = transfer["t"].wait(30)
+EXPECT_EQ("cancelled", st.state)
+EXPECT_LT(st.bytesDone, st.bytesTotal)
+EXPECT_FALSE(s.exists(REMOTE + "/cancelled_cb.bin"))
+EXPECT_EQ(b"", s.run("ls -a " + REMOTE + " | grep part || true").stdout)
+
 #@<> sftp: download, checked locally
 back = os.path.join(TMP, "ssh_remote_back.bin")
 if os.path.exists(back):
@@ -362,6 +421,27 @@ st = t.wait()
 EXPECT_EQ("cancelled", st.state)
 EXPECT_LT(st.bytesDone, st.bytesTotal)
 EXPECT_FALSE(s.exists(REMOTE + "/cancelled.bin"))
+EXPECT_EQ(b"", s.run("ls -a " + REMOTE + " | grep part || true").stdout)
+
+#@<> sftp: a cancel during a timed wait is not lost when the wait times out
+# wait(0) makes one step and times out, so the waiter is inside a step almost
+# all the time: that is when cancel() leaves the cleanup to it.
+t = s.start_upload(big, REMOTE + "/cancelled_timed.bin")
+stop = threading.Event()
+def poll_with_timed_waits():
+    while not stop.is_set():
+        if t.wait(0) is not None:
+            break
+waiter = threading.Thread(target=poll_with_timed_waits)
+waiter.start()
+while t.poll().bytesDone == 0:
+    time.sleep(0.01)
+t.cancel()
+stop.set()
+waiter.join()
+st = t.poll()
+EXPECT_EQ("cancelled", st.state)
+EXPECT_FALSE(s.exists(REMOTE + "/cancelled_timed.bin"))
 EXPECT_EQ(b"", s.run("ls -a " + REMOTE + " | grep part || true").stdout)
 
 #@<> sftp: a cancelled download leaves nothing behind
@@ -748,6 +828,17 @@ EXPECT_FALSE(s.exists(d + "/job.lock"))
 s2.close()
 stop_sshd(2236)
 
+#@<> sftp: a server without the sftp subsystem is an SFTP error, not a lost connection
+start_sshd(2238, "Subsystem not-sftp /bin/true")
+s2 = mysqlsh.open_ssh_session(via(2238))
+expect_code(54610, lambda: s2.write_file(REMOTE + "/no_sftp", b"x"),
+            "Check that the server has the sftp subsystem")
+expect_code(54610, lambda: s2.exists(REMOTE))
+EXPECT_EQ(b"ok\n", s2.run(["echo", "ok"]).stdout)
+EXPECT_TRUE(s2.is_open())
+s2.close()
+stop_sshd(2238)
+
 #@<> run: stdin the command does not read is waited for without spinning
 start = time.process_time()
 s.run(["sleep", "6"], {"stdin": b"x" * (8 << 20)})
@@ -916,6 +1007,31 @@ expect_code(54609, lambda: su.stat("/root/.ssh/none"))
 expect_code(54609, lambda: su.chown(REMOTE + "/plain", 1, 1))
 su.close()
 
+#@<> transfers: local paths outside ASCII, for files and the key
+# Windows takes these narrow UTF-8 paths as UTF-8 only because the shell sets
+# a UTF-8 locale at startup; its ANSI code page cannot hold the names.
+uni = os.path.join(TMP, "ssh_remote_\u00f1and\u00fa_\u65e5\u672c")
+os.makedirs(uni, exist_ok=True)
+src = os.path.join(uni, "d\u00e9j\u00e0 vu.txt")
+with open(src, "wb") as f:
+    f.write(b"utf8 path")
+EXPECT_EQ("done", s.upload_file(src, REMOTE + "/utf8").state)
+for atomic in (True, False):
+    back = os.path.join(uni, "r\u00e9sum\u00e9 {}.txt".format(atomic))
+    EXPECT_EQ("done", s.download_file(REMOTE + "/utf8", back, {"atomic": atomic}).state)
+    with open(back, "rb") as f:
+        EXPECT_EQ(b"utf8 path", f.read())
+uni_key = os.path.join(uni, "cl\u00e9")
+with open(KEY, "rb") as f, open(uni_key, "wb") as k:
+    k.write(f.read())
+os.chmod(uni_key, 0o600)
+sk = mysqlsh.open_ssh_session(opts(keyFile=uni_key))
+EXPECT_EQ(b"ok\n", sk.run(["echo", "ok"]).stdout)
+sk.close()
+for name in os.listdir(uni):
+    os.remove(os.path.join(uni, name))
+os.rmdir(uni)
+
 #@<> transfers: local files that cannot be read or written
 s.write_file(REMOTE + "/small", b"small")
 s.download_file(REMOTE + "/small", local, {"atomic": False})
@@ -929,7 +1045,8 @@ EXPECT_THROWS(lambda: s.download_file(REMOTE + "/small", local_dir, {"atomic": T
               "Unable to move the download to " + local_dir)
 EXPECT_EQ([], [f for f in os.listdir(TMP) if f.startswith(".ssh_remote_local_dir.part")])
 os.rmdir(local_dir)
-if os.geteuid() != 0:
+# chmod cannot take read access away on Windows, nor from root
+if hasattr(os, "geteuid") and os.geteuid() != 0:
     unreadable = os.path.join(TMP, "ssh_remote_unreadable")
     open(unreadable, "wb").write(b"x")
     os.chmod(unreadable, 0)

@@ -796,9 +796,9 @@ class SHCORE_PUBLIC Cpp_object_bridge : public Object_bridge {
       }
 
       set_metadata(md, name, Type_info<R>::vtype, ptypes, pcodes);
-    }
 
-    {
+      // Set once: calls of the function on other threads run these validators
+      // without the lock, so replacing them later would free one in use.
       std::vector<std::unique_ptr<Parameter_validator>> validators;
       (void)std::initializer_list<int>{
           (validators.emplace_back(Type_info<A>::validator()), 0)...};

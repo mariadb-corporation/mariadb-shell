@@ -374,8 +374,10 @@ std::pair<socket_t, socket_t> loopback_pair() {
 // The TCP connection to a host, made here and not by libssh: on Windows
 // libssh waits with select() without the exception set, where a refused
 // connect is reported, and would wait for the whole timeout. Each address of
-// the host is tried in turn until the deadline. The socket is left blocking,
-// as libssh expects of one given to it.
+// the host is tried in turn, each with an equal share of the time that is
+// left, so one that never answers (an IPv6 route that drops packets) does not
+// keep the next from being tried. The socket is left blocking, as libssh
+// expects of one given to it.
 socket_t connect_tcp(const std::string &host, int port, int timeout_ms,
                      const std::string &where) {
   addrinfo hints{};
@@ -399,25 +401,32 @@ socket_t connect_tcp(const std::string &host, int port, int timeout_ms,
   shcore::on_leave_scope free_addresses(
       [addresses]() { ::freeaddrinfo(addresses); });
 
-  const auto deadline =
-      std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout_ms);
+  const auto deadline = Clock::now() + std::chrono::milliseconds(timeout_ms);
+  int left_to_try = 0;
+  for (const addrinfo *a = addresses; a; a = a->ai_next) ++left_to_try;
+
+  // A refusal or other error says more than a timeout: it is what gets
+  // reported when some address gave one.
   std::string error;
-  for (const addrinfo *a = addresses; a; a = a->ai_next) {
+  for (const addrinfo *a = addresses; a && Clock::now() < deadline;
+       a = a->ai_next, --left_to_try) {
     socket_t fd = ::socket(a->ai_family, a->ai_socktype, a->ai_protocol);
     if (fd == SSH_INVALID_SOCKET) {
       error = socket_error_text(last_socket_error());
       continue;
     }
     set_non_blocking(fd);
+    const auto now = Clock::now();
+    const auto until =
+        left_to_try > 1 ? now + (deadline - now) / left_to_try : deadline;
     int err = 0;
     if (::connect(fd, a->ai_addr, static_cast<socklen_t>(a->ai_addrlen)) !=
         0) {
       err = last_socket_error();
 #ifdef _WIN32
-      if (err == WSAEWOULDBLOCK) err = wait_connected(fd, deadline);
+      if (err == WSAEWOULDBLOCK) err = wait_connected(fd, until);
 #else
-      if (err == EINPROGRESS || err == EINTR)
-        err = wait_connected(fd, deadline);
+      if (err == EINPROGRESS || err == EINTR) err = wait_connected(fd, until);
 #endif
     }
     if (err == 0) {
@@ -425,13 +434,13 @@ socket_t connect_tcp(const std::string &host, int port, int timeout_ms,
       return fd;
     }
     close_socket(fd);
-    if (err < 0)
-      raise_ssh_error(SHERR_SSH_TIMEOUT,
-                      "Timed out connecting to " + where +
-                          ". Check the address and that port " +
-                          std::to_string(port) + " is open to you.");
-    error = socket_error_text(err);
+    if (err > 0) error = socket_error_text(err);
   }
+  if (error.empty())
+    raise_ssh_error(SHERR_SSH_TIMEOUT,
+                    "Timed out connecting to " + where +
+                        ". Check the address and that port " +
+                        std::to_string(port) + " is open to you.");
   raise_ssh_error(SHERR_SSH_UNREACHABLE,
                   "Unable to connect to " + where + ": " + error +
                       ". Check the address and that sshd is running.");
@@ -593,12 +602,10 @@ void authenticate(ssh_session session, const Remote_host_options &o) {
       if (rc == SSH_AUTH_PARTIAL) methods = ssh_userauth_list(session, nullptr);
     }
   } else {
-#ifndef _WIN32
+    // libssh reaches an agent only through the socket SSH_AUTH_SOCK names, on
+    // Windows too (not the named pipe of Windows' own OpenSSH agent).
     const char *sock = getenv("SSH_AUTH_SOCK");
     const bool have_agent = sock && *sock;
-#else
-    const bool have_agent = true;
-#endif
     if (have_agent && (methods & SSH_AUTH_METHOD_PUBLICKEY)) {
       tried = "the ssh-agent's keys";
       rc = ssh_userauth_agent(session, nullptr);
@@ -1150,11 +1157,14 @@ std::shared_ptr<Ssh_remote_command> Ssh_remote_session::start(
   // The command first reports its process id, which is also its process
   // group (sshd starts each command in a session of its own), so that
   // signals work on servers that refuse SSH signal requests. The line is
-  // taken out of the output again.
+  // taken out of the output again. A child sh reports it as its parent's, so
+  // that the login shell only has to run "sh -c '...'; command": a csh,
+  // tcsh or fish login shell does not take sh's redirections.
   const std::string marker = "\x1e" "mysqlsh-pid-" + random_suffix() + ":";
-  const std::string line = "printf '%s%s\\n' " + quote_argument(marker) +
-                           " \"$$\" >&2; " + (options.exec ? "exec " : "") +
-                           command;
+  const std::string report =
+      "printf '%s%s\\n' " + quote_argument(marker) + " \"$PPID\" >&2";
+  const std::string line = "sh -c " + quote_argument(report) + "; " +
+                           (options.exec ? "exec " : "") + command;
 
   std::lock_guard<std::mutex> lock(m_mutex);
   check_open();
@@ -1249,7 +1259,11 @@ void Ssh_remote_session::kill_running_commands() {
   log_debug("SSH remote: killing the commands still running on %s",
             endpoint().c_str());
   try {
-    auto helper = start("kill -s KILL --" + groups + " 2>/dev/null; true", {});
+    // through sh, whatever the login shell is
+    auto helper = start(
+        "sh -c " + quote_argument("kill -s KILL --" + groups +
+                                  " 2>/dev/null; true"),
+        {});
     helper->m_helper = true;
     helper->wait(3000);
   } catch (const std::exception &e) {
@@ -1661,24 +1675,30 @@ std::optional<Ssh_remote_command::Status> Ssh_remote_command::wait(
   }
 }
 
-void Ssh_remote_command::kill_group(const std::string &sig) {
+bool Ssh_remote_command::kill_group(const std::string &sig) {
   std::optional<int64_t> pid;
   {
     std::lock_guard<std::mutex> state(m_state_mutex);
     pid = m_status.pid;
   }
-  if (!pid || *pid <= 1) return;
+  if (!pid || *pid <= 1) return false;
   const std::string p = std::to_string(*pid);
+  bool started = false;
   try {
-    auto helper = m_owner->start("kill -s " + sig + " -- -" + p +
-                                     " 2>/dev/null || kill -s " + sig + " " +
-                                     p + " 2>/dev/null; true",
-                                 {});
+    // through sh, whatever the login shell is
+    auto helper = m_owner->start(
+        "sh -c " + Ssh_remote_session::quote_argument(
+                       "kill -s " + sig + " -- -" + p + " 2>/dev/null || kill -s " +
+                       sig + " " + p + " 2>/dev/null; true"),
+        {});
     helper->m_helper = true;
+    // once started, the kill may have been delivered even if the wait fails
+    started = true;
     helper->wait(5000);
   } catch (const std::exception &e) {
     log_debug("SSH remote: unable to send SIG%s: %s", sig.c_str(), e.what());
   }
+  return started;
 }
 
 void Ssh_remote_command::signal(const std::string &name) {
@@ -1696,10 +1716,23 @@ void Ssh_remote_command::signal(const std::string &name) {
       if (m_finished) return;
     }
     m_owner->check_open();
-    // Where the server takes SSH signal requests; many do not.
-    ssh_channel_request_send_signal(m_channel, sig.c_str());
   }
-  if (learn_pid()) kill_group(sig);
+
+  // One delivery, never two: a program may take a second INT or TERM as
+  // "stop now" and skip its orderly shutdown. kill(1) on the process group
+  // also reaches what the command started, and works where the server refuses
+  // SSH signal requests, so the request is only the fallback for when the
+  // process id is not known.
+  if (!learn_pid()) return;
+  if (kill_group(sig)) return;
+
+  std::lock_guard<std::mutex> lock(m_owner->m_mutex);
+  {
+    std::lock_guard<std::mutex> state(m_state_mutex);
+    if (m_finished) return;
+  }
+  m_owner->check_open();
+  ssh_channel_request_send_signal(m_channel, sig.c_str());
 }
 
 bool Ssh_remote_command::learn_pid() {
@@ -1780,7 +1813,15 @@ sftp_session_struct *Ssh_remote_session::sftp() {
   sftp_session s = sftp_new(m_session);
   if (!s) {
     unanswered();
-    throw_session_error("starting SFTP");
+    if (m_closing || !ssh_is_connected(m_session))
+      throw_session_error("starting SFTP");
+    // The session is up, so the server refused: one without an sftp
+    // subsystem does that, and commands still work there.
+    const std::string error = session_error();
+    raise_ssh_error(SHERR_SSH_SFTP_ERROR,
+                    "Unable to start SFTP on " + endpoint() +
+                        (error.empty() ? std::string() : ": " + error) +
+                        ". Check that the server has the sftp subsystem.");
   }
   if (sftp_init(s) != SSH_OK) {
     int err = sftp_get_error(s);
@@ -2628,7 +2669,7 @@ void Ssh_remote_transfer::abort_locked() {
 
 std::optional<Ssh_remote_transfer::Status> Ssh_remote_transfer::wait(
     int64_t timeout_ms) {
-  std::lock_guard<std::mutex> one_waiter(m_wait_mutex);
+  std::unique_lock<std::mutex> one_waiter(m_wait_mutex);
   const auto deadline =
       timeout_ms < 0 ? Clock::time_point::max()
                      : Clock::now() + std::chrono::milliseconds(timeout_ms);
@@ -2643,7 +2684,17 @@ std::optional<Ssh_remote_transfer::Status> Ssh_remote_transfer::wait(
         raise_ssh_error(m_status.error_code, m_status.error);
     }
     // After the first step: wait(0) in a loop moves the data, too.
-    if (stepped && Clock::now() >= deadline) return std::nullopt;
+    if (stepped && Clock::now() >= deadline) {
+      // cancel() leaves the cleanup to the thread in here. A cancel that came
+      // during the last step is seen after the unlock, and one that comes
+      // later finds the lock free and cleans up itself.
+      one_waiter.unlock();
+      if (!m_cancel) return std::nullopt;
+      cancel();
+      std::lock_guard<std::mutex> state(m_state_mutex);
+      if (m_status.state == State::RUNNING) return std::nullopt;
+      return m_status;
+    }
     stepped = true;
 
     bool all_through = false;
@@ -2677,7 +2728,11 @@ std::optional<Ssh_remote_transfer::Status> Ssh_remote_transfer::wait(
 
     if (m_options.on_progress) {
       const auto s = poll();
+      // Not under m_wait_mutex: the callback may call cancel(), which tries
+      // to take it, from this very thread.
+      one_waiter.unlock();
       m_options.on_progress(s.bytes_done, s.bytes_total);
+      one_waiter.lock();
     }
   }
 }

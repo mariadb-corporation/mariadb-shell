@@ -134,7 +134,9 @@ The options are:
 @li <b>port</b>: integer - default 22.
 @li <b>user</b>: string - default: the local user name.
 @li <b>keyFile</b>: string - the private key. Without it, the keys of the
-ssh-agent are used (if SSH_AUTH_SOCK is set).
+ssh-agent are used (if SSH_AUTH_SOCK is set). On Windows that needs an agent
+listening on the Unix socket SSH_AUTH_SOCK names: the OpenSSH agent that
+comes with Windows is not reached.
 @li <b>passphrase</b>: string or function() returning a string or None -
 the key's passphrase, asked for only if the key needs one.
 @li <b>passphraseSecretUrl</b>: string - where the secret store keeps the
@@ -154,7 +156,8 @@ options host, port, user, keyFile, passphrase, passphraseSecretUrl,
 password, passwordSecretUrl, hostKey and acceptNewHostKey. Its errors
 carry the same codes, with messages naming the bastion.
 @li <b>connectTimeout</b>: float - seconds for connecting and the
-handshake. Default: 10.
+handshake. Default: 10. A host with several addresses (IPv6 and IPv4) has
+them tried in turn, each with an equal share of the time left.
 @li <b>ioTimeout</b>: float - seconds for any single protocol round trip
 (opening a channel, logging in, an SFTP request); a transfer that makes no
 progress for this long fails with error 54601. It never ends a command that

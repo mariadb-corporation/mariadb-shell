@@ -198,8 +198,9 @@ class Ssh_remote_command final {
   // Takes the process id line out of the command's first output.
   void take_pid_line(std::string *data, bool stream_ended);
   // Sends the signal to the process group with kill(1), as many servers
-  // refuse SSH signal requests.
-  void kill_group(const std::string &sig);
+  // refuse SSH signal requests; false if the process id is not known or the
+  // kill could not be started.
+  bool kill_group(const std::string &sig);
   // Reads output until the process id is known; false if the command ended.
   bool learn_pid();
 

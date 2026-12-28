@@ -549,9 +549,10 @@ Sends a signal to the command's process group.
 
 @param name The signal's name, such as "TERM", "INT", "HUP" or "KILL".
 
-The signal goes as an SSH signal request and, as many servers refuse those,
-with kill(1) on the command's process group, which holds whatever the
-command started. That needs a POSIX login shell on the host.
+The signal is sent once, with kill(1) on the command's process group, which
+holds whatever the command started and works where the server refuses SSH
+signal requests. Only when the command's process id is not known does it go
+as an SSH signal request.
 )*");
 void SshCommand::signal(const std::string &name) { m_command->signal(name); }
 
@@ -762,7 +763,10 @@ Starts a command on the host.
 
 A list of arguments is quoted for the remote shell, so that each argument
 arrives unchanged, without shell expansion. A command line is run as the
-server runs any SSH command, through the user's login shell.
+server runs any SSH command, through the user's login shell, and is written
+for that shell. The process-id report put in front of every command and the
+kill(1) of signal() and cancel() run through sh(1), so they work with any
+login shell, csh and fish included.
 
 The options are:
 
@@ -937,7 +941,7 @@ is removed. Default: true.
 @li <b>exclusive</b>: bool - fail with error 54607 if the target exists.
 With atomic, the target appears through a hard link, so only if absent.
 @li <b>onProgress</b>: function(done, total) - called by the waiting thread
-as the data moves.
+as the data moves. It may call cancel() on the transfer.
 )*");
 std::shared_ptr<SshTransfer> SshSession::start_upload(
     const std::string &local_path, const std::string &remote_path,
