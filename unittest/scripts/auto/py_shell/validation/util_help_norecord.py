@@ -240,8 +240,8 @@ DESCRIPTION
 
       The following options are supported:
 
-      - dataMaskingPolicies: bool (default: true) - Include data masking
-        policies in the copy.
+      - dataMaskingPolicies: bool (default: true) - MySQL only: include data
+        masking policies in the copy.
       - users: bool (default: true) - Include users, roles and grants in the
         copy.
       - excludeUsers: list of strings (default not set) - Skip copying the
@@ -271,12 +271,14 @@ DESCRIPTION
         be excluded from the copy in the format of schema.routine.
       - includeRoutines: list of strings (default: empty) - List of routines to
         be included in the copy in the format of schema.routine.
-      - libraries: bool (default: true) - Include library objects for each
-        copied schema.
-      - excludeLibraries: list of strings (default: empty) - List of library
-        objects to be excluded from the copy in the format of schema.library.
-      - includeLibraries: list of strings (default: empty) - List of library
-        objects to be included in the copy in the format of schema.library.
+      - libraries: bool (default: true) - MySQL only: include library objects
+        for each copied schema.
+      - excludeLibraries: list of strings (default: empty) - MySQL only: list
+        of library objects to be excluded from the copy in the format of
+        schema.library.
+      - includeLibraries: list of strings (default: empty) - MySQL only: list
+        of library objects to be included in the copy in the format of
+        schema.library.
       - triggers: bool (default: true) - Include triggers for each copied
         table.
       - excludeTriggers: list of strings (default: empty) - List of triggers to
@@ -336,14 +338,14 @@ DESCRIPTION
         otherwise) - Enable or disable copy progress information.
       - defaultCharacterSet: string (default: "utf8mb4") - Character set used
         for the copy.
-      - allowDataMasking: bool (default: false) - Allows to copy data with
-        masked values. When set to false, an attempt to copy data using an
-        account that cannot access columns with masking policies will result in
-        an error. When enabled, downgrades this error to a warning.
+      - allowDataMasking: bool (default: false) - MySQL only: allows to copy
+        data with masked values. When set to false, an attempt to copy data
+        using an account that cannot access columns with masking policies will
+        result in an error. When enabled, downgrades this error to a warning.
       - analyzeTables: "off", "on", "histogram" (default: off) - If 'on',
         executes ANALYZE TABLE for all tables, once copied. If set to
-        'histogram', only tables that have histogram information stored in the
-        copy will be analyzed.
+        'histogram' (MySQL only), only tables that have histogram information
+        stored in the copy will be analyzed.
       - deferTableIndexes: "off", "fulltext", "all" (default: fulltext) - If
         "all", creation of "all" indexes except PRIMARY is deferred until after
         table data is copied, which in many cases can reduce load times. If
@@ -439,12 +441,14 @@ DESCRIPTION
         be excluded from the copy in the format of schema.routine.
       - includeRoutines: list of strings (default: empty) - List of routines to
         be included in the copy in the format of schema.routine.
-      - libraries: bool (default: true) - Include library objects for each
-        copied schema.
-      - excludeLibraries: list of strings (default: empty) - List of library
-        objects to be excluded from the copy in the format of schema.library.
-      - includeLibraries: list of strings (default: empty) - List of library
-        objects to be included in the copy in the format of schema.library.
+      - libraries: bool (default: true) - MySQL only: include library objects
+        for each copied schema.
+      - excludeLibraries: list of strings (default: empty) - MySQL only: list
+        of library objects to be excluded from the copy in the format of
+        schema.library.
+      - includeLibraries: list of strings (default: empty) - MySQL only: list
+        of library objects to be included in the copy in the format of
+        schema.library.
       - triggers: bool (default: true) - Include triggers for each copied
         table.
       - excludeTriggers: list of strings (default: empty) - List of triggers to
@@ -504,14 +508,14 @@ DESCRIPTION
         otherwise) - Enable or disable copy progress information.
       - defaultCharacterSet: string (default: "utf8mb4") - Character set used
         for the copy.
-      - allowDataMasking: bool (default: false) - Allows to copy data with
-        masked values. When set to false, an attempt to copy data using an
-        account that cannot access columns with masking policies will result in
-        an error. When enabled, downgrades this error to a warning.
+      - allowDataMasking: bool (default: false) - MySQL only: allows to copy
+        data with masked values. When set to false, an attempt to copy data
+        using an account that cannot access columns with masking policies will
+        result in an error. When enabled, downgrades this error to a warning.
       - analyzeTables: "off", "on", "histogram" (default: off) - If 'on',
         executes ANALYZE TABLE for all tables, once copied. If set to
-        'histogram', only tables that have histogram information stored in the
-        copy will be analyzed.
+        'histogram' (MySQL only), only tables that have histogram information
+        stored in the copy will be analyzed.
       - deferTableIndexes: "off", "fulltext", "all" (default: fulltext) - If
         "all", creation of "all" indexes except PRIMARY is deferred until after
         table data is copied, which in many cases can reduce load times. If
@@ -655,14 +659,14 @@ DESCRIPTION
         otherwise) - Enable or disable copy progress information.
       - defaultCharacterSet: string (default: "utf8mb4") - Character set used
         for the copy.
-      - allowDataMasking: bool (default: false) - Allows to copy data with
-        masked values. When set to false, an attempt to copy data using an
-        account that cannot access columns with masking policies will result in
-        an error. When enabled, downgrades this error to a warning.
+      - allowDataMasking: bool (default: false) - MySQL only: allows to copy
+        data with masked values. When set to false, an attempt to copy data
+        using an account that cannot access columns with masking policies will
+        result in an error. When enabled, downgrades this error to a warning.
       - analyzeTables: "off", "on", "histogram" (default: off) - If 'on',
         executes ANALYZE TABLE for all tables, once copied. If set to
-        'histogram', only tables that have histogram information stored in the
-        copy will be analyzed.
+        'histogram' (MySQL only), only tables that have histogram information
+        stored in the copy will be analyzed.
       - deferTableIndexes: "off", "fulltext", "all" (default: fulltext) - If
         "all", creation of "all" indexes except PRIMARY is deferred until after
         table data is copied, which in many cases can reduce load times. If
@@ -880,8 +884,8 @@ DESCRIPTION
       - lakehouseTarget: dictionary (default: not set) - Specifies where the
         data of InnoDB based vector store tables will be written.
 ?{}
-      - dataMaskingPolicies: bool (default: true) - Include data masking
-        policies in the dump file.
+      - dataMaskingPolicies: bool (default: true) - MySQL only: include data
+        masking policies in the dump file.
       - users: bool (default: true) - Include users, roles and grants in the
         dump file.
       - excludeUsers: array of strings (default not set) - Skip dumping the
@@ -911,12 +915,14 @@ DESCRIPTION
         be excluded from the dump in the format of schema.routine.
       - includeRoutines: list of strings (default: empty) - List of routines to
         be included in the dump in the format of schema.routine.
-      - libraries: bool (default: true) - Include library objects for each
-        dumped schema.
-      - excludeLibraries: list of strings (default: empty) - List of library
-        objects to be excluded from the dump in the format of schema.library.
-      - includeLibraries: list of strings (default: empty) - List of library
-        objects to be included in the dump in the format of schema.library.
+      - libraries: bool (default: true) - MySQL only: include library objects
+        for each dumped schema.
+      - excludeLibraries: list of strings (default: empty) - MySQL only: list
+        of library objects to be excluded from the dump in the format of
+        schema.library.
+      - includeLibraries: list of strings (default: empty) - MySQL only: list
+        of library objects to be included in the dump in the format of
+        schema.library.
       - triggers: bool (default: true) - Include triggers for each dumped
         table.
       - excludeTriggers: list of strings (default: empty) - List of triggers to
@@ -970,7 +976,7 @@ DESCRIPTION
         quoted by character specified by fieldsEnclosedBy option.
       - linesTerminatedBy: string (default: "\n") - This option has the same
         meaning as the corresponding clause for SELECT ... INTO OUTFILE. See
-        Section 13.2.10.1, "SELECT ... INTO Statement".
+        SELECT ... INTO OUTFILE in the server documentation.
       - dialect: enum (default: "default") - Setup fields and lines options
         that matches specific data file format. Can be used as base dialect and
         customized with fieldsTerminatedBy, fieldsEnclosedBy, fieldsEscapedBy,
@@ -983,10 +989,10 @@ DESCRIPTION
         otherwise) - Enable or disable dump progress information.
       - defaultCharacterSet: string (default: "utf8mb4") - Character set used
         for the dump.
-      - allowDataMasking: bool (default: false) - Allows to dump data with
-        masked values. When set to false, an attempt to dump data using an
-        account that cannot access columns with masking policies will result in
-        an error. When enabled, downgrades this error to a warning.
+      - allowDataMasking: bool (default: false) - MySQL only: allows to dump
+        data with masked values. When set to false, an attempt to dump data
+        using an account that cannot access columns with masking policies will
+        result in an error. When enabled, downgrades this error to a warning.
       - compression: string (default: "zstd;level=1") - Compression used when
         writing the data dump files, one of: "none", "gzip", "zstd".
         Compression level may be specified as "gzip;level=8" or "zstd;level=8".
@@ -1398,12 +1404,14 @@ DESCRIPTION
         be excluded from the dump in the format of schema.routine.
       - includeRoutines: list of strings (default: empty) - List of routines to
         be included in the dump in the format of schema.routine.
-      - libraries: bool (default: true) - Include library objects for each
-        dumped schema.
-      - excludeLibraries: list of strings (default: empty) - List of library
-        objects to be excluded from the dump in the format of schema.library.
-      - includeLibraries: list of strings (default: empty) - List of library
-        objects to be included in the dump in the format of schema.library.
+      - libraries: bool (default: true) - MySQL only: include library objects
+        for each dumped schema.
+      - excludeLibraries: list of strings (default: empty) - MySQL only: list
+        of library objects to be excluded from the dump in the format of
+        schema.library.
+      - includeLibraries: list of strings (default: empty) - MySQL only: list
+        of library objects to be included in the dump in the format of
+        schema.library.
       - triggers: bool (default: true) - Include triggers for each dumped
         table.
       - excludeTriggers: list of strings (default: empty) - List of triggers to
@@ -1457,7 +1465,7 @@ DESCRIPTION
         quoted by character specified by fieldsEnclosedBy option.
       - linesTerminatedBy: string (default: "\n") - This option has the same
         meaning as the corresponding clause for SELECT ... INTO OUTFILE. See
-        Section 13.2.10.1, "SELECT ... INTO Statement".
+        SELECT ... INTO OUTFILE in the server documentation.
       - dialect: enum (default: "default") - Setup fields and lines options
         that matches specific data file format. Can be used as base dialect and
         customized with fieldsTerminatedBy, fieldsEnclosedBy, fieldsEscapedBy,
@@ -1470,10 +1478,10 @@ DESCRIPTION
         otherwise) - Enable or disable dump progress information.
       - defaultCharacterSet: string (default: "utf8mb4") - Character set used
         for the dump.
-      - allowDataMasking: bool (default: false) - Allows to dump data with
-        masked values. When set to false, an attempt to dump data using an
-        account that cannot access columns with masking policies will result in
-        an error. When enabled, downgrades this error to a warning.
+      - allowDataMasking: bool (default: false) - MySQL only: allows to dump
+        data with masked values. When set to false, an attempt to dump data
+        using an account that cannot access columns with masking policies will
+        result in an error. When enabled, downgrades this error to a warning.
       - compression: string (default: "zstd;level=1") - Compression used when
         writing the data dump files, one of: "none", "gzip", "zstd".
         Compression level may be specified as "gzip;level=8" or "zstd;level=8".
@@ -1915,7 +1923,7 @@ DESCRIPTION
         quoted by character specified by fieldsEnclosedBy option.
       - linesTerminatedBy: string (default: "\n") - This option has the same
         meaning as the corresponding clause for SELECT ... INTO OUTFILE. See
-        Section 13.2.10.1, "SELECT ... INTO Statement".
+        SELECT ... INTO OUTFILE in the server documentation.
       - dialect: enum (default: "default") - Setup fields and lines options
         that matches specific data file format. Can be used as base dialect and
         customized with fieldsTerminatedBy, fieldsEnclosedBy, fieldsEscapedBy,
@@ -1928,10 +1936,10 @@ DESCRIPTION
         otherwise) - Enable or disable dump progress information.
       - defaultCharacterSet: string (default: "utf8mb4") - Character set used
         for the dump.
-      - allowDataMasking: bool (default: false) - Allows to dump data with
-        masked values. When set to false, an attempt to dump data using an
-        account that cannot access columns with masking policies will result in
-        an error. When enabled, downgrades this error to a warning.
+      - allowDataMasking: bool (default: false) - MySQL only: allows to dump
+        data with masked values. When set to false, an attempt to dump data
+        using an account that cannot access columns with masking policies will
+        result in an error. When enabled, downgrades this error to a warning.
       - compression: string (default: "zstd;level=1") - Compression used when
         writing the data dump files, one of: "none", "gzip", "zstd".
         Compression level may be specified as "gzip;level=8" or "zstd;level=8".
@@ -2314,7 +2322,7 @@ DESCRIPTION
         quoted by character specified by fieldsEnclosedBy option.
       - linesTerminatedBy: string (default: "\n") - This option has the same
         meaning as the corresponding clause for SELECT ... INTO OUTFILE. See
-        Section 13.2.10.1, "SELECT ... INTO Statement".
+        SELECT ... INTO OUTFILE in the server documentation.
       - dialect: enum (default: "default") - Setup fields and lines options
         that matches specific data file format. Can be used as base dialect and
         customized with fieldsTerminatedBy, fieldsEnclosedBy, fieldsEscapedBy,
@@ -2327,10 +2335,10 @@ DESCRIPTION
         otherwise) - Enable or disable dump progress information.
       - defaultCharacterSet: string (default: "utf8mb4") - Character set used
         for the dump.
-      - allowDataMasking: bool (default: false) - Allows to dump data with
-        masked values. When set to false, an attempt to dump data using an
-        account that cannot access columns with masking policies will result in
-        an error. When enabled, downgrades this error to a warning.
+      - allowDataMasking: bool (default: false) - MySQL only: allows to dump
+        data with masked values. When set to false, an attempt to dump data
+        using an account that cannot access columns with masking policies will
+        result in an error. When enabled, downgrades this error to a warning.
       - compression: string (default: "none") - Compression used when writing
         the data dump files, one of: "none", "gzip", "zstd". Compression level
         may be specified as "gzip;level=8" or "zstd;level=8".
@@ -2552,8 +2560,8 @@ DESCRIPTION
         to import Windows files that have lines terminated with carriage
         return/linefeed pairs, use --lines-terminated-by="\r\n". (You might
         have to double the backslashes, depending on the escaping conventions
-        of your command interpreter.) See Section 13.2.7, "LOAD DATA INFILE
-        Syntax".
+        of your command interpreter.) See LOAD DATA INFILE in the server
+        documentation.
       - replaceDuplicates: bool (default: false) - If true, input rows that
         have the same value for a primary key or unique index as an existing
         row will be replaced, otherwise input rows will be skipped.
@@ -2859,9 +2867,9 @@ DESCRIPTION
 
       - analyzeTables: "off", "on", "histogram" (default: off) - If 'on',
         executes ANALYZE TABLE for all tables, once loaded. If set to
-        'histogram', only tables that have histogram information stored in the
-        dump will be analyzed. This option can be used even if all 'load'
-        options are disabled.
+        'histogram' (MySQL only), only tables that have histogram information
+        stored in the dump will be analyzed. This option can be used even if
+        all 'load' options are disabled.
       - backgroundThreads: int (default not set) - Number of additional threads
         to use to fetch contents of metadata and DDL files. If not set, loader
         will use the value of the threads option in case of a local dump, or
@@ -2895,8 +2903,8 @@ DESCRIPTION
         "all", creation of "all" indexes except PRIMARY is deferred until after
         table data is loaded, which in many cases can reduce load times. If
         "fulltext", only full-text indexes will be deferred.
-      - disableBulkLoad: bool (default: false) - Do not use BULK LOAD feature
-        to load the data, even when available.
+      - disableBulkLoad: bool (default: false) - MySQL only: do not use BULK
+        LOAD feature to load the data, even when available.
       - dropExistingObjects: bool (default false) - Load the dump even if it
         contains user accounts or DDL objects that already exist in the target
         database. If this option is set to false, any existing object results
@@ -2908,8 +2916,8 @@ DESCRIPTION
       - excludeEvents: array of strings (default not set) - Skip loading
         specified events from the dump. Strings are in format schema.event,
         quoted using backtick characters when required.
-      - excludeLibraries: array of strings (default not set) - Skip loading
-        specified library objects from the dump. Strings are in format
+      - excludeLibraries: array of strings (default not set) - MySQL only: skip
+        loading specified library objects from the dump. Strings are in format
         schema.library, quoted using backtick characters when required.
       - excludeRoutines: array of strings (default not set) - Skip loading
         specified routines from the dump. Strings are in format schema.routine,
@@ -2953,10 +2961,10 @@ DESCRIPTION
         specified events from the dump. Strings are in format schema.event,
         quoted using backtick characters when required. By default, all events
         are included.
-      - includeLibraries: array of strings (default not set) - Loads only the
-        specified library objects from the dump. Strings are in format
-        schema.library, quoted using backtick characters when required. By
-        default, all library objects are included.
+      - includeLibraries: array of strings (default not set) - MySQL only:
+        loads only the specified library objects from the dump. Strings are in
+        format schema.library, quoted using backtick characters when required.
+        By default, all library objects are included.
       - includeRoutines: array of strings (default not set) - Loads only the
         specified routines from the dump. Strings are in format schema.routine,
         quoted using backtick characters when required. By default, all

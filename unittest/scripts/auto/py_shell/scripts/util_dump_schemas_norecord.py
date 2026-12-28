@@ -779,7 +779,7 @@ help_text = """
         quoted by character specified by fieldsEnclosedBy option.
       - linesTerminatedBy: string (default: "\\n") - This option has the same
         meaning as the corresponding clause for SELECT ... INTO OUTFILE. See
-        Section 13.2.10.1, "SELECT ... INTO Statement".
+        SELECT ... INTO OUTFILE in the server documentation.
       - dialect: enum (default: "default") - Setup fields and lines options
         that matches specific data file format. Can be used as base dialect and
         customized with fieldsTerminatedBy, fieldsEnclosedBy, fieldsEscapedBy,
@@ -1845,20 +1845,22 @@ EXPECT_STDOUT_CONTAINS("""
 
 # WL16731-G1 - help entries - libraries
 EXPECT_STDOUT_CONTAINS("""
-      - libraries: bool (default: true) - Include library objects for each
-        dumped schema.
+      - libraries: bool (default: true) - MySQL only: include library objects
+        for each dumped schema.
 """)
 
 # WL16731-TSFR_1_2_1 - help entries - includeLibraries
 EXPECT_STDOUT_CONTAINS("""
-      - includeLibraries: list of strings (default: empty) - List of library
-        objects to be included in the dump in the format of schema.library.
+      - includeLibraries: list of strings (default: empty) - MySQL only: list
+        of library objects to be included in the dump in the format of
+        schema.library.
 """)
 
 # WL16731-TSFR_1_3_1 - help entries - excludeLibraries
 EXPECT_STDOUT_CONTAINS("""
-      - excludeLibraries: list of strings (default: empty) - List of library
-        objects to be excluded from the dump in the format of schema.library.
+      - excludeLibraries: list of strings (default: empty) - MySQL only: list
+        of library objects to be excluded from the dump in the format of
+        schema.library.
 """)
 
 # WL14244-TSFR_5_2
