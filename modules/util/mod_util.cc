@@ -994,7 +994,7 @@ meaning as the corresponding clause for LOAD DATA INFILE. For example, to import
 Windows files that have lines terminated with carriage return/linefeed pairs,
 use --lines-terminated-by="\r\n". (You might have to double the backslashes,
 depending on the escaping conventions of your command interpreter.)
-See Section 13.2.7, "LOAD DATA INFILE Syntax".
+See LOAD DATA INFILE in the server documentation.
 @li <b>replaceDuplicates</b>: bool (default: false) - If true, input rows that
 have the same value for a primary key or unique index as an existing row will be
 replaced, otherwise input rows will be skipped.
@@ -1369,9 +1369,9 @@ loaded objects should be manually dropped first.
 %Options dictionary:
 
 @li <b>analyzeTables</b>: "off", "on", "histogram" (default: off) - If 'on',
-executes ANALYZE TABLE for all tables, once loaded. If set to 'histogram', only
-tables that have histogram information stored in the dump will be analyzed. This
-option can be used even if all 'load' options are disabled.
+executes ANALYZE TABLE for all tables, once loaded. If set to 'histogram' (MySQL
+only), only tables that have histogram information stored in the dump will be
+analyzed. This option can be used even if all 'load' options are disabled.
 @li <b>backgroundThreads</b>: int (default not set) - Number of additional
 threads to use to fetch contents of metadata and DDL files. If not set, loader
 will use the value of the <b>threads</b> option in case of a local dump, or four
@@ -1388,8 +1388,8 @@ create an invisible Primary Key for each table which does not have one. )*" UTIL
 If "all", creation of "all" indexes except PRIMARY is deferred until after
 table data is loaded, which in many cases can reduce load times. If "fulltext",
 only full-text indexes will be deferred.
-@li <b>disableBulkLoad</b>: bool (default: false) - Do not use BULK LOAD
-feature to load the data, even when available.
+@li <b>disableBulkLoad</b>: bool (default: false) - MySQL only: do not use BULK
+LOAD feature to load the data, even when available.
 @li <b>dropExistingObjects</b>: bool (default false) - Load the dump even if
 it contains user accounts or DDL objects that already exist in the target
 database. If this option is set to false, any existing object results in an
@@ -1401,8 +1401,8 @@ that would be performed, without actually doing so.
 @li <b>excludeEvents</b>: array of strings (default not set) - Skip loading
 specified events from the dump. Strings are in format <b>schema</b>.<b>event</b>,
 quoted using backtick characters when required.
-@li <b>excludeLibraries</b>: array of strings (default not set) - Skip loading
-specified library objects from the dump. Strings are in format
+@li <b>excludeLibraries</b>: array of strings (default not set) - MySQL only:
+skip loading specified library objects from the dump. Strings are in format
 <b>schema</b>.<b>library</b>, quoted using backtick characters when required.
 @li <b>excludeRoutines</b>: array of strings (default not set) - Skip loading
 specified routines from the dump. Strings are in format <b>schema</b>.<b>routine</b>,
@@ -1438,10 +1438,10 @@ it will be loaded.
 specified events from the dump. Strings are in format <b>schema</b>.<b>event</b>,
 quoted using backtick characters when required. By default, all events are
 included.
-@li <b>includeLibraries</b>: array of strings (default not set) - Loads only the
-specified library objects from the dump. Strings are in format
-<b>schema</b>.<b>library</b>, quoted using backtick characters when required.
-By default, all library objects are included.
+@li <b>includeLibraries</b>: array of strings (default not set) - MySQL only:
+loads only the specified library objects from the dump. Strings are in format
+<b>schema</b>.<b>library</b>, quoted using backtick characters when required. By
+default, all library objects are included.
 @li <b>includeRoutines</b>: array of strings (default not set) - Loads only the
 specified routines from the dump. Strings are in format <b>schema</b>.<b>routine</b>,
 quoted using backtick characters when required. By default, all routines are
@@ -1854,8 +1854,8 @@ input values are not necessarily enclosed within quotation marks specified by
 <b>fieldsEnclosedBy</b> option. Set to false if all fields are quoted by
 character specified by <b>fieldsEnclosedBy</b> option.
 @li <b>linesTerminatedBy</b>: string (default: "\n") - This option has the same
-meaning as the corresponding clause for SELECT ... INTO OUTFILE. See Section
-13.2.10.1, "SELECT ... INTO Statement".
+meaning as the corresponding clause for SELECT ... INTO OUTFILE. See
+SELECT ... INTO OUTFILE in the server documentation.
 @li <b>dialect</b>: enum (default: "default") - Setup fields and lines options
 that matches specific data file format. Can be used as base dialect and
 customized with <b>fieldsTerminatedBy</b>, <b>fieldsEnclosedBy</b>,
@@ -1870,10 +1870,10 @@ limit.
 otherwise) - Enable or disable dump progress information.
 @li <b>defaultCharacterSet</b>: string (default: "utf8mb4") - Character set used
 for the dump.
-@li <b>allowDataMasking</b>: bool (default: false) - Allows to dump data with
-masked values. When set to false, an attempt to dump data using an account that
-cannot access columns with masking policies will result in an error. When
-enabled, downgrades this error to a warning.)*");
+@li <b>allowDataMasking</b>: bool (default: false) - MySQL only: allows to dump
+data with masked values. When set to false, an attempt to dump data using an
+account that cannot access columns with masking policies will result in an
+error. When enabled, downgrades this error to a warning.)*");
 
 REGISTER_HELP_DETAIL_TEXT(TOPIC_UTIL_DUMP_DDL_COMMON_OPTIONS, R"*(
 @li <b>triggers</b>: bool (default: true) - Include triggers for each dumped
@@ -1974,13 +1974,13 @@ to be excluded from the dump in the format of <b>schema</b>.<b>routine</b>.
 @li <b>includeRoutines</b>: list of strings (default: empty) - List of routines
 to be included in the dump in the format of <b>schema</b>.<b>routine</b>.
 
-@li <b>libraries</b>: bool (default: true) - Include library objects for each
-dumped schema.
-@li <b>excludeLibraries</b>: list of strings (default: empty) - List of
-library objects to be excluded from the dump in the format of
+@li <b>libraries</b>: bool (default: true) - MySQL only: include library objects
+for each dumped schema.
+@li <b>excludeLibraries</b>: list of strings (default: empty) - MySQL only: list
+of library objects to be excluded from the dump in the format of
 <b>schema</b>.<b>library</b>.
-@li <b>includeLibraries</b>: list of strings (default: empty) - List of
-library objects to be included in the dump in the format of
+@li <b>includeLibraries</b>: list of strings (default: empty) - MySQL only: list
+of library objects to be included in the dump in the format of
 <b>schema</b>.<b>library</b>.
 )*");
 
@@ -2379,8 +2379,8 @@ ${TOPIC_UTIL_DUMP_DDL_COMMON_PARAMETERS}
 <b>The following options are supported:</b>
 ${TOPIC_UTIL_DUMP_MDS_COMMON_OPTIONS}
 
-@li <b>dataMaskingPolicies</b>: bool (default: true) - Include data masking
-policies in the dump file.
+@li <b>dataMaskingPolicies</b>: bool (default: true) - MySQL only: include data
+masking policies in the dump file.
 
 @li <b>users</b>: bool (default: true) - Include users, roles and grants in the
 dump file.
@@ -2506,13 +2506,13 @@ to be excluded from the copy in the format of <b>schema</b>.<b>routine</b>.
 @li <b>includeRoutines</b>: list of strings (default: empty) - List of routines
 to be included in the copy in the format of <b>schema</b>.<b>routine</b>.
 
-@li <b>libraries</b>: bool (default: true) - Include library objects for each
-copied schema.
-@li <b>excludeLibraries</b>: list of strings (default: empty) - List of
-library objects to be excluded from the copy in the format of
+@li <b>libraries</b>: bool (default: true) - MySQL only: include library objects
+for each copied schema.
+@li <b>excludeLibraries</b>: list of strings (default: empty) - MySQL only: list
+of library objects to be excluded from the copy in the format of
 <b>schema</b>.<b>library</b>.
-@li <b>includeLibraries</b>: list of strings (default: empty) - List of
-library objects to be included in the copy in the format of
+@li <b>includeLibraries</b>: list of strings (default: empty) - MySQL only: list
+of library objects to be included in the copy in the format of
 <b>schema</b>.<b>library</b>.
 )*");
 
@@ -2566,14 +2566,15 @@ limit.
 otherwise) - Enable or disable copy progress information.
 @li <b>defaultCharacterSet</b>: string (default: "utf8mb4") - Character set used
 for the copy.
-@li <b>allowDataMasking</b>: bool (default: false) - Allows to copy data with
-masked values. When set to false, an attempt to copy data using an account that
-cannot access columns with masking policies will result in an error. When
-enabled, downgrades this error to a warning.
+@li <b>allowDataMasking</b>: bool (default: false) - MySQL only: allows to copy
+data with masked values. When set to false, an attempt to copy data using an
+account that cannot access columns with masking policies will result in an
+error. When enabled, downgrades this error to a warning.
 
 @li <b>analyzeTables</b>: "off", "on", "histogram" (default: off) - If 'on',
-executes ANALYZE TABLE for all tables, once copied. If set to 'histogram', only
-tables that have histogram information stored in the copy will be analyzed.
+executes ANALYZE TABLE for all tables, once copied. If set to 'histogram' (MySQL
+only), only tables that have histogram information stored in the copy will be
+analyzed.
 @li <b>deferTableIndexes</b>: "off", "fulltext", "all" (default: fulltext) -
 If "all", creation of "all" indexes except PRIMARY is deferred until after
 table data is copied, which in many cases can reduce load times. If "fulltext",
@@ -2633,8 +2634,8 @@ a connection to the target instance.
 ${TOPIC_UTIL_COPY_COMMON_DESCRIPTION}
 
 <b>The following options are supported:</b>
-@li <b>dataMaskingPolicies</b>: bool (default: true) - Include data masking
-policies in the copy.
+@li <b>dataMaskingPolicies</b>: bool (default: true) - MySQL only: include data
+masking policies in the copy.
 
 @li <b>users</b>: bool (default: true) - Include users, roles and grants in the
 copy.

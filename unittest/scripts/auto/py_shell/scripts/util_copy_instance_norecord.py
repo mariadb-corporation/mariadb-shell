@@ -603,12 +603,14 @@ TEST_ARRAY_OF_STRINGS_OPTION("includeRoutines")
 # WL16731-TSFR_1_2_1
 # WL16731-TSFR_1_3_1
 help_text = """
-      - libraries: bool (default: true) - Include library objects for each
-        copied schema.
-      - excludeLibraries: list of strings (default: empty) - List of library
-        objects to be excluded from the copy in the format of schema.library.
-      - includeLibraries: list of strings (default: empty) - List of library
-        objects to be included in the copy in the format of schema.library.
+      - libraries: bool (default: true) - MySQL only: include library objects
+        for each copied schema.
+      - excludeLibraries: list of strings (default: empty) - MySQL only: list
+        of library objects to be excluded from the copy in the format of
+        schema.library.
+      - includeLibraries: list of strings (default: empty) - MySQL only: list
+        of library objects to be included in the copy in the format of
+        schema.library.
 """
 EXPECT_TRUE(help_text in util.help("copy_instance"))
 

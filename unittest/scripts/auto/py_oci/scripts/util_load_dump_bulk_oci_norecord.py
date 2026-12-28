@@ -163,8 +163,8 @@ help_text = """
 EXPECT_TRUE(help_text in util.help("load_dump"))
 
 help_text = """
-      - disableBulkLoad: bool (default: false) - Do not use BULK LOAD feature
-        to load the data, even when available.
+      - disableBulkLoad: bool (default: false) - MySQL only: do not use BULK
+        LOAD feature to load the data, even when available.
 """
 EXPECT_TRUE(help_text in util.help("load_dump"))
 

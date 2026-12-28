@@ -1002,7 +1002,7 @@ help_text = """
         quoted by character specified by fieldsEnclosedBy option.
       - linesTerminatedBy: string (default: "\\n") - This option has the same
         meaning as the corresponding clause for SELECT ... INTO OUTFILE. See
-        Section 13.2.10.1, "SELECT ... INTO Statement".
+        SELECT ... INTO OUTFILE in the server documentation.
       - dialect: enum (default: "default") - Setup fields and lines options
         that matches specific data file format. Can be used as base dialect and
         customized with fieldsTerminatedBy, fieldsEnclosedBy, fieldsEscapedBy,

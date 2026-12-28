@@ -1344,16 +1344,16 @@ EXPECT_STDOUT_CONTAINS("""
 
 # WL16731-TSFR_2_1_1-G1 - help entries - includeLibraries
 EXPECT_STDOUT_CONTAINS("""
-      - includeLibraries: array of strings (default not set) - Loads only the
-        specified library objects from the dump. Strings are in format
-        schema.library, quoted using backtick characters when required. By
-        default, all library objects are included.
+      - includeLibraries: array of strings (default not set) - MySQL only:
+        loads only the specified library objects from the dump. Strings are in
+        format schema.library, quoted using backtick characters when required.
+        By default, all library objects are included.
 """)
 
 # WL16731-TSFR_2_2_1-G1 - help entries - excludeLibraries
 EXPECT_STDOUT_CONTAINS("""
-      - excludeLibraries: array of strings (default not set) - Skip loading
-        specified library objects from the dump. Strings are in format
+      - excludeLibraries: array of strings (default not set) - MySQL only: skip
+        loading specified library objects from the dump. Strings are in format
         schema.library, quoted using backtick characters when required.
 """)
 
