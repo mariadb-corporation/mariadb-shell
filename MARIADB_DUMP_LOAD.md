@@ -213,6 +213,16 @@ The stage is also a server-wide singleton (`MDL_BACKUP_START` is incompatible wi
 itself), and stages only move forward: there is no way from `BLOCK_COMMIT` back to
 `BLOCK_DDL`. So FTWRL stays the snapshot lock and `BLOCK_DDL` is the backup lock.
 
+On a Galera node the two cannot be held together. With FTWRL held by one session,
+`BACKUP STAGE BLOCK_DDL` in another waits at "Waiting for non trans tables to be
+flushed", and with a stage held, FTWRL waits; neither wait ends at
+`lock_wait_timeout` (measured on 11.8.10 with wsrep on, a one-node cluster; the
+same sequence returns at once with wsrep off). `fetch_user_privileges()` reads
+`wsrep_on` from `SHOW GLOBAL VARIABLES`, and on a node where it is `ON` the dumper
+treats the backup lock as unavailable: FTWRL still gives the snapshot, DDL is not
+blocked for the length of the dump, and the note at the start says why. The
+Galera detection is only for this lock.
+
 Dry runs check `RELOAD` but do not enter the stage, as MySQL dry runs do not take
 `LOCK INSTANCE FOR BACKUP`. `consistent: false` takes no lock on either vendor.
 

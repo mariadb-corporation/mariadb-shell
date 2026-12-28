@@ -640,9 +640,12 @@ class Dumper {
   std::unique_ptr<mysqlshdk::mysql::User_privileges> m_user_privileges;
   shcore::Account m_user_account;
   bool m_skip_grant_tables_active = false;
-  // whether the account can hold a backup lock for the length of the dump:
-  // BACKUP_ADMIN on MySQL, RELOAD on MariaDB
+  // whether the dump holds a backup lock for its length: the account has
+  // BACKUP_ADMIN on MySQL, RELOAD on MariaDB, and the server is no Galera node
   bool m_backup_lock_available = false;
+  // a Galera node, where BACKUP STAGE cannot be held next to FTWRL - see
+  // fetch_user_privileges()
+  bool m_galera_node = false;
 
   // input data
   const Dump_options &m_options;
