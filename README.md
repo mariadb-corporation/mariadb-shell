@@ -82,6 +82,11 @@ The following global objects are available in Python mode:
 | `plugins` | Install, list, update and remove shell plugins |
 | `task` | Follow and cancel the background tasks that long-running plugin functions start: `task.list`, `task.get`, `task.cancel` |
 
+The `mysqlsh` module, imported with `import mysqlsh`, adds SSH sessions for
+scripts: `mysqlsh.open_ssh_session()` runs commands on a host with a POSIX
+shell and copies files to and from it over SFTP, independent of any database
+connection.
+
 Every API is also reachable from the operating system shell through **API
 Command Line integration**, so no scripting is needed for one-off calls:
 

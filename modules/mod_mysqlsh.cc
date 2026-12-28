@@ -30,6 +30,21 @@
 
 namespace mysqlsh {
 
+REGISTER_HELP_MODULE(mysqlsh, shellapi);
+REGISTER_HELP(MYSQLSH_BRIEF,
+              "Functions for scripts and plugins: SSH sessions to other hosts, "
+              "and setup for threads.");
+REGISTER_HELP(MYSQLSH_DETAIL,
+              "This module is not a global object: import it first, with "
+              "import mysqlsh in Python.");
+REGISTER_HELP(MYSQLSH_DETAIL1,
+              "<<<openSshSession>>>() opens an SSH session that runs commands "
+              "on a host and copies files to and from it over SFTP.");
+REGISTER_HELP(MYSQLSH_DETAIL2,
+              "<<<threadInit>>>() and <<<threadEnd>>>() go around the work of "
+              "a thread that a script starts, if that thread opens database "
+              "sessions.");
+
 REGISTER_MODULE(Mysqlsh, mysqlsh) {
 #ifdef HAVE_ADMIN_API
   // connectDba returns a Dba (AdminAPI) object, not available for MariaDB.
@@ -46,7 +61,7 @@ shcore::Value Mysqlsh::get_member(const std::string &) const { return {}; }
 #endif
 
 #ifdef HAVE_ADMIN_API
-REGISTER_HELP_FUNCTION(connectDba, Mysqlsh);
+REGISTER_HELP_FUNCTION(connectDba, mysqlsh);
 REGISTER_HELP_FUNCTION_TEXT(MYSQLSH_CONNECTDBA, R"*(
 Creates a new Dba object for the given target server.
 
@@ -74,12 +89,12 @@ std::shared_ptr<dba::Dba> Mysqlsh::connect_dba(
 #endif
 #endif  // HAVE_ADMIN_API
 
-REGISTER_HELP_FUNCTION(threadInit, Mysqlsh);
+REGISTER_HELP_FUNCTION(threadInit, mysqlsh);
 REGISTER_HELP_FUNCTION_TEXT(MYSQLSH_THREADINIT, R"*(
-Perform thread specific setup required to use libmysql etc.
+Prepares the current thread for opening database sessions.
 
-<<<threadInit>>>() and <<<threadEnd>>>() must be called before and after
-MySQL connection related functions are executed from a thread.
+A thread that a script starts calls <<<threadInit>>>() before it opens a
+database session, and <<<threadEnd>>>() when it is done with them.
 )*");
 
 /**
@@ -95,12 +110,12 @@ None Mysqlsh::thread_init() {}
 void Mysqlsh::thread_init() { mysqlsh::thread_init(); }
 #endif
 
-REGISTER_HELP_FUNCTION(threadEnd, Mysqlsh);
+REGISTER_HELP_FUNCTION(threadEnd, mysqlsh);
 REGISTER_HELP_FUNCTION_TEXT(MYSQLSH_THREADEND, R"*(
-Perform thread specific cleanup of threadInit().
+Cleans up what <<<threadInit>>>() set up for the current thread.
 
-<<<threadInit>>>() and <<<threadEnd>>>() must be called before and after
-MySQL connection related functions are executed from a thread.
+A thread that a script starts calls <<<threadInit>>>() before it opens a
+database session, and <<<threadEnd>>>() when it is done with them.
 )*");
 
 /**
@@ -116,7 +131,7 @@ None Mysqlsh::thread_end() {}
 void Mysqlsh::thread_end() { mysqlsh::thread_end(); }
 #endif
 
-REGISTER_HELP_FUNCTION(openSshSession, Mysqlsh);
+REGISTER_HELP_FUNCTION(openSshSession, mysqlsh);
 REGISTER_HELP_FUNCTION_TEXT(MYSQLSH_OPENSSHSESSION, R"*(
 Opens an SSH session for running commands and copying files on a host.
 
@@ -127,6 +142,9 @@ Opens an SSH session for running commands and copying files on a host.
 Nothing is read from ~/.ssh/config or ~/.ssh/known_hosts, and nothing is
 ever prompted for on the terminal: secrets come from the options, from
 functions given in them, or from the secret store. Secrets are never logged.
+
+The session's commands, run() and start(), need a POSIX host, such as
+Linux, macOS or BSD: on a Windows host they do not run.
 
 The options are:
 

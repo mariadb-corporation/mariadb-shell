@@ -424,7 +424,7 @@ Ssh_remote_command::Options command_options(
 // ===========================================================================
 // SshCommand
 
-REGISTER_HELP_CLASS(SshCommand, Mysqlsh);
+REGISTER_HELP_CLASS(SshCommand, mysqlsh);
 REGISTER_HELP(SSHCOMMAND_BRIEF, "A command running on a host over SSH.");
 REGISTER_HELP(SSHCOMMAND_DETAIL,
               "Created by SshSession.<<<start>>>(). Every method may be "
@@ -569,7 +569,7 @@ void SshCommand::cancel() { m_command->cancel(); }
 // ===========================================================================
 // SshTransfer
 
-REGISTER_HELP_CLASS(SshTransfer, Mysqlsh);
+REGISTER_HELP_CLASS(SshTransfer, mysqlsh);
 REGISTER_HELP(SSHTRANSFER_BRIEF, "A file copied to or from a host over SFTP.");
 REGISTER_HELP(SSHTRANSFER_DETAIL,
               "Created by SshSession.<<<startUpload>>>() and "
@@ -621,7 +621,7 @@ void SshTransfer::cancel() { m_transfer->cancel(); }
 // ===========================================================================
 // SshSession
 
-REGISTER_HELP_CLASS(SshSession, Mysqlsh);
+REGISTER_HELP_CLASS(SshSession, mysqlsh);
 REGISTER_HELP(SSHSESSION_BRIEF,
               "An SSH connection for running commands and copying files.");
 REGISTER_HELP(SSHSESSION_DETAIL,
@@ -768,6 +768,10 @@ for that shell. The process-id report put in front of every command and the
 kill(1) of signal() and cancel() run through sh(1), so they work with any
 login shell, csh and fish included.
 
+Commands need a POSIX host, such as Linux, macOS or BSD. On a Windows host
+they do not run: with its default shell, cmd.exe, they end with exit code 1
+and an error from cmd.exe on stderr.
+
 The options are:
 
 @li <b>env</b>: dictionary - environment variables, set with env(1) on the
@@ -811,7 +815,7 @@ and error 54605 is raised. Default: no limit. A command that is just quiet
 is never ended otherwise.
 
 With onOutput, stdout and stderr in the result are empty. A non-zero exit is
-a result, not an error.
+a result, not an error. Like start(), it needs a POSIX host.
 )*");
 shcore::Dictionary_t SshSession::run(const shcore::Value &command,
                                      const shcore::Dictionary_t &options) {
