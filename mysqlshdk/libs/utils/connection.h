@@ -41,14 +41,25 @@ namespace mysqlshdk {
 
 using mysqlshdk::db::uri::Uri_serializable;
 
+/**
+ * The schemes of a database connection. `mysqlx` names the X protocol, so a
+ * build without it does not accept the scheme at all.
+ */
+inline std::unordered_set<std::string> default_connection_schemes() {
+#ifdef HAVE_X_PROTOCOL
+  return {"mariadb", "mysql", "mysqlx"};
+#else
+  return {"mariadb", "mysql"};
+#endif
+}
+
 class SHCORE_PUBLIC IConnection : public Uri_serializable {
  public:
   IConnection(std::string options_name,
               utils::nullable_options::Comparison_mode mode =
                   utils::nullable_options::Comparison_mode::CASE_INSENSITIVE,
-              std::unordered_set<std::string> allowed_schemes = {"mariadb",
-                                                                 "mysql",
-                                                                 "mysqlx"})
+              std::unordered_set<std::string> allowed_schemes =
+                  default_connection_schemes())
       : Uri_serializable(std::move(allowed_schemes)),
         m_mode(mode),
         m_options(m_mode, std::move(options_name)) {

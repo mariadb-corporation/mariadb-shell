@@ -1107,9 +1107,12 @@ TEST_F(Shell_cmdline_options, test_session_type_conflicts) {
   test_session_type_conflicts("mysql://root@localhost", "--sqlx", 1);
   test_session_type_conflicts("mysqlx://root@localhost", "--sqlc", 1);
   test_session_type_conflicts("mysql://root@localhost", "--mysqlx", 0);
-#endif
 
   test_session_type_conflicts("mysqlx://root@localhost", "--mysql", 0);
+#endif
+
+  test_session_type_conflicts("mariadb://root@localhost", "--sqlc", 0);
+  test_session_type_conflicts("mariadb://root@localhost", "--mysql", 0);
 }
 
 TEST_F(Shell_cmdline_options, test_positional_argument) {
@@ -1195,6 +1198,7 @@ TEST_F(Shell_cmdline_options, test_positional_argument) {
   std::cerr.rdbuf(backup);
 }
 
+#ifdef HAVE_X_PROTOCOL
 TEST_F(Shell_cmdline_options, override_session_type) {
   // first option then uri
   {
@@ -1272,9 +1276,10 @@ TEST_F(Shell_cmdline_options, override_session_type) {
         "Option --sqlx cannot be combined with URI scheme mysql://\n");
   }
 }
+#endif  // HAVE_X_PROTOCOL
 
 TEST_F(Shell_cmdline_options, override_user) {
-  char uri[] = "--uri=mysqlx://root@localhost";
+  char uri[] = "--uri=mariadb://root@localhost";
   char *argv0[] = {const_cast<char *>("ut"), const_cast<char *>("--user=guest"),
                    uri, NULL};
 
@@ -1288,7 +1293,7 @@ TEST_F(Shell_cmdline_options, override_user) {
 TEST_F(Shell_cmdline_options, override_password) {
   {
     char pwd[] = {"--password=example"};
-    char uri[] = {"--uri=mysqlx://root:password@localhost"};
+    char uri[] = {"--uri=mariadb://root:password@localhost"};
     char *argv0[] = {const_cast<char *>("ut"), pwd, uri, NULL};
 
     test_overriding_options("--password --uri", 3, argv0, "password",
@@ -1296,7 +1301,7 @@ TEST_F(Shell_cmdline_options, override_password) {
   }
   {
     char pwd[] = {"--password=example"};
-    char uri[] = {"--uri=mysqlx://root:password@localhost"};
+    char uri[] = {"--uri=mariadb://root:password@localhost"};
     char *argv1[] = {const_cast<char *>("ut"), uri, pwd, NULL};
 
     test_overriding_options("--password --uri", 3, argv1, "password",
@@ -1305,7 +1310,7 @@ TEST_F(Shell_cmdline_options, override_password) {
 }
 
 TEST_F(Shell_cmdline_options, override_host) {
-  char uri[] = "--uri=mysqlx://root:password@localhost";
+  char uri[] = "--uri=mariadb://root:password@localhost";
   char *argv0[] = {const_cast<char *>("ut"),
                    const_cast<char *>("--host=127.0.0.1"), uri, NULL};
 
@@ -1353,7 +1358,7 @@ TEST_F(Shell_cmdline_options, conflicts_passwords_from_stdin_and_no_wizard) {
 }
 
 TEST_F(Shell_cmdline_options, override_port) {
-  char uri[] = {"--uri=mysqlx://root:password@localhost:3307"};
+  char uri[] = {"--uri=mariadb://root:password@localhost:3307"};
   char *argv0[] = {const_cast<char *>("ut"), const_cast<char *>("--port=3306"),
                    uri, NULL};
   test_overriding_options("--port --uri", 3, argv0, "port", "3307");
@@ -1365,7 +1370,7 @@ TEST_F(Shell_cmdline_options, override_socket) {
   char uri[] = "--uri=mysql://root@\\\\.\\named.pipe";
 #else   // !_WIN32
   char socket[] = "/socket";
-  char uri[] = "--uri=mysqlx://root@/socket";
+  char uri[] = "--uri=mariadb://root@/socket";
 #endif  // !_WIN32
   char *argv0[] = {const_cast<char *>("ut"),
                    const_cast<char *>("--socket=/path/to/socket"), uri, NULL};

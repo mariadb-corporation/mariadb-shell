@@ -114,7 +114,7 @@ These are gated out for MariaDB (the rest of the shell — SQL mode, dump/load,
 | Feature | Why | Effect on MariaDB build |
 |---|---|---|
 | **JavaScript** | GraalVM/Truffle not provided | `HAVE_JS` off (already the default) |
-| **X protocol / X DevAPI** | libmysqlxclient + protobuf are MySQL-only | `mysqlx://`, collections, X sessions removed; `db/mysqlx/*`, `modules/devapi/*` (X parts), protobuf, lz4 excluded from the build |
+| **X protocol / X DevAPI** | libmysqlxclient + protobuf are MySQL-only | `mysqlx://` (not in `IConnection`'s scheme set, so the URI parser rejects it), collections, X sessions removed; `db/mysqlx/*`, `modules/devapi/*` (X parts), protobuf, lz4 excluded from the build |
 | **AdminAPI** | InnoDB Cluster/ReplicaSet/ClusterSet are MySQL-specific | `dba` global, `cluster`/`rs`/`clusterset`, `modules/adminapi/*` excluded |
 | **Upgrade Checker** | its checks are MySQL's upgrade rules | `util.checkForServerUpgrade()` and `modules/util/upgrade_checker/*` excluded (`HAVE_UPGRADE_CHECKER`), and with them dump's `skipUpgradeChecks` option |
 | **`util.upgradeAuthMethod()`** | migrates accounts off `mysql_native_password`, which MySQL deprecated (8.0) and removed (9.0); in MariaDB it is the default and not deprecated | the Python plugin skips registering it (`common.is_mariadb_build()` in `python/plugins/util`), `util.changePassword()` no longer warns about `mysql_native_password`, and the `\help mysql_native_password` topic is compiled out (`#ifndef MARIADB_BUILD`). Against a MariaDB server the MySQL build's `upgradeAuthMethod()` decides by vendor, not version, and refuses, saying why (it used to report a native account as not using `mysql_native_password`, since MariaDB's `SHOW CREATE USER` writes `IDENTIFIED BY PASSWORD` for one) |
