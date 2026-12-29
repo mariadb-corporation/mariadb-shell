@@ -1892,3 +1892,18 @@ nothing after an opening quote. `Shell_command_provider::complete_source_path()`
 ([src/mysqlsh/mysql_shell.cc](src/mysqlsh/mysql_shell.cc)) looks the path up
 without a typed `"` or `'` and gives back in `"` every completion that was
 quoted or contains whitespace, closed for a file and open for a directory.
+
+### 15.5 `*SECRET*` in the default ignore patterns
+
+`history.sql.ignorePattern` (also `--histignore`, which the system log uses
+too) and `logSql.ignorePatternUnsafe` default to
+`*IDENTIFIED*:*PASSWORD*:*SECRET*`; upstream's default has no `*SECRET*`. It
+keeps the REST statements that take an `APP SECRET` (`CREATE` and `ALTER REST
+AUTH APP`) out of the history, the system log and the SQL log, as
+`*IDENTIFIED*` does for `CREATE REST USER ... IDENTIFIED BY`
+([mysqlshdk/shellcore/shell_options.cc](mysqlshdk/shellcore/shell_options.cc)).
+The statements the REST module runs for them write the app secret and the
+password hash with `sql::Value::secret()`
+([mysqlshdk/libs/mrs/sql.h](mysqlshdk/libs/mrs/sql.h)), between the
+`/*((*/ ... /*))*/` markers that the SQL log shows as `****`.
+

@@ -1038,7 +1038,7 @@ Id add_auth_app(Db_session *session, const Auth_app_definition &definition) {
   insert.set("id", Value::id(id));
   set_auth_app_columns(&insert, definition);
   insert.set("url_direct_auth", definition.url_direct_auth);
-  insert.set("access_token", definition.access_token);
+  insert.set("access_token", Value::secret(definition.access_token));
   insert.set("options", definition.options);
   session->execute(insert);
   return id;
@@ -1060,7 +1060,7 @@ void replace_auth_app(Db_session *session, const Auth_app &auth_app,
   // The secret of another vendor does not carry over
   if (definition.access_token ||
       definition.auth_vendor_id != auth_app.auth_vendor_id) {
-    update.set("access_token", definition.access_token);
+    update.set("access_token", Value::secret(definition.access_token));
   }
   update.where("id", Value::id(auth_app.id));
   session->execute(update);
@@ -1079,7 +1079,9 @@ void update_auth_app(Db_session *session, const Id &id,
     update.set("default_role_id", Value::id(*changes.default_role_id));
   }
   update.set_if("url", changes.url);
-  update.set_if("access_token", changes.access_token);
+  if (changes.access_token) {
+    update.set("access_token", Value::secret(*changes.access_token));
+  }
   update.set_if("app_id", changes.app_id);
 
   if (update.empty()) return;
@@ -1244,7 +1246,7 @@ Id add_user(Db_session *session, const User_definition &definition) {
   insert.set("id", Value::id(id));
   insert.set("auth_app_id", Value::id(definition.auth_app_id));
   set_user_columns(&insert, definition);
-  insert.set("auth_string", auth_string);
+  insert.set("auth_string", Value::secret(auth_string));
   if (session->execute(insert) == 0) {
     throw std::runtime_error("Failed to insert the new user.");
   }
@@ -1258,8 +1260,9 @@ void replace_user(Db_session *session, const User &user,
   // An absent password keeps the stored one: a deployment must not reset
   // the passwords users have changed since
   if (definition.password) {
-    update.set("auth_string",
-               auth_string_of(session, user.auth_app_id, definition.password));
+    update.set("auth_string", Value::secret(auth_string_of(
+                                  session, user.auth_app_id,
+                                  definition.password)));
   }
   update.where("id", Value::id(user.id));
   session->execute(update);
@@ -1274,7 +1277,8 @@ void update_user(Db_session *session, const User &user,
           "Password change not supported for the authentication method");
     }
     check_password(*changes.password);
-    update.set("auth_string", hash_password(*changes.password));
+    update.set("auth_string",
+               Value::secret(hash_password(*changes.password)));
   }
   update.set_if("login_permitted", changes.login_permitted);
   update.set_if("email", changes.email);

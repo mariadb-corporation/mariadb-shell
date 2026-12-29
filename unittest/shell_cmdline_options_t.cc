@@ -856,7 +856,7 @@ TEST_F(Shell_cmdline_options, default_values) {
   EXPECT_TRUE(!options.connection_options().has_compression_level());
   EXPECT_EQ("error", options.log_sql);
   EXPECT_EQ("*SELECT*:SHOW*", options.log_sql_ignore);
-  EXPECT_EQ("*IDENTIFIED*:*PASSWORD*", options.log_sql_ignore_unsafe);
+  EXPECT_EQ("*IDENTIFIED*:*PASSWORD*:*SECRET*", options.log_sql_ignore_unsafe);
 
 #if defined(_WIN32) && !defined(MARIADB_BUILD)
   EXPECT_FALSE(options.connection_options().has_kerberos_auth_mode());

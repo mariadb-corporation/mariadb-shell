@@ -41,7 +41,7 @@
 |*PATTERN*|
 |"history.sql.ignorePattern": "*PATTERN*"|
 ||
-|*IDENTIFIED*:*PASSWORD*|
+|*IDENTIFIED*:*PASSWORD*:*SECRET*|
 
 //@ history.sql.syslog update and set back to default using shell.options
 ||
@@ -156,7 +156,7 @@
 ||
 |*PATTERN*|
 ||
-|*IDENTIFIED*:*PASSWORD*|
+|*IDENTIFIED*:*PASSWORD*:*SECRET*|
 
 //@ history.sql.syslog update and set back to default using \option
 ||
@@ -289,14 +289,14 @@
  devapi.dbObjectHandles          true
  history.autoSave                true
  history.maxSize                 1000
- history.sql.ignorePattern       *IDENTIFIED*:*PASSWORD*
+ history.sql.ignorePattern       *IDENTIFIED*:*PASSWORD*:*SECRET*
  history.sql.syslog              false
  interactive                     true
  logFile                         <<<testutil.getShellLogPath()>>>
  logLevel                        5
  logSql                          error
  logSql.ignorePattern            *SELECT*:SHOW*
- logSql.ignorePatternUnsafe      *IDENTIFIED*:*PASSWORD*
+ logSql.ignorePatternUnsafe      *IDENTIFIED*:*PASSWORD*:*SECRET*
  mysqlPluginDir                  [[*]]plugins
  oci.configFile                  <<<_defaultOciConfigFile>>>
  oci.profile                     DEFAULT
@@ -329,14 +329,14 @@
  devapi.dbObjectHandles          true (Compiled default)
  history.autoSave                true (Compiled default)
  history.maxSize                 1000 (Compiled default)
- history.sql.ignorePattern       *IDENTIFIED*:*PASSWORD* (Compiled default)
+ history.sql.ignorePattern       *IDENTIFIED*:*PASSWORD*:*SECRET* (Compiled default)
  history.sql.syslog              false (Compiled default)
  interactive                     true (Compiled default)
  logFile                         <<<testutil.getShellLogPath()>>> (Compiled default)
  logLevel                        5 (Compiled default)
  logSql                          error (Compiled default)
  logSql.ignorePattern            *SELECT*:SHOW* (Compiled default)
- logSql.ignorePatternUnsafe      *IDENTIFIED*:*PASSWORD* (Compiled default)
+ logSql.ignorePatternUnsafe      *IDENTIFIED*:*PASSWORD*:*SECRET* (Compiled default)
  mysqlPluginDir                  [[*]]plugins (Compiled default)
  oci.configFile                  <<<_defaultOciConfigFile>>> (Compiled default)
  oci.profile                     DEFAULT (Compiled default)
@@ -440,14 +440,14 @@
  devapi.dbObjectHandles          true
  history.autoSave                true
  history.maxSize                 1000
- history.sql.ignorePattern       *IDENTIFIED*:*PASSWORD*
+ history.sql.ignorePattern       *IDENTIFIED*:*PASSWORD*:*SECRET*
  history.sql.syslog              false
  interactive                     true
  logFile                         <<<testutil.getShellLogPath()>>>
  logLevel                        5
  logSql                          error
  logSql.ignorePattern            *SELECT*:SHOW*
- logSql.ignorePatternUnsafe      *IDENTIFIED*:*PASSWORD*
+ logSql.ignorePatternUnsafe      *IDENTIFIED*:*PASSWORD*:*SECRET*
  mysqlPluginDir                  [[*]]plugins
  oci.configFile                  <<<_defaultOciConfigFile>>>
  oci.profile                     DEFAULT
@@ -481,14 +481,14 @@ Switching to SQL mode... Commands end with ;
  devapi.dbObjectHandles          true (Compiled default)
  history.autoSave                true (Compiled default)
  history.maxSize                 1000 (Compiled default)
- history.sql.ignorePattern       *IDENTIFIED*:*PASSWORD* (Compiled default)
+ history.sql.ignorePattern       *IDENTIFIED*:*PASSWORD*:*SECRET* (Compiled default)
  history.sql.syslog              false (Compiled default)
  interactive                     true (Compiled default)
  logFile                         <<<testutil.getShellLogPath()>>> (Compiled default)
  logLevel                        5 (Compiled default)
  logSql                          error (Compiled default)
  logSql.ignorePattern            *SELECT*:SHOW* (Compiled default)
- logSql.ignorePatternUnsafe      *IDENTIFIED*:*PASSWORD* (Compiled default)
+ logSql.ignorePatternUnsafe      *IDENTIFIED*:*PASSWORD*:*SECRET* (Compiled default)
  mysqlPluginDir                  [[*]]plugins (Compiled default)
  oci.configFile                  <<<_defaultOciConfigFile>>> (Compiled default)
  oci.profile                     DEFAULT (Compiled default)

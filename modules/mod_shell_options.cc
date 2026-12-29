@@ -162,7 +162,7 @@ out SQL queries to be logged when <b>logSql</b> is set to "on". Default:
 
 @li <b>logSql.ignorePatternUnsafe</b>: Colon separated list of glob patterns to
 filter out SQL queries to be logged when <b>logSql</b> is set to "all". Default:
-*IDENTIFIED*:*PASSWORD*
+*IDENTIFIED*:*PASSWORD*:*SECRET*
 
 @li <b>mysqlPluginDir</b>: Directory for client-side authentication plugins
 

@@ -111,6 +111,22 @@ class Value {
     v.m_data = std::move(sql);
     return v;
   }
+  // A secret text (a password hash, an app secret): its literal is wrapped
+  // in the /*((*/ ... /*))*/ markers, which the shell's SQL log shows as
+  // ****. An empty optional is NULL.
+  static Value secret(std::string_view v) {
+    Value value;
+    value.m_kind = Kind::secret;
+    value.m_data = v;
+    return value;
+  }
+  static Value secret(const std::string &v) {
+    return secret(std::string_view(v));
+  }
+  static Value secret(const char *v) { return secret(std::string_view(v)); }
+  static Value secret(const std::optional<std::string> &v) {
+    return v ? secret(std::string_view(*v)) : Value();
+  }
   // The value, or the column's DEFAULT when the optional is empty: for the
   // columns that an INSERT and an UPDATE writing the same row anew share.
   template <typename T>
@@ -128,7 +144,7 @@ class Value {
   std::string render(const Quoting &quoting) const;
 
  private:
-  enum class Kind { null, raw, text };
+  enum class Kind { null, raw, text, secret };
   Kind m_kind = Kind::null;
   std::string m_data;
 };

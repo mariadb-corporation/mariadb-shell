@@ -175,7 +175,7 @@ See [Output Formats](using-mariadb-shell/output-formats.md).
 | Option | Description |
 | --- | --- |
 | `--quiet-start[=<level>]` | Don't print startup information. `1`, the default value, suppresses the version banner. `2` suppresses everything except errors. |
-| `--histignore=<patterns>` | Colon-separated glob patterns for SQL statements that are not saved in the command history and not sent to the system log. The default is `*IDENTIFIED*:*PASSWORD*`. |
+| `--histignore=<patterns>` | Colon-separated glob patterns for SQL statements that are not saved in the command history and not sent to the system log. The default is `*IDENTIFIED*:*PASSWORD*:*SECRET*`. |
 | `--name-cache[=<bool>]` | Cache schema, table, and column names automatically for autocompletion. Enabled by default. |
 | `-A`, `--no-name-cache` | Don't load names for autocompletion automatically. Load them on demand with `\rehash`. |
 | `--wizard[=<bool>]` | Allow interactive prompts, such as password prompts and confirmations. Enabled by default. |

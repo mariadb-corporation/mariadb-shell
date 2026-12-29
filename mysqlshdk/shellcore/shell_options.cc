@@ -767,10 +767,10 @@ Shell_options::Shell_options(
         SHCORE_LOG_SQL_IGNORE,
         "Colon separated list of SQL statement patterns to filter out, unless logSql is set to 'all' or 'unfiltered'."
         "Default: *SELECT*:SHOW*")
-    (&storage.log_sql_ignore_unsafe, "*IDENTIFIED*:*PASSWORD*",
+    (&storage.log_sql_ignore_unsafe, "*IDENTIFIED*:*PASSWORD*:*SECRET*",
         SHCORE_LOG_SQL_IGNORE_UNSAFE,
         "Colon separated list of SQL statement patterns to filter out, unless logSql is set to 'unfiltered'."
-        "Default: *IDENTIFIED*:*PASSWORD*");
+        "Default: *IDENTIFIED*:*PASSWORD*:*SECRET*");
 
   add_startup_options(true)
 #ifdef MARIADB_BUILD
@@ -929,7 +929,7 @@ Shell_options::Shell_options(
     (&storage.history_max_size, 1000, SHCORE_HISTORY_MAX_SIZE,
         "Max. number of entries to keep in the command line history.",
         shcore::opts::Range<int>(0, std::numeric_limits<int>::max()))
-    (&storage.histignore, "*IDENTIFIED*:*PASSWORD*", SHCORE_HISTIGNORE,
+    (&storage.histignore, "*IDENTIFIED*:*PASSWORD*:*SECRET*", SHCORE_HISTIGNORE,
         cmdline("--histignore=<filters>"), "Shell's history ignore list.")
     (&storage.history_autosave, true, SHCORE_HISTORY_AUTOSAVE,
         "Automatically persist command line history when exiting the Shell.")

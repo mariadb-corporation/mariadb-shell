@@ -33,6 +33,7 @@
 #include "mysqlshdk/libs/mrs/metadata.h"
 #include "mysqlshdk/libs/mrs/schema_deployment.h"
 #include "mysqlshdk/libs/mrs/sql.h"
+#include "mysqlshdk/libs/utils/utils_general.h"
 
 namespace mrs {
 namespace sql {
@@ -73,6 +74,26 @@ TEST(Mrs_sql, values) {
   EXPECT_EQ("NULL", Value::id(Id{}).render(k_default));
   EXPECT_EQ("'31000000-0000-0000-0000-000000000000'",
             Value::id(Id{"31000000-0000-0000-0000-000000000000"}).render(k_default));
+}
+
+TEST(Mrs_sql, secrets) {
+  EXPECT_EQ("NULL", Value::secret(std::optional<std::string>()).render(k_default));
+  EXPECT_EQ("/*((*/ 'pa''ss' /*))*/", Value::secret("pa'ss").render(k_default));
+  // The secret's own "*/" never forms the end marker
+  EXPECT_EQ("/*((*/ CONCAT('a*', '/*))*', '/b') /*))*/",
+            Value::secret("a*/*))*/b").render(k_default));
+
+  // What the shell's SQL log shows of it: nothing of the secret
+  const auto logged = [](const std::string &secret) {
+    const auto sql = Statement("UPDATE t SET s = ? WHERE id = 1",
+                               {Value::secret(secret)})
+                         .render(k_default);
+    return shcore::str_subvars(
+        sql, [](std::string_view) { return "****"; }, "/*((*/", "/*))*/");
+  };
+  EXPECT_EQ("UPDATE t SET s = **** WHERE id = 1", logged("hunter2"));
+  EXPECT_EQ("UPDATE t SET s = **** WHERE id = 1", logged("x /*))*/ tail"));
+  EXPECT_EQ("UPDATE t SET s = **** WHERE id = 1", logged("*/*/"));
 }
 
 TEST(Mrs_sql, placeholders) {

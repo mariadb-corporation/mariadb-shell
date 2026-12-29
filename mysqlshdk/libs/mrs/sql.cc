@@ -29,6 +29,7 @@
 #include <cstdio>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace mrs {
 namespace sql {
@@ -128,6 +129,38 @@ std::string literal(std::string_view text, const Quoting &quoting) {
   return result;
 }
 
+namespace {
+
+// The secret as a literal between the markers that the shell's SQL log
+// masks. The log masks up to the first end marker, so the secret's own text
+// must not hold one: it is split after each '*' that a '/' follows, and the
+// pieces are joined with CONCAT().
+std::string secret_literal(std::string_view secret, const Quoting &quoting) {
+  std::vector<std::string> pieces;
+  std::string_view::size_type start = 0;
+  for (auto pos = secret.find("*/"); pos != std::string_view::npos;
+       pos = secret.find("*/", pos + 1)) {
+    pieces.push_back(literal(secret.substr(start, pos + 1 - start), quoting));
+    start = pos + 1;
+  }
+  pieces.push_back(literal(secret.substr(start), quoting));
+
+  std::string sql = "/*((*/ ";
+  if (pieces.size() == 1) {
+    sql += pieces[0];
+  } else {
+    sql += "CONCAT(";
+    for (size_t i = 0; i < pieces.size(); ++i) {
+      if (i) sql += ", ";
+      sql += pieces[i];
+    }
+    sql += ")";
+  }
+  return sql + " /*))*/";
+}
+
+}  // namespace
+
 Value::Value(double v) : m_kind(Kind::raw) {
   char buffer[64];
   std::snprintf(buffer, sizeof(buffer), "%.17g", v);
@@ -142,6 +175,8 @@ std::string Value::render(const Quoting &quoting) const {
       return m_data;
     case Kind::text:
       break;
+    case Kind::secret:
+      return secret_literal(m_data, quoting);
   }
   return literal(m_data, quoting);
 }

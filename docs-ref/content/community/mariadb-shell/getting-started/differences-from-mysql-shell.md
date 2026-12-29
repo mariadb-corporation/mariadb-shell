@@ -76,6 +76,7 @@ MariaDB Connector/C replaces the MySQL client library, and some MySQL 8.0 client
 | `decimal` columns in `shell.create_result()` | A result built by a SQL handler or a script can have exact decimal columns, given as numbers or strings, which are shown and written to JSON as exact numbers. A `float` column holds single-precision values; in MySQL Shell it is a double. See [SQL Handlers](../extending-mariadb-shell/sql-handlers.md). |
 | Quoted `\source` paths | Tab completes the path of `\source` in double quotes when it contains spaces, and after an opening quote, so the completed command runs. See [Autocompletion](../using-mariadb-shell/autocompletion.md). |
 | `C.UTF-8` locale fallback | Where the `en_US.UTF-8` locale is not installed, as in slim container images, the shell uses `C.UTF-8` instead of warning on every run. |
+| Secrets kept out of history and logs | `history.sql.ignorePattern` and `logSql.ignorePatternUnsafe` default to `*IDENTIFIED*:*PASSWORD*:*SECRET*`, adding `*SECRET*` for the REST statements that take an `APP SECRET`. See [Editing and History](../using-mariadb-shell/editing-and-history.md). |
 | SQLSTATE of errors in Python | `mysqlsh.DBError.sqlstate` holds the SQLSTATE of a failed statement, and an error that a plugin lets through, or raises with a SQLSTATE, keeps it on the way back, such as `DBError 1146 (42S02): …`. In MySQL Shell, `sqlstate` is always `None` and the shell shows `MySQL Error 1146: …` (without the SQLSTATE). See [Plugins](../extending-mariadb-shell/plugins.md). |
 
 ## Renamed Items
