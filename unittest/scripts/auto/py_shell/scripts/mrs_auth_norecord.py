@@ -611,6 +611,27 @@ EXPECT_EQ("REST ROLE `optioned` dropped successfully.", rest_info("DROP REST ROL
 EXPECT_EQ("REST ROLE `otherRole` dropped successfully.", rest_info("DROP REST ROLE \"otherRole\" ON /other"))
 EXPECT_EQ([["Full Access", "", "Full access to all rest_objects", None, ""]], roles_rows("SHOW REST ROLES ON ANY SERVICE"))
 
+#@<> Secrets stay out of the SQL log
+# The app secret and the password hash are written as values of the
+# statements the module runs, which the shell masks in its SQL log
+shell.options["logSql"] = "unfiltered"
+WIPE_SHELL_LOG()
+rest("CREATE REST AUTH APP \"logged\" VENDOR \"Facebook\" URL \"https://fb.example.com\" CLIENT ID \"id2\" CLIENT SECRET \"Secr3tOne*/end\"")
+rest("ALTER REST AUTH APP \"logged\" APP SECRET \"Secr3tTwo\"")
+rest("CREATE OR REPLACE REST AUTH APP \"logged\" VENDOR \"Facebook\" URL \"https://fb.example.com\" CLIENT ID \"id2\" CLIENT SECRET \"Secr3tThree\"")
+rest("CREATE REST USER \"logger\"@\"MRS App\" IDENTIFIED BY \"L0gged!Pass\"")
+rest("CREATE OR REPLACE REST USER \"logger\"@\"MRS App\" IDENTIFIED BY \"L0gged!Pass2\"")
+rest("ALTER REST USER \"logger\"@\"MRS App\" IDENTIFIED BY \"L0gged!Pass3\"")
+shell.options["logSql"] = "error"
+EXPECT_SHELL_LOG_CONTAINS("access_token")
+EXPECT_SHELL_LOG_CONTAINS("auth_string")
+EXPECT_SHELL_LOG_NOT_CONTAINS("Secr3t")
+EXPECT_SHELL_LOG_NOT_CONTAINS("$A$005$")
+EXPECT_SHELL_LOG_NOT_CONTAINS("L0gged")
+EXPECT_EQ("Secr3tThree", query_one("SELECT access_token FROM mariadb_rest_service.auth_app WHERE name = 'logged'"))
+rest("DROP REST USER \"logger\"@\"MRS App\"")
+rest("DROP REST AUTH APP \"logged\"")
+
 #@<> DROP REST AUTH APP
 EXPECT_THROWS(lambda: rest("DROP REST AUTH APP \"nope\""), "Failed to drop the REST AUTH APP `nope`. The given REST AUTH APP `nope` could not be found.")
 EXPECT_EQ("REST AUTH APP `nope` dropped successfully.", rest_info("DROP REST AUTH APP IF EXISTS \"nope\""))

@@ -72,7 +72,7 @@ DESCRIPTION
         *SELECT*:*SHOW*
       - logSql.ignorePatternUnsafe: Colon separated list of glob patterns to
         filter out SQL queries to be logged when logSql is set to "all".
-        Default: *IDENTIFIED*:*PASSWORD*
+        Default: *IDENTIFIED*:*PASSWORD*:*SECRET*
       - mysqlPluginDir: Directory for client-side authentication plugins
       - oci.configFile: Path to OCI (Oracle Cloud Infrastructure) configuration
         file

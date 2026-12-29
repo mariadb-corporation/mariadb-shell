@@ -24,7 +24,7 @@ The options object acts as a dictionary, it may contain the following attributes
 * `logLevel`: current log level, allowed values are integers between 1 and 8, or one of: "none", "internal", "error", "warning", "info", "debug", "debug2", "debug3". If value is prefixed with '@', log messages are also written to the stderr.
 * `logSql`: Log SQL statements: off - none of SQL statements will be logged; error (default) - SQL statement with error message will be logged only when error occurs; on - all SQL statements will be logged except these which match any of `logSql.ignorePattern` and `logSql.ignorePatternUnsafe` glob pattern; all - all SQL statements will be logged except these which match any of `logSql.ignorePatternUnsafe` glob pattern; unfiltered - all SQL statements will be logged
 * `logSql.ignorePattern`: Colon separated list of glob patterns to filter out SQL queries to be logged when `logSql` is set to "on". Default: \*SELECT\*:\*SHOW\*
-* `logSql.ignorePatternUnsafe`: Colon separated list of glob patterns to filter out SQL queries to be logged when `logSql` is set to "all". Default: \*IDENTIFIED\*:\*PASSWORD\*
+* `logSql.ignorePatternUnsafe`: Colon separated list of glob patterns to filter out SQL queries to be logged when `logSql` is set to "all". Default: \*IDENTIFIED\*:\*PASSWORD\*:\*SECRET\*
 * `mysqlPluginDir`: Directory for client-side authentication plugins
 * `oci.configFile`: Path to OCI (Oracle Cloud Infrastructure) configuration file
 * `oci.profile`: Specify which section in oci.configFile will be used as profile settings
