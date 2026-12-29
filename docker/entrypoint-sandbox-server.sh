@@ -121,13 +121,17 @@ cmake -S "$SRC_DIR" -B "$BUILD_DIR" -G Ninja \
 # 2. Build the minimal server, then the sandbox plugins/tools it needs on top
 cmake --build "$BUILD_DIR" --parallel "$(nproc)" --target minbuild
 
+# auth_parsec only where the server has it: the PARSEC plugin arrived in 11.6.
+OPTIONAL_TARGETS=()
+[ -d "$SRC_DIR/plugin/auth_parsec" ] && OPTIONAL_TARGETS+=(auth_parsec)
 cmake --build "$BUILD_DIR" --parallel "$(nproc)" --target \
   archive blackhole disks federated federatedx aria_ftdump aria_chk aria_pack \
   aria_read_log aria_dump_log sphinx spider auth_ed25519 auth_mysql_sha2 \
-  auth_parsec file_key_management locales handlersocket mariadbd-safe-helper \
+  file_key_management locales handlersocket mariadbd-safe-helper \
   metadata_lock_info password_reuse_check query_cache_info query_response_time \
   server_audit simple_password_check sql_errlog type_mysql_json innochecksum \
-  resolveip mariadb-backup mbstream mariadb mariadb-check wsrep_info
+  resolveip mariadb-backup mbstream mariadb mariadb-check wsrep_info \
+  "${OPTIONAL_TARGETS[@]}"
 
 echo "==> Build finished successfully."
 
