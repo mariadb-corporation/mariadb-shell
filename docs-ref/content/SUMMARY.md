@@ -62,6 +62,7 @@
       * [Starting the MCP Server](community/mariadb-shell/mcp-server/starting-the-mcp-server.md)
       * [Dump and Load Tools](community/mariadb-shell/mcp-server/dump-and-load-tools.md)
       * [REST Daemon Tools](community/mariadb-shell/mcp-server/rest-daemon-tools.md)
+      * [Deployment Tools](community/mariadb-shell/mcp-server/deployment-tools.md)
       * [Connecting MCP Clients](community/mariadb-shell/mcp-server/connecting-mcp-clients.md)
       * [Multi-Tenant Mode](community/mariadb-shell/mcp-server/multi-tenant-mode.md)
       * [OAuth Authentication](community/mariadb-shell/mcp-server/oauth-authentication.md)
