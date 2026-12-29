@@ -1,5 +1,10 @@
 # Database Schema Change Log for `mariadb_rest_service`
 
+## 5.0.1
+
+- `rest_daemon_status_downsample` takes from the status variable list in `rest_daemon.attributes`, which the daemon account writes, only names that are identifiers and columns that are counter columns of `rest_daemon_status`, and quotes the columns; other entries are skipped. Before, the names went into the aggregation statement as they were, so the account could run SQL of its own with the privileges of the account that runs the hourly `rest_daemon_status_cleanup` event, or stop the cleanup with an invalid name
+- msm's metadata VIEW of Section 160 is `msm_metadata` (was `msm_schema_diagrams`); an update drops the old one
+
 ## 5.0.0
 
 - First release of the schema as `mariadb_rest_service` (was `mysql_rest_service_metadata`), with the roles `mariadb_rest_service_admin`, `_schema_admin`, `_dev`, `_user`, `_meta_provider` and `_data_provider`

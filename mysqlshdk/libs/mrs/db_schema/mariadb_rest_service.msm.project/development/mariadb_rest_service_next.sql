@@ -189,7 +189,7 @@ SOURCE './sections/170_roles.sql'[ln3:]; -- Without the header
 CREATE OR REPLACE SQL SECURITY INVOKER
 VIEW `msm_schema_version` (
     `major`,`minor`,`patch`) AS
-SELECT 5, 0, 1;
+SELECT 5, 0, 2;
 
 -- #############################################################################
 -- MSM Section 920: Server Variable Restoration
