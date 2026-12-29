@@ -50,7 +50,6 @@
 #include "mysqlshdk/libs/db/row.h"
 #endif
 #include <stdlib.h>
-#include <clocale>
 #include <fstream>
 #include <iostream>
 #include <set>
@@ -1077,12 +1076,11 @@ int main(int argc, char **argv) {
   }
 #endif
 
-  if (const auto locale = std::setlocale(LC_ALL, "en_US.UTF-8"); !locale) {
+  if (!shcore::set_utf8_locale()) {
     // logger is not yet initialized here
-    std::cerr << "Failed to set LC_ALL locale to en_US.UTF-8: "
-              << strerror(errno) << '\n';
+    std::cerr << "Failed to set LC_ALL to a UTF-8 locale: neither en_US.UTF-8 "
+                 "nor C.UTF-8 is available\n";
   }
-  shcore::setenv("LC_ALL", "en_US.UTF-8");
 
 #if defined(WIN32)
   g_test_color_output = _isatty(_fileno(stdout));
