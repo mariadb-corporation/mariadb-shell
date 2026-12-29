@@ -1454,10 +1454,33 @@ the `mysql::secret_store` namespace, the public header path
 convenience libraries keep their names, the same way §14.9 leaves the internal
 `mysqlsh` namespace alone.
 
-Nothing changes about *where* secrets live: the backend keys (login file
-records, secret-service attributes, keychain items) are derived from the secret
-ID, never from the executable name, so a helper renamed under a user's feet
-still finds what the old one stored. The user-facing
+The names under which secrets are stored are MariaDB Shell's own too, so a
+store that both shells use keeps their secrets apart:
+
+| Helper | Stored name | MySQL Shell's |
+|---|---|---|
+| `keychain` | creator code `MDBS`, kind `mariadb-shell <type>`, service of non-password secrets `mariadb-shell:/<type>` | `MYSH`, `mysql <type>`, `mysqlsh:/<type>` |
+| `login-path` | section of the shell's own secrets `[mariadb-shell+<type>:/<id>]` | `[mysqlsh+<type>:/<id>]` |
+| `windows-credential` | `MariaDB\|mariadb-secret-store-windows-credential\|<type>\|<id>` | `Oracle\|mysql-secret-store-windows-credential\|…` |
+| `secret-service` | attribute `secret_store=mariadb-secret-store-secret-service` | `mysql-secret-store-secret-service` |
+| all | internal secret IDs `mariadb-shell:` (reserved), e.g. `mariadb-shell:mfa-password:<factor>:<url>` | `mysqlsh:` |
+
+The keychain and login-path names and the internal prefix come from
+`k_secret_store_name` and `k_secret_store_keychain_creator_code` in
+`shell_naming.h`. The keychain helper finds and lists only items with its
+creator code, so that code alone separates the two shells there, connection
+passwords included. In `~/.mylogin.cnf` two kinds of entry stay shared on
+purpose: connection passwords, which are ordinary login paths that the `mysql`
+and `mariadb` clients read too, and SSH passwords and key passphrases
+(`[ssh://…]`, `[file:/…]` sections).
+
+These names changed without migration (the windows-credential and
+secret-service names in 26.8.0 and 26.9.3, the others after 26.12.2): a secret
+saved under an older name stays in the store, where MySQL Shell still finds
+its own, but MariaDB Shell no longer sees it and asks for it again. Changing
+any of these names again has the same effect.
+
+The user-facing
 `shell.options['credentialStore.helper']` values are the unprefixed names
 (`login-path`, `secret-service`, `keychain`, `windows-credential`) and are
 unaffected.
@@ -1666,13 +1689,6 @@ JavaScript-enabled text.
   renamed (§14.4).
 - Test-harness-only variables: `MYSQLSH_TEST_HOME`, `MYSQLSH_S3_*`,
   `MYSQLSH_AWS_*`.
-- The names of stored secrets: the keychain helper's service `mysqlsh:/<type>`,
-  creator `MYSH` and kind `mysql <type>`, the login-path helper's
-  `mysqlsh+<type>` scheme, and the shell's internal secret IDs `mysqlsh:` and
-  `mysqlsh:mfa-password:`. Renaming them would orphan every password saved
-  before; the price is that the keychain and login-path stores are shared with
-  MySQL Shell. (The secret-service and windows-credential helpers took the new
-  helper prefix in their stored names in 26.8.0.)
 - A load still drops temporary tables marked with MySQL Shell's comment
   `mysqlsh-tmp-218ffeec-…`, left by an interrupted load of an older version.
 

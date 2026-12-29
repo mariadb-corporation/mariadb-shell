@@ -102,11 +102,16 @@ with TEST("plaintext"):
 
 #@<> Shell namespace is reserved
 with TEST("plaintext"):
-    key = "mysqlsh:reserved"
+    key = "mariadb-shell:reserved"
     error = "ValueError: Secret ID is reserved for internal use."
     EXPECT_THROWS(lambda: shell.store_secret(key, test_secret), error)
     EXPECT_THROWS(lambda: shell.read_secret(key), error)
     EXPECT_THROWS(lambda: shell.delete_secret(key), error)
+    # MySQL Shell's prefix is an ordinary ID
+    key = "mysqlsh:not-reserved"
+    EXPECT_NO_THROWS(lambda: shell.store_secret(key, test_secret))
+    EXPECT_EQ(test_secret, shell.read_secret(key))
+    EXPECT_NO_THROWS(lambda: shell.delete_secret(key))
 
 #@<> WL16958-TSFR_1_2_6 - prompt for empty value
 with TEST("plaintext"):

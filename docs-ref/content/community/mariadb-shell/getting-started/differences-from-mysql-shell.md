@@ -105,7 +105,9 @@ The Python module that plugins and scripts import from is still named `mysqlsh` 
 
 Every file that MariaDB Shell installs uses a MariaDB-specific name or path, and its configuration lives in its own directory. You can install MariaDB Shell and MySQL Shell on the same system and use them side by side.
 
-One thing is shared: the `keychain` and `login-path` credential helpers store passwords under the same names as MySQL Shell's, so each shell finds, lists, and can overwrite the passwords the other one saved. The `secret-service` and `windows-credential` helpers keep their passwords apart.
+The credential helpers store passwords and secrets under MariaDB Shell's own names, so neither shell finds, lists, or overwrites what the other one saved. In `~/.mylogin.cnf`, connection passwords stay shared on purpose, since they are ordinary login paths that the `mysql` and `mariadb` clients read too, and so do saved SSH passwords and key passphrases.
+
+Passwords and secrets saved by MariaDB Shell 26.12.2 or earlier with the `keychain` helper, or saved with `shell.store_secret()` with the `login-path` helper, were stored under MySQL Shell's names. MariaDB Shell no longer finds them and asks for them again; MySQL Shell still finds them. The same happens to passwords for a second or third authentication factor with every helper, since the shell's internal secret IDs now start with `mariadb-shell:` rather than `mysqlsh:`.
 
 <sub>_This page is licensed: GPLv2_</sub>
 
