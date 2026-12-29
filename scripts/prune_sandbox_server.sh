@@ -130,17 +130,24 @@ wsrep_sst_common
 wsrep_sst_mariabackup
 "
 
-# Dynamic plugins worth shipping: the three authentication plugins a user may
-# reasonably want on a sandbox account (ed25519 and parsec are MariaDB's own;
-# see the auth_mysql_sha2 note above), plus the type plugin needed to read
-# JSON columns written by MySQL. Every other plugin built by sandbox-server.yml
-# is a storage engine or an information-schema/audit add-on that nothing loads
-# unless it is asked for by name.
+# Dynamic plugins worth shipping: the authentication plugins a user may
+# reasonably want on a sandbox account (ed25519, and parsec below, are
+# MariaDB's own; see the auth_mysql_sha2 note above), plus the type plugin
+# needed to read JSON columns written by MySQL. Every other plugin built by
+# sandbox-server.yml is a storage engine or an information-schema/audit add-on
+# that nothing loads unless it is asked for by name.
 KEEP_PLUGINS="
 auth_ed25519
 auth_mysql_sha2
-auth_parsec
 type_mysql_json
+"
+
+# Kept when the build has it, but not required: the PARSEC plugin arrived in
+# 11.6, so an 11.4 package has none. The build steps (sandbox-server.yml,
+# docker/entrypoint-sandbox-server.sh) ask for auth_parsec only where the
+# server source has it.
+KEEP_PLUGINS_IF_BUILT="
+auth_parsec
 "
 
 # The Linux package's one node plugin: wsrep_info, the WSREP_MEMBERSHIP and
@@ -248,6 +255,7 @@ if [ -d "$ROOT/lib/plugin" ]; then
     base="$(basename "$path")"
     base="${base%.so}"; base="${base%.dll}"; base="${base%.dylib}"
     in_list "$base" "$KEEP_PLUGINS" && continue
+    in_list "$base" "$KEEP_PLUGINS_IF_BUILT" && continue
     [ "$IS_LINUX" = 1 ] && in_list "$base" "$KEEP_PLUGINS_NODE" && continue
     drop "$path"
   done

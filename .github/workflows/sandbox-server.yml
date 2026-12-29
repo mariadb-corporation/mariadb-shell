@@ -329,8 +329,12 @@ jobs:
             # here so the build fails rather than picking up some other copy,
             # and so the Windows packaging step knows which DLLs to ship: the
             # package carries them in bin/, since a user's Windows has no
-            # OpenSSL. The packaging step prints the version.
+            # OpenSSL. The packaging step prints the version. WITH_SSL=system
+            # makes the server use it: without it, 11.4 links its bundled
+            # wolfSSL on Windows (11.8 and later default to "yes", which
+            # would still fall back to wolfSSL if OpenSSL were not found).
             EXTRA_CMAKE_ARGS+=(
+              -DWITH_SSL=system
               -DOPENSSL_ROOT_DIR="$SANDBOX_OPENSSL_ROOT"
             )
           fi
@@ -366,30 +370,35 @@ jobs:
       # Per-OS target lists: what each platform actually ships (e.g. no
       # auth_named_pipe outside Windows, no auth_pam* outside macOS). duckdb
       # itself is disabled everywhere via PLUGIN_DUCKDB=NO above, so it's not
-      # in either list.
+      # in either list. auth_parsec is added only where the server has it: the
+      # PARSEC plugin arrived in 11.6, so an 11.4 build has no such target.
       - name: Build Sandbox Plugins & Tools (Windows)
         if: runner.os == 'Windows'
         shell: bash
         run: |
+          OPTIONAL_TARGETS=()
+          [ -d plugin/auth_parsec ] && OPTIONAL_TARGETS+=(auth_parsec)
           cmake --build ${{ env.MARIADB_SERVER_BUILD_DIR }} --parallel --target \
             archive blackhole federated federatedx aria_ftdump aria_chk aria_pack \
             aria_read_log aria_dump_log sphinx spider auth_ed25519 auth_mysql_sha2 \
-            auth_parsec file_key_management locales metadata_lock_info \
+            file_key_management locales metadata_lock_info \
             password_reuse_check query_cache_info query_response_time server_audit \
             simple_password_check sql_errlog type_mysql_json innochecksum \
-            auth_named_pipe
+            auth_named_pipe "${OPTIONAL_TARGETS[@]}"
 
       - name: Build Sandbox Plugins & Tools (macOS)
         if: runner.os == 'macOS'
         run: |
+          OPTIONAL_TARGETS=()
+          [ -d plugin/auth_parsec ] && OPTIONAL_TARGETS+=(auth_parsec)
           cmake --build ${{ env.MARIADB_SERVER_BUILD_DIR }} --parallel --target \
             archive auth_pam_v1 auth_pam auth_pam_tool pam_user_map blackhole \
             disks federated federatedx aria_ftdump aria_chk aria_pack aria_read_log \
-            aria_dump_log sphinx spider auth_ed25519 auth_mysql_sha2 auth_parsec \
+            aria_dump_log sphinx spider auth_ed25519 auth_mysql_sha2 \
             file_key_management locales handlersocket mariadbd-safe-helper \
             metadata_lock_info password_reuse_check query_cache_info \
             query_response_time server_audit simple_password_check sql_errlog \
-            type_mysql_json innochecksum resolveip
+            type_mysql_json innochecksum resolveip "${OPTIONAL_TARGETS[@]}"
 
       # ========================================
       # 5. INSTALL & PACKAGE
