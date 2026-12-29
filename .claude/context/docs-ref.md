@@ -1,6 +1,6 @@
 # Reference Docs (`docs-ref/`)
 
-Back to the index: [../PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md). The product bugs that the docs work turned up are in [product-issues.md](product-issues.md).
+Back to the index: [../PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md). Known product issues, with the page each one affects, are in [product-issues.md](product-issues.md).
 
 ## Architecture / key decisions
 
@@ -99,18 +99,17 @@ Back to the index: [../PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md). The product b
 
 1. Port to mariadb-docs following `docs-ref/README.md` § Porting.
 2. Decide whether public docs keep the "object storage not validated" warning, and confirm the Enterprise Tools placement (versus Server › Clients & Utilities).
-3. File or fix the remaining product bugs, especially `mariadb+ssh` on the CLI, the diagnostics collectors, the `change_password` plugin switch and the silent `ssl-mode` fallback. Update the affected pages when they are fixed. The full list is in [product-issues.md](product-issues.md).
-4. Clean up the help text that still describes MySQL Shell; see [product-issues.md](product-issues.md).
-5. Once a stable (non-prerelease) release exists, drop the install-page hint about `--pre-release` being needed.
-6. Before publishing the container docs: run both Compose setups of `running-in-a-container.md` under Docker, and replace the image-name placeholder.
-7. Keep the MCP pages in step with mcp_plugin (see § MCP Server section for how); the plugin's own open items (uvicorn access log, `/register` rate limit M18, per-tool step-up M9) may need docs notes when done.
-8. Recheck the pages that depend on `util` account functions against the current build: `changePassword` changed (commit `a36944d9c`) after the pages were written.
-9. Verify the gaps before publishing:
+3. When a known product issue is fixed, update the page it names; see [product-issues.md](product-issues.md).
+4. Once a stable (non-prerelease) release exists, drop the install-page hint about `--pre-release` being needed.
+5. Before publishing the container docs: run both Compose setups of `running-in-a-container.md` under Docker, and replace the image-name placeholder.
+6. Keep the MCP pages in step with mcp_plugin (see § MCP Server section for how); the plugin's own open items (uvicorn access log, `/register` rate limit M18, per-tool step-up M9) may need docs notes when done.
+7. Recheck the pages that depend on `util` account functions against the current build: `changePassword` changed (commit `a36944d9c`) after the pages were written.
+8. Verify the gaps before publishing:
    - object storage
    - the cross-vendor refusal (needs a MySQL server)
    - `updateGtidSet` / `skipBinlog` privileges
    - Windows named pipes (`install.ps1` itself was verified on Windows 11 ARM64 under PowerShell 5.1 and 7)
-10. Document the `task` global object (`task.list`, `task.get`, `task.cancel`) and, for plugin authors, `mysqlsh.task_manager` (`create`/`start`/`answer`, how a command-line call follows a task, what a script does with running tasks at its end); see [task-manager.md](task-manager.md). A plugins page for the Python `@plugin`/`@plugin_function` decorators would go with it.
+9. Document the `task` global object (`task.list`, `task.get`, `task.cancel`) and, for plugin authors, `mysqlsh.task_manager` (`create`/`start`/`answer`, how a command-line call follows a task, what a script does with running tasks at its end); see [task-manager.md](task-manager.md). A plugins page for the Python `@plugin`/`@plugin_function` decorators would go with it.
    - `--pym pip install` from PyPI
    - `change_password` on your own ed25519 account
 
