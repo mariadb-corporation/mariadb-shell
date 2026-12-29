@@ -75,9 +75,9 @@ To choose the port yourself, pass `port`. The ports of stopped deployments count
 
 The daemon of a sandbox instance follows the sandbox:
 
-* `sandbox.start` starts the daemon after the server. If the daemon doesn't start, the sandbox stays started and the tool's message says why; start the daemon again with `restd.start_restd`.
-* `sandbox.stop` and `sandbox.kill` stop the daemon before the server.
-* `sandbox.delete` stops the daemon before it deletes the sandbox's folder, which holds the deployment.
+* The action `start` starts the daemon after the server. If the daemon doesn't start, the sandbox stays started and the tool's message says why; start the daemon again with `restd.start_restd`.
+* The actions `stop` and `kill` stop the daemon before the server.
+* The action `delete` stops the daemon before it deletes the sandbox's folder, which holds the deployment.
 
 This happens whether or not the server provides the `restd` group. These are the `sandbox` tools of the MCP server; the [`sandbox` object](../sandbox-instances.md) of MariaDB Shell leaves a daemon alone.
 
