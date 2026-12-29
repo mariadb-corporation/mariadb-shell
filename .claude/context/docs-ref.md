@@ -89,7 +89,7 @@ Back to the index: [../PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md). Known product
 - `docs-ref/README.md` -> preview usage, writing rules and porting steps
 - `docs-ref/docusaurus.config.js`, `sidebars.js`, `src/`, `static/` -> the preview site only, never ported
 - `package.json` (root) -> the `docs-ref`, `docs-ref:build` and `docs-ref:serve` scripts
-- `MARIADB_PORT.md`, `MARIADB_DUMP_LOAD.md`, `README.md`, `docs/CREDENTIAL_STORE.md` -> engineering sources for the docs
+- `docs/dev/MARIADB_PORT.md`, `docs/dev/MARIADB_DUMP_LOAD.md`, `README.md`, `docs/CREDENTIAL_STORE.md` -> engineering sources for the docs
 - `bld/bin/mariadb-shell` -> the local build, used to check help text and examples
 - `python/plugins/{debug,util,sandbox}` (built to `bld/lib/mariadb-shell/plugins/`) -> built-in Python plugins (sources of the sandbox, diagnostics and prompt pages)
 

@@ -127,7 +127,7 @@ specific fix. "Consider hardening" is not a finding.
 
 This is the part a reviewer cannot infer from the diff, and where a
 well-intentioned review does the most damage by flagging correct code. The full
-record is [MARIADB_PORT.md](../../../MARIADB_PORT.md); this is what changes a
+record is [MARIADB_PORT.md](../../../docs/dev/MARIADB_PORT.md); this is what changes a
 verdict.
 
 ### 4.1 Which macro gates what
@@ -153,7 +153,7 @@ After the migration in §1 of the port doc, `MARIADB_BUILD` remains **only** for
 differences that are neither AdminAPI nor X-protocol: Connector/C client-API
 gaps, mysys lifecycle, Python macro conflicts, the binlog port and its native
 GTID model, version/error-code macros, the in-tree `.mylogin.cnf`
-implementation. [MARIADB_PORT.md §10](../../../MARIADB_PORT.md) is the
+implementation. [MARIADB_PORT.md §10](../../../docs/dev/MARIADB_PORT.md) is the
 inventory. Judge a new bare `MARIADB_BUILD` against that list; if it is really a
 feature gate, it wants a `HAVE_*` macro.
 

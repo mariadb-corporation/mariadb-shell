@@ -110,7 +110,7 @@ detection, for vendors that come from the handshake, the manifest or a
 
 ### 2.2 Feature predicates
 
-[common/dump/server_features.h](modules/util/common/dump/server_features.h) holds
+[common/dump/server_features.h](../../modules/util/common/dump/server_features.h) holds
 every gate. Each answers "does this vendor, at this version, have feature X",
 never "is the version at least 8.0", because MariaDB's version numbers are not
 on MySQL's scale. MySQL thresholds are upstream's, so the MySQL build gets the
@@ -311,7 +311,7 @@ behaviour and records no position.
 
 ### 4.2 `Mariadb_gtid_position`
 
-[mysqlshdk/libs/mysql/mariadb_gtid.h](mysqlshdk/libs/mysql/mariadb_gtid.h) is a
+[mysqlshdk/libs/mysql/mariadb_gtid.h](../../mysqlshdk/libs/mysql/mariadb_gtid.h) is a
 value type, a map from domain to `{server_id, sequence}` with `parse`, `str`
 (domains ascending), `contains`, `intersects` and `merge`. It needs no session.
 `contains()` ignores `server_id`: the domain and the sequence say which
@@ -998,7 +998,7 @@ snapshotted by name and grants, no components, no libraries.
 
 ### 10.3 Suites
 
-- [util_dump_and_load_mariadb_norecord.py](unittest/scripts/auto/py_shell/scripts/util_dump_and_load_mariadb_norecord.py)
+- [util_dump_and_load_mariadb_norecord.py](../../unittest/scripts/auto/py_shell/scripts/util_dump_and_load_mariadb_norecord.py)
   covers the MariaDB-only behaviour end to end, one section per topic of this
   document, and skips itself on MySQL. Chunks that inject errors with
   `testutil.set_trap()` need a debug build (`__dbug`).

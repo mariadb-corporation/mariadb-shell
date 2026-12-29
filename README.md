@@ -123,7 +123,7 @@ The utilities handle MariaDB's own objects and semantics:
 
 A dump taken from a MariaDB server loads into a MariaDB server; loading it into
 a server of another vendor is refused before any DDL runs. See
-[MARIADB_DUMP_LOAD.md](https://github.com/mariadb-corporation/mariadb-shell/blob/main/MARIADB_DUMP_LOAD.md) for the full behaviour and the
+[MARIADB_DUMP_LOAD.md](https://github.com/mariadb-corporation/mariadb-shell/blob/main/docs/dev/MARIADB_DUMP_LOAD.md) for the full behaviour and the
 reasons behind it.
 
 ### Local Server Sandboxes
@@ -217,7 +217,7 @@ were MySQL-specific still exist but raise a "not supported" error. Either way,
 | **Connection options with no Connector/C setting**: `password2`/`password3` (multi-factor authentication), `compression-algorithms`, `tls-kex`, `force-pqc`, `use-pqc-sign` | Not offered on the command line, in URIs or in dictionaries, rather than accepted and ignored |
 
 For the engineering detail behind each exclusion, and the macros that gate them,
-see [MARIADB_PORT.md](https://github.com/mariadb-corporation/mariadb-shell/blob/main/MARIADB_PORT.md).
+see [MARIADB_PORT.md](https://github.com/mariadb-corporation/mariadb-shell/blob/main/docs/dev/MARIADB_PORT.md).
 
 ## Server Compatibility
 
@@ -234,7 +234,7 @@ use a `mysql://` URI, which behaves like MySQL Shell, or give `ssl-ca` or
 `ssl-mode`. See
 [Encrypted Connections](https://mariadb.com/docs/tools/community/mariadb-shell/connecting/encrypted-connections).
 
-See [MARIADB_PORT.md](https://github.com/mariadb-corporation/mariadb-shell/blob/main/MARIADB_PORT.md) for the current list of items under
+See [MARIADB_PORT.md](https://github.com/mariadb-corporation/mariadb-shell/blob/main/docs/dev/MARIADB_PORT.md) for the current list of items under
 validation.
 
 ## Files and Environment
@@ -255,7 +255,7 @@ pre-rename `MYSQLSH_` names are still accepted, and are consulted only when the
 ## Compiling from Source
 
 See [INSTALL.md](https://github.com/mariadb-corporation/mariadb-shell/blob/main/INSTALL.md) for platform-by-platform build instructions, and
-[MARIADB_PORT.md](https://github.com/mariadb-corporation/mariadb-shell/blob/main/MARIADB_PORT.md) for the build wiring of the MariaDB port.
+[MARIADB_PORT.md](https://github.com/mariadb-corporation/mariadb-shell/blob/main/docs/dev/MARIADB_PORT.md) for the build wiring of the MariaDB port.
 
 ## Documentation
 
