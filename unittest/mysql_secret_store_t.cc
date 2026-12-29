@@ -40,6 +40,9 @@
 #include <vector>
 
 #include "mysql-secret-store/include/mysql-secret-store/api.h"
+#ifdef MARIADB_BUILD
+#include "mysql-secret-store/login-path/login_file.h"
+#endif  // MARIADB_BUILD
 #include "mysqlshdk/libs/db/generic_uri.h"
 #include "mysqlshdk/libs/db/uri_parser.h"
 #include "mysqlshdk/libs/utils/process_launcher.h"
@@ -1976,6 +1979,102 @@ TEST_P(Helper_executable_test, secret_type_should_not_be_validated) {
   EXPECT_EQ("", output);
   output.clear();
 }
+
+#ifdef __APPLE__
+namespace {
+
+// Runs `security <args> <keychain>` on the keychain the helper uses: the test
+// keychain that test_main sets up.
+int run_security(const std::vector<std::string> &args) {
+  const auto keychain = shcore::getenv_shell("MARIADB_SHELL_CREDENTIAL_STORE_KEYCHAIN");
+  if (!keychain) throw std::runtime_error("The test keychain is not set");
+
+  std::vector<const char *> argv{"security"};
+  for (const auto &a : args) argv.emplace_back(a.c_str());
+  argv.emplace_back(keychain);
+  argv.emplace_back(nullptr);
+
+  shcore::Process_launcher app{&argv[0]};
+  app.start();
+  app.finish_writing();
+  app.read_all();
+  return app.wait();
+}
+
+}  // namespace
+
+TEST_P(Helper_executable_test, keychain_stored_names) {
+  // The keychain items carry MariaDB Shell's names, and an item with MySQL
+  // Shell's names is not the keychain helper's.
+  if (!is_keychain()) {
+    SKIP_TEST("Test is specific to the keychain helper.");
+  }
+
+  std::string output;
+  auto &invoker = tester.get_invoker();
+  const std::string ours = "stored-names-test";
+  const std::string theirs = "stored-names-test-mysql-shell";
+  const std::string name = shcore::k_secret_store_name;
+
+  ASSERT_TRUE(invoker.store(
+      tester.to_json(Secret_type::GENERIC, ours, "secret"), &output))
+      << output;
+
+  EXPECT_EQ(0, run_security({"find-generic-password", "-c",
+                             shcore::k_secret_store_keychain_creator_code,
+                             "-D", name + " generic", "-s",
+                             name + ":/generic", "-a", ours}));
+  EXPECT_NE(0, run_security({"find-generic-password", "-c", "MYSH", "-a",
+                             ours}));
+
+  run_security({"delete-generic-password", "-a", theirs});
+  ASSERT_EQ(0, run_security({"add-generic-password", "-c", "MYSH", "-D",
+                             "mysql generic", "-s", "mysqlsh:/generic", "-a",
+                             theirs, "-w", "secret"}));
+
+  EXPECT_TRUE(invoker.list(&output));
+  EXPECT_THAT(output, ::testing::HasSubstr(ours));
+  EXPECT_THAT(output, ::testing::Not(::testing::HasSubstr(theirs)));
+
+  EXPECT_FALSE(invoker.get(tester.to_json(Secret_type::GENERIC, theirs),
+                           &output));
+
+  EXPECT_EQ(0, run_security({"delete-generic-password", "-a", theirs}));
+  EXPECT_TRUE(invoker.erase(tester.to_json(Secret_type::GENERIC, ours),
+                            &output));
+}
+#endif  // __APPLE__
+
+#ifndef _WIN32
+TEST_P(Helper_executable_test, login_path_stored_names) {
+  // The shell's own secrets are in sections that MySQL Shell does not read.
+  if (!is_login_path()) {
+    SKIP_TEST("Test is specific to the login-path helper.");
+  }
+
+  std::string output;
+  auto &invoker = tester.get_invoker();
+  const std::string id = "stored-names-test";
+
+  ASSERT_TRUE(invoker.store(
+      tester.to_json(Secret_type::GENERIC, id, "secret"), &output))
+      << output;
+
+#ifdef MARIADB_BUILD
+  const auto file = mysql::secret_store::login_path::Login_file{}.list();
+#else   // !MARIADB_BUILD
+  const auto file = Config_editor_invoker{}.invoke({"print", "--all"});
+#endif  // !MARIADB_BUILD
+
+  EXPECT_THAT(file, ::testing::HasSubstr(
+                        "[" + std::string{shcore::k_secret_store_name} +
+                        "+generic:/" + id + "]"));
+  EXPECT_THAT(file, ::testing::Not(::testing::HasSubstr("[mysqlsh+")));
+
+  EXPECT_TRUE(
+      invoker.erase(tester.to_json(Secret_type::GENERIC, id), &output));
+}
+#endif  // !_WIN32
 
 TEST_P(Helper_executable_test, invalid_command) {
   std::string output;

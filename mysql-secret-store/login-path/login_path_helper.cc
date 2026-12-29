@@ -46,6 +46,7 @@
 #include "mysqlshdk/libs/db/file_uri.h"
 #include "mysqlshdk/libs/db/generic_uri.h"
 #include "mysqlshdk/libs/ssh/ssh_connection_options.h"
+#include "mysqlshdk/libs/utils/shell_naming.h"
 #include "mysqlshdk/libs/utils/utils_general.h"
 #include "mysqlshdk/libs/utils/utils_net.h"
 #include "mysqlshdk/libs/utils/utils_string.h"
@@ -65,7 +66,8 @@ namespace {
 
 constexpr std::string_view k_secret_type_password = "password";
 constexpr std::string_view k_scheme_delimiter = ":/";
-constexpr std::string_view k_mysqlsh_scheme = "mysqlsh+";
+const std::string k_shell_scheme =
+    std::string{shcore::k_secret_store_name} + "+";
 
 /**
  * Parses the INI file outputted by mysql_config_editor.
@@ -195,9 +197,9 @@ void initialize_entry(Entry *entry) {
         k_scheme_name_ssh == entry->scheme) {
       // we assume that all entries with file/ssh scheme are created by helper
       entry->entry_type = Entry_type::SET_BY_HELPER;
-    } else if (entry->scheme.starts_with(k_mysqlsh_scheme)) {
+    } else if (entry->scheme.starts_with(k_shell_scheme)) {
       entry->entry_type = Entry_type::SET_BY_HELPER;
-      entry->secret_type = entry->scheme.substr(k_mysqlsh_scheme.length());
+      entry->secret_type = entry->scheme.substr(k_shell_scheme.length());
     } else {
       entry->entry_type = Entry_type::EXTERNAL;
     }
@@ -513,7 +515,7 @@ Entry Login_path_helper::to_entry(const common::Secret_id &secret) const {
 
     entry.name = clean_name(entry.name);
   } else {
-    entry.scheme = k_mysqlsh_scheme;
+    entry.scheme = k_shell_scheme;
     entry.scheme += entry.secret_type;
 
     entry.name = entry.scheme;

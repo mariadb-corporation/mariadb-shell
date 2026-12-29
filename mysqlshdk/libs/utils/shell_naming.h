@@ -132,6 +132,25 @@ constexpr const char k_shell_legacy_env_prefix[] = "MYSQLSH_";
  */
 constexpr const char k_secret_store_helper_prefix[] = "mariadb-secret-store-";
 
+/**
+ * Names the shell gives the secrets it saves, so they are told apart from
+ * MySQL Shell's in a store both shells use:
+ * - k_secret_store_name: the macOS Keychain item kind ("mariadb-shell
+ *   password") and the service of non-password secrets
+ *   ("mariadb-shell:/generic"), the ~/.mylogin.cnf section of the shell's own
+ *   secrets ("[mariadb-shell+generic:/<id>]"), and the reserved prefix of the
+ *   shell's internal secret IDs ("mariadb-shell:mfa-password:...").
+ * - k_secret_store_keychain_creator_code: the four-character creator code of
+ *   the shell's macOS Keychain items, which is how the keychain helper finds
+ *   and lists them.
+ *
+ * MySQL Shell uses "mysql", "mysqlsh" and "MYSH" in the same places. Changing
+ * any of these makes every secret saved under the old name invisible to the
+ * shell: users are asked for those passwords again.
+ */
+constexpr const char k_secret_store_name[] = "mariadb-shell";
+constexpr const char k_secret_store_keychain_creator_code[] = "MDBS";
+
 }  // namespace shcore
 
 #endif  // MYSQLSHDK_LIBS_UTILS_SHELL_NAMING_H_
