@@ -51,7 +51,7 @@ class Shell_output_test : public Shell_core_test_wrapper {
     Shell_core_test_wrapper::SetUp();
 
     _interactive_shell->process_line("\\sql");
-    _interactive_shell->process_line("\\connect --mc " + _mysql_uri);
+    _interactive_shell->process_line("\\connect --mysql " + _mysql_uri);
     if (!output_handler.std_err.empty()) {
       std::cerr << "ERROR connecting to " << _mysql_uri << ":"
                 << output_handler.std_err << "\n";

@@ -456,10 +456,16 @@ REGISTER_HELP(CMD_CONNECT_SYNTAX1, "<b>\\c</b> [<TYPE>] <URI>");
 REGISTER_HELP(CMD_CONNECT_DETAIL,
               "TYPE is an optional parameter to specify the session type. "
               "Accepts the following values:");
+#ifdef HAVE_X_PROTOCOL
 REGISTER_HELP(
     CMD_CONNECT_DETAIL1,
     "@li <b>--mc</b>, <b>--mysql</b>: create a session with the MariaDB "
     "client/server protocol (default port 3306)");
+#else
+REGISTER_HELP(CMD_CONNECT_DETAIL1,
+              "@li <b>--mysql</b>: connect as a mysql:// URI does, with MySQL "
+              "Shell's TLS behavior");
+#endif
 #ifdef HAVE_X_PROTOCOL
 REGISTER_HELP(CMD_CONNECT_DETAIL_X,
               "@li <b>--mx</b>, <b>--mysqlx</b>: create an X protocol session "
@@ -2090,7 +2096,7 @@ bool Mysql_shell::cmd_connect(const std::vector<std::string> &args) {
     print_diag(
         "\\connect [--mx|--mysqlx|--mc|--mysql] [--ssh <sshuri>] <URI>\n");
 #else
-    print_diag("\\connect [--mc|--mysql] [--ssh <sshuri>] <URI>\n");
+    print_diag("\\connect [--mysql] [--ssh <sshuri>] <URI>\n");
 #endif
   }
 

@@ -37,7 +37,7 @@ The options object acts as a dictionary, it may contain the following attributes
 * `slashCommands`: boolean value, default true, to indicate whether shell commands are also accepted with a / prefix, e.g. /quit or /status, as well as with the \\ prefix
 * `ssh.bufferSize` integer, default 10240 bytes, used for tunnel data transfer
 * `ssh.configFile` string, default empty, custom path for SSH configuration. If not defined, the standard SSH paths will be used (`~/.ssh/config`).
-* `useWizards`: read-only, boolean value to indicate if interactive prompting and wizards are enabled by default in AdminAPI and others. Use `--no-wizard` to disable.
+* `useWizards`: read-only, boolean value to indicate if interactive prompting and wizards are enabled by default. Use `--no-wizard` to disable.
 * `verbose`: 0..4, verbose output level. If &gt;0, additional output that may help diagnose issues is printed to the screen. Larger values mean more verbose. Default is 0.
 
 The `resultFormat` option supports the following values to modify the format of printed query results:

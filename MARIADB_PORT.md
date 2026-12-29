@@ -22,7 +22,7 @@ These are defined in [CMakeLists.txt](CMakeLists.txt) **exactly when
 |---|---|---|
 | `HAVE_UPGRADE_CHECKER` | the Upgrade Checker | `#ifdef HAVE_UPGRADE_CHECKER` = MySQL-only code |
 | `HAVE_ADMIN_API` | AdminAPI (`dba`, Cluster/ReplicaSet/ClusterSet, InnoDB Cluster, metadata) | `#ifdef HAVE_ADMIN_API` = MySQL-only code; `#ifndef HAVE_ADMIN_API` = MariaDB stub |
-| `HAVE_X_PROTOCOL` | X protocol / X DevAPI (`mysqlx://`, X sessions, collections, X expr parser, `importJson`, the `db` global variable) | `#ifdef HAVE_X_PROTOCOL` = MySQL-only code; `#ifndef HAVE_X_PROTOCOL` = MariaDB stub |
+| `HAVE_X_PROTOCOL` | X protocol / X DevAPI (`mysqlx://`, X sessions, collections, X expr parser, `importJson`, the `db` global variable, the `--mx`/`--mysqlx`/`--sqlx` options, and `--sqlc` and `--mc`, which only pick the classic protocol over X; `--mysql`, which also makes a connection `mysql://`, stays) | `#ifdef HAVE_X_PROTOCOL` = MySQL-only code; `#ifndef HAVE_X_PROTOCOL` = MariaDB stub |
 | `HAVE_BINLOG_UTILS` | `util.dumpBinlogs()` / `util.loadBinlogs()` and the binlog streaming under them | `#ifdef HAVE_BINLOG_UTILS` = MySQL-only code |
 | `HAVE_HEATWAVE` | migration to MySQL HeatWave Service: the dump options that prepare a dump for it, detecting a HeatWave target and what it turns on, and the load options and dump capabilities made for it | `#ifdef HAVE_HEATWAVE` = MySQL-only code; scripted tests use `__have_heatwave` |
 
@@ -1638,7 +1638,7 @@ connection topics, the Command Line and Extension Objects topics,
 ([init.py](python/plugins/plugins_plugin/init.py),
 [repositories.py](python/packages/mysqlsh/plugin_manager/repositories.py)).
 The protocol is named only where it is the point, as "the MariaDB client/server
-protocol" (`\connect --mc`); elsewhere a session is simply "to a MariaDB server".
+protocol" (`\connect --mc` on builds with the X protocol); elsewhere a session is simply "to a MariaDB server".
 
 Without X Protocol (`HAVE_X_PROTOCOL` undefined), the `Row` and `Column` classes
 are listed under the `mysql` module instead of the ShellAPI category

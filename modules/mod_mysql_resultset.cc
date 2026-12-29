@@ -405,11 +405,13 @@ list ClassicResult::get_warnings() {}
 // Documentation of the getStatementId function
 REGISTER_HELP_FUNCTION(getStatementId, ClassicResult);
 REGISTER_HELP_FUNCTION_TEXT(CLASSICRESULT_GETSTATEMENTID, R"*(
-Retrieves the statement id of the query that produced this result.
+MySQL only: retrieves the statement id of the query that produced this result.
 
 @returns a string value containing the statement id of query that produced this result.
 
-The statement id will be available as long as the following conditions are met:
+MariaDB Server has no statement_id session tracker, so the function always
+returns an empty string there. Against a MySQL server, the statement id will be
+available as long as the following conditions are met:
 
 @li The statement_id session tracker is enabled.
 @li The result has been consumed.

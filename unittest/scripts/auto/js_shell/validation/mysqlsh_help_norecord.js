@@ -151,14 +151,16 @@ Usage: mariadb-shell [OPTIONS] [URI]
                                    ndjson, json/raw, json/array, json/pretty].
   --get-server-public-key          Request public key from the server required
                                    for RSA key pair-based password exchange.
-                                   Use when connecting to MySQL 8.0 servers
-                                   with classic sessions with SSL mode DISABLED.
+                                   Used by the sha256_password and
+                                   caching_sha2_password authentication plugins
+                                   on a connection without TLS.
   --server-public-key-path=<p>     The path name to a file containing a
                                    client-side copy of the public key required
                                    by the server for RSA key pair-based
-                                   password exchange. Use when connecting to
-                                   MySQL 8.0 servers with classic sessions with
-                                   SSL mode DISABLED.
+                                   password exchange. Used by the
+                                   sha256_password and caching_sha2_password
+                                   authentication plugins on a connection
+                                   without TLS.
   -i, --interactive[=full]         To use in batch mode. It forces emulation of
                                    interactive mode processing. Each line on
                                    the batch is processed as if it were in

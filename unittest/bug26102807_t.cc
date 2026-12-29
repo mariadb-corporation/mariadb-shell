@@ -69,10 +69,18 @@ TEST_F(Command_line_test, bug26102807) {
   // Testing with a Classic Session
   {
     std::string uri = "--uri=" + _mysql_uri;
+#ifdef HAVE_X_PROTOCOL
     execute({_mysqlsh, uri.c_str(), "--sqlc", "--interactive=full", "-f",
              "bug26102807.sql", NULL});
     MY_EXPECT_CMD_OUTPUT_CONTAINS("Creating a Classic session to '" +
                                   _mysql_uri_nopasswd + "'");
+#else
+    // every session is classic, so none is asked for by type
+    execute({_mysqlsh, uri.c_str(), "--sql", "--interactive=full", "-f",
+             "bug26102807.sql", NULL});
+    MY_EXPECT_CMD_OUTPUT_CONTAINS("Creating a session to '" +
+                                  _mysql_uri_nopasswd + "'");
+#endif
     MY_EXPECT_CMD_OUTPUT_CONTAINS(
         "drop database if exists bug26102807;\nQuery OK");
     MY_EXPECT_CMD_OUTPUT_CONTAINS("create schema bug26102807;\nQuery OK");

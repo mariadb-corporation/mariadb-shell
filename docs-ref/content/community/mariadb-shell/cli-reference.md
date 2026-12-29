@@ -64,7 +64,6 @@ Several options have more than one name:
 | `--password` (prompt) | `-p` |
 | `--schema` | `-D`, `--database` |
 | `--compress` | `-C` |
-| `--mysql` | `--mc` |
 | `--python` | `--py` |
 | `--vertical` | `-E` |
 | `--interactive` | `-i` |
@@ -96,9 +95,8 @@ Several options have more than one name:
 | Option | Description |
 | --- | --- |
 | `--sql` | Start in SQL mode. |
-| `--sqlc` | Start in SQL mode with a classic session. In MariaDB Shell, all sessions are classic sessions, so this is the same as `--sql`. |
 | `--py`, `--python` | Start in Python mode. |
-| `--mc`, `--mysql` | Create a classic session from the connection data, as a `mysql://` URI does: the connection gets MySQL Shell's TLS behavior instead of the `mariadb` client's. See [Encrypted Connections](connecting/encrypted-connections.md). |
+| `--mysql` | Create a classic session from the connection data, as a `mysql://` URI does: the connection gets MySQL Shell's TLS behavior instead of the `mariadb` client's. See [Encrypted Connections](connecting/encrypted-connections.md). |
 
 Without a mode option, the shell starts in the mode set by the `defaultMode` [configuration option](customizing/configuration-options.md), which is SQL unless you change it. See [SQL and Python Modes](using-mariadb-shell/sql-and-python-modes.md).
 

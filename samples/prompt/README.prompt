@@ -133,8 +133,8 @@ hidden first.
      the text if they don't fit.
 
 Supported variables are:
-    %mode% - mode of the shell (sql, js, py)
-    %Mode% - mode of the shell, capitalized (SQL, JS, Py)
+    %mode% - mode of the shell (sql, py)
+    %Mode% - mode of the shell, capitalized (SQL, Py)
     %uri% - URI of the connected session
     %user% - username of the connected session
     %host% - hostname of the connected session
@@ -147,14 +147,15 @@ Supported variables are:
     %time% - current time
     %date% - current date
     %env:varname% - environment variable
-    %sysvar:varname% - global system variable queried from MySQL
+    %sysvar:varname% - global system variable queried from the server
     %Sysvar:varname% - same as above, but do not use cached value
-    %sessvar:varname% - session variable queried from MySQL
+    %sessvar:varname% - session variable queried from the server
     %Sessvar:varname% - same as above, but do not use cached value
-    %status:varname% - status variable queried from MySQL
+    %status:varname% - status variable queried from the server
     %Status:varname% - same as above, but do not use cached value
-    %sessstatus:varname% - session status variable queried from MySQL
-        Variables queried from MySQL are cached when the shell is connected.
+    %sessstatus:varname% - session status variable queried from the server
+        Variables queried from the server are cached when the shell is
+        connected.
     %Sessstatus:varname% - same as above, but do not use cached value
     %linectx% - context for continued multi-line statements
 

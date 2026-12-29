@@ -134,7 +134,7 @@ class Interrupt_mysql : public Shell_core_test_wrapper {
 
   void SetUp() override {
     Shell_core_test_wrapper::SetUp();
-    execute("\\connect --mc " + _mysql_uri);
+    execute("\\connect --mysql " + _mysql_uri);
     execute("\\py");
     execute("import time");
     wipe_all();
