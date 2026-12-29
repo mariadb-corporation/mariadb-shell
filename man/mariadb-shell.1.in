@@ -194,7 +194,7 @@ and the booleans True/False/1/0, which map to REQUIRED and DISABLED\&.
 Enable LOAD DATA LOCAL INFILE\&.
 .RE
 .PP
-\fB\-\-mc\fR, \fB\-\-mysql\fR
+\fB\-\-mysql\fR
 .RS 4
 Use the connection data to create a classic session, as a mysql:// URI does,
 with MySQL Shell's TLS behavior\&.
@@ -273,11 +273,6 @@ TLS version to use\&. Allowed values are TLSv1\&.2 and TLSv1\&.3\&.
 \fB\-\-sql\fR
 .RS 4
 Start in SQL mode\&.
-.RE
-.PP
-\fB\-\-sqlc\fR
-.RS 4
-Start in SQL mode using a classic session\&.
 .RE
 .PP
 \fB\-\-py\fR, \fB\-\-python\fR

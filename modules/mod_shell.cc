@@ -573,9 +573,9 @@ REGISTER_HELP(TOPIC_CONNECTION_OPTION_TLS_CIPHERSUITES,
               "@li tls-ciphersuites: List of TLS v1.3 ciphers to use.");
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_GET_SERVER_PUBLIC_KEY,
               "@li get-server-public-key: Request public key from the server "
-              "required for RSA key pair-based password exchange. Use when "
-              "connecting to MySQL 8.0 servers with classic MySQL sessions "
-              "with SSL mode DISABLED.");
+              "required for RSA key pair-based password exchange. Used by the "
+              "sha256_password and caching_sha2_password authentication "
+              "plugins on a connection without TLS.");
 REGISTER_HELP(TOPIC_CONNECTION_OPTION_COMPRESSION_ALGORITHMS,
               "@li compression-algorithms: Use compression algorithm in "
               "server/client protocol.");

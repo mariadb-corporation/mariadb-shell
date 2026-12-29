@@ -182,12 +182,9 @@ testutil.call_mysqlsh([uri("", "native_user", "native_pwd", __mysql_sandbox_port
 EXPECT_STDOUT_CONTAINS(k_no_tls)
 WIPE_OUTPUT()
 
-#@<> command line: --mysql is mysql://, --sqlc keeps the default
+#@<> command line: --mysql is mysql://
 testutil.call_mysqlsh([uri("", "native_user", "native_pwd", __mysql_sandbox_port2), "--mysql", "--sql", "-e", "SELECT concat('connected over ', IF(@@have_ssl = 'YES', 'TLS', 'plain TCP'))"], "", ["MARIADB_SHELL_TERM_COLOR_MODE=nocolor"])
 EXPECT_STDOUT_CONTAINS("connected over plain TCP")
-WIPE_OUTPUT()
-testutil.call_mysqlsh([uri("", "native_user", "native_pwd", __mysql_sandbox_port2), "--sqlc", "-e", "SELECT 1"], "", ["MARIADB_SHELL_TERM_COLOR_MODE=nocolor"])
-EXPECT_STDOUT_CONTAINS(k_no_tls)
 WIPE_OUTPUT()
 
 #@<> VERIFY_CA checks the chain only, VERIFY_IDENTITY the host name too {__mariadb_build and __os_type != "windows"}

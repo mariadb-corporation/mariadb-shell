@@ -91,6 +91,20 @@ REGISTER_HELP_DETAIL_TEXT(OPTIONS_DEFAULT_MODE, R"*(
 )*");
 #endif
 
+#ifdef HAVE_ADMIN_API
+REGISTER_HELP_DETAIL_TEXT(OPTIONS_USE_WIZARDS, R"*(
+@li <b>useWizards</b>: read-only, boolean value to indicate if interactive
+prompting and wizards are enabled by default in AdminAPI and others. Use
+<b>--no-wizard</b> to disable.
+)*");
+#else
+REGISTER_HELP_DETAIL_TEXT(OPTIONS_USE_WIZARDS, R"*(
+@li <b>useWizards</b>: read-only, boolean value to indicate if interactive
+prompting and wizards are enabled by default. Use <b>--no-wizard</b> to
+disable.
+)*");
+#endif
+
 REGISTER_HELP_TOPIC_WITH_BRIEF_TEXT(OPTIONS, R"*(
 Gives access to options impacting shell behavior.
 
@@ -199,9 +213,7 @@ transfer
 configuration. If not defined, the standard SSH paths will be used
 (<b>~/.ssh/config</b>).
 
-@li <b>useWizards</b>: read-only, boolean value to indicate if interactive
-prompting and wizards are enabled by default in AdminAPI and others. Use
-<b>--no-wizard</b> to disable.
+${OPTIONS_USE_WIZARDS}
 
 @li <b>verbose</b>: 0..4, verbose output level. If >0, additional output that
 may help diagnose issues is printed to the screen. Larger values mean more
