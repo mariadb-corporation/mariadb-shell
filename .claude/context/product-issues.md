@@ -10,13 +10,3 @@ These were found by testing a 26.9.5 build (osx, arm64, for MariaDB 13.1.0) agai
 
 - **`track_system_variable`** accepts only `sql_mode`, and on MariaDB the shell ignores what tracking reports, since the server misses a bare `SET @@sql_mode` (MDEV-43079, MARIADB_PORT.md §13.2). It is left out of the guides.
 - **Argument completion splits the line on spaces only**, so a quoted or tab-separated argument isn't completed. [using-mariadb-shell/autocompletion.md]
-
-### MCP Server
-
-- **uvicorn's access log in the MCP server** prints request paths with query strings, so `GET /authorize?client_id=…&state=…` shows the OAuth client ID. It is uvicorn's own logger (stdout), not `log_event`; `access_log=False` in `lib/server.py`'s `uvicorn.Config` would silence it. [mcp-server/starting-the-mcp-server.md would need a note]
-
-## Help Text and Man Page Out of Date
-
-These items still describe MySQL Shell, or disagree with the code. The docs follow the code.
-
-- **Unverified: a plugin function's integer parameter with a default is refused on the command line.** A user plugin with `@plugin_function("tt.run", cli=True)` on `def run(steps=3)` and `steps (int)` documented in `Args:` loads and `-- tt run` works, but `-- tt run --steps=6` says "The following option is invalid: --steps". Not investigated (the form `--steps 6`, or a quirk of the throwaway plugin, may be the cause); check against `plugin_decorator_norecord.py`'s CLI tests before filing.
