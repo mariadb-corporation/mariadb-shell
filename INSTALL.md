@@ -336,7 +336,7 @@ When the vcpkg toolchain file and target triplet are supplied, on any platform,
 the build detects it and makes the package self-contained: a dynamic triplet
 automatically bundles the full runtime dependency closure (OpenSSL, libssh,
 antlr4, curl, zlib, zstd and anything they depend on), and a static triplet
-(vcpkg's default on Linux) links them into `mysqlsh` directly so there is
+(vcpkg's default on Linux) links them into `mariadb-shell` directly so there is
 nothing to bundle. This is the equivalent of the `-DBUNDLED_*_DIR` options and,
 on Linux, an alternative to the DEB/RPM dependency metadata used by the
 system-package build. (A Homebrew-based macOS build does not bundle: it is
@@ -439,13 +439,13 @@ package's own `tests/` directory.
 ## 6.4. Additional Python modules
 
 Note that if you'd like to install additional Python modules, you must install
-them in the Python runtime directories that MySQL Shell was compiled with.
-To make sure that's the case, execute `pip` from mysqlsh itself.
+them in the Python runtime directories that MariaDB Shell was compiled with.
+To make sure that's the case, execute `pip` from mariadb-shell itself.
 
 Example:
 
 ```bash
-mysqlsh --pym pip install debugpy
+mariadb-shell --pym pip install debugpy
 ```
 
 # 7 Unit Testing

@@ -147,7 +147,7 @@ TEST_F(Shell_history, check_password_history_linenoise) {
   coptions.set_port(atoi(getenv("MYSQL_PORT")));
   shell.connect(coptions);
 
-  EXPECT_EQ("*IDENTIFIED*:*PASSWORD*",
+  EXPECT_EQ("*IDENTIFIED*:*PASSWORD*:*SECRET*",
             shell.get_options()->get("history.sql.ignorePattern").descr());
 
   // \js and \py commands should be filtered according to SQL mode rules
@@ -182,10 +182,18 @@ TEST_F(Shell_history, check_password_history_linenoise) {
   EXPECT_STREQ("\\sql alter user foo@bar set password='secret';",
                linenoiseHistoryLine(1));
 
-  shell.process_line("\\sql secret;");
+  // the REST statements that take an app secret
+  shell.process_line(
+      "\\sql alter rest auth app \"fb\" app secret \"s3cr3t\";");
   EXPECT_EQ(2, linenoiseHistorySize());
   EXPECT_STREQ("\\sql select 1;", linenoiseHistoryLine(0));
-  EXPECT_STREQ("\\sql secret;", linenoiseHistoryLine(1));
+  EXPECT_STREQ("\\sql alter rest auth app \"fb\" app secret \"s3cr3t\";",
+               linenoiseHistoryLine(1));
+
+  shell.process_line("\\sql hidden;");
+  EXPECT_EQ(2, linenoiseHistorySize());
+  EXPECT_STREQ("\\sql select 1;", linenoiseHistoryLine(0));
+  EXPECT_STREQ("\\sql hidden;", linenoiseHistoryLine(1));
   shell.process_line("\\sql drop user foo@bar;");
 
   // /sql, and a tab after \sql, are filtered as \sql followed by a space
@@ -226,19 +234,19 @@ TEST_F(Shell_history, check_password_history_linenoise) {
   EXPECT_STREQ("alter user foo@bar set password='secret';",
                linenoiseHistoryLine(1));
 
-  shell.process_line("secret;");
+  shell.process_line("hidden;");
   EXPECT_EQ(2, linenoiseHistorySize());
   EXPECT_STREQ("select 1;", linenoiseHistoryLine(0));
-  EXPECT_STREQ("secret;", linenoiseHistoryLine(1));
+  EXPECT_STREQ("hidden;", linenoiseHistoryLine(1));
 
   // set filter directly
-  shell.set_sql_safe_for_logging("*SECret*");
+  shell.set_sql_safe_for_logging("*HIDden*");
 
-  shell.process_line("top secret;");
+  shell.process_line("top hidden;");
   EXPECT_EQ(3, linenoiseHistorySize());
   EXPECT_STREQ("select 1;", linenoiseHistoryLine(0));
-  EXPECT_STREQ("secret;", linenoiseHistoryLine(1));
-  EXPECT_STREQ("top secret;", linenoiseHistoryLine(2));
+  EXPECT_STREQ("hidden;", linenoiseHistoryLine(1));
+  EXPECT_STREQ("top hidden;", linenoiseHistoryLine(2));
   shell.process_line("top;");
   EXPECT_EQ(3, linenoiseHistorySize());
   EXPECT_STREQ("top;", linenoiseHistoryLine(2));

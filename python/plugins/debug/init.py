@@ -52,7 +52,7 @@ def reconnect_to_classic_session():
         return session
     except Error as e:
         print(f"Could not connect to {creds['host']}:{creds['port']}: {e}")
-        print("Shell must be connected to a member of the desired topology using a classic session. Please reconnect with --mysql (--mc)")
+        print("Shell must be connected to a member of the desired topology using a classic session. Please reconnect with --mysql")
         return None
 
 @plugin_function("util.debug.collectDiagnostics", cli=True)

@@ -3,35 +3,17 @@
 -- -----------------------------------------------------------------------------
 -- MSM Section 160: Schema Diagrams, written by msm
 CREATE OR REPLACE SQL SECURITY INVOKER
-VIEW `msm_schema_diagrams` (`name`, `format`, `document`) AS
-SELECT 'schema_definition', 'msm-schema/1',
+VIEW `msm_metadata` (`name`, `format`, `document`) AS
+SELECT 'schema_definition', 'msm-catalog/1',
 '{
-  "format": "msm-schema/1",
+  "format": "msm-catalog/1",
   "schema": "mariadb_rest_service",
-  "outline_format": 1,
-  "source_hash": "sha256:169d3450251d2d4196fbdcbe5db72df5b3528e93934998d88d7dfa3e187a131a",
-  "files": [
-    "mariadb_rest_service_next.sql",
-    "sections/140-10_tables.sql",
-    "sections/140-20_table_additions.sql",
-    "sections/140-30_inserts.sql",
-    "sections/140-40_default_static_content.sql",
-    "sections/150-10_views.sql",
-    "sections/150-20_procedures_functions.sql",
-    "sections/150-30_triggers.sql",
-    "sections/150-40_audit_log_triggers.sql",
-    "sections/150-50_events.sql",
-    "sections/170_roles.sql",
-    "sections/170_roles.sql"
-  ],
+  "source_hash": "sha256:8042ce3db6e2bee47454e61f12dac697543a0d97bfef70ad709b0de549ae806f",
   "options": {"charset": "utf8mb4", "collation": "utf8mb4_uca1400_nopad_ai_ci"},
   "tables": [
     {
       "name": "url_host",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 7, "character": 0}, "end": {"line": 13, "character": 15}},
-      "selection_range": {"start": {"line": 7, "character": 27}, "end": {"line": 7, "character": 37}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -50,10 +32,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 8, "character": 2}, "end": {"line": 8, "character": 38}},
-          "selection_range": {"start": {"line": 8, "character": 2}, "end": {"line": 8, "character": 6}}
+          "options": {}
         },
         {
           "name": "name",
@@ -71,10 +50,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 9, "character": 2}, "end": {"line": 9, "character": 143}},
-          "selection_range": {"start": {"line": 9, "character": 2}, "end": {"line": 9, "character": 8}}
+          "options": {}
         },
         {
           "name": "comments",
@@ -92,10 +68,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 10, "character": 2}, "end": {"line": 10, "character": 30}},
-          "selection_range": {"start": {"line": 10, "character": 2}, "end": {"line": 10, "character": 12}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -108,10 +81,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 11, "character": 2}, "end": {"line": 11, "character": 20}},
-          "selection_range": {"start": {"line": 11, "character": 2}, "end": {"line": 11, "character": 20}}
+          "options": {}
         },
         {
           "name": "name_UNIQUE",
@@ -122,10 +92,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 12, "character": 2}, "end": {"line": 12, "character": 49}},
-          "selection_range": {"start": {"line": 12, "character": 15}, "end": {"line": 12, "character": 28}}
+          "options": {}
         }
       ],
       "foreign_keys": [],
@@ -137,9 +104,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "service",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 19, "character": 0}, "end": {"line": 51, "character": 15}},
-      "selection_range": {"start": {"line": 19, "character": 27}, "end": {"line": 19, "character": 36}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -158,10 +122,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 20, "character": 2}, "end": {"line": 20, "character": 38}},
-          "selection_range": {"start": {"line": 20, "character": 2}, "end": {"line": 20, "character": 6}}
+          "options": {}
         },
         {
           "name": "parent_id",
@@ -179,10 +140,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 21, "character": 2}, "end": {"line": 21, "character": 23}},
-          "selection_range": {"start": {"line": 21, "character": 2}, "end": {"line": 21, "character": 13}}
+          "options": {}
         },
         {
           "name": "url_host_id",
@@ -200,10 +158,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 22, "character": 2}, "end": {"line": 22, "character": 29}},
-          "selection_range": {"start": {"line": 22, "character": 2}, "end": {"line": 22, "character": 15}}
+          "options": {}
         },
         {
           "name": "url_context_root",
@@ -221,10 +176,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 23, "character": 2}, "end": {"line": 23, "character": 198}},
-          "selection_range": {"start": {"line": 23, "character": 2}, "end": {"line": 23, "character": 20}}
+          "options": {}
         },
         {
           "name": "url_protocol",
@@ -242,10 +194,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "set(\'HTTP\',\'HTTPS\')",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 24, "character": 2}, "end": {"line": 24, "character": 62}},
-          "selection_range": {"start": {"line": 24, "character": 2}, "end": {"line": 24, "character": 16}}
+          "options": {}
         },
         {
           "name": "name",
@@ -263,10 +212,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 1,
-          "range": {"start": {"line": 15, "character": 23}, "end": {"line": 15, "character": 113}},
-          "selection_range": {"start": {"line": 15, "character": 23}, "end": {"line": 15, "character": 27}}
+          "options": {}
         },
         {
           "name": "enabled",
@@ -284,10 +230,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 26, "character": 2}, "end": {"line": 26, "character": 38}},
-          "selection_range": {"start": {"line": 26, "character": 2}, "end": {"line": 26, "character": 11}}
+          "options": {}
         },
         {
           "name": "published",
@@ -305,10 +248,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 27, "character": 2}, "end": {"line": 27, "character": 40}},
-          "selection_range": {"start": {"line": 27, "character": 2}, "end": {"line": 27, "character": 13}}
+          "options": {}
         },
         {
           "name": "in_development",
@@ -326,10 +266,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 28, "character": 2}, "end": {"line": 28, "character": 990}},
-          "selection_range": {"start": {"line": 28, "character": 2}, "end": {"line": 28, "character": 18}}
+          "options": {}
         },
         {
           "name": "comments",
@@ -347,10 +284,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 29, "character": 2}, "end": {"line": 29, "character": 30}},
-          "selection_range": {"start": {"line": 29, "character": 2}, "end": {"line": 29, "character": 12}}
+          "options": {}
         },
         {
           "name": "options",
@@ -368,10 +302,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 30, "character": 2}, "end": {"line": 30, "character": 21}},
-          "selection_range": {"start": {"line": 30, "character": 2}, "end": {"line": 30, "character": 11}}
+          "options": {}
         },
         {
           "name": "auth_path",
@@ -389,10 +320,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 31, "character": 2}, "end": {"line": 31, "character": 219}},
-          "selection_range": {"start": {"line": 31, "character": 2}, "end": {"line": 31, "character": 13}}
+          "options": {}
         },
         {
           "name": "auth_completed_url",
@@ -410,10 +338,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 32, "character": 2}, "end": {"line": 32, "character": 321}},
-          "selection_range": {"start": {"line": 32, "character": 2}, "end": {"line": 32, "character": 22}}
+          "options": {}
         },
         {
           "name": "auth_completed_url_validation",
@@ -431,10 +356,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 33, "character": 2}, "end": {"line": 33, "character": 257}},
-          "selection_range": {"start": {"line": 33, "character": 2}, "end": {"line": 33, "character": 33}}
+          "options": {}
         },
         {
           "name": "auth_completed_page_content",
@@ -452,10 +374,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "text",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 34, "character": 2}, "end": {"line": 34, "character": 138}},
-          "selection_range": {"start": {"line": 34, "character": 2}, "end": {"line": 34, "character": 31}}
+          "options": {}
         },
         {
           "name": "enable_sql_endpoint",
@@ -473,10 +392,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 35, "character": 2}, "end": {"line": 35, "character": 50}},
-          "selection_range": {"start": {"line": 35, "character": 2}, "end": {"line": 35, "character": 23}}
+          "options": {}
         },
         {
           "name": "custom_metadata_schema",
@@ -494,10 +410,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 36, "character": 2}, "end": {"line": 36, "character": 44}},
-          "selection_range": {"start": {"line": 36, "character": 2}, "end": {"line": 36, "character": 26}}
+          "options": {}
         },
         {
           "name": "metadata",
@@ -515,10 +428,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 37, "character": 2}, "end": {"line": 37, "character": 22}},
-          "selection_range": {"start": {"line": 37, "character": 2}, "end": {"line": 37, "character": 12}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -531,10 +441,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 38, "character": 2}, "end": {"line": 38, "character": 20}},
-          "selection_range": {"start": {"line": 38, "character": 2}, "end": {"line": 38, "character": 20}}
+          "options": {}
         },
         {
           "name": "fk_service_url_host1_idx",
@@ -545,10 +452,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 39, "character": 2}, "end": {"line": 39, "character": 62}},
-          "selection_range": {"start": {"line": 39, "character": 8}, "end": {"line": 39, "character": 34}}
+          "options": {}
         },
         {
           "name": "fk_service_service1_idx",
@@ -559,10 +463,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 40, "character": 2}, "end": {"line": 40, "character": 59}},
-          "selection_range": {"start": {"line": 40, "character": 8}, "end": {"line": 40, "character": 33}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -574,9 +475,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 41, "character": 2}, "end": {"line": 45, "character": 23}},
-          "selection_range": {"start": {"line": 41, "character": 2}, "end": {"line": 45, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -589,9 +487,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 46, "character": 2}, "end": {"line": 50, "character": 23}},
-          "selection_range": {"start": {"line": 46, "character": 2}, "end": {"line": 50, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": false
@@ -601,10 +496,7 @@ SELECT 'schema_definition', 'msm-schema/1',
         {
           "name": "in_development_developers_check",
           "expression": "JSON_SCHEMA_VALID(\'{ \\"id\\": \\"https://mariadb.com/mrs/service/in_development\\", \\"type\\": \\"object\\", \\"properties\\": { \\"developers\\": { \\"type\\": \\"array\\", \\"items\\": { \\"type\\": \\"string\\" }, \\"minItems\\": 1, \\"uniqueItems\\": true } }, \\"required\\": [ \\"developers\\" ] }\', in_development)",
-          "column": null,
-          "source": 1,
-          "range": {"start": {"line": 36, "character": 6}, "end": {"line": 52, "character": 1}},
-          "selection_range": {"start": {"line": 36, "character": 6}, "end": {"line": 52, "character": 1}}
+          "column": null
         }
       ],
       "partitioning": null,
@@ -614,9 +506,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "rest_schema",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 57, "character": 0}, "end": {"line": 77, "character": 15}},
-      "selection_range": {"start": {"line": 57, "character": 27}, "end": {"line": 57, "character": 40}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -635,10 +524,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 58, "character": 2}, "end": {"line": 58, "character": 38}},
-          "selection_range": {"start": {"line": 58, "character": 2}, "end": {"line": 58, "character": 6}}
+          "options": {}
         },
         {
           "name": "service_id",
@@ -656,10 +542,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 59, "character": 2}, "end": {"line": 59, "character": 28}},
-          "selection_range": {"start": {"line": 59, "character": 2}, "end": {"line": 59, "character": 14}}
+          "options": {}
         },
         {
           "name": "name",
@@ -677,10 +560,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 60, "character": 2}, "end": {"line": 60, "character": 30}},
-          "selection_range": {"start": {"line": 60, "character": 2}, "end": {"line": 60, "character": 8}}
+          "options": {}
         },
         {
           "name": "schema_type",
@@ -698,10 +578,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "enum(\'DATABASE_SCHEMA\',\'SCRIPT_MODULE\')",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 61, "character": 2}, "end": {"line": 61, "character": 91}},
-          "selection_range": {"start": {"line": 61, "character": 2}, "end": {"line": 61, "character": 15}}
+          "options": {}
         },
         {
           "name": "request_path",
@@ -719,10 +596,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 62, "character": 2}, "end": {"line": 62, "character": 38}},
-          "selection_range": {"start": {"line": 62, "character": 2}, "end": {"line": 62, "character": 16}}
+          "options": {}
         },
         {
           "name": "requires_auth",
@@ -740,10 +614,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 63, "character": 2}, "end": {"line": 63, "character": 44}},
-          "selection_range": {"start": {"line": 63, "character": 2}, "end": {"line": 63, "character": 17}}
+          "options": {}
         },
         {
           "name": "enabled",
@@ -761,10 +632,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 64, "character": 2}, "end": {"line": 64, "character": 38}},
-          "selection_range": {"start": {"line": 64, "character": 2}, "end": {"line": 64, "character": 11}}
+          "options": {}
         },
         {
           "name": "internal",
@@ -782,10 +650,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 65, "character": 2}, "end": {"line": 65, "character": 39}},
-          "selection_range": {"start": {"line": 65, "character": 2}, "end": {"line": 65, "character": 12}}
+          "options": {}
         },
         {
           "name": "items_per_page",
@@ -803,10 +668,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "int(10) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 66, "character": 2}, "end": {"line": 66, "character": 47}},
-          "selection_range": {"start": {"line": 66, "character": 2}, "end": {"line": 66, "character": 18}}
+          "options": {}
         },
         {
           "name": "comments",
@@ -824,10 +686,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 67, "character": 2}, "end": {"line": 67, "character": 30}},
-          "selection_range": {"start": {"line": 67, "character": 2}, "end": {"line": 67, "character": 12}}
+          "options": {}
         },
         {
           "name": "options",
@@ -845,10 +704,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 68, "character": 2}, "end": {"line": 68, "character": 21}},
-          "selection_range": {"start": {"line": 68, "character": 2}, "end": {"line": 68, "character": 11}}
+          "options": {}
         },
         {
           "name": "metadata",
@@ -866,10 +722,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 69, "character": 2}, "end": {"line": 69, "character": 22}},
-          "selection_range": {"start": {"line": 69, "character": 2}, "end": {"line": 69, "character": 12}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -882,10 +735,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 70, "character": 2}, "end": {"line": 70, "character": 20}},
-          "selection_range": {"start": {"line": 70, "character": 2}, "end": {"line": 70, "character": 20}}
+          "options": {}
         },
         {
           "name": "fk_rest_schema_service1_idx",
@@ -896,10 +746,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 71, "character": 2}, "end": {"line": 71, "character": 64}},
-          "selection_range": {"start": {"line": 71, "character": 8}, "end": {"line": 71, "character": 37}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -911,24 +758,12 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 72, "character": 2}, "end": {"line": 76, "character": 23}},
-          "selection_range": {"start": {"line": 72, "character": 2}, "end": {"line": 76, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
         }
       ],
-      "checks": [
-        {
-          "name": "rest_schema_max_page_size",
-          "expression": "items_per_page IS NULL OR items_per_page < 16384",
-          "column": null,
-          "source": 1,
-          "range": {"start": {"line": 19, "character": 5}, "end": {"line": 19, "character": 98}},
-          "selection_range": {"start": {"line": 19, "character": 5}, "end": {"line": 19, "character": 98}}
-        }
-      ],
+      "checks": [{"name": "rest_schema_max_page_size", "expression": "items_per_page IS NULL OR items_per_page < 16384", "column": null}],
       "partitioning": null,
       "system_versioning": false,
       "periods": []
@@ -936,9 +771,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "rest_object",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 83, "character": 0}, "end": {"line": 109, "character": 15}},
-      "selection_range": {"start": {"line": 83, "character": 27}, "end": {"line": 83, "character": 40}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -957,10 +789,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 84, "character": 2}, "end": {"line": 84, "character": 38}},
-          "selection_range": {"start": {"line": 84, "character": 2}, "end": {"line": 84, "character": 6}}
+          "options": {}
         },
         {
           "name": "rest_schema_id",
@@ -978,10 +807,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 85, "character": 2}, "end": {"line": 85, "character": 32}},
-          "selection_range": {"start": {"line": 85, "character": 2}, "end": {"line": 85, "character": 18}}
+          "options": {}
         },
         {
           "name": "name",
@@ -999,10 +825,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 86, "character": 2}, "end": {"line": 86, "character": 30}},
-          "selection_range": {"start": {"line": 86, "character": 2}, "end": {"line": 86, "character": 8}}
+          "options": {}
         },
         {
           "name": "request_path",
@@ -1020,10 +843,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 87, "character": 2}, "end": {"line": 87, "character": 38}},
-          "selection_range": {"start": {"line": 87, "character": 2}, "end": {"line": 87, "character": 16}}
+          "options": {}
         },
         {
           "name": "enabled",
@@ -1041,10 +861,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 88, "character": 2}, "end": {"line": 88, "character": 38}},
-          "selection_range": {"start": {"line": 88, "character": 2}, "end": {"line": 88, "character": 11}}
+          "options": {}
         },
         {
           "name": "internal",
@@ -1062,10 +879,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 89, "character": 2}, "end": {"line": 89, "character": 39}},
-          "selection_range": {"start": {"line": 89, "character": 2}, "end": {"line": 89, "character": 12}}
+          "options": {}
         },
         {
           "name": "object_type",
@@ -1083,10 +897,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "enum(\'TABLE\',\'VIEW\',\'PROCEDURE\',\'FUNCTION\',\'SCRIPT\')",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 90, "character": 2}, "end": {"line": 90, "character": 81}},
-          "selection_range": {"start": {"line": 90, "character": 2}, "end": {"line": 90, "character": 15}}
+          "options": {}
         },
         {
           "name": "crud_operations",
@@ -1104,10 +915,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "set(\'CREATE\',\'READ\',\'UPDATE\',\'DELETE\')",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 91, "character": 2}, "end": {"line": 91, "character": 224}},
-          "selection_range": {"start": {"line": 91, "character": 2}, "end": {"line": 91, "character": 19}}
+          "options": {}
         },
         {
           "name": "format",
@@ -1125,10 +933,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "enum(\'FEED\',\'ITEM\',\'MEDIA\')",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 92, "character": 2}, "end": {"line": 92, "character": 345}},
-          "selection_range": {"start": {"line": 92, "character": 2}, "end": {"line": 92, "character": 10}}
+          "options": {}
         },
         {
           "name": "items_per_page",
@@ -1146,10 +951,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "int(10) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 93, "character": 2}, "end": {"line": 93, "character": 36}},
-          "selection_range": {"start": {"line": 93, "character": 2}, "end": {"line": 93, "character": 18}}
+          "options": {}
         },
         {
           "name": "media_type",
@@ -1167,10 +969,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(45)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 94, "character": 2}, "end": {"line": 94, "character": 31}},
-          "selection_range": {"start": {"line": 94, "character": 2}, "end": {"line": 94, "character": 14}}
+          "options": {}
         },
         {
           "name": "auto_detect_media_type",
@@ -1188,10 +987,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 95, "character": 2}, "end": {"line": 95, "character": 53}},
-          "selection_range": {"start": {"line": 95, "character": 2}, "end": {"line": 95, "character": 26}}
+          "options": {}
         },
         {
           "name": "requires_auth",
@@ -1209,10 +1005,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 96, "character": 2}, "end": {"line": 96, "character": 44}},
-          "selection_range": {"start": {"line": 96, "character": 2}, "end": {"line": 96, "character": 17}}
+          "options": {}
         },
         {
           "name": "auth_stored_procedure",
@@ -1230,10 +1023,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 97, "character": 2}, "end": {"line": 97, "character": 367}},
-          "selection_range": {"start": {"line": 97, "character": 2}, "end": {"line": 97, "character": 25}}
+          "options": {}
         },
         {
           "name": "options",
@@ -1251,10 +1041,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 98, "character": 2}, "end": {"line": 98, "character": 282}},
-          "selection_range": {"start": {"line": 98, "character": 2}, "end": {"line": 98, "character": 11}}
+          "options": {}
         },
         {
           "name": "details",
@@ -1272,10 +1059,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 99, "character": 2}, "end": {"line": 99, "character": 21}},
-          "selection_range": {"start": {"line": 99, "character": 2}, "end": {"line": 99, "character": 11}}
+          "options": {}
         },
         {
           "name": "comments",
@@ -1293,10 +1077,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 100, "character": 2}, "end": {"line": 100, "character": 30}},
-          "selection_range": {"start": {"line": 100, "character": 2}, "end": {"line": 100, "character": 12}}
+          "options": {}
         },
         {
           "name": "metadata",
@@ -1314,10 +1095,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 101, "character": 2}, "end": {"line": 101, "character": 22}},
-          "selection_range": {"start": {"line": 101, "character": 2}, "end": {"line": 101, "character": 12}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -1330,10 +1108,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 102, "character": 2}, "end": {"line": 102, "character": 20}},
-          "selection_range": {"start": {"line": 102, "character": 2}, "end": {"line": 102, "character": 20}}
+          "options": {}
         },
         {
           "name": "fk_rest_objects_rest_schema1_idx",
@@ -1344,10 +1119,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 103, "character": 2}, "end": {"line": 103, "character": 73}},
-          "selection_range": {"start": {"line": 103, "character": 8}, "end": {"line": 103, "character": 42}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -1359,24 +1131,12 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 104, "character": 2}, "end": {"line": 108, "character": 23}},
-          "selection_range": {"start": {"line": 104, "character": 2}, "end": {"line": 108, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
         }
       ],
-      "checks": [
-        {
-          "name": "rest_object_max_page_size",
-          "expression": "items_per_page IS NULL OR items_per_page < 16384",
-          "column": null,
-          "source": 1,
-          "range": {"start": {"line": 21, "character": 5}, "end": {"line": 21, "character": 98}},
-          "selection_range": {"start": {"line": 21, "character": 5}, "end": {"line": 21, "character": 98}}
-        }
-      ],
+      "checks": [{"name": "rest_object_max_page_size", "expression": "items_per_page IS NULL OR items_per_page < 16384", "column": null}],
       "partitioning": null,
       "system_versioning": false,
       "periods": []
@@ -1384,9 +1144,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "auth_vendor",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 115, "character": 0}, "end": {"line": 123, "character": 15}},
-      "selection_range": {"start": {"line": 115, "character": 27}, "end": {"line": 115, "character": 40}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -1405,10 +1162,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 116, "character": 2}, "end": {"line": 116, "character": 38}},
-          "selection_range": {"start": {"line": 116, "character": 2}, "end": {"line": 116, "character": 6}}
+          "options": {}
         },
         {
           "name": "name",
@@ -1426,10 +1180,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(65)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 117, "character": 2}, "end": {"line": 117, "character": 29}},
-          "selection_range": {"start": {"line": 117, "character": 2}, "end": {"line": 117, "character": 8}}
+          "options": {}
         },
         {
           "name": "validation_url",
@@ -1447,10 +1198,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 118, "character": 2}, "end": {"line": 118, "character": 215}},
-          "selection_range": {"start": {"line": 118, "character": 2}, "end": {"line": 118, "character": 18}}
+          "options": {}
         },
         {
           "name": "enabled",
@@ -1468,10 +1216,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 119, "character": 2}, "end": {"line": 119, "character": 38}},
-          "selection_range": {"start": {"line": 119, "character": 2}, "end": {"line": 119, "character": 11}}
+          "options": {}
         },
         {
           "name": "comments",
@@ -1489,10 +1234,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 120, "character": 2}, "end": {"line": 120, "character": 30}},
-          "selection_range": {"start": {"line": 120, "character": 2}, "end": {"line": 120, "character": 12}}
+          "options": {}
         },
         {
           "name": "options",
@@ -1510,10 +1252,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 121, "character": 2}, "end": {"line": 121, "character": 21}},
-          "selection_range": {"start": {"line": 121, "character": 2}, "end": {"line": 121, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -1526,10 +1265,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 122, "character": 2}, "end": {"line": 122, "character": 20}},
-          "selection_range": {"start": {"line": 122, "character": 2}, "end": {"line": 122, "character": 20}}
+          "options": {}
         }
       ],
       "foreign_keys": [],
@@ -1541,9 +1277,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "auth_app",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 129, "character": 0}, "end": {"line": 150, "character": 15}},
-      "selection_range": {"start": {"line": 129, "character": 27}, "end": {"line": 129, "character": 37}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -1562,10 +1295,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 130, "character": 2}, "end": {"line": 130, "character": 38}},
-          "selection_range": {"start": {"line": 130, "character": 2}, "end": {"line": 130, "character": 6}}
+          "options": {}
         },
         {
           "name": "auth_vendor_id",
@@ -1583,10 +1313,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 131, "character": 2}, "end": {"line": 131, "character": 32}},
-          "selection_range": {"start": {"line": 131, "character": 2}, "end": {"line": 131, "character": 18}}
+          "options": {}
         },
         {
           "name": "name",
@@ -1604,10 +1331,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(45)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 132, "character": 2}, "end": {"line": 132, "character": 29}},
-          "selection_range": {"start": {"line": 132, "character": 2}, "end": {"line": 132, "character": 8}}
+          "options": {}
         },
         {
           "name": "description",
@@ -1625,10 +1349,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 133, "character": 2}, "end": {"line": 133, "character": 33}},
-          "selection_range": {"start": {"line": 133, "character": 2}, "end": {"line": 133, "character": 15}}
+          "options": {}
         },
         {
           "name": "url",
@@ -1646,10 +1367,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 134, "character": 2}, "end": {"line": 134, "character": 25}},
-          "selection_range": {"start": {"line": 134, "character": 2}, "end": {"line": 134, "character": 7}}
+          "options": {}
         },
         {
           "name": "url_direct_auth",
@@ -1667,10 +1385,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 135, "character": 2}, "end": {"line": 135, "character": 37}},
-          "selection_range": {"start": {"line": 135, "character": 2}, "end": {"line": 135, "character": 19}}
+          "options": {}
         },
         {
           "name": "access_token",
@@ -1688,10 +1403,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(1024)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 136, "character": 2}, "end": {"line": 136, "character": 94}},
-          "selection_range": {"start": {"line": 136, "character": 2}, "end": {"line": 136, "character": 16}}
+          "options": {}
         },
         {
           "name": "app_id",
@@ -1709,10 +1421,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(1024)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 137, "character": 2}, "end": {"line": 137, "character": 29}},
-          "selection_range": {"start": {"line": 137, "character": 2}, "end": {"line": 137, "character": 10}}
+          "options": {}
         },
         {
           "name": "enabled",
@@ -1730,10 +1439,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 138, "character": 2}, "end": {"line": 138, "character": 24}},
-          "selection_range": {"start": {"line": 138, "character": 2}, "end": {"line": 138, "character": 11}}
+          "options": {}
         },
         {
           "name": "limit_to_registered_users",
@@ -1751,10 +1457,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 139, "character": 2}, "end": {"line": 139, "character": 298}},
-          "selection_range": {"start": {"line": 139, "character": 2}, "end": {"line": 139, "character": 29}}
+          "options": {}
         },
         {
           "name": "default_role_id",
@@ -1772,10 +1475,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 140, "character": 2}, "end": {"line": 140, "character": 155}},
-          "selection_range": {"start": {"line": 140, "character": 2}, "end": {"line": 140, "character": 19}}
+          "options": {}
         },
         {
           "name": "options",
@@ -1793,10 +1493,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 141, "character": 2}, "end": {"line": 141, "character": 21}},
-          "selection_range": {"start": {"line": 141, "character": 2}, "end": {"line": 141, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -1809,10 +1506,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 142, "character": 2}, "end": {"line": 142, "character": 20}},
-          "selection_range": {"start": {"line": 142, "character": 2}, "end": {"line": 142, "character": 20}}
+          "options": {}
         },
         {
           "name": "fk_auth_app_auth_vendor1_idx",
@@ -1823,10 +1517,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 143, "character": 2}, "end": {"line": 143, "character": 69}},
-          "selection_range": {"start": {"line": 143, "character": 8}, "end": {"line": 143, "character": 38}}
+          "options": {}
         },
         {
           "name": "name_UNIQUE",
@@ -1837,10 +1528,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 144, "character": 2}, "end": {"line": 144, "character": 49}},
-          "selection_range": {"start": {"line": 144, "character": 15}, "end": {"line": 144, "character": 28}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -1852,9 +1540,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 145, "character": 2}, "end": {"line": 149, "character": 23}},
-          "selection_range": {"start": {"line": 145, "character": 2}, "end": {"line": 149, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -1868,9 +1553,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "mrs_user",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 156, "character": 0}, "end": {"line": 177, "character": 15}},
-      "selection_range": {"start": {"line": 156, "character": 27}, "end": {"line": 156, "character": 37}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -1889,10 +1571,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 157, "character": 2}, "end": {"line": 157, "character": 38}},
-          "selection_range": {"start": {"line": 157, "character": 2}, "end": {"line": 157, "character": 6}}
+          "options": {}
         },
         {
           "name": "auth_app_id",
@@ -1910,10 +1589,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 158, "character": 2}, "end": {"line": 158, "character": 29}},
-          "selection_range": {"start": {"line": 158, "character": 2}, "end": {"line": 158, "character": 15}}
+          "options": {}
         },
         {
           "name": "name",
@@ -1931,10 +1607,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(225)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 159, "character": 2}, "end": {"line": 159, "character": 26}},
-          "selection_range": {"start": {"line": 159, "character": 2}, "end": {"line": 159, "character": 8}}
+          "options": {}
         },
         {
           "name": "email",
@@ -1952,10 +1625,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 160, "character": 2}, "end": {"line": 160, "character": 27}},
-          "selection_range": {"start": {"line": 160, "character": 2}, "end": {"line": 160, "character": 9}}
+          "options": {}
         },
         {
           "name": "vendor_user_id",
@@ -1973,10 +1643,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 161, "character": 2}, "end": {"line": 161, "character": 36}},
-          "selection_range": {"start": {"line": 161, "character": 2}, "end": {"line": 161, "character": 18}}
+          "options": {}
         },
         {
           "name": "login_permitted",
@@ -1994,10 +1661,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 162, "character": 2}, "end": {"line": 162, "character": 46}},
-          "selection_range": {"start": {"line": 162, "character": 2}, "end": {"line": 162, "character": 19}}
+          "options": {}
         },
         {
           "name": "mapped_user_id",
@@ -2015,10 +1679,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 163, "character": 2}, "end": {"line": 163, "character": 36}},
-          "selection_range": {"start": {"line": 163, "character": 2}, "end": {"line": 163, "character": 18}}
+          "options": {}
         },
         {
           "name": "app_options",
@@ -2036,10 +1697,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 164, "character": 2}, "end": {"line": 164, "character": 25}},
-          "selection_range": {"start": {"line": 164, "character": 2}, "end": {"line": 164, "character": 15}}
+          "options": {}
         },
         {
           "name": "auth_string",
@@ -2057,10 +1715,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "text",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 165, "character": 2}, "end": {"line": 165, "character": 25}},
-          "selection_range": {"start": {"line": 165, "character": 2}, "end": {"line": 165, "character": 15}}
+          "options": {}
         },
         {
           "name": "options",
@@ -2078,10 +1733,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 166, "character": 2}, "end": {"line": 166, "character": 21}},
-          "selection_range": {"start": {"line": 166, "character": 2}, "end": {"line": 166, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -2094,10 +1746,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 167, "character": 2}, "end": {"line": 167, "character": 20}},
-          "selection_range": {"start": {"line": 167, "character": 2}, "end": {"line": 167, "character": 20}}
+          "options": {}
         },
         {
           "name": "fk_auth_user_auth_app1_idx",
@@ -2108,10 +1757,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 168, "character": 2}, "end": {"line": 168, "character": 64}},
-          "selection_range": {"start": {"line": 168, "character": 8}, "end": {"line": 168, "character": 36}}
+          "options": {}
         },
         {
           "name": "mrs_use_vendor_user_id",
@@ -2122,10 +1768,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 169, "character": 2}, "end": {"line": 169, "character": 63}},
-          "selection_range": {"start": {"line": 169, "character": 8}, "end": {"line": 169, "character": 32}}
+          "options": {}
         },
         {
           "name": "mrs_user_name",
@@ -2136,10 +1779,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 170, "character": 2}, "end": {"line": 170, "character": 44}},
-          "selection_range": {"start": {"line": 170, "character": 8}, "end": {"line": 170, "character": 23}}
+          "options": {}
         },
         {
           "name": "mrs_user_email",
@@ -2150,10 +1790,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 171, "character": 2}, "end": {"line": 171, "character": 46}},
-          "selection_range": {"start": {"line": 171, "character": 8}, "end": {"line": 171, "character": 24}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -2165,31 +1802,14 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 172, "character": 2}, "end": {"line": 176, "character": 23}},
-          "selection_range": {"start": {"line": 172, "character": 2}, "end": {"line": 176, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
         }
       ],
       "checks": [
-        {
-          "name": "mrs_user_no_at_symbol_in_user_name",
-          "expression": "INSTR(name, \'@\') = 0",
-          "column": null,
-          "source": 1,
-          "range": {"start": {"line": 25, "character": 8}, "end": {"line": 25, "character": 84}},
-          "selection_range": {"start": {"line": 25, "character": 8}, "end": {"line": 25, "character": 84}}
-        },
-        {
-          "name": "mrs_user_at_symbol_in_email",
-          "expression": "INSTR(email, \'@\') > 0 OR email IS NULL OR email = \'\'",
-          "column": null,
-          "source": 1,
-          "range": {"start": {"line": 26, "character": 8}, "end": {"line": 26, "character": 109}},
-          "selection_range": {"start": {"line": 26, "character": 8}, "end": {"line": 26, "character": 109}}
-        }
+        {"name": "mrs_user_no_at_symbol_in_user_name", "expression": "INSTR(name, \'@\') = 0", "column": null},
+        {"name": "mrs_user_at_symbol_in_email", "expression": "INSTR(email, \'@\') > 0 OR email IS NULL OR email = \'\'", "column": null}
       ],
       "partitioning": null,
       "system_versioning": false,
@@ -2198,9 +1818,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "config",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 183, "character": 0}, "end": {"line": 188, "character": 15}},
-      "selection_range": {"start": {"line": 183, "character": 27}, "end": {"line": 183, "character": 35}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -2219,10 +1836,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 184, "character": 2}, "end": {"line": 184, "character": 33}},
-          "selection_range": {"start": {"line": 184, "character": 2}, "end": {"line": 184, "character": 6}}
+          "options": {}
         },
         {
           "name": "service_enabled",
@@ -2240,10 +1854,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 185, "character": 2}, "end": {"line": 185, "character": 32}},
-          "selection_range": {"start": {"line": 185, "character": 2}, "end": {"line": 185, "character": 19}}
+          "options": {}
         },
         {
           "name": "data",
@@ -2261,10 +1872,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 186, "character": 2}, "end": {"line": 186, "character": 18}},
-          "selection_range": {"start": {"line": 186, "character": 2}, "end": {"line": 186, "character": 8}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -2277,23 +1885,11 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 187, "character": 2}, "end": {"line": 187, "character": 20}},
-          "selection_range": {"start": {"line": 187, "character": 2}, "end": {"line": 187, "character": 20}}
+          "options": {}
         }
       ],
       "foreign_keys": [],
-      "checks": [
-        {
-          "name": "Config_OnlyOneRow",
-          "expression": "id = 1",
-          "column": null,
-          "source": 1,
-          "range": {"start": {"line": 7, "character": 5}, "end": {"line": 7, "character": 48}},
-          "selection_range": {"start": {"line": 7, "character": 5}, "end": {"line": 7, "character": 48}}
-        }
-      ],
+      "checks": [{"name": "Config_OnlyOneRow", "expression": "id = 1", "column": null}],
       "partitioning": null,
       "system_versioning": false,
       "periods": []
@@ -2301,9 +1897,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "redirect",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 194, "character": 0}, "end": {"line": 201, "character": 15}},
-      "selection_range": {"start": {"line": 194, "character": 27}, "end": {"line": 194, "character": 37}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -2322,10 +1915,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 195, "character": 2}, "end": {"line": 195, "character": 38}},
-          "selection_range": {"start": {"line": 195, "character": 2}, "end": {"line": 195, "character": 6}}
+          "options": {}
         },
         {
           "name": "pattern",
@@ -2343,10 +1933,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(1024)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 196, "character": 2}, "end": {"line": 196, "character": 34}},
-          "selection_range": {"start": {"line": 196, "character": 2}, "end": {"line": 196, "character": 11}}
+          "options": {}
         },
         {
           "name": "target",
@@ -2364,10 +1951,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(1024)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 197, "character": 2}, "end": {"line": 197, "character": 33}},
-          "selection_range": {"start": {"line": 197, "character": 2}, "end": {"line": 197, "character": 10}}
+          "options": {}
         },
         {
           "name": "kind",
@@ -2385,10 +1969,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "enum(\'REDIRECT\',\'REWRITE\')",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 198, "character": 2}, "end": {"line": 198, "character": 64}},
-          "selection_range": {"start": {"line": 198, "character": 2}, "end": {"line": 198, "character": 8}}
+          "options": {}
         },
         {
           "name": "in_development",
@@ -2406,10 +1987,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 199, "character": 2}, "end": {"line": 199, "character": 28}},
-          "selection_range": {"start": {"line": 199, "character": 2}, "end": {"line": 199, "character": 18}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -2422,10 +2000,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 200, "character": 2}, "end": {"line": 200, "character": 20}},
-          "selection_range": {"start": {"line": 200, "character": 2}, "end": {"line": 200, "character": 20}}
+          "options": {}
         }
       ],
       "foreign_keys": [],
@@ -2437,9 +2012,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "url_host_alias",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 207, "character": 0}, "end": {"line": 218, "character": 15}},
-      "selection_range": {"start": {"line": 207, "character": 27}, "end": {"line": 207, "character": 43}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -2458,10 +2030,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 208, "character": 2}, "end": {"line": 208, "character": 38}},
-          "selection_range": {"start": {"line": 208, "character": 2}, "end": {"line": 208, "character": 6}}
+          "options": {}
         },
         {
           "name": "url_host_id",
@@ -2479,10 +2048,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 209, "character": 2}, "end": {"line": 209, "character": 29}},
-          "selection_range": {"start": {"line": 209, "character": 2}, "end": {"line": 209, "character": 15}}
+          "options": {}
         },
         {
           "name": "alias",
@@ -2500,10 +2066,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 210, "character": 2}, "end": {"line": 210, "character": 111}},
-          "selection_range": {"start": {"line": 210, "character": 2}, "end": {"line": 210, "character": 9}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -2516,10 +2079,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 211, "character": 2}, "end": {"line": 211, "character": 20}},
-          "selection_range": {"start": {"line": 211, "character": 2}, "end": {"line": 211, "character": 20}}
+          "options": {}
         },
         {
           "name": "fk_url_host_alias_url_host1_idx",
@@ -2530,10 +2090,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 212, "character": 2}, "end": {"line": 212, "character": 69}},
-          "selection_range": {"start": {"line": 212, "character": 8}, "end": {"line": 212, "character": 41}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -2545,9 +2102,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 213, "character": 2}, "end": {"line": 217, "character": 23}},
-          "selection_range": {"start": {"line": 213, "character": 2}, "end": {"line": 217, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -2561,9 +2115,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "content_set",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 224, "character": 0}, "end": {"line": 241, "character": 15}},
-      "selection_range": {"start": {"line": 224, "character": 27}, "end": {"line": 224, "character": 40}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -2582,10 +2133,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 225, "character": 2}, "end": {"line": 225, "character": 38}},
-          "selection_range": {"start": {"line": 225, "character": 2}, "end": {"line": 225, "character": 6}}
+          "options": {}
         },
         {
           "name": "service_id",
@@ -2603,10 +2151,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 226, "character": 2}, "end": {"line": 226, "character": 28}},
-          "selection_range": {"start": {"line": 226, "character": 2}, "end": {"line": 226, "character": 14}}
+          "options": {}
         },
         {
           "name": "content_type",
@@ -2624,10 +2169,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "enum(\'STATIC\',\'SCRIPTS\')",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 227, "character": 2}, "end": {"line": 227, "character": 68}},
-          "selection_range": {"start": {"line": 227, "character": 2}, "end": {"line": 227, "character": 16}}
+          "options": {}
         },
         {
           "name": "request_path",
@@ -2645,10 +2187,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 228, "character": 2}, "end": {"line": 228, "character": 38}},
-          "selection_range": {"start": {"line": 228, "character": 2}, "end": {"line": 228, "character": 16}}
+          "options": {}
         },
         {
           "name": "requires_auth",
@@ -2666,10 +2205,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 229, "character": 2}, "end": {"line": 229, "character": 44}},
-          "selection_range": {"start": {"line": 229, "character": 2}, "end": {"line": 229, "character": 17}}
+          "options": {}
         },
         {
           "name": "enabled",
@@ -2687,10 +2223,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 230, "character": 2}, "end": {"line": 230, "character": 38}},
-          "selection_range": {"start": {"line": 230, "character": 2}, "end": {"line": 230, "character": 11}}
+          "options": {}
         },
         {
           "name": "internal",
@@ -2708,10 +2241,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 231, "character": 2}, "end": {"line": 231, "character": 39}},
-          "selection_range": {"start": {"line": 231, "character": 2}, "end": {"line": 231, "character": 12}}
+          "options": {}
         },
         {
           "name": "comments",
@@ -2729,10 +2259,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 232, "character": 2}, "end": {"line": 232, "character": 30}},
-          "selection_range": {"start": {"line": 232, "character": 2}, "end": {"line": 232, "character": 12}}
+          "options": {}
         },
         {
           "name": "options",
@@ -2750,10 +2277,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 233, "character": 2}, "end": {"line": 233, "character": 21}},
-          "selection_range": {"start": {"line": 233, "character": 2}, "end": {"line": 233, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -2766,10 +2290,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 234, "character": 2}, "end": {"line": 234, "character": 20}},
-          "selection_range": {"start": {"line": 234, "character": 2}, "end": {"line": 234, "character": 20}}
+          "options": {}
         },
         {
           "name": "fk_static_content_version_service1_idx",
@@ -2780,10 +2301,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 235, "character": 2}, "end": {"line": 235, "character": 75}},
-          "selection_range": {"start": {"line": 235, "character": 8}, "end": {"line": 235, "character": 48}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -2795,9 +2313,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 236, "character": 2}, "end": {"line": 240, "character": 23}},
-          "selection_range": {"start": {"line": 236, "character": 2}, "end": {"line": 240, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -2811,9 +2326,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "content_file",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 247, "character": 0}, "end": {"line": 263, "character": 15}},
-      "selection_range": {"start": {"line": 247, "character": 27}, "end": {"line": 247, "character": 41}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -2832,10 +2344,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 248, "character": 2}, "end": {"line": 248, "character": 38}},
-          "selection_range": {"start": {"line": 248, "character": 2}, "end": {"line": 248, "character": 6}}
+          "options": {}
         },
         {
           "name": "content_set_id",
@@ -2853,10 +2362,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 249, "character": 2}, "end": {"line": 249, "character": 32}},
-          "selection_range": {"start": {"line": 249, "character": 2}, "end": {"line": 249, "character": 18}}
+          "options": {}
         },
         {
           "name": "request_path",
@@ -2874,10 +2380,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 250, "character": 2}, "end": {"line": 250, "character": 50}},
-          "selection_range": {"start": {"line": 250, "character": 2}, "end": {"line": 250, "character": 16}}
+          "options": {}
         },
         {
           "name": "requires_auth",
@@ -2895,10 +2398,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 251, "character": 2}, "end": {"line": 251, "character": 44}},
-          "selection_range": {"start": {"line": 251, "character": 2}, "end": {"line": 251, "character": 17}}
+          "options": {}
         },
         {
           "name": "enabled",
@@ -2916,10 +2416,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 252, "character": 2}, "end": {"line": 252, "character": 38}},
-          "selection_range": {"start": {"line": 252, "character": 2}, "end": {"line": 252, "character": 11}}
+          "options": {}
         },
         {
           "name": "content",
@@ -2937,10 +2434,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longblob",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 253, "character": 2}, "end": {"line": 253, "character": 29}},
-          "selection_range": {"start": {"line": 253, "character": 2}, "end": {"line": 253, "character": 11}}
+          "options": {}
         },
         {
           "name": "size",
@@ -2958,10 +2452,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "bigint(20)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 254, "character": 2}, "end": {"line": 254, "character": 60}},
-          "selection_range": {"start": {"line": 254, "character": 2}, "end": {"line": 254, "character": 8}}
+          "options": {}
         },
         {
           "name": "options",
@@ -2979,10 +2470,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 255, "character": 2}, "end": {"line": 255, "character": 21}},
-          "selection_range": {"start": {"line": 255, "character": 2}, "end": {"line": 255, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -2995,10 +2483,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 256, "character": 2}, "end": {"line": 256, "character": 20}},
-          "selection_range": {"start": {"line": 256, "character": 2}, "end": {"line": 256, "character": 20}}
+          "options": {}
         },
         {
           "name": "fk_content_content_set1_idx",
@@ -3009,10 +2494,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 257, "character": 2}, "end": {"line": 257, "character": 68}},
-          "selection_range": {"start": {"line": 257, "character": 8}, "end": {"line": 257, "character": 37}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -3024,9 +2506,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 258, "character": 2}, "end": {"line": 262, "character": 23}},
-          "selection_range": {"start": {"line": 258, "character": 2}, "end": {"line": 262, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -3040,9 +2519,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "audit_log",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 269, "character": 0}, "end": {"line": 286, "character": 15}},
-      "selection_range": {"start": {"line": 269, "character": 27}, "end": {"line": 269, "character": 38}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -3061,10 +2537,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "bigint(20) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 270, "character": 2}, "end": {"line": 270, "character": 46}},
-          "selection_range": {"start": {"line": 270, "character": 2}, "end": {"line": 270, "character": 6}}
+          "options": {}
         },
         {
           "name": "schema_name",
@@ -3082,10 +2555,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 271, "character": 2}, "end": {"line": 271, "character": 33}},
-          "selection_range": {"start": {"line": 271, "character": 2}, "end": {"line": 271, "character": 15}}
+          "options": {}
         },
         {
           "name": "table_name",
@@ -3103,10 +2573,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 272, "character": 2}, "end": {"line": 272, "character": 36}},
-          "selection_range": {"start": {"line": 272, "character": 2}, "end": {"line": 272, "character": 14}}
+          "options": {}
         },
         {
           "name": "dml_type",
@@ -3124,10 +2591,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "enum(\'INSERT\',\'UPDATE\',\'DELETE\')",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 273, "character": 2}, "end": {"line": 273, "character": 56}},
-          "selection_range": {"start": {"line": 273, "character": 2}, "end": {"line": 273, "character": 12}}
+          "options": {}
         },
         {
           "name": "old_row_data",
@@ -3145,10 +2609,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 274, "character": 2}, "end": {"line": 274, "character": 26}},
-          "selection_range": {"start": {"line": 274, "character": 2}, "end": {"line": 274, "character": 16}}
+          "options": {}
         },
         {
           "name": "new_row_data",
@@ -3166,10 +2627,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 275, "character": 2}, "end": {"line": 275, "character": 26}},
-          "selection_range": {"start": {"line": 275, "character": 2}, "end": {"line": 275, "character": 16}}
+          "options": {}
         },
         {
           "name": "changed_by",
@@ -3187,10 +2645,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 276, "character": 2}, "end": {"line": 276, "character": 36}},
-          "selection_range": {"start": {"line": 276, "character": 2}, "end": {"line": 276, "character": 14}}
+          "options": {}
         },
         {
           "name": "changed_at",
@@ -3208,10 +2663,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "timestamp(6)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 277, "character": 2}, "end": {"line": 277, "character": 36}},
-          "selection_range": {"start": {"line": 277, "character": 2}, "end": {"line": 277, "character": 14}}
+          "options": {}
         },
         {
           "name": "old_row_id",
@@ -3229,10 +2681,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 278, "character": 2}, "end": {"line": 278, "character": 24}},
-          "selection_range": {"start": {"line": 278, "character": 2}, "end": {"line": 278, "character": 14}}
+          "options": {}
         },
         {
           "name": "new_row_id",
@@ -3250,10 +2699,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 279, "character": 2}, "end": {"line": 279, "character": 24}},
-          "selection_range": {"start": {"line": 279, "character": 2}, "end": {"line": 279, "character": 14}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -3266,10 +2712,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 280, "character": 2}, "end": {"line": 280, "character": 20}},
-          "selection_range": {"start": {"line": 280, "character": 2}, "end": {"line": 280, "character": 20}}
+          "options": {}
         },
         {
           "name": "idx_table_name",
@@ -3280,10 +2723,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 281, "character": 2}, "end": {"line": 281, "character": 51}},
-          "selection_range": {"start": {"line": 281, "character": 8}, "end": {"line": 281, "character": 24}}
+          "options": {}
         },
         {
           "name": "idx_changed_at",
@@ -3294,10 +2734,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 282, "character": 2}, "end": {"line": 282, "character": 51}},
-          "selection_range": {"start": {"line": 282, "character": 8}, "end": {"line": 282, "character": 24}}
+          "options": {}
         },
         {
           "name": "idx_changed_by",
@@ -3308,10 +2745,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 283, "character": 2}, "end": {"line": 283, "character": 51}},
-          "selection_range": {"start": {"line": 283, "character": 8}, "end": {"line": 283, "character": 24}}
+          "options": {}
         },
         {
           "name": "idx_new_row_id",
@@ -3322,10 +2756,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 284, "character": 2}, "end": {"line": 284, "character": 51}},
-          "selection_range": {"start": {"line": 284, "character": 8}, "end": {"line": 284, "character": 24}}
+          "options": {}
         },
         {
           "name": "idx_old_row_id",
@@ -3336,10 +2767,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 285, "character": 2}, "end": {"line": 285, "character": 51}},
-          "selection_range": {"start": {"line": 285, "character": 8}, "end": {"line": 285, "character": 24}}
+          "options": {}
         }
       ],
       "foreign_keys": [],
@@ -3351,9 +2779,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "mrs_role",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 292, "character": 0}, "end": {"line": 313, "character": 15}},
-      "selection_range": {"start": {"line": 292, "character": 27}, "end": {"line": 292, "character": 37}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -3372,10 +2797,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 293, "character": 2}, "end": {"line": 293, "character": 38}},
-          "selection_range": {"start": {"line": 293, "character": 2}, "end": {"line": 293, "character": 6}}
+          "options": {}
         },
         {
           "name": "derived_from_role_id",
@@ -3393,10 +2815,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 294, "character": 2}, "end": {"line": 294, "character": 34}},
-          "selection_range": {"start": {"line": 294, "character": 2}, "end": {"line": 294, "character": 24}}
+          "options": {}
         },
         {
           "name": "specific_to_service_id",
@@ -3414,10 +2833,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 295, "character": 2}, "end": {"line": 295, "character": 36}},
-          "selection_range": {"start": {"line": 295, "character": 2}, "end": {"line": 295, "character": 26}}
+          "options": {}
         },
         {
           "name": "caption",
@@ -3435,10 +2851,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(150)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 296, "character": 2}, "end": {"line": 296, "character": 33}},
-          "selection_range": {"start": {"line": 296, "character": 2}, "end": {"line": 296, "character": 11}}
+          "options": {}
         },
         {
           "name": "description",
@@ -3456,10 +2869,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 297, "character": 2}, "end": {"line": 297, "character": 33}},
-          "selection_range": {"start": {"line": 297, "character": 2}, "end": {"line": 297, "character": 15}}
+          "options": {}
         },
         {
           "name": "options",
@@ -3477,10 +2887,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 298, "character": 2}, "end": {"line": 298, "character": 21}},
-          "selection_range": {"start": {"line": 298, "character": 2}, "end": {"line": 298, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -3493,10 +2900,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 299, "character": 2}, "end": {"line": 299, "character": 20}},
-          "selection_range": {"start": {"line": 299, "character": 2}, "end": {"line": 299, "character": 20}}
+          "options": {}
         },
         {
           "name": "fk_priv_role_priv_role1_idx",
@@ -3507,10 +2911,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 300, "character": 2}, "end": {"line": 300, "character": 74}},
-          "selection_range": {"start": {"line": 300, "character": 8}, "end": {"line": 300, "character": 37}}
+          "options": {}
         },
         {
           "name": "fk_auth_role_service1_idx",
@@ -3521,10 +2922,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 301, "character": 2}, "end": {"line": 301, "character": 74}},
-          "selection_range": {"start": {"line": 301, "character": 8}, "end": {"line": 301, "character": 35}}
+          "options": {}
         },
         {
           "name": "unique_caption_per_service",
@@ -3538,10 +2936,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 302, "character": 2}, "end": {"line": 302, "character": 97}},
-          "selection_range": {"start": {"line": 302, "character": 15}, "end": {"line": 302, "character": 43}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -3553,9 +2948,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 308, "character": 2}, "end": {"line": 312, "character": 23}},
-          "selection_range": {"start": {"line": 308, "character": 2}, "end": {"line": 312, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": false
@@ -3568,9 +2960,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": null,
           "index_name": null,
           "match": null,
-          "source": 1,
-          "range": {"start": {"line": 59, "character": 8}, "end": {"line": 62, "character": 25}},
-          "selection_range": {"start": {"line": 59, "character": 8}, "end": {"line": 62, "character": 25}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": false
@@ -3584,9 +2973,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "mrs_user_has_role",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 319, "character": 0}, "end": {"line": 337, "character": 15}},
-      "selection_range": {"start": {"line": 319, "character": 27}, "end": {"line": 319, "character": 46}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -3605,10 +2991,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 320, "character": 2}, "end": {"line": 320, "character": 25}},
-          "selection_range": {"start": {"line": 320, "character": 2}, "end": {"line": 320, "character": 11}}
+          "options": {}
         },
         {
           "name": "role_id",
@@ -3626,10 +3009,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 321, "character": 2}, "end": {"line": 321, "character": 25}},
-          "selection_range": {"start": {"line": 321, "character": 2}, "end": {"line": 321, "character": 11}}
+          "options": {}
         },
         {
           "name": "comments",
@@ -3647,10 +3027,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 322, "character": 2}, "end": {"line": 322, "character": 30}},
-          "selection_range": {"start": {"line": 322, "character": 2}, "end": {"line": 322, "character": 12}}
+          "options": {}
         },
         {
           "name": "options",
@@ -3668,10 +3045,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 323, "character": 2}, "end": {"line": 323, "character": 21}},
-          "selection_range": {"start": {"line": 323, "character": 2}, "end": {"line": 323, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -3684,10 +3058,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 324, "character": 2}, "end": {"line": 324, "character": 36}},
-          "selection_range": {"start": {"line": 324, "character": 2}, "end": {"line": 324, "character": 36}}
+          "options": {}
         },
         {
           "name": "fk_auth_user_has_privilege_role_privilege_role1_idx",
@@ -3698,10 +3069,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 325, "character": 2}, "end": {"line": 325, "character": 85}},
-          "selection_range": {"start": {"line": 325, "character": 8}, "end": {"line": 325, "character": 61}}
+          "options": {}
         },
         {
           "name": "fk_auth_user_has_privilege_role_auth_user1_idx",
@@ -3712,10 +3080,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 326, "character": 2}, "end": {"line": 326, "character": 80}},
-          "selection_range": {"start": {"line": 326, "character": 8}, "end": {"line": 326, "character": 56}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -3727,9 +3092,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 327, "character": 2}, "end": {"line": 331, "character": 23}},
-          "selection_range": {"start": {"line": 327, "character": 2}, "end": {"line": 331, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -3742,9 +3104,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 332, "character": 2}, "end": {"line": 336, "character": 23}},
-          "selection_range": {"start": {"line": 332, "character": 2}, "end": {"line": 336, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -3758,9 +3117,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "mrs_user_hierarchy_type",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 343, "character": 0}, "end": {"line": 356, "character": 15}},
-      "selection_range": {"start": {"line": 343, "character": 27}, "end": {"line": 343, "character": 52}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -3779,10 +3135,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 344, "character": 2}, "end": {"line": 344, "character": 38}},
-          "selection_range": {"start": {"line": 344, "character": 2}, "end": {"line": 344, "character": 6}}
+          "options": {}
         },
         {
           "name": "caption",
@@ -3800,10 +3153,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(150)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 345, "character": 2}, "end": {"line": 345, "character": 29}},
-          "selection_range": {"start": {"line": 345, "character": 2}, "end": {"line": 345, "character": 11}}
+          "options": {}
         },
         {
           "name": "description",
@@ -3821,10 +3171,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 346, "character": 2}, "end": {"line": 346, "character": 33}},
-          "selection_range": {"start": {"line": 346, "character": 2}, "end": {"line": 346, "character": 15}}
+          "options": {}
         },
         {
           "name": "specific_to_service_id",
@@ -3842,10 +3189,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 347, "character": 2}, "end": {"line": 347, "character": 36}},
-          "selection_range": {"start": {"line": 347, "character": 2}, "end": {"line": 347, "character": 26}}
+          "options": {}
         },
         {
           "name": "options",
@@ -3863,10 +3207,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 348, "character": 2}, "end": {"line": 348, "character": 21}},
-          "selection_range": {"start": {"line": 348, "character": 2}, "end": {"line": 348, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -3879,10 +3220,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 349, "character": 2}, "end": {"line": 349, "character": 20}},
-          "selection_range": {"start": {"line": 349, "character": 2}, "end": {"line": 349, "character": 20}}
+          "options": {}
         },
         {
           "name": "fk_user_hierarchy_type_service1_idx",
@@ -3893,10 +3231,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 350, "character": 2}, "end": {"line": 350, "character": 84}},
-          "selection_range": {"start": {"line": 350, "character": 8}, "end": {"line": 350, "character": 45}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -3908,9 +3243,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 351, "character": 2}, "end": {"line": 355, "character": 23}},
-          "selection_range": {"start": {"line": 351, "character": 2}, "end": {"line": 355, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": false
@@ -3924,9 +3256,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "mrs_user_hierarchy",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 362, "character": 0}, "end": {"line": 385, "character": 15}},
-      "selection_range": {"start": {"line": 362, "character": 27}, "end": {"line": 362, "character": 47}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -3945,10 +3274,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 363, "character": 2}, "end": {"line": 363, "character": 25}},
-          "selection_range": {"start": {"line": 363, "character": 2}, "end": {"line": 363, "character": 11}}
+          "options": {}
         },
         {
           "name": "reporting_to_user_id",
@@ -3966,10 +3292,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 364, "character": 2}, "end": {"line": 364, "character": 38}},
-          "selection_range": {"start": {"line": 364, "character": 2}, "end": {"line": 364, "character": 24}}
+          "options": {}
         },
         {
           "name": "user_hierarchy_type_id",
@@ -3987,10 +3310,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 365, "character": 2}, "end": {"line": 365, "character": 40}},
-          "selection_range": {"start": {"line": 365, "character": 2}, "end": {"line": 365, "character": 26}}
+          "options": {}
         },
         {
           "name": "options",
@@ -4008,10 +3328,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 366, "character": 2}, "end": {"line": 366, "character": 21}},
-          "selection_range": {"start": {"line": 366, "character": 2}, "end": {"line": 366, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -4028,10 +3345,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 367, "character": 2}, "end": {"line": 367, "character": 75}},
-          "selection_range": {"start": {"line": 367, "character": 2}, "end": {"line": 367, "character": 75}}
+          "options": {}
         },
         {
           "name": "fk_user_hierarchy_auth_user2_idx",
@@ -4042,10 +3356,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 368, "character": 2}, "end": {"line": 368, "character": 79}},
-          "selection_range": {"start": {"line": 368, "character": 8}, "end": {"line": 368, "character": 42}}
+          "options": {}
         },
         {
           "name": "fk_user_hierarchy_hierarchy_type1_idx",
@@ -4056,10 +3367,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 369, "character": 2}, "end": {"line": 369, "character": 86}},
-          "selection_range": {"start": {"line": 369, "character": 8}, "end": {"line": 369, "character": 47}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -4071,9 +3379,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 370, "character": 2}, "end": {"line": 374, "character": 23}},
-          "selection_range": {"start": {"line": 370, "character": 2}, "end": {"line": 374, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -4086,9 +3391,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 375, "character": 2}, "end": {"line": 379, "character": 23}},
-          "selection_range": {"start": {"line": 375, "character": 2}, "end": {"line": 379, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -4101,9 +3403,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 380, "character": 2}, "end": {"line": 384, "character": 23}},
-          "selection_range": {"start": {"line": 380, "character": 2}, "end": {"line": 384, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -4117,9 +3416,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "mrs_privilege",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 391, "character": 0}, "end": {"line": 405, "character": 15}},
-      "selection_range": {"start": {"line": 391, "character": 27}, "end": {"line": 391, "character": 42}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -4138,10 +3434,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 392, "character": 2}, "end": {"line": 392, "character": 38}},
-          "selection_range": {"start": {"line": 392, "character": 2}, "end": {"line": 392, "character": 6}}
+          "options": {}
         },
         {
           "name": "role_id",
@@ -4159,10 +3452,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 393, "character": 2}, "end": {"line": 393, "character": 25}},
-          "selection_range": {"start": {"line": 393, "character": 2}, "end": {"line": 393, "character": 11}}
+          "options": {}
         },
         {
           "name": "crud_operations",
@@ -4180,10 +3470,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "set(\'CREATE\',\'READ\',\'UPDATE\',\'DELETE\')",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 394, "character": 2}, "end": {"line": 394, "character": 81}},
-          "selection_range": {"start": {"line": 394, "character": 2}, "end": {"line": 394, "character": 19}}
+          "options": {}
         },
         {
           "name": "service_path",
@@ -4201,10 +3488,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 395, "character": 2}, "end": {"line": 395, "character": 50}},
-          "selection_range": {"start": {"line": 395, "character": 2}, "end": {"line": 395, "character": 16}}
+          "options": {}
         },
         {
           "name": "schema_path",
@@ -4222,10 +3506,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 396, "character": 2}, "end": {"line": 396, "character": 49}},
-          "selection_range": {"start": {"line": 396, "character": 2}, "end": {"line": 396, "character": 15}}
+          "options": {}
         },
         {
           "name": "object_path",
@@ -4243,10 +3524,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 397, "character": 2}, "end": {"line": 397, "character": 49}},
-          "selection_range": {"start": {"line": 397, "character": 2}, "end": {"line": 397, "character": 15}}
+          "options": {}
         },
         {
           "name": "options",
@@ -4264,10 +3542,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 398, "character": 2}, "end": {"line": 398, "character": 21}},
-          "selection_range": {"start": {"line": 398, "character": 2}, "end": {"line": 398, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -4280,10 +3555,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 399, "character": 2}, "end": {"line": 399, "character": 20}},
-          "selection_range": {"start": {"line": 399, "character": 2}, "end": {"line": 399, "character": 20}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -4295,9 +3567,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 400, "character": 2}, "end": {"line": 404, "character": 23}},
-          "selection_range": {"start": {"line": 400, "character": 2}, "end": {"line": 404, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -4311,9 +3580,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "mrs_user_group",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 411, "character": 0}, "end": {"line": 424, "character": 15}},
-      "selection_range": {"start": {"line": 411, "character": 27}, "end": {"line": 411, "character": 43}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -4332,10 +3598,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 412, "character": 2}, "end": {"line": 412, "character": 38}},
-          "selection_range": {"start": {"line": 412, "character": 2}, "end": {"line": 412, "character": 6}}
+          "options": {}
         },
         {
           "name": "specific_to_service_id",
@@ -4353,10 +3616,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 413, "character": 2}, "end": {"line": 413, "character": 36}},
-          "selection_range": {"start": {"line": 413, "character": 2}, "end": {"line": 413, "character": 26}}
+          "options": {}
         },
         {
           "name": "caption",
@@ -4374,10 +3634,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(45)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 414, "character": 2}, "end": {"line": 414, "character": 28}},
-          "selection_range": {"start": {"line": 414, "character": 2}, "end": {"line": 414, "character": 11}}
+          "options": {}
         },
         {
           "name": "description",
@@ -4395,10 +3652,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 415, "character": 2}, "end": {"line": 415, "character": 33}},
-          "selection_range": {"start": {"line": 415, "character": 2}, "end": {"line": 415, "character": 15}}
+          "options": {}
         },
         {
           "name": "options",
@@ -4416,10 +3670,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 416, "character": 2}, "end": {"line": 416, "character": 21}},
-          "selection_range": {"start": {"line": 416, "character": 2}, "end": {"line": 416, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -4432,10 +3683,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 417, "character": 2}, "end": {"line": 417, "character": 20}},
-          "selection_range": {"start": {"line": 417, "character": 2}, "end": {"line": 417, "character": 20}}
+          "options": {}
         },
         {
           "name": "fk_user_group_service1_idx",
@@ -4446,10 +3694,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 418, "character": 2}, "end": {"line": 418, "character": 75}},
-          "selection_range": {"start": {"line": 418, "character": 8}, "end": {"line": 418, "character": 36}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -4461,9 +3706,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 419, "character": 2}, "end": {"line": 423, "character": 23}},
-          "selection_range": {"start": {"line": 419, "character": 2}, "end": {"line": 423, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": false
@@ -4477,9 +3719,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "mrs_user_group_has_role",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 430, "character": 0}, "end": {"line": 447, "character": 15}},
-      "selection_range": {"start": {"line": 430, "character": 27}, "end": {"line": 430, "character": 52}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -4498,10 +3737,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 431, "character": 2}, "end": {"line": 431, "character": 31}},
-          "selection_range": {"start": {"line": 431, "character": 2}, "end": {"line": 431, "character": 17}}
+          "options": {}
         },
         {
           "name": "role_id",
@@ -4519,10 +3755,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 432, "character": 2}, "end": {"line": 432, "character": 25}},
-          "selection_range": {"start": {"line": 432, "character": 2}, "end": {"line": 432, "character": 11}}
+          "options": {}
         },
         {
           "name": "options",
@@ -4540,10 +3773,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 433, "character": 2}, "end": {"line": 433, "character": 21}},
-          "selection_range": {"start": {"line": 433, "character": 2}, "end": {"line": 433, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -4559,10 +3789,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 434, "character": 2}, "end": {"line": 434, "character": 42}},
-          "selection_range": {"start": {"line": 434, "character": 2}, "end": {"line": 434, "character": 42}}
+          "options": {}
         },
         {
           "name": "fk_user_group_has_auth_role_auth_role1_idx",
@@ -4573,10 +3800,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 435, "character": 2}, "end": {"line": 435, "character": 76}},
-          "selection_range": {"start": {"line": 435, "character": 8}, "end": {"line": 435, "character": 52}}
+          "options": {}
         },
         {
           "name": "fk_user_group_has_auth_role_user_group1_idx",
@@ -4587,10 +3811,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 436, "character": 2}, "end": {"line": 436, "character": 83}},
-          "selection_range": {"start": {"line": 436, "character": 8}, "end": {"line": 436, "character": 53}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -4602,9 +3823,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 437, "character": 2}, "end": {"line": 441, "character": 23}},
-          "selection_range": {"start": {"line": 437, "character": 2}, "end": {"line": 441, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -4617,9 +3835,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 442, "character": 2}, "end": {"line": 446, "character": 23}},
-          "selection_range": {"start": {"line": 442, "character": 2}, "end": {"line": 446, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -4633,9 +3848,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "mrs_user_has_group",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 453, "character": 0}, "end": {"line": 471, "character": 15}},
-      "selection_range": {"start": {"line": 453, "character": 27}, "end": {"line": 453, "character": 47}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -4654,10 +3866,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 454, "character": 2}, "end": {"line": 454, "character": 25}},
-          "selection_range": {"start": {"line": 454, "character": 2}, "end": {"line": 454, "character": 11}}
+          "options": {}
         },
         {
           "name": "user_group_id",
@@ -4675,10 +3884,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 455, "character": 2}, "end": {"line": 455, "character": 31}},
-          "selection_range": {"start": {"line": 455, "character": 2}, "end": {"line": 455, "character": 17}}
+          "options": {}
         },
         {
           "name": "comments",
@@ -4696,10 +3902,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 456, "character": 2}, "end": {"line": 456, "character": 30}},
-          "selection_range": {"start": {"line": 456, "character": 2}, "end": {"line": 456, "character": 12}}
+          "options": {}
         },
         {
           "name": "options",
@@ -4717,10 +3920,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 457, "character": 2}, "end": {"line": 457, "character": 21}},
-          "selection_range": {"start": {"line": 457, "character": 2}, "end": {"line": 457, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -4736,10 +3936,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 458, "character": 2}, "end": {"line": 458, "character": 42}},
-          "selection_range": {"start": {"line": 458, "character": 2}, "end": {"line": 458, "character": 42}}
+          "options": {}
         },
         {
           "name": "fk_auth_user_has_user_group_user_group1_idx",
@@ -4750,10 +3947,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 459, "character": 2}, "end": {"line": 459, "character": 83}},
-          "selection_range": {"start": {"line": 459, "character": 8}, "end": {"line": 459, "character": 53}}
+          "options": {}
         },
         {
           "name": "fk_auth_user_has_user_group_auth_user1_idx",
@@ -4764,10 +3958,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 460, "character": 2}, "end": {"line": 460, "character": 76}},
-          "selection_range": {"start": {"line": 460, "character": 8}, "end": {"line": 460, "character": 52}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -4779,9 +3970,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 461, "character": 2}, "end": {"line": 465, "character": 23}},
-          "selection_range": {"start": {"line": 461, "character": 2}, "end": {"line": 465, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -4794,9 +3982,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 466, "character": 2}, "end": {"line": 470, "character": 23}},
-          "selection_range": {"start": {"line": 466, "character": 2}, "end": {"line": 470, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -4810,9 +3995,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "mrs_group_hierarchy_type",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 477, "character": 0}, "end": {"line": 483, "character": 15}},
-      "selection_range": {"start": {"line": 477, "character": 27}, "end": {"line": 477, "character": 53}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -4831,10 +4013,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 478, "character": 2}, "end": {"line": 478, "character": 38}},
-          "selection_range": {"start": {"line": 478, "character": 2}, "end": {"line": 478, "character": 6}}
+          "options": {}
         },
         {
           "name": "caption",
@@ -4852,10 +4031,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(150)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 479, "character": 2}, "end": {"line": 479, "character": 29}},
-          "selection_range": {"start": {"line": 479, "character": 2}, "end": {"line": 479, "character": 11}}
+          "options": {}
         },
         {
           "name": "description",
@@ -4873,10 +4049,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 480, "character": 2}, "end": {"line": 480, "character": 33}},
-          "selection_range": {"start": {"line": 480, "character": 2}, "end": {"line": 480, "character": 15}}
+          "options": {}
         },
         {
           "name": "options",
@@ -4894,10 +4067,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 481, "character": 2}, "end": {"line": 481, "character": 21}},
-          "selection_range": {"start": {"line": 481, "character": 2}, "end": {"line": 481, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -4910,10 +4080,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 482, "character": 2}, "end": {"line": 482, "character": 20}},
-          "selection_range": {"start": {"line": 482, "character": 2}, "end": {"line": 482, "character": 20}}
+          "options": {}
         }
       ],
       "foreign_keys": [],
@@ -4925,9 +4092,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "mrs_user_group_hierarchy",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 489, "character": 0}, "end": {"line": 514, "character": 15}},
-      "selection_range": {"start": {"line": 489, "character": 27}, "end": {"line": 489, "character": 53}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -4946,10 +4110,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 490, "character": 2}, "end": {"line": 490, "character": 31}},
-          "selection_range": {"start": {"line": 490, "character": 2}, "end": {"line": 490, "character": 17}}
+          "options": {}
         },
         {
           "name": "parent_group_id",
@@ -4967,10 +4128,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 491, "character": 2}, "end": {"line": 491, "character": 33}},
-          "selection_range": {"start": {"line": 491, "character": 2}, "end": {"line": 491, "character": 19}}
+          "options": {}
         },
         {
           "name": "group_hierarchy_type_id",
@@ -4988,10 +4146,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 492, "character": 2}, "end": {"line": 492, "character": 41}},
-          "selection_range": {"start": {"line": 492, "character": 2}, "end": {"line": 492, "character": 27}}
+          "options": {}
         },
         {
           "name": "level",
@@ -5009,10 +4164,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "int(10) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 493, "character": 2}, "end": {"line": 493, "character": 41}},
-          "selection_range": {"start": {"line": 493, "character": 2}, "end": {"line": 493, "character": 9}}
+          "options": {}
         },
         {
           "name": "options",
@@ -5030,10 +4182,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 494, "character": 2}, "end": {"line": 494, "character": 21}},
-          "selection_range": {"start": {"line": 494, "character": 2}, "end": {"line": 494, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -5050,10 +4199,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 495, "character": 2}, "end": {"line": 495, "character": 77}},
-          "selection_range": {"start": {"line": 495, "character": 2}, "end": {"line": 495, "character": 77}}
+          "options": {}
         },
         {
           "name": "fk_user_group_has_user_group_user_group2_idx",
@@ -5064,10 +4210,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 496, "character": 2}, "end": {"line": 496, "character": 86}},
-          "selection_range": {"start": {"line": 496, "character": 8}, "end": {"line": 496, "character": 54}}
+          "options": {}
         },
         {
           "name": "fk_user_group_has_user_group_user_group1_idx",
@@ -5078,10 +4221,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 497, "character": 2}, "end": {"line": 497, "character": 84}},
-          "selection_range": {"start": {"line": 497, "character": 8}, "end": {"line": 497, "character": 54}}
+          "options": {}
         },
         {
           "name": "fk_user_group_hierarchy_group_hierarchy_type1_idx",
@@ -5092,10 +4232,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 498, "character": 2}, "end": {"line": 498, "character": 99}},
-          "selection_range": {"start": {"line": 498, "character": 8}, "end": {"line": 498, "character": 59}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -5107,9 +4244,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 499, "character": 2}, "end": {"line": 503, "character": 23}},
-          "selection_range": {"start": {"line": 499, "character": 2}, "end": {"line": 503, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -5122,9 +4256,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 504, "character": 2}, "end": {"line": 508, "character": 23}},
-          "selection_range": {"start": {"line": 504, "character": 2}, "end": {"line": 508, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -5137,9 +4268,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 509, "character": 2}, "end": {"line": 513, "character": 23}},
-          "selection_range": {"start": {"line": 509, "character": 2}, "end": {"line": 513, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -5153,9 +4281,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "mrs_rest_object_row_group_security",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 520, "character": 0}, "end": {"line": 540, "character": 15}},
-      "selection_range": {"start": {"line": 520, "character": 27}, "end": {"line": 520, "character": 63}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -5174,10 +4299,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 521, "character": 2}, "end": {"line": 521, "character": 32}},
-          "selection_range": {"start": {"line": 521, "character": 2}, "end": {"line": 521, "character": 18}}
+          "options": {}
         },
         {
           "name": "group_hierarchy_type_id",
@@ -5195,10 +4317,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 522, "character": 2}, "end": {"line": 522, "character": 41}},
-          "selection_range": {"start": {"line": 522, "character": 2}, "end": {"line": 522, "character": 27}}
+          "options": {}
         },
         {
           "name": "row_group_ownership_column",
@@ -5216,10 +4335,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 523, "character": 2}, "end": {"line": 523, "character": 52}},
-          "selection_range": {"start": {"line": 523, "character": 2}, "end": {"line": 523, "character": 30}}
+          "options": {}
         },
         {
           "name": "level",
@@ -5237,10 +4353,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "int(10) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 524, "character": 2}, "end": {"line": 524, "character": 41}},
-          "selection_range": {"start": {"line": 524, "character": 2}, "end": {"line": 524, "character": 9}}
+          "options": {}
         },
         {
           "name": "match_level",
@@ -5258,10 +4371,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "enum(\'HIGHER\',\'EQUAL OR HIGHER\',\'EQUAL\',\'LOWER OR EQUAL\',\'LOWER\')",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 525, "character": 2}, "end": {"line": 525, "character": 111}},
-          "selection_range": {"start": {"line": 525, "character": 2}, "end": {"line": 525, "character": 15}}
+          "options": {}
         },
         {
           "name": "options",
@@ -5279,10 +4389,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 526, "character": 2}, "end": {"line": 526, "character": 21}},
-          "selection_range": {"start": {"line": 526, "character": 2}, "end": {"line": 526, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -5295,10 +4402,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 527, "character": 2}, "end": {"line": 527, "character": 67}},
-          "selection_range": {"start": {"line": 527, "character": 8}, "end": {"line": 527, "character": 36}}
+          "options": {}
         },
         {
           "name": "fk_rest_object_row_security_group_hierarchy_type1_idx",
@@ -5309,10 +4413,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 528, "character": 2}, "end": {"line": 528, "character": 103}},
-          "selection_range": {"start": {"line": 528, "character": 8}, "end": {"line": 528, "character": 63}}
+          "options": {}
         },
         {
           "name": null,
@@ -5326,10 +4427,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 529, "character": 2}, "end": {"line": 529, "character": 59}},
-          "selection_range": {"start": {"line": 529, "character": 2}, "end": {"line": 529, "character": 59}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -5341,9 +4439,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 530, "character": 2}, "end": {"line": 534, "character": 23}},
-          "selection_range": {"start": {"line": 530, "character": 2}, "end": {"line": 534, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -5356,9 +4451,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 535, "character": 2}, "end": {"line": 539, "character": 23}},
-          "selection_range": {"start": {"line": 535, "character": 2}, "end": {"line": 539, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -5372,9 +4464,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "rest_daemon",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 546, "character": 0}, "end": {"line": 558, "character": 24}},
-      "selection_range": {"start": {"line": 546, "character": 27}, "end": {"line": 546, "character": 40}},
       "options": {"engine": "InnoDB", "comment": "no_audit_log"},
       "columns": [
         {
@@ -5393,10 +4482,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 547, "character": 2}, "end": {"line": 547, "character": 155}},
-          "selection_range": {"start": {"line": 547, "character": 2}, "end": {"line": 547, "character": 6}}
+          "options": {}
         },
         {
           "name": "name",
@@ -5414,10 +4500,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 548, "character": 2}, "end": {"line": 548, "character": 197}},
-          "selection_range": {"start": {"line": 548, "character": 2}, "end": {"line": 548, "character": 8}}
+          "options": {}
         },
         {
           "name": "address",
@@ -5435,10 +4518,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 549, "character": 2}, "end": {"line": 549, "character": 188}},
-          "selection_range": {"start": {"line": 549, "character": 2}, "end": {"line": 549, "character": 11}}
+          "options": {}
         },
         {
           "name": "product_name",
@@ -5456,10 +4536,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(128)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 550, "character": 2}, "end": {"line": 550, "character": 111}},
-          "selection_range": {"start": {"line": 550, "character": 2}, "end": {"line": 550, "character": 16}}
+          "options": {}
         },
         {
           "name": "version",
@@ -5477,10 +4554,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(12)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 551, "character": 2}, "end": {"line": 551, "character": 202}},
-          "selection_range": {"start": {"line": 551, "character": 2}, "end": {"line": 551, "character": 11}}
+          "options": {}
         },
         {
           "name": "last_check_in",
@@ -5498,10 +4572,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "timestamp",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 552, "character": 2}, "end": {"line": 552, "character": 280}},
-          "selection_range": {"start": {"line": 552, "character": 2}, "end": {"line": 552, "character": 17}}
+          "options": {}
         },
         {
           "name": "attributes",
@@ -5519,10 +4590,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 553, "character": 2}, "end": {"line": 553, "character": 107}},
-          "selection_range": {"start": {"line": 553, "character": 2}, "end": {"line": 553, "character": 14}}
+          "options": {}
         },
         {
           "name": "options",
@@ -5540,10 +4608,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 554, "character": 2}, "end": {"line": 554, "character": 72}},
-          "selection_range": {"start": {"line": 554, "character": 2}, "end": {"line": 554, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -5556,10 +4621,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 555, "character": 2}, "end": {"line": 555, "character": 20}},
-          "selection_range": {"start": {"line": 555, "character": 2}, "end": {"line": 555, "character": 20}}
+          "options": {}
         },
         {
           "name": "address_name",
@@ -5570,10 +4632,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 556, "character": 2}, "end": {"line": 556, "character": 65}},
-          "selection_range": {"start": {"line": 556, "character": 15}, "end": {"line": 556, "character": 29}}
+          "options": {}
         }
       ],
       "foreign_keys": [],
@@ -5585,9 +4644,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "rest_daemon_status",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 564, "character": 0}, "end": {"line": 586, "character": 24}},
-      "selection_range": {"start": {"line": 564, "character": 27}, "end": {"line": 564, "character": 47}},
       "options": {"engine": "InnoDB", "comment": "no_audit_log"},
       "columns": [
         {
@@ -5606,10 +4662,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "bigint(20) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 565, "character": 2}, "end": {"line": 565, "character": 46}},
-          "selection_range": {"start": {"line": 565, "character": 2}, "end": {"line": 565, "character": 6}}
+          "options": {}
         },
         {
           "name": "rest_daemon_id",
@@ -5627,10 +4680,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 566, "character": 2}, "end": {"line": 566, "character": 32}},
-          "selection_range": {"start": {"line": 566, "character": 2}, "end": {"line": 566, "character": 18}}
+          "options": {}
         },
         {
           "name": "status_time",
@@ -5648,10 +4698,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "timestamp",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 567, "character": 2}, "end": {"line": 567, "character": 103}},
-          "selection_range": {"start": {"line": 567, "character": 2}, "end": {"line": 567, "character": 15}}
+          "options": {}
         },
         {
           "name": "timespan",
@@ -5669,10 +4716,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "int(10) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 568, "character": 2}, "end": {"line": 568, "character": 83}},
-          "selection_range": {"start": {"line": 568, "character": 2}, "end": {"line": 568, "character": 12}}
+          "options": {}
         },
         {
           "name": "mariadb_connections",
@@ -5690,10 +4734,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "int(10) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 569, "character": 2}, "end": {"line": 569, "character": 55}},
-          "selection_range": {"start": {"line": 569, "character": 2}, "end": {"line": 569, "character": 23}}
+          "options": {}
         },
         {
           "name": "mariadb_queries",
@@ -5711,10 +4752,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "int(10) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 570, "character": 2}, "end": {"line": 570, "character": 51}},
-          "selection_range": {"start": {"line": 570, "character": 2}, "end": {"line": 570, "character": 19}}
+          "options": {}
         },
         {
           "name": "http_requests_get",
@@ -5732,10 +4770,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "int(10) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 571, "character": 2}, "end": {"line": 571, "character": 53}},
-          "selection_range": {"start": {"line": 571, "character": 2}, "end": {"line": 571, "character": 21}}
+          "options": {}
         },
         {
           "name": "http_requests_post",
@@ -5753,10 +4788,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "int(10) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 572, "character": 2}, "end": {"line": 572, "character": 54}},
-          "selection_range": {"start": {"line": 572, "character": 2}, "end": {"line": 572, "character": 22}}
+          "options": {}
         },
         {
           "name": "http_requests_put",
@@ -5774,10 +4806,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "int(10) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 573, "character": 2}, "end": {"line": 573, "character": 53}},
-          "selection_range": {"start": {"line": 573, "character": 2}, "end": {"line": 573, "character": 21}}
+          "options": {}
         },
         {
           "name": "http_requests_delete",
@@ -5795,10 +4824,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "int(10) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 574, "character": 2}, "end": {"line": 574, "character": 56}},
-          "selection_range": {"start": {"line": 574, "character": 2}, "end": {"line": 574, "character": 24}}
+          "options": {}
         },
         {
           "name": "active_mariadb_connections",
@@ -5816,10 +4842,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "int(10) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 575, "character": 2}, "end": {"line": 575, "character": 62}},
-          "selection_range": {"start": {"line": 575, "character": 2}, "end": {"line": 575, "character": 30}}
+          "options": {}
         },
         {
           "name": "details",
@@ -5837,10 +4860,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 576, "character": 2}, "end": {"line": 576, "character": 64}},
-          "selection_range": {"start": {"line": 576, "character": 2}, "end": {"line": 576, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -5853,10 +4873,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 577, "character": 2}, "end": {"line": 577, "character": 20}},
-          "selection_range": {"start": {"line": 577, "character": 2}, "end": {"line": 577, "character": 20}}
+          "options": {}
         },
         {
           "name": "fk_rest_daemon_status_rest_daemon1_idx",
@@ -5867,10 +4884,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 578, "character": 2}, "end": {"line": 578, "character": 79}},
-          "selection_range": {"start": {"line": 578, "character": 8}, "end": {"line": 578, "character": 48}}
+          "options": {}
         },
         {
           "name": "status_time",
@@ -5881,10 +4895,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 579, "character": 2}, "end": {"line": 579, "character": 49}},
-          "selection_range": {"start": {"line": 579, "character": 8}, "end": {"line": 579, "character": 21}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -5896,9 +4907,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 580, "character": 2}, "end": {"line": 584, "character": 23}},
-          "selection_range": {"start": {"line": 580, "character": 2}, "end": {"line": 584, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -5912,9 +4920,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "rest_daemon_session",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 592, "character": 0}, "end": {"line": 599, "character": 24}},
-      "selection_range": {"start": {"line": 592, "character": 27}, "end": {"line": 592, "character": 48}},
       "options": {"engine": "InnoDB", "comment": "no_audit_log"},
       "columns": [
         {
@@ -5933,10 +4938,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "bigint(20) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 593, "character": 2}, "end": {"line": 593, "character": 46}},
-          "selection_range": {"start": {"line": 593, "character": 2}, "end": {"line": 593, "character": 6}}
+          "options": {}
         },
         {
           "name": "user_id",
@@ -5954,10 +4956,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 594, "character": 2}, "end": {"line": 594, "character": 25}},
-          "selection_range": {"start": {"line": 594, "character": 2}, "end": {"line": 594, "character": 11}}
+          "options": {}
         },
         {
           "name": "service_id",
@@ -5975,10 +4974,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 595, "character": 2}, "end": {"line": 595, "character": 28}},
-          "selection_range": {"start": {"line": 595, "character": 2}, "end": {"line": 595, "character": 14}}
+          "options": {}
         },
         {
           "name": "expires",
@@ -5996,10 +4992,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "datetime",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 596, "character": 2}, "end": {"line": 596, "character": 29}},
-          "selection_range": {"start": {"line": 596, "character": 2}, "end": {"line": 596, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -6012,10 +5005,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 597, "character": 2}, "end": {"line": 597, "character": 20}},
-          "selection_range": {"start": {"line": 597, "character": 2}, "end": {"line": 597, "character": 20}}
+          "options": {}
         }
       ],
       "foreign_keys": [],
@@ -6027,9 +5017,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "rest_daemon_general_log",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 605, "character": 0}, "end": {"line": 633, "character": 24}},
-      "selection_range": {"start": {"line": 605, "character": 27}, "end": {"line": 605, "character": 52}},
       "options": {"engine": "InnoDB", "comment": "no_audit_log"},
       "columns": [
         {
@@ -6048,10 +5035,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "bigint(20) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 606, "character": 2}, "end": {"line": 606, "character": 46}},
-          "selection_range": {"start": {"line": 606, "character": 2}, "end": {"line": 606, "character": 6}}
+          "options": {}
         },
         {
           "name": "rest_daemon_id",
@@ -6069,10 +5053,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 607, "character": 2}, "end": {"line": 607, "character": 32}},
-          "selection_range": {"start": {"line": 607, "character": 2}, "end": {"line": 607, "character": 18}}
+          "options": {}
         },
         {
           "name": "rest_daemon_session_id",
@@ -6090,10 +5071,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "bigint(20) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 608, "character": 2}, "end": {"line": 608, "character": 47}},
-          "selection_range": {"start": {"line": 608, "character": 2}, "end": {"line": 608, "character": 26}}
+          "options": {}
         },
         {
           "name": "log_time",
@@ -6111,10 +5089,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "timestamp(6)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 609, "character": 2}, "end": {"line": 609, "character": 63}},
-          "selection_range": {"start": {"line": 609, "character": 2}, "end": {"line": 609, "character": 12}}
+          "options": {}
         },
         {
           "name": "log_type",
@@ -6132,10 +5107,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "enum(\'INFO\',\'WARNING\',\'DEBUG\',\'ERROR\',\'FATAL\',\'SYSTEM\',\'NOTE\')",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 610, "character": 2}, "end": {"line": 610, "character": 90}},
-          "selection_range": {"start": {"line": 610, "character": 2}, "end": {"line": 610, "character": 12}}
+          "options": {}
         },
         {
           "name": "code",
@@ -6153,10 +5125,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "int(10) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 611, "character": 2}, "end": {"line": 611, "character": 26}},
-          "selection_range": {"start": {"line": 611, "character": 2}, "end": {"line": 611, "character": 8}}
+          "options": {}
         },
         {
           "name": "domain",
@@ -6174,10 +5143,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 612, "character": 2}, "end": {"line": 612, "character": 28}},
-          "selection_range": {"start": {"line": 612, "character": 2}, "end": {"line": 612, "character": 10}}
+          "options": {}
         },
         {
           "name": "message",
@@ -6195,10 +5161,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(4096)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 613, "character": 2}, "end": {"line": 613, "character": 30}},
-          "selection_range": {"start": {"line": 613, "character": 2}, "end": {"line": 613, "character": 11}}
+          "options": {}
         },
         {
           "name": "thread_id",
@@ -6216,10 +5179,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "int(10) unsigned",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 614, "character": 2}, "end": {"line": 614, "character": 31}},
-          "selection_range": {"start": {"line": 614, "character": 2}, "end": {"line": 614, "character": 13}}
+          "options": {}
         },
         {
           "name": "data",
@@ -6237,10 +5197,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 615, "character": 2}, "end": {"line": 615, "character": 18}},
-          "selection_range": {"start": {"line": 615, "character": 2}, "end": {"line": 615, "character": 8}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -6253,10 +5210,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 616, "character": 2}, "end": {"line": 616, "character": 20}},
-          "selection_range": {"start": {"line": 616, "character": 2}, "end": {"line": 616, "character": 20}}
+          "options": {}
         },
         {
           "name": "fk_rest_daemon_general_log_rest_daemon1_idx",
@@ -6267,10 +5221,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 617, "character": 2}, "end": {"line": 617, "character": 84}},
-          "selection_range": {"start": {"line": 617, "character": 8}, "end": {"line": 617, "character": 53}}
+          "options": {}
         },
         {
           "name": "log_time",
@@ -6281,10 +5232,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 618, "character": 2}, "end": {"line": 618, "character": 43}},
-          "selection_range": {"start": {"line": 618, "character": 8}, "end": {"line": 618, "character": 18}}
+          "options": {}
         },
         {
           "name": "fk_rest_daemon_general_log_rest_daemon_session1_idx",
@@ -6295,10 +5243,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 619, "character": 2}, "end": {"line": 619, "character": 100}},
-          "selection_range": {"start": {"line": 619, "character": 8}, "end": {"line": 619, "character": 61}}
+          "options": {}
         },
         {
           "name": "log_type",
@@ -6309,10 +5254,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 620, "character": 2}, "end": {"line": 620, "character": 43}},
-          "selection_range": {"start": {"line": 620, "character": 8}, "end": {"line": 620, "character": 18}}
+          "options": {}
         },
         {
           "name": "log_thread_id",
@@ -6323,10 +5265,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 621, "character": 2}, "end": {"line": 621, "character": 49}},
-          "selection_range": {"start": {"line": 621, "character": 8}, "end": {"line": 621, "character": 23}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -6338,9 +5277,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 622, "character": 2}, "end": {"line": 626, "character": 23}},
-          "selection_range": {"start": {"line": 622, "character": 2}, "end": {"line": 626, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -6353,9 +5289,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 627, "character": 2}, "end": {"line": 631, "character": 23}},
-          "selection_range": {"start": {"line": 627, "character": 2}, "end": {"line": 631, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": false
@@ -6369,9 +5302,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "data_mapping",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 639, "character": 0}, "end": {"line": 657, "character": 15}},
-      "selection_range": {"start": {"line": 639, "character": 27}, "end": {"line": 639, "character": 41}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -6390,10 +5320,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 640, "character": 2}, "end": {"line": 640, "character": 38}},
-          "selection_range": {"start": {"line": 640, "character": 2}, "end": {"line": 640, "character": 6}}
+          "options": {}
         },
         {
           "name": "rest_object_id",
@@ -6411,10 +5338,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 641, "character": 2}, "end": {"line": 641, "character": 32}},
-          "selection_range": {"start": {"line": 641, "character": 2}, "end": {"line": 641, "character": 18}}
+          "options": {}
         },
         {
           "name": "name",
@@ -6432,10 +5356,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 642, "character": 2}, "end": {"line": 642, "character": 30}},
-          "selection_range": {"start": {"line": 642, "character": 2}, "end": {"line": 642, "character": 8}}
+          "options": {}
         },
         {
           "name": "kind",
@@ -6453,10 +5374,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "enum(\'RESULT\',\'PARAMETERS\',\'INTERFACE\')",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 643, "character": 2}, "end": {"line": 643, "character": 76}},
-          "selection_range": {"start": {"line": 643, "character": 2}, "end": {"line": 643, "character": 8}}
+          "options": {}
         },
         {
           "name": "position",
@@ -6474,10 +5392,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "int(11)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 644, "character": 2}, "end": {"line": 644, "character": 35}},
-          "selection_range": {"start": {"line": 644, "character": 2}, "end": {"line": 644, "character": 12}}
+          "options": {}
         },
         {
           "name": "row_ownership_field_id",
@@ -6495,10 +5410,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 645, "character": 2}, "end": {"line": 645, "character": 36}},
-          "selection_range": {"start": {"line": 645, "character": 2}, "end": {"line": 645, "character": 26}}
+          "options": {}
         },
         {
           "name": "options",
@@ -6516,10 +5428,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 646, "character": 2}, "end": {"line": 646, "character": 228}},
-          "selection_range": {"start": {"line": 646, "character": 2}, "end": {"line": 646, "character": 11}}
+          "options": {}
         },
         {
           "name": "sdk_options",
@@ -6537,10 +5446,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 647, "character": 2}, "end": {"line": 647, "character": 25}},
-          "selection_range": {"start": {"line": 647, "character": 2}, "end": {"line": 647, "character": 15}}
+          "options": {}
         },
         {
           "name": "comments",
@@ -6558,10 +5464,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 648, "character": 2}, "end": {"line": 648, "character": 30}},
-          "selection_range": {"start": {"line": 648, "character": 2}, "end": {"line": 648, "character": 12}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -6574,10 +5477,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 649, "character": 2}, "end": {"line": 649, "character": 20}},
-          "selection_range": {"start": {"line": 649, "character": 2}, "end": {"line": 649, "character": 20}}
+          "options": {}
         },
         {
           "name": "fk_result_rest_object1_idx",
@@ -6588,10 +5488,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 650, "character": 2}, "end": {"line": 650, "character": 67}},
-          "selection_range": {"start": {"line": 650, "character": 8}, "end": {"line": 650, "character": 36}}
+          "options": {}
         },
         {
           "name": "row_ownership_object_idx",
@@ -6602,10 +5499,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 651, "character": 2}, "end": {"line": 651, "character": 73}},
-          "selection_range": {"start": {"line": 651, "character": 8}, "end": {"line": 651, "character": 34}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -6617,9 +5511,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 652, "character": 2}, "end": {"line": 656, "character": 23}},
-          "selection_range": {"start": {"line": 652, "character": 2}, "end": {"line": 656, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -6633,9 +5524,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "data_mapping_reference",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 663, "character": 0}, "end": {"line": 675, "character": 15}},
-      "selection_range": {"start": {"line": 663, "character": 27}, "end": {"line": 663, "character": 51}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -6654,10 +5542,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 664, "character": 2}, "end": {"line": 664, "character": 38}},
-          "selection_range": {"start": {"line": 664, "character": 2}, "end": {"line": 664, "character": 6}}
+          "options": {}
         },
         {
           "name": "reduce_to_value_of_field_id",
@@ -6675,10 +5560,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 665, "character": 2}, "end": {"line": 665, "character": 324}},
-          "selection_range": {"start": {"line": 665, "character": 2}, "end": {"line": 665, "character": 31}}
+          "options": {}
         },
         {
           "name": "row_ownership_field_id",
@@ -6696,10 +5578,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 666, "character": 2}, "end": {"line": 666, "character": 36}},
-          "selection_range": {"start": {"line": 666, "character": 2}, "end": {"line": 666, "character": 26}}
+          "options": {}
         },
         {
           "name": "reference_mapping",
@@ -6717,10 +5596,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 667, "character": 2}, "end": {"line": 667, "character": 481}},
-          "selection_range": {"start": {"line": 667, "character": 2}, "end": {"line": 667, "character": 21}}
+          "options": {}
         },
         {
           "name": "unnest",
@@ -6738,10 +5614,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "bit(1)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 668, "character": 2}, "end": {"line": 668, "character": 114}},
-          "selection_range": {"start": {"line": 668, "character": 2}, "end": {"line": 668, "character": 10}}
+          "options": {}
         },
         {
           "name": "options",
@@ -6759,10 +5632,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 669, "character": 2}, "end": {"line": 669, "character": 228}},
-          "selection_range": {"start": {"line": 669, "character": 2}, "end": {"line": 669, "character": 11}}
+          "options": {}
         },
         {
           "name": "sdk_options",
@@ -6780,10 +5650,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 670, "character": 2}, "end": {"line": 670, "character": 25}},
-          "selection_range": {"start": {"line": 670, "character": 2}, "end": {"line": 670, "character": 15}}
+          "options": {}
         },
         {
           "name": "comments",
@@ -6801,10 +5668,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 671, "character": 2}, "end": {"line": 671, "character": 30}},
-          "selection_range": {"start": {"line": 671, "character": 2}, "end": {"line": 671, "character": 12}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -6817,10 +5681,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 672, "character": 2}, "end": {"line": 672, "character": 20}},
-          "selection_range": {"start": {"line": 672, "character": 2}, "end": {"line": 672, "character": 20}}
+          "options": {}
         },
         {
           "name": "reduce_to_idx",
@@ -6831,10 +5692,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 673, "character": 2}, "end": {"line": 673, "character": 67}},
-          "selection_range": {"start": {"line": 673, "character": 8}, "end": {"line": 673, "character": 23}}
+          "options": {}
         },
         {
           "name": "row_ownership_data_mapping_reference_idx",
@@ -6845,10 +5703,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 674, "character": 2}, "end": {"line": 674, "character": 89}},
-          "selection_range": {"start": {"line": 674, "character": 8}, "end": {"line": 674, "character": 50}}
+          "options": {}
         }
       ],
       "foreign_keys": [],
@@ -6860,9 +5715,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "data_mapping_field",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 681, "character": 0}, "end": {"line": 717, "character": 15}},
-      "selection_range": {"start": {"line": 681, "character": 27}, "end": {"line": 681, "character": 47}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -6881,10 +5733,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 682, "character": 2}, "end": {"line": 682, "character": 38}},
-          "selection_range": {"start": {"line": 682, "character": 2}, "end": {"line": 682, "character": 6}}
+          "options": {}
         },
         {
           "name": "data_mapping_id",
@@ -6902,10 +5751,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 683, "character": 2}, "end": {"line": 683, "character": 33}},
-          "selection_range": {"start": {"line": 683, "character": 2}, "end": {"line": 683, "character": 19}}
+          "options": {}
         },
         {
           "name": "parent_reference_id",
@@ -6923,10 +5769,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 684, "character": 2}, "end": {"line": 684, "character": 33}},
-          "selection_range": {"start": {"line": 684, "character": 2}, "end": {"line": 684, "character": 23}}
+          "options": {}
         },
         {
           "name": "represents_reference_id",
@@ -6944,10 +5787,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 685, "character": 2}, "end": {"line": 685, "character": 37}},
-          "selection_range": {"start": {"line": 685, "character": 2}, "end": {"line": 685, "character": 27}}
+          "options": {}
         },
         {
           "name": "name",
@@ -6965,10 +5805,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 686, "character": 2}, "end": {"line": 686, "character": 86}},
-          "selection_range": {"start": {"line": 686, "character": 2}, "end": {"line": 686, "character": 8}}
+          "options": {}
         },
         {
           "name": "position",
@@ -6986,10 +5823,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "int(11)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 687, "character": 2}, "end": {"line": 687, "character": 25}},
-          "selection_range": {"start": {"line": 687, "character": 2}, "end": {"line": 687, "character": 12}}
+          "options": {}
         },
         {
           "name": "db_column",
@@ -7007,10 +5841,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 688, "character": 2}, "end": {"line": 688, "character": 372}},
-          "selection_range": {"start": {"line": 688, "character": 2}, "end": {"line": 688, "character": 13}}
+          "options": {}
         },
         {
           "name": "enabled",
@@ -7028,10 +5859,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "bit(1)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 689, "character": 2}, "end": {"line": 689, "character": 105}},
-          "selection_range": {"start": {"line": 689, "character": 2}, "end": {"line": 689, "character": 11}}
+          "options": {}
         },
         {
           "name": "allow_filtering",
@@ -7049,10 +5877,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "bit(1)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 690, "character": 2}, "end": {"line": 690, "character": 117}},
-          "selection_range": {"start": {"line": 690, "character": 2}, "end": {"line": 690, "character": 19}}
+          "options": {}
         },
         {
           "name": "allow_sorting",
@@ -7070,10 +5895,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "bit(1)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 691, "character": 2}, "end": {"line": 691, "character": 105}},
-          "selection_range": {"start": {"line": 691, "character": 2}, "end": {"line": 691, "character": 17}}
+          "options": {}
         },
         {
           "name": "no_check",
@@ -7091,10 +5913,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "bit(1)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 692, "character": 2}, "end": {"line": 692, "character": 130}},
-          "selection_range": {"start": {"line": 692, "character": 2}, "end": {"line": 692, "character": 12}}
+          "options": {}
         },
         {
           "name": "no_update",
@@ -7112,10 +5931,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "bit(1)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 693, "character": 2}, "end": {"line": 693, "character": 104}},
-          "selection_range": {"start": {"line": 693, "character": 2}, "end": {"line": 693, "character": 13}}
+          "options": {}
         },
         {
           "name": "json_schema",
@@ -7133,10 +5949,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 694, "character": 2}, "end": {"line": 694, "character": 25}},
-          "selection_range": {"start": {"line": 694, "character": 2}, "end": {"line": 694, "character": 15}}
+          "options": {}
         },
         {
           "name": "options",
@@ -7154,10 +5967,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 695, "character": 2}, "end": {"line": 695, "character": 21}},
-          "selection_range": {"start": {"line": 695, "character": 2}, "end": {"line": 695, "character": 11}}
+          "options": {}
         },
         {
           "name": "sdk_options",
@@ -7175,10 +5985,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 696, "character": 2}, "end": {"line": 696, "character": 25}},
-          "selection_range": {"start": {"line": 696, "character": 2}, "end": {"line": 696, "character": 15}}
+          "options": {}
         },
         {
           "name": "comments",
@@ -7196,10 +6003,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 697, "character": 2}, "end": {"line": 697, "character": 30}},
-          "selection_range": {"start": {"line": 697, "character": 2}, "end": {"line": 697, "character": 12}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -7212,10 +6016,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 698, "character": 2}, "end": {"line": 698, "character": 20}},
-          "selection_range": {"start": {"line": 698, "character": 2}, "end": {"line": 698, "character": 20}}
+          "options": {}
         },
         {
           "name": "fk_properties_result1_idx",
@@ -7226,10 +6027,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 699, "character": 2}, "end": {"line": 699, "character": 67}},
-          "selection_range": {"start": {"line": 699, "character": 8}, "end": {"line": 699, "character": 35}}
+          "options": {}
         },
         {
           "name": "fk_result_property_result_reference1_idx",
@@ -7240,10 +6038,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 700, "character": 2}, "end": {"line": 700, "character": 86}},
-          "selection_range": {"start": {"line": 700, "character": 8}, "end": {"line": 700, "character": 50}}
+          "options": {}
         },
         {
           "name": "fk_result_property_result_reference2_idx",
@@ -7254,10 +6049,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 701, "character": 2}, "end": {"line": 701, "character": 90}},
-          "selection_range": {"start": {"line": 701, "character": 8}, "end": {"line": 701, "character": 50}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -7269,9 +6061,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 702, "character": 2}, "end": {"line": 706, "character": 23}},
-          "selection_range": {"start": {"line": 702, "character": 2}, "end": {"line": 706, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -7284,9 +6073,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 707, "character": 2}, "end": {"line": 711, "character": 23}},
-          "selection_range": {"start": {"line": 707, "character": 2}, "end": {"line": 711, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": false
@@ -7299,9 +6085,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 712, "character": 2}, "end": {"line": 716, "character": 23}},
-          "selection_range": {"start": {"line": 712, "character": 2}, "end": {"line": 716, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": false
@@ -7311,10 +6094,7 @@ SELECT 'schema_definition', 'msm-schema/1',
         {
           "name": "param_mode_not_false",
           "expression": "(JSON_EXTRACT(db_column, \\"$.in\\") IS NULL AND JSON_EXTRACT(db_column, \\"$.out\\") IS NULL) OR (JSON_EXTRACT(db_column, \\"$.in\\") + JSON_EXTRACT(db_column, \\"$.out\\") >= 1)",
-          "column": null,
-          "source": 1,
-          "range": {"start": {"line": 30, "character": 6}, "end": {"line": 32, "character": 78}},
-          "selection_range": {"start": {"line": 30, "character": 6}, "end": {"line": 32, "character": 78}}
+          "column": null
         }
       ],
       "partitioning": null,
@@ -7324,9 +6104,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "service_has_auth_app",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 723, "character": 0}, "end": {"line": 740, "character": 15}},
-      "selection_range": {"start": {"line": 723, "character": 27}, "end": {"line": 723, "character": 49}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -7345,10 +6122,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 724, "character": 2}, "end": {"line": 724, "character": 28}},
-          "selection_range": {"start": {"line": 724, "character": 2}, "end": {"line": 724, "character": 14}}
+          "options": {}
         },
         {
           "name": "auth_app_id",
@@ -7366,10 +6140,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 725, "character": 2}, "end": {"line": 725, "character": 29}},
-          "selection_range": {"start": {"line": 725, "character": 2}, "end": {"line": 725, "character": 15}}
+          "options": {}
         },
         {
           "name": "options",
@@ -7387,10 +6158,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 726, "character": 2}, "end": {"line": 726, "character": 21}},
-          "selection_range": {"start": {"line": 726, "character": 2}, "end": {"line": 726, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -7406,10 +6174,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 727, "character": 2}, "end": {"line": 727, "character": 43}},
-          "selection_range": {"start": {"line": 727, "character": 2}, "end": {"line": 727, "character": 43}}
+          "options": {}
         },
         {
           "name": "fk_service_has_auth_app_auth_app1_idx",
@@ -7420,10 +6185,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 728, "character": 2}, "end": {"line": 728, "character": 75}},
-          "selection_range": {"start": {"line": 728, "character": 8}, "end": {"line": 728, "character": 47}}
+          "options": {}
         },
         {
           "name": "fk_service_has_auth_app_service1_idx",
@@ -7434,10 +6196,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 729, "character": 2}, "end": {"line": 729, "character": 73}},
-          "selection_range": {"start": {"line": 729, "character": 8}, "end": {"line": 729, "character": 46}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -7449,9 +6208,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 730, "character": 2}, "end": {"line": 734, "character": 23}},
-          "selection_range": {"start": {"line": 730, "character": 2}, "end": {"line": 734, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -7464,9 +6220,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 735, "character": 2}, "end": {"line": 739, "character": 23}},
-          "selection_range": {"start": {"line": 735, "character": 2}, "end": {"line": 739, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -7480,9 +6233,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "content_set_has_rest_object",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 746, "character": 0}, "end": {"line": 771, "character": 15}},
-      "selection_range": {"start": {"line": 746, "character": 27}, "end": {"line": 746, "character": 56}},
       "options": {"engine": "InnoDB"},
       "columns": [
         {
@@ -7501,10 +6251,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 747, "character": 2}, "end": {"line": 747, "character": 32}},
-          "selection_range": {"start": {"line": 747, "character": 2}, "end": {"line": 747, "character": 18}}
+          "options": {}
         },
         {
           "name": "rest_object_id",
@@ -7522,10 +6269,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "uuid",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 748, "character": 2}, "end": {"line": 748, "character": 32}},
-          "selection_range": {"start": {"line": 748, "character": 2}, "end": {"line": 748, "character": 18}}
+          "options": {}
         },
         {
           "name": "kind",
@@ -7543,10 +6287,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "enum(\'Script\',\'BeforeCreate\',\'BeforeRead\',\'BeforeUpdate\',\'BeforeDelete\',\'AfterCreate\',\'AfterRead\',\'AfterUpdate\',\'AfterDelete\')",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 749, "character": 2}, "end": {"line": 749, "character": 152}},
-          "selection_range": {"start": {"line": 749, "character": 2}, "end": {"line": 749, "character": 8}}
+          "options": {}
         },
         {
           "name": "priority",
@@ -7564,10 +6305,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "int(11)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 750, "character": 2}, "end": {"line": 750, "character": 35}},
-          "selection_range": {"start": {"line": 750, "character": 2}, "end": {"line": 750, "character": 12}}
+          "options": {}
         },
         {
           "name": "language",
@@ -7585,10 +6323,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(45)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 751, "character": 2}, "end": {"line": 751, "character": 33}},
-          "selection_range": {"start": {"line": 751, "character": 2}, "end": {"line": 751, "character": 12}}
+          "options": {}
         },
         {
           "name": "name",
@@ -7606,10 +6341,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 752, "character": 2}, "end": {"line": 752, "character": 30}},
-          "selection_range": {"start": {"line": 752, "character": 2}, "end": {"line": 752, "character": 8}}
+          "options": {}
         },
         {
           "name": "class_name",
@@ -7627,10 +6359,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(255)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 753, "character": 2}, "end": {"line": 753, "character": 32}},
-          "selection_range": {"start": {"line": 753, "character": 2}, "end": {"line": 753, "character": 14}}
+          "options": {}
         },
         {
           "name": "comments",
@@ -7648,10 +6377,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "varchar(512)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 754, "character": 2}, "end": {"line": 754, "character": 30}},
-          "selection_range": {"start": {"line": 754, "character": 2}, "end": {"line": 754, "character": 12}}
+          "options": {}
         },
         {
           "name": "options",
@@ -7669,10 +6395,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 755, "character": 2}, "end": {"line": 755, "character": 21}},
-          "selection_range": {"start": {"line": 755, "character": 2}, "end": {"line": 755, "character": 11}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -7685,10 +6408,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 756, "character": 2}, "end": {"line": 756, "character": 84}},
-          "selection_range": {"start": {"line": 756, "character": 8}, "end": {"line": 756, "character": 53}}
+          "options": {}
         },
         {
           "name": "fk_content_set_has_obj_dev_content_set1_idx",
@@ -7699,10 +6419,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 757, "character": 2}, "end": {"line": 757, "character": 84}},
-          "selection_range": {"start": {"line": 757, "character": 8}, "end": {"line": 757, "character": 53}}
+          "options": {}
         },
         {
           "name": "content_set_has_obj_dev_priority",
@@ -7713,10 +6430,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 758, "character": 2}, "end": {"line": 758, "character": 67}},
-          "selection_range": {"start": {"line": 758, "character": 8}, "end": {"line": 758, "character": 42}}
+          "options": {}
         },
         {
           "name": null,
@@ -7732,10 +6446,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 759, "character": 2}, "end": {"line": 759, "character": 70}},
-          "selection_range": {"start": {"line": 759, "character": 2}, "end": {"line": 759, "character": 70}}
+          "options": {}
         },
         {
           "name": "content_set_has_obj_dev_method_type",
@@ -7746,10 +6457,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 760, "character": 2}, "end": {"line": 760, "character": 66}},
-          "selection_range": {"start": {"line": 760, "character": 8}, "end": {"line": 760, "character": 45}}
+          "options": {}
         }
       ],
       "foreign_keys": [
@@ -7761,9 +6469,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 761, "character": 2}, "end": {"line": 765, "character": 23}},
-          "selection_range": {"start": {"line": 761, "character": 2}, "end": {"line": 765, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -7776,9 +6481,6 @@ SELECT 'schema_definition', 'msm-schema/1',
           "on_update": "NO ACTION",
           "index_name": null,
           "match": null,
-          "source": 0,
-          "range": {"start": {"line": 766, "character": 2}, "end": {"line": 770, "character": 23}},
-          "selection_range": {"start": {"line": 766, "character": 2}, "end": {"line": 770, "character": 23}},
           "many": true,
           "mandatory": true,
           "referenced_mandatory": true
@@ -7792,9 +6494,6 @@ SELECT 'schema_definition', 'msm-schema/1',
     {
       "name": "audit_log_status",
       "temporary": false,
-      "source": 0,
-      "range": {"start": {"line": 777, "character": 0}, "end": {"line": 783, "character": 24}},
-      "selection_range": {"start": {"line": 777, "character": 27}, "end": {"line": 777, "character": 45}},
       "options": {"engine": "InnoDB", "comment": "no_audit_log"},
       "columns": [
         {
@@ -7813,10 +6512,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "tinyint(4)",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 778, "character": 2}, "end": {"line": 778, "character": 23}},
-          "selection_range": {"start": {"line": 778, "character": 2}, "end": {"line": 778, "character": 6}}
+          "options": {}
         },
         {
           "name": "last_dump_at",
@@ -7834,10 +6530,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "timestamp",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 779, "character": 2}, "end": {"line": 779, "character": 31}},
-          "selection_range": {"start": {"line": 779, "character": 2}, "end": {"line": 779, "character": 16}}
+          "options": {}
         },
         {
           "name": "data",
@@ -7855,10 +6548,7 @@ SELECT 'schema_definition', 'msm-schema/1',
           "generated_row": null,
           "system_versioning": null,
           "column_type": "longtext",
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 780, "character": 2}, "end": {"line": 780, "character": 18}},
-          "selection_range": {"start": {"line": 780, "character": 2}, "end": {"line": 780, "character": 8}}
+          "options": {}
         }
       ],
       "indexes": [
@@ -7871,23 +6561,11 @@ SELECT 'schema_definition', 'msm-schema/1',
           "comment": null,
           "ignored": false,
           "without_overlaps": null,
-          "options": {},
-          "source": 0,
-          "range": {"start": {"line": 781, "character": 2}, "end": {"line": 781, "character": 20}},
-          "selection_range": {"start": {"line": 781, "character": 2}, "end": {"line": 781, "character": 20}}
+          "options": {}
         }
       ],
       "foreign_keys": [],
-      "checks": [
-        {
-          "name": "AuditLogStatus_OnlyOneRow",
-          "expression": "id = 1",
-          "column": null,
-          "source": 1,
-          "range": {"start": {"line": 11, "character": 5}, "end": {"line": 11, "character": 56}},
-          "selection_range": {"start": {"line": 11, "character": 5}, "end": {"line": 11, "character": 56}}
-        }
-      ],
+      "checks": [{"name": "AuditLogStatus_OnlyOneRow", "expression": "id = 1", "column": null}],
       "partitioning": null,
       "system_versioning": false,
       "periods": []
@@ -7902,9 +6580,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "security": "INVOKER",
       "definer": null,
       "check_option": null,
-      "reads": [],
-      "range": {"start": {"line": 188, "character": 0}, "end": {"line": 191, "character": 14}},
-      "selection_range": {"start": {"line": 189, "character": 5}, "end": {"line": 189, "character": 25}}
+      "reads": []
     },
     {
       "name": "mrs_user_schema_version",
@@ -7914,10 +6590,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "security": "INVOKER",
       "definer": null,
       "check_option": null,
-      "reads": [],
-      "source": 4,
-      "range": {"start": {"line": 8, "character": 0}, "end": {"line": 11, "character": 14}},
-      "selection_range": {"start": {"line": 9, "character": 5}, "end": {"line": 9, "character": 30}}
+      "reads": []
     },
     {
       "name": "data_mapping_fields_with_references",
@@ -7927,10 +6600,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "security": "INVOKER",
       "definer": null,
       "check_option": null,
-      "reads": [{"kind": "table_or_view", "schema": null, "name": "data_mapping_field"}, {"kind": "table_or_view", "schema": null, "name": "data_mapping_reference"}],
-      "source": 4,
-      "range": {"start": {"line": 16, "character": 0}, "end": {"line": 62, "character": 24}},
-      "selection_range": {"start": {"line": 16, "character": 44}, "end": {"line": 16, "character": 81}}
+      "reads": [{"kind": "table_or_view", "schema": null, "name": "data_mapping_field"}, {"kind": "table_or_view", "schema": null, "name": "data_mapping_reference"}]
     },
     {
       "name": "rest_daemon_services",
@@ -7944,10 +6614,7 @@ SELECT 'schema_definition', 'msm-schema/1',
         {"kind": "table_or_view", "schema": null, "name": "service"},
         {"kind": "table_or_view", "schema": null, "name": "url_host"},
         {"kind": "table_or_view", "schema": null, "name": "rest_daemon"}
-      ],
-      "source": 4,
-      "range": {"start": {"line": 67, "character": 0}, "end": {"line": 93, "character": 5}},
-      "selection_range": {"start": {"line": 68, "character": 5}, "end": {"line": 68, "character": 27}}
+      ]
     }
   ],
   "routines": [
@@ -7964,10 +6631,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "definer": null,
       "comment": "This procedure needs to be called on a primary instance in an InnoDB Cluster setup before it is demoted to\\n    become a secondary.",
       "aggregate": false,
-      "soname": null,
-      "source": 5,
-      "range": {"start": {"line": 12, "character": 0}, "end": {"line": 20, "character": 3}},
-      "selection_range": {"start": {"line": 12, "character": 17}, "end": {"line": 12, "character": 39}}
+      "soname": null
     },
     {
       "name": "msm_instance_promoted",
@@ -7982,10 +6646,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "definer": null,
       "comment": "This procedure needs to be called on an instance in an InnoDB Cluster setup when it is promoted to\\n    become the primary.",
       "aggregate": false,
-      "soname": null,
-      "source": 5,
-      "range": {"start": {"line": 27, "character": 0}, "end": {"line": 35, "character": 3}},
-      "selection_range": {"start": {"line": 27, "character": 17}, "end": {"line": 27, "character": 40}}
+      "soname": null
     },
     {
       "name": "get_sequence_id",
@@ -8000,10 +6661,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "definer": null,
       "comment": null,
       "aggregate": false,
-      "soname": null,
-      "source": 5,
-      "range": {"start": {"line": 43, "character": 0}, "end": {"line": 48, "character": 3}},
-      "selection_range": {"start": {"line": 43, "character": 16}, "end": {"line": 43, "character": 33}}
+      "soname": null
     },
     {
       "name": "valid_request_path",
@@ -8018,10 +6676,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "definer": null,
       "comment": null,
       "aggregate": false,
-      "soname": null,
-      "source": 5,
-      "range": {"start": {"line": 51, "character": 0}, "end": {"line": 99, "character": 3}},
-      "selection_range": {"start": {"line": 51, "character": 16}, "end": {"line": 51, "character": 36}}
+      "soname": null
     },
     {
       "name": "dump_audit_log",
@@ -8036,10 +6691,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "definer": null,
       "comment": "The dump_audit_log procedure allows the audit_log table to be exported to a file\\n    Please note that the secure_file_priv global variable must be set for this to work in the my.ini / my.cnf file\\n    [mysqld]\\n    secure-file-priv=\\"/usr/local/mariadb/outfiles\\"",
       "aggregate": false,
-      "soname": null,
-      "source": 5,
-      "range": {"start": {"line": 107, "character": 0}, "end": {"line": 156, "character": 3}},
-      "selection_range": {"start": {"line": 107, "character": 17}, "end": {"line": 107, "character": 33}}
+      "soname": null
     },
     {
       "name": "table_columns_with_references",
@@ -8057,10 +6709,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "definer": null,
       "comment": null,
       "aggregate": false,
-      "soname": null,
-      "source": 5,
-      "range": {"start": {"line": 161, "character": 0}, "end": {"line": 417, "character": 3}},
-      "selection_range": {"start": {"line": 161, "character": 17}, "end": {"line": 161, "character": 48}}
+      "soname": null
     },
     {
       "name": "rest_daemon_status_downsample",
@@ -8073,17 +6722,14 @@ SELECT 'schema_definition', 'msm-schema/1',
       ],
       "returns": null,
       "returns_column_type": null,
-      "body": "here:BEGIN\\n    DECLARE max_interval INT DEFAULT 1;\\n    DECLARE time_point_format VARCHAR(40) DEFAULT \'\';\\n    DECLARE done INT DEFAULT FALSE;\\n    DECLARE direct_columns TEXT DEFAULT \'\';\\n    DECLARE direct_query TEXT DEFAULT \'\';\\n    DECLARE details_query TEXT DEFAULT \'\';\\n    DECLARE before_time TIMESTAMP;\\n    DECLARE compress_older_than TIMESTAMP;\\n    DECLARE attr_name VARCHAR(80);\\n    DECLARE attr_non_resettable BOOLEAN;\\n    DECLARE attr_column VARCHAR(32);\\n    DECLARE cur1 CURSOR FOR SELECT vars.`name`, vars.`resettable`, vars.`column` FROM\\n        JSON_TABLE(status_variables,\\n         \'$[*]\' COLUMNS (\\n            `name` VARCHAR(80) PATH \'$.name\',\\n            `resettable` BOOLEAN PATH \'$.nonResettable\' DEFAULT \'false\' ON EMPTY,\\n            `column` VARCHAR(32) PATH \'$.column\'\\n            )) vars;\\n    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;\\n    DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN\\n        DROP TABLE IF EXISTS `aggregated`;\\n        RESIGNAL;\\n    END;\\n\\n    -- target_interval must be either M (60s or 1min) H (60*60s or 1 hour) or D (24*60*60s or 1 day)\\n    IF target_interval = \'M\' THEN\\n        SET max_interval = 60000;\\n        SET time_point_format = \'%Y-%m-%d %H:%i:00\';\\n        SET compress_older_than = DATE_SUB(time, INTERVAL 4 HOUR);\\n    ELSEIF target_interval = \'H\' THEN\\n        SET max_interval = 60*60000;\\n        SET time_point_format = \'%Y-%m-%d %H:00:00\';\\n        SET compress_older_than = DATE_SUB(time, INTERVAL 24 HOUR);\\n    ELSEIF target_interval = \'D\' THEN\\n        SET max_interval = 24*60*60000;\\n        SET time_point_format = \'%Y-%m-%d 00:00:00\';\\n        SET compress_older_than = DATE_SUB(time, INTERVAL 1 DAY);\\n    ELSE\\n        SIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \'Invalid value for target_interval, must be M, H or D.\', MYSQL_ERRNO = 5400;\\n    END IF;\\n    SET before_time = DATE_FORMAT(compress_older_than, time_point_format);\\n\\n    START TRANSACTION;\\n    -- generate aggregation query\\n    OPEN cur1;\\n\\n    SET details_query = \'\';\\n    variable_loop: LOOP\\n        FETCH cur1 INTO attr_name, attr_non_resettable, attr_column;\\n        IF done THEN\\n            LEAVE variable_loop;\\n        END IF;\\n        IF attr_non_resettable THEN\\n             IF attr_column IS NOT NULL THEN\\n                SET direct_query = CONCAT(direct_query, \'MAX(\', attr_column, \') as \', attr_column, \', \');\\n                SET direct_columns = CONCAT(direct_columns, attr_column, \',\');\\n            ELSE\\n                SET details_query = CONCAT(details_query, quote(attr_name), \',MAX(JSON_EXTRACT(details, \'\'$.\', attr_name, \'\'\')), \');\\n            END IF;\\n        ELSE\\n            IF attr_column IS NOT NULL THEN\\n                SET direct_query = CONCAT(direct_query, \'SUM(\', attr_column, \') as \', attr_column, \', \');\\n                SET direct_columns = CONCAT(direct_columns, attr_column, \',\');\\n            ELSE\\n                SET details_query = CONCAT(details_query, quote(attr_name), \',SUM(JSON_EXTRACT(details, \'\'$.\', attr_name, \'\'\')), \');\\n             END IF;\\n        END IF;\\n    END LOOP;\\n    SET details_query = CONCAT(\'JSON_OBJECT(\', SUBSTR(details_query, 1, GREATEST(0, LENGTH(details_query)-2)), \') as details\');\\n\\n    CLOSE cur1;\\n    DROP TABLE IF EXISTS `aggregated`;\\n    CREATE TEMPORARY TABLE `aggregated` LIKE rest_daemon_status;\\n\\n    -- aggregate rows with interval < target_interval at the same time\\n    SET @query = CONCAT(\'INSERT INTO `aggregated` \',\\n        \'(id, rest_daemon_id, `timespan`, status_time, \', direct_columns, \'`details`)\',\\n        \' SELECT min(rs.id) as id, rs.rest_daemon_id, \', max_interval, \' as `timespan`, \',\\n        \'DATE_FORMAT(rs.status_time, \', quote(time_point_format), \') as status_time_rounded, \',\\n        direct_query, details_query,\\n        \' FROM rest_daemon_status rs JOIN rest_daemon r ON rs.rest_daemon_id=r.id WHERE r.version=\', quote(daemon_version),\\n        \' AND rs.status_time < \', quote(before_time), \' AND rs.`timespan` < \', max_interval);\\n    SET @query = CONCAT(@query, \' GROUP BY rs.rest_daemon_id, DATE_FORMAT(rs.status_time, \',quote(time_point_format),\') ORDER BY status_time_rounded ASC\');\\n\\n    PREPARE stmt FROM @query;\\n    EXECUTE stmt;\\n    DEALLOCATE PREPARE stmt;\\n\\n    -- Only the rows of the daemons of this version were aggregated\\n    DELETE FROM rest_daemon_status\\n        WHERE rest_daemon_id IN (SELECT id FROM rest_daemon WHERE version = daemon_version)\\n            AND status_time < before_time AND `timespan` < max_interval;\\n\\n    INSERT INTO rest_daemon_status SELECT * FROM `aggregated`;\\n\\n    COMMIT;\\nEND",
+      "body": "here:BEGIN\\n    DECLARE max_interval INT DEFAULT 1;\\n    DECLARE time_point_format VARCHAR(40) DEFAULT \'\';\\n    DECLARE done INT DEFAULT FALSE;\\n    DECLARE direct_columns TEXT DEFAULT \'\';\\n    DECLARE direct_query TEXT DEFAULT \'\';\\n    DECLARE details_query TEXT DEFAULT \'\';\\n    DECLARE before_time TIMESTAMP;\\n    DECLARE compress_older_than TIMESTAMP;\\n    DECLARE attr_name VARCHAR(80);\\n    DECLARE attr_non_resettable BOOLEAN;\\n    DECLARE attr_column VARCHAR(32);\\n    DECLARE cur1 CURSOR FOR SELECT vars.`name`, vars.`resettable`, vars.`column` FROM\\n        JSON_TABLE(status_variables,\\n         \'$[*]\' COLUMNS (\\n            `name` VARCHAR(80) PATH \'$.name\',\\n            `resettable` BOOLEAN PATH \'$.nonResettable\' DEFAULT \'false\' ON EMPTY,\\n            `column` VARCHAR(32) PATH \'$.column\'\\n            )) vars;\\n    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;\\n    DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN\\n        DROP TABLE IF EXISTS `aggregated`;\\n        RESIGNAL;\\n    END;\\n\\n    -- target_interval must be either M (60s or 1min) H (60*60s or 1 hour) or D (24*60*60s or 1 day)\\n    IF target_interval = \'M\' THEN\\n        SET max_interval = 60000;\\n        SET time_point_format = \'%Y-%m-%d %H:%i:00\';\\n        SET compress_older_than = DATE_SUB(time, INTERVAL 4 HOUR);\\n    ELSEIF target_interval = \'H\' THEN\\n        SET max_interval = 60*60000;\\n        SET time_point_format = \'%Y-%m-%d %H:00:00\';\\n        SET compress_older_than = DATE_SUB(time, INTERVAL 24 HOUR);\\n    ELSEIF target_interval = \'D\' THEN\\n        SET max_interval = 24*60*60000;\\n        SET time_point_format = \'%Y-%m-%d 00:00:00\';\\n        SET compress_older_than = DATE_SUB(time, INTERVAL 1 DAY);\\n    ELSE\\n        SIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \'Invalid value for target_interval, must be M, H or D.\', MYSQL_ERRNO = 5400;\\n    END IF;\\n    SET before_time = DATE_FORMAT(compress_older_than, time_point_format);\\n\\n    START TRANSACTION;\\n    -- generate aggregation query\\n    OPEN cur1;\\n\\n    SET details_query = \'\';\\n    variable_loop: LOOP\\n        FETCH cur1 INTO attr_name, attr_non_resettable, attr_column;\\n        IF done THEN\\n            LEAVE variable_loop;\\n        END IF;\\n        -- The list comes from rest_daemon.attributes, which the daemon account\\n        -- writes, and its names go into the SQL below: a name must be an\\n        -- identifier and a column one of the counter columns, or the entry is\\n        -- skipped\\n        IF attr_name IS NULL OR NOT attr_name REGEXP \'^[A-Za-z][A-Za-z0-9_]*$\' THEN\\n            ITERATE variable_loop;\\n        END IF;\\n        IF attr_column IS NOT NULL AND attr_column NOT IN (\\n                SELECT c.COLUMN_NAME FROM information_schema.COLUMNS c\\n                WHERE c.TABLE_SCHEMA = DATABASE() AND c.TABLE_NAME = \'rest_daemon_status\'\\n                    AND c.COLUMN_NAME NOT IN (\'id\', \'rest_daemon_id\', \'timespan\', \'status_time\', \'details\')) THEN\\n            ITERATE variable_loop;\\n        END IF;\\n        IF attr_non_resettable THEN\\n             IF attr_column IS NOT NULL THEN\\n                SET direct_query = CONCAT(direct_query, \'MAX(`\', attr_column, \'`) as `\', attr_column, \'`, \');\\n                SET direct_columns = CONCAT(direct_columns, \'`\', attr_column, \'`,\');\\n            ELSE\\n                SET details_query = CONCAT(details_query, quote(attr_name), \',MAX(JSON_EXTRACT(details, \'\'$.\', attr_name, \'\'\')), \');\\n            END IF;\\n        ELSE\\n            IF attr_column IS NOT NULL THEN\\n                SET direct_query = CONCAT(direct_query, \'SUM(`\', attr_column, \'`) as `\', attr_column, \'`, \');\\n                SET direct_columns = CONCAT(direct_columns, \'`\', attr_column, \'`,\');\\n            ELSE\\n                SET details_query = CONCAT(details_query, quote(attr_name), \',SUM(JSON_EXTRACT(details, \'\'$.\', attr_name, \'\'\')), \');\\n             END IF;\\n        END IF;\\n    END LOOP;\\n    SET details_query = CONCAT(\'JSON_OBJECT(\', SUBSTR(details_query, 1, GREATEST(0, LENGTH(details_query)-2)), \') as details\');\\n\\n    CLOSE cur1;\\n    DROP TABLE IF EXISTS `aggregated`;\\n    CREATE TEMPORARY TABLE `aggregated` LIKE rest_daemon_status;\\n\\n    -- aggregate rows with interval < target_interval at the same time\\n    SET @query = CONCAT(\'INSERT INTO `aggregated` \',\\n        \'(id, rest_daemon_id, `timespan`, status_time, \', direct_columns, \'`details`)\',\\n        \' SELECT min(rs.id) as id, rs.rest_daemon_id, \', max_interval, \' as `timespan`, \',\\n        \'DATE_FORMAT(rs.status_time, \', quote(time_point_format), \') as status_time_rounded, \',\\n        direct_query, details_query,\\n        \' FROM rest_daemon_status rs JOIN rest_daemon r ON rs.rest_daemon_id=r.id WHERE r.version=\', quote(daemon_version),\\n        \' AND rs.status_time < \', quote(before_time), \' AND rs.`timespan` < \', max_interval);\\n    SET @query = CONCAT(@query, \' GROUP BY rs.rest_daemon_id, DATE_FORMAT(rs.status_time, \',quote(time_point_format),\') ORDER BY status_time_rounded ASC\');\\n\\n    PREPARE stmt FROM @query;\\n    EXECUTE stmt;\\n    DEALLOCATE PREPARE stmt;\\n\\n    -- Only the rows of the daemons of this version were aggregated\\n    DELETE FROM rest_daemon_status\\n        WHERE rest_daemon_id IN (SELECT id FROM rest_daemon WHERE version = daemon_version)\\n            AND status_time < before_time AND `timespan` < max_interval;\\n\\n    INSERT INTO rest_daemon_status SELECT * FROM `aggregated`;\\n\\n    COMMIT;\\nEND",
       "deterministic": null,
       "data_access": null,
       "security": "INVOKER",
       "definer": null,
       "comment": null,
       "aggregate": false,
-      "soname": null,
-      "source": 5,
-      "range": {"start": {"line": 426, "character": 0}, "end": {"line": 529, "character": 3}},
-      "selection_range": {"start": {"line": 426, "character": 17}, "end": {"line": 426, "character": 48}}
+      "soname": null
     },
     {
       "name": "rest_daemon_status_do_cleanup",
@@ -8098,10 +6744,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "definer": null,
       "comment": null,
       "aggregate": false,
-      "soname": null,
-      "source": 5,
-      "range": {"start": {"line": 532, "character": 0}, "end": {"line": 602, "character": 3}},
-      "selection_range": {"start": {"line": 532, "character": 17}, "end": {"line": 532, "character": 48}}
+      "soname": null
     },
     {
       "name": "sdk_service_data",
@@ -8116,10 +6759,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "definer": null,
       "comment": null,
       "aggregate": false,
-      "soname": null,
-      "source": 5,
-      "range": {"start": {"line": 606, "character": 0}, "end": {"line": 791, "character": 3}},
-      "selection_range": {"start": {"line": 606, "character": 17}, "end": {"line": 606, "character": 35}}
+      "soname": null
     },
     {
       "name": "JSON_STORAGE_SIZE",
@@ -8134,10 +6774,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "definer": null,
       "comment": null,
       "aggregate": false,
-      "soname": null,
-      "source": 5,
-      "range": {"start": {"line": 795, "character": 0}, "end": {"line": 802, "character": 3}},
-      "selection_range": {"start": {"line": 795, "character": 16}, "end": {"line": 795, "character": 35}}
+      "soname": null
     },
     {
       "name": "restore_roles",
@@ -8152,9 +6789,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "definer": null,
       "comment": "This procedure restores all the ROLEs required by the MariaDB REST Service.",
       "aggregate": false,
-      "soname": null,
-      "range": {"start": {"line": 131, "character": 0}, "end": {"line": 136, "character": 3}},
-      "selection_range": {"start": {"line": 131, "character": 17}, "end": {"line": 131, "character": 32}}
+      "soname": null
     }
   ],
   "triggers": [
@@ -8166,10 +6801,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"rest_daemon\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.id,\\n        CURRENT_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 8, "character": 0}, "end": {"line": 24, "character": 3}},
-      "selection_range": {"start": {"line": 8, "character": 15}, "end": {"line": 8, "character": 51}}
+      "update_columns": []
     },
     {
       "name": "rest_daemon_AFTER_UPDATE_AUDIT_LOG",
@@ -8179,10 +6811,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    IF (COALESCE(OLD.options, \'\') <> COALESCE(NEW.options, \'\')) THEN\\n        INSERT INTO `audit_log` (\\n            table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n        VALUES (\\n            \\"rest_daemon\\",\\n            \\"UPDATE\\",\\n            JSON_OBJECT(\\n                \\"id\\", OLD.id,\\n                \\"options\\", OLD.options),\\n            JSON_OBJECT(\\n                \\"id\\", NEW.id,\\n                \\"options\\", NEW.options),\\n            OLD.id,\\n            NEW.id,\\n            CURRENT_USER(),\\n            CURRENT_TIMESTAMP\\n        );\\n    END IF;\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 27, "character": 0}, "end": {"line": 47, "character": 3}},
-      "selection_range": {"start": {"line": 27, "character": 15}, "end": {"line": 27, "character": 51}}
+      "update_columns": []
     },
     {
       "name": "url_host_BEFORE_DELETE",
@@ -8192,10 +6821,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tDELETE FROM `url_host_alias` WHERE `url_host_id` = OLD.`id`;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 50, "character": 0}, "end": {"line": 53, "character": 3}},
-      "selection_range": {"start": {"line": 50, "character": 38}, "end": {"line": 50, "character": 62}}
+      "update_columns": []
     },
     {
       "name": "service_BEFORE_INSERT",
@@ -8205,10 +6831,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    # Check if the full service request_path (including the optional developer setting) already exists\\n    IF NEW.enabled = TRUE THEN\\n        SET @host_name := (SELECT h.name FROM url_host h WHERE h.id = NEW.url_host_id);\\n        SET @request_path := CONCAT(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(NEW.in_development, \'$.developers\')), \'\'), @host_name, NEW.url_context_root);\\n        SET @validPath := (SELECT `valid_request_path`(@request_path));\\n\\n        IF @validPath = 0 THEN\\n            SIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"The request_path is already used by another entity.\\";\\n        END IF;\\n\\n        # Check if the same developer is already registered in the JSON_UNQUOTE(JSON_EXTRACT(in_development, \'$.developers\')) of a service with the very same host_ctx\\n        SET @validDeveloperList := (SELECT MAX(COALESCE(\\n                JSON_OVERLAPS(JSON_UNQUOTE(JSON_EXTRACT(s.in_development, \'$.developers\')), JSON_UNQUOTE(JSON_EXTRACT(NEW.in_development, \'$.developers\'))), FALSE)) AS overlap\\n            FROM `service` AS s JOIN\\n                `url_host` AS h ON s.url_host_id = h.id JOIN\\n                `url_host` AS h2 ON h2.id = NEW.url_host_id\\n            WHERE CONCAT(h.name, s.url_context_root) = CONCAT(h2.name, NEW.url_context_root) AND s.enabled = TRUE\\n            GROUP BY CONCAT(h.name, s.url_context_root));\\n\\n        IF COALESCE(@validDeveloperList, FALSE) = TRUE THEN\\n            SIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"This developer is already registered for a REST service with the same host/url_context_root path.\\";\\n        END IF;\\n    END IF;\\n\\n    IF NEW.in_development IS NOT NULL THEN\\n        SET NEW.published = 0;\\n    END IF;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 56, "character": 0}, "end": {"line": 85, "character": 3}},
-      "selection_range": {"start": {"line": 56, "character": 38}, "end": {"line": 56, "character": 61}}
+      "update_columns": []
     },
     {
       "name": "service_BEFORE_UPDATE",
@@ -8218,10 +6841,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    # Check if the full service request_path (including the optional developer setting) already exists,\\n    # but only when the service is enabled and either of those values was actually changed\\n    IF NEW.enabled = TRUE AND (COALESCE(NEW.in_development, \'\') <> COALESCE(OLD.in_development, \'\')\\n\\t\\tOR NEW.url_host_id <> OLD.url_host_id OR NEW.url_context_root <> OLD.url_context_root) THEN\\n\\n        SET @host_name := (SELECT h.name FROM url_host h WHERE h.id = NEW.url_host_id);\\n        SET @request_path := CONCAT(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(NEW.in_development, \'$.developers\')), \'\'), @host_name, NEW.url_context_root);\\n        SET @validPath := (SELECT `valid_request_path`(@request_path));\\n\\n        IF @validPath = 0 THEN\\n            SIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"The request_path is already used by another entity.\\";\\n        END IF;\\n\\n        # Check if the same developer is already registered in the JSON_UNQUOTE(JSON_EXTRACT(in_development, \'$.developers\')) of a service with the very same host_ctx\\n        SET @validDeveloperList := (SELECT MAX(COALESCE(\\n                JSON_OVERLAPS(JSON_UNQUOTE(JSON_EXTRACT(s.in_development, \'$.developers\')), JSON_UNQUOTE(JSON_EXTRACT(NEW.in_development, \'$.developers\'))), FALSE)) AS overlap\\n            FROM `service` AS s JOIN\\n                `url_host` AS h ON s.url_host_id = h.id JOIN\\n                `url_host` AS h2 ON h2.id = NEW.url_host_id\\n            WHERE CONCAT(h.name, s.url_context_root) = CONCAT(h2.name, NEW.url_context_root) AND s.enabled = TRUE\\n                AND s.id <> NEW.id\\n            GROUP BY CONCAT(h.name, s.url_context_root));\\n\\n        IF COALESCE(@validDeveloperList, FALSE) = TRUE THEN\\n            SIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"This developer is already registered for a REST service with the same host/url_context_root path.\\";\\n        END IF;\\n    END IF;\\n\\n    IF OLD.in_development IS NULL AND NEW.in_development IS NOT NULL AND NEW.published = 1 THEN\\n        SIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"A REST service that is in development cannot be published. Please reset the development state first.\\";\\n    END IF;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 88, "character": 0}, "end": {"line": 121, "character": 3}},
-      "selection_range": {"start": {"line": 88, "character": 38}, "end": {"line": 88, "character": 61}}
+      "update_columns": []
     },
     {
       "name": "service_BEFORE_DELETE",
@@ -8231,10 +6851,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\t# Since FKs do not fire the triggers on the related tables, manually trigger the DELETEs\\n\\tDELETE FROM `content_set` WHERE `service_id` = OLD.`id`;\\n\\tDELETE FROM `rest_schema` WHERE `service_id` = OLD.`id`;\\n    DELETE FROM `service_has_auth_app` WHERE `service_id` = OLD.`id`;\\n    DELETE FROM `mrs_role` WHERE `specific_to_service_id` = OLD.`id`;\\n    DELETE FROM `mrs_user_hierarchy_type` WHERE `specific_to_service_id` = OLD.`id`;\\n    DELETE FROM `mrs_user_group` WHERE `specific_to_service_id` = OLD.`id`;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 124, "character": 0}, "end": {"line": 133, "character": 3}},
-      "selection_range": {"start": {"line": 124, "character": 38}, "end": {"line": 124, "character": 61}}
+      "update_columns": []
     },
     {
       "name": "rest_schema_BEFORE_INSERT",
@@ -8244,10 +6861,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tSET @service_path := (SELECT CONCAT(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(se.in_development, \'$.developers\')), \'\'), h.name, se.url_context_root) AS path\\n\\t\\tFROM service se\\n            LEFT JOIN url_host h\\n                ON se.url_host_id = h.id\\n\\t\\tWHERE se.id = NEW.service_id);\\n\\tSET @validPath := (SELECT `valid_request_path`(CONCAT(@service_path, NEW.request_path)));\\n\\n    IF @validPath = 0 THEN\\n\\t\\tSIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"The request_path is already used by another entity.\\";\\n    END IF;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 136, "character": 0}, "end": {"line": 148, "character": 3}},
-      "selection_range": {"start": {"line": 136, "character": 38}, "end": {"line": 136, "character": 65}}
+      "update_columns": []
     },
     {
       "name": "rest_schema_BEFORE_UPDATE",
@@ -8257,10 +6871,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tIF (NEW.request_path <> OLD.request_path OR NEW.service_id <> OLD.service_id) THEN\\n\\t\\tSET @service_path := (SELECT CONCAT(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(se.in_development, \'$.developers\')), \'\'), h.name, se.url_context_root) AS path\\n\\t\\t\\tFROM service se\\n\\t\\t\\t\\tLEFT JOIN url_host h\\n\\t\\t\\t\\t\\tON se.url_host_id = h.id\\n\\t\\t\\tWHERE se.id = NEW.service_id);\\n\\t\\tSET @validPath := (SELECT `valid_request_path`(CONCAT(@service_path, NEW.request_path)));\\n\\n\\t\\tIF @validPath = 0 THEN\\n\\t\\t\\tSIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"The request_path is already used by another entity.\\";\\n\\t\\tEND IF;\\n    END IF;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 151, "character": 0}, "end": {"line": 165, "character": 3}},
-      "selection_range": {"start": {"line": 151, "character": 38}, "end": {"line": 151, "character": 65}}
+      "update_columns": []
     },
     {
       "name": "rest_schema_BEFORE_DELETE",
@@ -8270,10 +6881,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tDELETE FROM `rest_object` WHERE `rest_schema_id` = OLD.`id`;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 168, "character": 0}, "end": {"line": 171, "character": 3}},
-      "selection_range": {"start": {"line": 168, "character": 38}, "end": {"line": 168, "character": 65}}
+      "update_columns": []
     },
     {
       "name": "rest_object_BEFORE_INSERT",
@@ -8283,10 +6891,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    SET @schema_path := (SELECT CONCAT(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(se.in_development, \'$.developers\')), \'\'), h.name, se.url_context_root, sc.request_path) AS path\\n        FROM rest_schema sc\\n            LEFT OUTER JOIN service se\\n                ON se.id = sc.service_id\\n            LEFT JOIN url_host h\\n                ON se.url_host_id = h.id\\n        WHERE sc.id = NEW.rest_schema_id);\\n    SET @validPath := (SELECT `valid_request_path`(CONCAT(@schema_path, NEW.request_path)));\\n\\n    IF @validPath = 0 THEN\\n        SIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"The request_path is already used by another entity.\\";\\n    END IF;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 174, "character": 0}, "end": {"line": 188, "character": 3}},
-      "selection_range": {"start": {"line": 174, "character": 38}, "end": {"line": 174, "character": 65}}
+      "update_columns": []
     },
     {
       "name": "rest_object_BEFORE_UPDATE",
@@ -8296,10 +6901,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    IF (NEW.request_path <> OLD.request_path OR NEW.rest_schema_id <> OLD.rest_schema_id) THEN\\n        SET @schema_path := (SELECT CONCAT(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(se.in_development, \'$.developers\')), \'\'), h.name, se.url_context_root, sc.request_path) AS path\\n            FROM rest_schema sc\\n                LEFT OUTER JOIN service se\\n                    ON se.id = sc.service_id\\n                LEFT JOIN url_host h\\n                    ON se.url_host_id = h.id\\n            WHERE sc.id = NEW.rest_schema_id);\\n        SET @validPath := (SELECT `valid_request_path`(CONCAT(@schema_path, NEW.request_path)));\\n\\n        IF @validPath = 0 THEN\\n            SIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"The request_path is already used by another entity.\\";\\n        END IF;\\n    END IF;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 191, "character": 0}, "end": {"line": 207, "character": 3}},
-      "selection_range": {"start": {"line": 191, "character": 38}, "end": {"line": 191, "character": 65}}
+      "update_columns": []
     },
     {
       "name": "rest_object_BEFORE_DELETE",
@@ -8309,10 +6911,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    DELETE FROM `mrs_rest_object_row_group_security` WHERE `rest_object_id` = OLD.`id`;\\n    DELETE FROM `data_mapping` WHERE `rest_object_id` = OLD.`id`;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 210, "character": 0}, "end": {"line": 214, "character": 3}},
-      "selection_range": {"start": {"line": 210, "character": 38}, "end": {"line": 210, "character": 65}}
+      "update_columns": []
     },
     {
       "name": "auth_vendor_BEFORE_DELETE",
@@ -8322,10 +6921,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tDELETE FROM `auth_app` WHERE `auth_vendor_id` = OLD.`id`;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 217, "character": 0}, "end": {"line": 220, "character": 3}},
-      "selection_range": {"start": {"line": 217, "character": 38}, "end": {"line": 217, "character": 65}}
+      "update_columns": []
     },
     {
       "name": "auth_app_BEFORE_DELETE",
@@ -8335,10 +6931,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tDELETE FROM `mrs_user` WHERE `auth_app_id` = OLD.`id`;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 223, "character": 0}, "end": {"line": 226, "character": 3}},
-      "selection_range": {"start": {"line": 223, "character": 38}, "end": {"line": 223, "character": 62}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_BEFORE_INSERT",
@@ -8348,10 +6941,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tIF NEW.name IS NOT NULL AND (SELECT COUNT(*) FROM `mrs_user` AS u\\n\\t\\tWHERE UPPER(u.name) = UPPER(NEW.name) AND u.auth_app_id = NEW.auth_app_id AND NEW.id <> u.id) > 0\\n\\tTHEN\\n\\t\\tSIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"This name has already been used.\\";\\n\\tEND IF;\\n\\tIF NEW.email IS NOT NULL AND (SELECT COUNT(*) FROM `mrs_user` AS u\\n\\t\\tWHERE UPPER(u.email) = UPPER(NEW.email) AND u.auth_app_id = NEW.auth_app_id AND NEW.id <> u.id) > 0\\n\\tTHEN\\n\\t\\tSIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"This email has already been used.\\";\\n    END IF;\\n    IF (NEW.auth_string IS NULL AND\\n        (SELECT a.auth_vendor_id FROM `auth_app` AS a WHERE a.id = NEW.auth_app_id) = \'30000000-0000-0000-0000-000000000000\')\\n    THEN\\n\\t\\tSIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"A this account requires a password to be set.\\";\\n    END IF;\\n    IF JSON_STORAGE_SIZE(NEW.app_options) > 16384 THEN\\n\\t\\tSIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"The JSON value stored in app_options must not be bigger than 16KB.\\";\\n    END IF;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 229, "character": 0}, "end": {"line": 249, "character": 3}},
-      "selection_range": {"start": {"line": 229, "character": 38}, "end": {"line": 229, "character": 62}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_BEFORE_UPDATE",
@@ -8361,10 +6951,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tIF NEW.name IS NOT NULL AND (SELECT COUNT(*) FROM `mrs_user` AS u\\n\\t\\tWHERE UPPER(u.name) = UPPER(NEW.name) AND u.auth_app_id = NEW.auth_app_id AND NEW.id <> u.id) > 0\\n\\tTHEN\\n\\t\\tSIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"This name has already been used.\\";\\n\\tEND IF;\\n\\tIF NEW.email IS NOT NULL AND (SELECT COUNT(*) FROM `mrs_user` AS u\\n\\t\\tWHERE UPPER(u.email) = UPPER(NEW.email) AND u.auth_app_id = NEW.auth_app_id AND NEW.id <> u.id) > 0\\n\\tTHEN\\n\\t\\tSIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"This email has already been used.\\";\\n    END IF;\\n    IF (NEW.auth_string IS NULL AND\\n        (SELECT a.auth_vendor_id FROM `auth_app` AS a WHERE a.id = NEW.auth_app_id) = \'30000000-0000-0000-0000-000000000000\')\\n    THEN\\n\\t\\tSIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"A this account requires a password to be set.\\";\\n    END IF;\\n    IF JSON_STORAGE_SIZE(NEW.app_options) > 16384 THEN\\n\\t\\tSIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"The JSON value stored in app_options must not be bigger than 16KB.\\";\\n    END IF;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 252, "character": 0}, "end": {"line": 272, "character": 3}},
-      "selection_range": {"start": {"line": 252, "character": 38}, "end": {"line": 252, "character": 62}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_BEFORE_DELETE",
@@ -8374,10 +6961,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tDELETE FROM `mrs_user_hierarchy` WHERE `user_id` = OLD.`id` OR `reporting_to_user_id` = OLD.`id`;\\n    DELETE FROM `mrs_user_has_role` WHERE `user_id` = OLD.`id`;\\n    DELETE FROM `mrs_user_has_group` WHERE `user_id` = OLD.`id`;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 275, "character": 0}, "end": {"line": 280, "character": 3}},
-      "selection_range": {"start": {"line": 275, "character": 38}, "end": {"line": 275, "character": 62}}
+      "update_columns": []
     },
     {
       "name": "content_set_BEFORE_INSERT",
@@ -8387,10 +6971,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tSET @service_path := (SELECT CONCAT(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(se.in_development, \'$.developers\')), \'\'), h.name, se.url_context_root) AS path\\n\\t\\tFROM service se\\n            LEFT JOIN url_host h\\n                ON se.url_host_id = h.id\\n\\t\\tWHERE se.id = NEW.service_id);\\n\\tSET @validPath := (SELECT `valid_request_path`(CONCAT(@service_path, NEW.request_path)));\\n\\n    IF @validPath = 0 THEN\\n\\t\\tSIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"The request_path is already used by another entity.\\";\\n    END IF;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 283, "character": 0}, "end": {"line": 295, "character": 3}},
-      "selection_range": {"start": {"line": 283, "character": 38}, "end": {"line": 283, "character": 65}}
+      "update_columns": []
     },
     {
       "name": "content_set_BEFORE_UPDATE",
@@ -8400,10 +6981,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tIF (NEW.request_path <> OLD.request_path OR NEW.service_id <> OLD.service_id) THEN\\n\\t\\tSET @service_path := (SELECT CONCAT(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(se.in_development, \'$.developers\')), \'\'), h.name, se.url_context_root) AS path\\n\\t\\t\\tFROM service se\\n\\t\\t\\t\\tLEFT JOIN url_host h\\n\\t\\t\\t\\t\\tON se.url_host_id = h.id\\n\\t\\t\\tWHERE se.id = NEW.service_id);\\n\\t\\tSET @validPath := (SELECT `valid_request_path`(CONCAT(@service_path, NEW.request_path)));\\n\\n\\t\\tIF @validPath = 0 THEN\\n\\t\\t\\tSIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"The request_path is already used by another entity.\\";\\n\\t\\tEND IF;\\n    END IF;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 298, "character": 0}, "end": {"line": 312, "character": 3}},
-      "selection_range": {"start": {"line": 298, "character": 38}, "end": {"line": 298, "character": 65}}
+      "update_columns": []
     },
     {
       "name": "content_set_BEFORE_DELETE",
@@ -8413,10 +6991,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tDELETE FROM `content_file`\\n\\tWHERE `content_set_id` = OLD.`id`;\\n\\tDELETE FROM `content_set_has_rest_object`\\n\\tWHERE `content_set_id` = OLD.`id`;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 315, "character": 0}, "end": {"line": 321, "character": 3}},
-      "selection_range": {"start": {"line": 315, "character": 38}, "end": {"line": 315, "character": 65}}
+      "update_columns": []
     },
     {
       "name": "content_file_BEFORE_INSERT",
@@ -8426,10 +7001,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    SET @content_set_path := (SELECT CONCAT(h.name, se.url_context_root, co.request_path) AS path\\n        FROM content_set co\\n            LEFT OUTER JOIN service se\\n                ON se.id = co.service_id\\n            LEFT JOIN url_host h\\n                ON se.url_host_id = h.id\\n        WHERE co.id = NEW.content_set_id);\\n    SET @validPath := (SELECT `valid_request_path`(CONCAT(@content_set_path, NEW.request_path)));\\n\\n    IF @validPath = 0 THEN\\n        SIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"The request_path is already used by another entity.\\";\\n    END IF;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 324, "character": 0}, "end": {"line": 338, "character": 3}},
-      "selection_range": {"start": {"line": 324, "character": 38}, "end": {"line": 324, "character": 66}}
+      "update_columns": []
     },
     {
       "name": "content_file_BEFORE_UPDATE",
@@ -8439,10 +7011,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    IF (NEW.request_path <> OLD.request_path OR NEW.content_set_id <> OLD.content_set_id) THEN\\n        SET @content_set_path := (SELECT CONCAT(h.name, se.url_context_root, co.request_path) AS path\\n            FROM content_set co\\n                LEFT OUTER JOIN service se\\n                    ON se.id = co.service_id\\n                LEFT JOIN url_host h\\n                    ON se.url_host_id = h.id\\n            WHERE co.id = NEW.content_set_id);\\n        SET @validPath := (SELECT `valid_request_path`(CONCAT(@content_set_path, NEW.request_path)));\\n\\n        IF @validPath = 0 THEN\\n            SIGNAL SQLSTATE \'45000\' SET MESSAGE_TEXT = \\"The request_path is already used by another entity.\\";\\n        END IF;\\n    END IF;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 341, "character": 0}, "end": {"line": 357, "character": 3}},
-      "selection_range": {"start": {"line": 341, "character": 38}, "end": {"line": 341, "character": 66}}
+      "update_columns": []
     },
     {
       "name": "mrs_role_BEFORE_DELETE",
@@ -8452,10 +7021,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tDELETE FROM `mrs_user_has_role` WHERE `role_id` = OLD.`id`;\\n    -- Workaround to fix issue with recursive delete\\n\\tIF OLD.id <> NULL THEN\\n\\t\\tDELETE FROM `mrs_role` WHERE `derived_from_role_id` = OLD.`id`;\\n\\tEND IF;\\n    DELETE FROM `mrs_privilege` WHERE `role_id` = OLD.`id`;\\n    DELETE FROM `mrs_user_group_has_role` WHERE `role_id` = OLD.`id`;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 360, "character": 0}, "end": {"line": 369, "character": 3}},
-      "selection_range": {"start": {"line": 360, "character": 38}, "end": {"line": 360, "character": 62}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_hierarchy_type_BEFORE_DELETE",
@@ -8465,10 +7031,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tDELETE FROM `mrs_user_hierarchy` WHERE `user_hierarchy_type_id` = OLD.`id`;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 372, "character": 0}, "end": {"line": 375, "character": 3}},
-      "selection_range": {"start": {"line": 372, "character": 38}, "end": {"line": 372, "character": 77}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_group_BEFORE_DELETE",
@@ -8478,10 +7041,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tDELETE FROM `mrs_user_has_group` WHERE `user_group_id` = OLD.`id`;\\n    DELETE FROM `mrs_user_group_hierarchy` WHERE `user_group_id` = OLD.`id` OR `parent_group_id` = OLD.`id`;\\n    DELETE FROM `mrs_user_group_has_role` WHERE `user_group_id` = OLD.`id`;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 378, "character": 0}, "end": {"line": 383, "character": 3}},
-      "selection_range": {"start": {"line": 378, "character": 38}, "end": {"line": 378, "character": 68}}
+      "update_columns": []
     },
     {
       "name": "mrs_group_hierarchy_type_BEFORE_DELETE",
@@ -8491,10 +7051,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tDELETE FROM `mrs_user_group_hierarchy` WHERE `group_hierarchy_type_id` = OLD.`id`;\\n    DELETE FROM `mrs_rest_object_row_group_security` WHERE `group_hierarchy_type_id` = OLD.`id`;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 386, "character": 0}, "end": {"line": 390, "character": 3}},
-      "selection_range": {"start": {"line": 386, "character": 38}, "end": {"line": 386, "character": 78}}
+      "update_columns": []
     },
     {
       "name": "rest_daemon_BEFORE_DELETE",
@@ -8504,10 +7061,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tDELETE FROM `rest_daemon_status` WHERE `rest_daemon_id` = OLD.`id`;\\n    DELETE FROM `rest_daemon_general_log` WHERE `rest_daemon_id` = OLD.`id`;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 393, "character": 0}, "end": {"line": 397, "character": 3}},
-      "selection_range": {"start": {"line": 393, "character": 38}, "end": {"line": 393, "character": 65}}
+      "update_columns": []
     },
     {
       "name": "rest_daemon_session_BEFORE_DELETE",
@@ -8517,10 +7071,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tDELETE FROM `rest_daemon_general_log` WHERE `rest_daemon_session_id` = OLD.`id`;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 400, "character": 0}, "end": {"line": 403, "character": 3}},
-      "selection_range": {"start": {"line": 400, "character": 38}, "end": {"line": 400, "character": 73}}
+      "update_columns": []
     },
     {
       "name": "data_mapping_BEFORE_DELETE",
@@ -8530,10 +7081,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tDELETE FROM `data_mapping_field` WHERE `data_mapping_id` = OLD.`id`;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 406, "character": 0}, "end": {"line": 409, "character": 3}},
-      "selection_range": {"start": {"line": 406, "character": 38}, "end": {"line": 406, "character": 66}}
+      "update_columns": []
     },
     {
       "name": "data_mapping_field_BEFORE_DELETE",
@@ -8543,10 +7091,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\\n\\tDELETE FROM `data_mapping_reference` WHERE `id` = OLD.`represents_reference_id`;\\n    SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 412, "character": 0}, "end": {"line": 417, "character": 3}},
-      "selection_range": {"start": {"line": 412, "character": 38}, "end": {"line": 412, "character": 72}}
+      "update_columns": []
     },
     {
       "name": "content_set_has_rest_object_AFTER_DELETE",
@@ -8556,10 +7101,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n\\tDELETE FROM `rest_object` dbo\\n    WHERE OLD.kind = \\"Script\\" AND dbo.id = OLD.rest_object_id;\\nEND",
       "order": null,
       "definer": "CURRENT_USER",
-      "update_columns": [],
-      "source": 6,
-      "range": {"start": {"line": 420, "character": 0}, "end": {"line": 424, "character": 3}},
-      "selection_range": {"start": {"line": 420, "character": 38}, "end": {"line": 420, "character": 80}}
+      "update_columns": []
     },
     {
       "name": "rest_schema_AFTER_INSERT_AUDIT_LOG",
@@ -8569,10 +7111,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"rest_schema\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"service_id\\", NEW.service_id,\\n            \\"name\\", NEW.name,\\n            \\"schema_type\\", NEW.schema_type,\\n            \\"request_path\\", NEW.request_path,\\n            \\"requires_auth\\", NEW.requires_auth,\\n            \\"enabled\\", NEW.enabled,\\n            \\"internal\\", NEW.internal,\\n            \\"items_per_page\\", NEW.items_per_page,\\n            \\"comments\\", NEW.comments,\\n            \\"options\\", NEW.options,\\n            \\"metadata\\", NEW.metadata),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 8, "character": 0}, "end": {"line": 35, "character": 3}},
-      "selection_range": {"start": {"line": 8, "character": 15}, "end": {"line": 8, "character": 51}}
+      "update_columns": []
     },
     {
       "name": "rest_schema_AFTER_UPDATE_AUDIT_LOG",
@@ -8582,10 +7121,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"rest_schema\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"service_id\\", OLD.service_id,\\n            \\"name\\", OLD.name,\\n            \\"schema_type\\", OLD.schema_type,\\n            \\"request_path\\", OLD.request_path,\\n            \\"requires_auth\\", OLD.requires_auth,\\n            \\"enabled\\", OLD.enabled,\\n            \\"internal\\", OLD.internal,\\n            \\"items_per_page\\", OLD.items_per_page,\\n            \\"comments\\", OLD.comments,\\n            \\"options\\", OLD.options,\\n            \\"metadata\\", OLD.metadata),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"service_id\\", NEW.service_id,\\n            \\"name\\", NEW.name,\\n            \\"schema_type\\", NEW.schema_type,\\n            \\"request_path\\", NEW.request_path,\\n            \\"requires_auth\\", NEW.requires_auth,\\n            \\"enabled\\", NEW.enabled,\\n            \\"internal\\", NEW.internal,\\n            \\"items_per_page\\", NEW.items_per_page,\\n            \\"comments\\", NEW.comments,\\n            \\"options\\", NEW.options,\\n            \\"metadata\\", NEW.metadata),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 38, "character": 0}, "end": {"line": 77, "character": 3}},
-      "selection_range": {"start": {"line": 38, "character": 15}, "end": {"line": 38, "character": 51}}
+      "update_columns": []
     },
     {
       "name": "rest_schema_AFTER_DELETE_AUDIT_LOG",
@@ -8595,10 +7131,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"rest_schema\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"service_id\\", OLD.service_id,\\n            \\"name\\", OLD.name,\\n            \\"schema_type\\", OLD.schema_type,\\n            \\"request_path\\", OLD.request_path,\\n            \\"requires_auth\\", OLD.requires_auth,\\n            \\"enabled\\", OLD.enabled,\\n            \\"internal\\", OLD.internal,\\n            \\"items_per_page\\", OLD.items_per_page,\\n            \\"comments\\", OLD.comments,\\n            \\"options\\", OLD.options,\\n            \\"metadata\\", OLD.metadata),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 80, "character": 0}, "end": {"line": 107, "character": 3}},
-      "selection_range": {"start": {"line": 80, "character": 15}, "end": {"line": 80, "character": 51}}
+      "update_columns": []
     },
     {
       "name": "service_AFTER_INSERT_AUDIT_LOG",
@@ -8608,10 +7141,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"service\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"parent_id\\", NEW.parent_id,\\n            \\"url_host_id\\", NEW.url_host_id,\\n            \\"url_context_root\\", NEW.url_context_root,\\n            \\"url_protocol\\", NEW.url_protocol,\\n            \\"name\\", NEW.name,\\n            \\"enabled\\", NEW.enabled,\\n            \\"published\\", NEW.published,\\n            \\"in_development\\", NEW.in_development,\\n            \\"comments\\", NEW.comments,\\n            \\"options\\", NEW.options,\\n            \\"auth_path\\", NEW.auth_path,\\n            \\"auth_completed_url\\", NEW.auth_completed_url,\\n            \\"auth_completed_url_validation\\", NEW.auth_completed_url_validation,\\n            \\"enable_sql_endpoint\\", NEW.enable_sql_endpoint,\\n            \\"custom_metadata_schema\\", NEW.custom_metadata_schema,\\n            \\"metadata\\", NEW.metadata),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 110, "character": 0}, "end": {"line": 142, "character": 3}},
-      "selection_range": {"start": {"line": 110, "character": 15}, "end": {"line": 110, "character": 47}}
+      "update_columns": []
     },
     {
       "name": "service_AFTER_UPDATE_AUDIT_LOG",
@@ -8621,10 +7151,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"service\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"parent_id\\", OLD.parent_id,\\n            \\"url_host_id\\", OLD.url_host_id,\\n            \\"url_context_root\\", OLD.url_context_root,\\n            \\"url_protocol\\", OLD.url_protocol,\\n            \\"name\\", OLD.name,\\n            \\"enabled\\", OLD.enabled,\\n            \\"published\\", OLD.published,\\n            \\"in_development\\", OLD.in_development,\\n            \\"comments\\", OLD.comments,\\n            \\"options\\", OLD.options,\\n            \\"auth_path\\", OLD.auth_path,\\n            \\"auth_completed_url\\", OLD.auth_completed_url,\\n            \\"auth_completed_url_validation\\", OLD.auth_completed_url_validation,\\n            \\"enable_sql_endpoint\\", OLD.enable_sql_endpoint,\\n            \\"custom_metadata_schema\\", OLD.custom_metadata_schema,\\n            \\"metadata\\", OLD.metadata),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"parent_id\\", NEW.parent_id,\\n            \\"url_host_id\\", NEW.url_host_id,\\n            \\"url_context_root\\", NEW.url_context_root,\\n            \\"url_protocol\\", NEW.url_protocol,\\n            \\"name\\", NEW.name,\\n            \\"enabled\\", NEW.enabled,\\n            \\"published\\", NEW.published,\\n            \\"in_development\\", NEW.in_development,\\n            \\"comments\\", NEW.comments,\\n            \\"options\\", NEW.options,\\n            \\"auth_path\\", NEW.auth_path,\\n            \\"auth_completed_url\\", NEW.auth_completed_url,\\n            \\"auth_completed_url_validation\\", NEW.auth_completed_url_validation,\\n            \\"enable_sql_endpoint\\", NEW.enable_sql_endpoint,\\n            \\"custom_metadata_schema\\", NEW.custom_metadata_schema,\\n            \\"metadata\\", NEW.metadata),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 145, "character": 0}, "end": {"line": 194, "character": 3}},
-      "selection_range": {"start": {"line": 145, "character": 15}, "end": {"line": 145, "character": 47}}
+      "update_columns": []
     },
     {
       "name": "service_AFTER_DELETE_AUDIT_LOG",
@@ -8634,10 +7161,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"service\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"parent_id\\", OLD.parent_id,\\n            \\"url_host_id\\", OLD.url_host_id,\\n            \\"url_context_root\\", OLD.url_context_root,\\n            \\"url_protocol\\", OLD.url_protocol,\\n            \\"name\\", OLD.name,\\n            \\"enabled\\", OLD.enabled,\\n            \\"published\\", OLD.published,\\n            \\"in_development\\", OLD.in_development,\\n            \\"comments\\", OLD.comments,\\n            \\"options\\", OLD.options,\\n            \\"auth_path\\", OLD.auth_path,\\n            \\"auth_completed_url\\", OLD.auth_completed_url,\\n            \\"auth_completed_url_validation\\", OLD.auth_completed_url_validation,\\n            \\"enable_sql_endpoint\\", OLD.enable_sql_endpoint,\\n            \\"custom_metadata_schema\\", OLD.custom_metadata_schema,\\n            \\"metadata\\", OLD.metadata),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 197, "character": 0}, "end": {"line": 229, "character": 3}},
-      "selection_range": {"start": {"line": 197, "character": 15}, "end": {"line": 197, "character": 47}}
+      "update_columns": []
     },
     {
       "name": "rest_object_AFTER_INSERT_AUDIT_LOG",
@@ -8647,10 +7171,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"rest_object\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"rest_schema_id\\", NEW.rest_schema_id,\\n            \\"name\\", NEW.name,\\n            \\"request_path\\", NEW.request_path,\\n            \\"enabled\\", NEW.enabled,\\n            \\"internal\\", NEW.internal,\\n            \\"object_type\\", NEW.object_type,\\n            \\"crud_operations\\", NEW.crud_operations,\\n            \\"format\\", NEW.format,\\n            \\"items_per_page\\", NEW.items_per_page,\\n            \\"media_type\\", NEW.media_type,\\n            \\"auto_detect_media_type\\", NEW.auto_detect_media_type,\\n            \\"requires_auth\\", NEW.requires_auth,\\n            \\"auth_stored_procedure\\", NEW.auth_stored_procedure,\\n            \\"options\\", NEW.options,\\n            \\"details\\", NEW.details,\\n            \\"comments\\", NEW.comments,\\n            \\"metadata\\", NEW.metadata),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 232, "character": 0}, "end": {"line": 265, "character": 3}},
-      "selection_range": {"start": {"line": 232, "character": 15}, "end": {"line": 232, "character": 51}}
+      "update_columns": []
     },
     {
       "name": "rest_object_AFTER_UPDATE_AUDIT_LOG",
@@ -8660,10 +7181,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"rest_object\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"rest_schema_id\\", OLD.rest_schema_id,\\n            \\"name\\", OLD.name,\\n            \\"request_path\\", OLD.request_path,\\n            \\"enabled\\", OLD.enabled,\\n            \\"internal\\", OLD.internal,\\n            \\"object_type\\", OLD.object_type,\\n            \\"crud_operations\\", OLD.crud_operations,\\n            \\"format\\", OLD.format,\\n            \\"items_per_page\\", OLD.items_per_page,\\n            \\"media_type\\", OLD.media_type,\\n            \\"auto_detect_media_type\\", OLD.auto_detect_media_type,\\n            \\"requires_auth\\", OLD.requires_auth,\\n            \\"auth_stored_procedure\\", OLD.auth_stored_procedure,\\n            \\"options\\", OLD.options,\\n            \\"details\\", OLD.details,\\n            \\"comments\\", OLD.comments,\\n            \\"metadata\\", OLD.metadata),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"rest_schema_id\\", NEW.rest_schema_id,\\n            \\"name\\", NEW.name,\\n            \\"request_path\\", NEW.request_path,\\n            \\"enabled\\", NEW.enabled,\\n            \\"internal\\", NEW.internal,\\n            \\"object_type\\", NEW.object_type,\\n            \\"crud_operations\\", NEW.crud_operations,\\n            \\"format\\", NEW.format,\\n            \\"items_per_page\\", NEW.items_per_page,\\n            \\"media_type\\", NEW.media_type,\\n            \\"auto_detect_media_type\\", NEW.auto_detect_media_type,\\n            \\"requires_auth\\", NEW.requires_auth,\\n            \\"auth_stored_procedure\\", NEW.auth_stored_procedure,\\n            \\"options\\", NEW.options,\\n            \\"details\\", NEW.details,\\n            \\"comments\\", NEW.comments,\\n            \\"metadata\\", NEW.metadata),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 268, "character": 0}, "end": {"line": 319, "character": 3}},
-      "selection_range": {"start": {"line": 268, "character": 15}, "end": {"line": 268, "character": 51}}
+      "update_columns": []
     },
     {
       "name": "rest_object_AFTER_DELETE_AUDIT_LOG",
@@ -8673,10 +7191,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"rest_object\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"rest_schema_id\\", OLD.rest_schema_id,\\n            \\"name\\", OLD.name,\\n            \\"request_path\\", OLD.request_path,\\n            \\"enabled\\", OLD.enabled,\\n            \\"internal\\", OLD.internal,\\n            \\"object_type\\", OLD.object_type,\\n            \\"crud_operations\\", OLD.crud_operations,\\n            \\"format\\", OLD.format,\\n            \\"items_per_page\\", OLD.items_per_page,\\n            \\"media_type\\", OLD.media_type,\\n            \\"auto_detect_media_type\\", OLD.auto_detect_media_type,\\n            \\"requires_auth\\", OLD.requires_auth,\\n            \\"auth_stored_procedure\\", OLD.auth_stored_procedure,\\n            \\"options\\", OLD.options,\\n            \\"details\\", OLD.details,\\n            \\"comments\\", OLD.comments,\\n            \\"metadata\\", OLD.metadata),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 322, "character": 0}, "end": {"line": 355, "character": 3}},
-      "selection_range": {"start": {"line": 322, "character": 15}, "end": {"line": 322, "character": 51}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_AFTER_INSERT_AUDIT_LOG",
@@ -8686,10 +7201,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"auth_app_id\\", NEW.auth_app_id,\\n            \\"name\\", NEW.name,\\n            \\"email\\", NEW.email,\\n            \\"vendor_user_id\\", NEW.vendor_user_id,\\n            \\"login_permitted\\", NEW.login_permitted,\\n            \\"mapped_user_id\\", NEW.mapped_user_id,\\n            \\"app_options\\", NEW.app_options,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 358, "character": 0}, "end": {"line": 382, "character": 3}},
-      "selection_range": {"start": {"line": 358, "character": 15}, "end": {"line": 358, "character": 48}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_AFTER_UPDATE_AUDIT_LOG",
@@ -8699,10 +7211,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"auth_app_id\\", OLD.auth_app_id,\\n            \\"name\\", OLD.name,\\n            \\"email\\", OLD.email,\\n            \\"vendor_user_id\\", OLD.vendor_user_id,\\n            \\"login_permitted\\", OLD.login_permitted,\\n            \\"mapped_user_id\\", OLD.mapped_user_id,\\n            \\"app_options\\", OLD.app_options,\\n            \\"options\\", OLD.options),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"auth_app_id\\", NEW.auth_app_id,\\n            \\"name\\", NEW.name,\\n            \\"email\\", NEW.email,\\n            \\"vendor_user_id\\", NEW.vendor_user_id,\\n            \\"login_permitted\\", NEW.login_permitted,\\n            \\"mapped_user_id\\", NEW.mapped_user_id,\\n            \\"app_options\\", NEW.app_options,\\n            \\"options\\", NEW.options),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 385, "character": 0}, "end": {"line": 418, "character": 3}},
-      "selection_range": {"start": {"line": 385, "character": 15}, "end": {"line": 385, "character": 48}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_AFTER_DELETE_AUDIT_LOG",
@@ -8712,10 +7221,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"auth_app_id\\", OLD.auth_app_id,\\n            \\"name\\", OLD.name,\\n            \\"email\\", OLD.email,\\n            \\"vendor_user_id\\", OLD.vendor_user_id,\\n            \\"login_permitted\\", OLD.login_permitted,\\n            \\"mapped_user_id\\", OLD.mapped_user_id,\\n            \\"app_options\\", OLD.app_options,\\n            \\"options\\", OLD.options),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 421, "character": 0}, "end": {"line": 445, "character": 3}},
-      "selection_range": {"start": {"line": 421, "character": 15}, "end": {"line": 421, "character": 48}}
+      "update_columns": []
     },
     {
       "name": "auth_vendor_AFTER_INSERT_AUDIT_LOG",
@@ -8725,10 +7231,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"auth_vendor\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"name\\", NEW.name,\\n            \\"validation_url\\", NEW.validation_url,\\n            \\"enabled\\", NEW.enabled,\\n            \\"comments\\", NEW.comments,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 448, "character": 0}, "end": {"line": 469, "character": 3}},
-      "selection_range": {"start": {"line": 448, "character": 15}, "end": {"line": 448, "character": 51}}
+      "update_columns": []
     },
     {
       "name": "auth_vendor_AFTER_UPDATE_AUDIT_LOG",
@@ -8738,10 +7241,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"auth_vendor\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"name\\", OLD.name,\\n            \\"validation_url\\", OLD.validation_url,\\n            \\"enabled\\", OLD.enabled,\\n            \\"comments\\", OLD.comments,\\n            \\"options\\", OLD.options),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"name\\", NEW.name,\\n            \\"validation_url\\", NEW.validation_url,\\n            \\"enabled\\", NEW.enabled,\\n            \\"comments\\", NEW.comments,\\n            \\"options\\", NEW.options),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 472, "character": 0}, "end": {"line": 499, "character": 3}},
-      "selection_range": {"start": {"line": 472, "character": 15}, "end": {"line": 472, "character": 51}}
+      "update_columns": []
     },
     {
       "name": "auth_vendor_AFTER_DELETE_AUDIT_LOG",
@@ -8751,10 +7251,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"auth_vendor\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"name\\", OLD.name,\\n            \\"validation_url\\", OLD.validation_url,\\n            \\"enabled\\", OLD.enabled,\\n            \\"comments\\", OLD.comments,\\n            \\"options\\", OLD.options),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 502, "character": 0}, "end": {"line": 523, "character": 3}},
-      "selection_range": {"start": {"line": 502, "character": 15}, "end": {"line": 502, "character": 51}}
+      "update_columns": []
     },
     {
       "name": "auth_app_AFTER_INSERT_AUDIT_LOG",
@@ -8764,10 +7261,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"auth_app\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"auth_vendor_id\\", NEW.auth_vendor_id,\\n            \\"name\\", NEW.name,\\n            \\"description\\", NEW.description,\\n            \\"url\\", NEW.url,\\n            \\"url_direct_auth\\", NEW.url_direct_auth,\\n            \\"access_token\\", NEW.access_token,\\n            \\"app_id\\", NEW.app_id,\\n            \\"enabled\\", NEW.enabled,\\n            \\"limit_to_registered_users\\", NEW.limit_to_registered_users,\\n            \\"default_role_id\\", NEW.default_role_id,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 526, "character": 0}, "end": {"line": 553, "character": 3}},
-      "selection_range": {"start": {"line": 526, "character": 15}, "end": {"line": 526, "character": 48}}
+      "update_columns": []
     },
     {
       "name": "auth_app_AFTER_UPDATE_AUDIT_LOG",
@@ -8777,10 +7271,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"auth_app\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"auth_vendor_id\\", OLD.auth_vendor_id,\\n            \\"name\\", OLD.name,\\n            \\"description\\", OLD.description,\\n            \\"url\\", OLD.url,\\n            \\"url_direct_auth\\", OLD.url_direct_auth,\\n            \\"access_token\\", OLD.access_token,\\n            \\"app_id\\", OLD.app_id,\\n            \\"enabled\\", OLD.enabled,\\n            \\"limit_to_registered_users\\", OLD.limit_to_registered_users,\\n            \\"default_role_id\\", OLD.default_role_id,\\n            \\"options\\", OLD.options),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"auth_vendor_id\\", NEW.auth_vendor_id,\\n            \\"name\\", NEW.name,\\n            \\"description\\", NEW.description,\\n            \\"url\\", NEW.url,\\n            \\"url_direct_auth\\", NEW.url_direct_auth,\\n            \\"access_token\\", NEW.access_token,\\n            \\"app_id\\", NEW.app_id,\\n            \\"enabled\\", NEW.enabled,\\n            \\"limit_to_registered_users\\", NEW.limit_to_registered_users,\\n            \\"default_role_id\\", NEW.default_role_id,\\n            \\"options\\", NEW.options),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 556, "character": 0}, "end": {"line": 595, "character": 3}},
-      "selection_range": {"start": {"line": 556, "character": 15}, "end": {"line": 556, "character": 48}}
+      "update_columns": []
     },
     {
       "name": "auth_app_AFTER_DELETE_AUDIT_LOG",
@@ -8790,10 +7281,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"auth_app\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"auth_vendor_id\\", OLD.auth_vendor_id,\\n            \\"name\\", OLD.name,\\n            \\"description\\", OLD.description,\\n            \\"url\\", OLD.url,\\n            \\"url_direct_auth\\", OLD.url_direct_auth,\\n            \\"access_token\\", OLD.access_token,\\n            \\"app_id\\", OLD.app_id,\\n            \\"enabled\\", OLD.enabled,\\n            \\"limit_to_registered_users\\", OLD.limit_to_registered_users,\\n            \\"default_role_id\\", OLD.default_role_id,\\n            \\"options\\", OLD.options),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 598, "character": 0}, "end": {"line": 625, "character": 3}},
-      "selection_range": {"start": {"line": 598, "character": 15}, "end": {"line": 598, "character": 48}}
+      "update_columns": []
     },
     {
       "name": "config_AFTER_INSERT_AUDIT_LOG",
@@ -8803,10 +7291,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"config\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"service_enabled\\", NEW.service_enabled,\\n            \\"data\\", NEW.data),\\n        NULL,\\n        CAST(LPAD(HEX(NEW.id), 32, \'0\') AS UUID),\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 628, "character": 0}, "end": {"line": 646, "character": 3}},
-      "selection_range": {"start": {"line": 628, "character": 15}, "end": {"line": 628, "character": 46}}
+      "update_columns": []
     },
     {
       "name": "config_AFTER_UPDATE_AUDIT_LOG",
@@ -8816,10 +7301,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"config\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"service_enabled\\", OLD.service_enabled,\\n            \\"data\\", OLD.data),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"service_enabled\\", NEW.service_enabled,\\n            \\"data\\", NEW.data),\\n        CAST(LPAD(HEX(OLD.id), 32, \'0\') AS UUID),\\n        CAST(LPAD(HEX(NEW.id), 32, \'0\') AS UUID),\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 649, "character": 0}, "end": {"line": 670, "character": 3}},
-      "selection_range": {"start": {"line": 649, "character": 15}, "end": {"line": 649, "character": 46}}
+      "update_columns": []
     },
     {
       "name": "config_AFTER_DELETE_AUDIT_LOG",
@@ -8829,10 +7311,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"config\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"service_enabled\\", OLD.service_enabled,\\n            \\"data\\", OLD.data),\\n        NULL,\\n        CAST(LPAD(HEX(OLD.id), 32, \'0\') AS UUID),\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 673, "character": 0}, "end": {"line": 691, "character": 3}},
-      "selection_range": {"start": {"line": 673, "character": 15}, "end": {"line": 673, "character": 46}}
+      "update_columns": []
     },
     {
       "name": "redirect_AFTER_INSERT_AUDIT_LOG",
@@ -8842,10 +7321,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"redirect\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"pattern\\", NEW.pattern,\\n            \\"target\\", NEW.target,\\n            \\"kind\\", NEW.kind,\\n            \\"in_development\\", NEW.in_development),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 694, "character": 0}, "end": {"line": 714, "character": 3}},
-      "selection_range": {"start": {"line": 694, "character": 15}, "end": {"line": 694, "character": 48}}
+      "update_columns": []
     },
     {
       "name": "redirect_AFTER_UPDATE_AUDIT_LOG",
@@ -8855,10 +7331,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"redirect\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"pattern\\", OLD.pattern,\\n            \\"target\\", OLD.target,\\n            \\"kind\\", OLD.kind,\\n            \\"in_development\\", OLD.in_development),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"pattern\\", NEW.pattern,\\n            \\"target\\", NEW.target,\\n            \\"kind\\", NEW.kind,\\n            \\"in_development\\", NEW.in_development),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 717, "character": 0}, "end": {"line": 742, "character": 3}},
-      "selection_range": {"start": {"line": 717, "character": 15}, "end": {"line": 717, "character": 48}}
+      "update_columns": []
     },
     {
       "name": "redirect_AFTER_DELETE_AUDIT_LOG",
@@ -8868,10 +7341,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"redirect\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"pattern\\", OLD.pattern,\\n            \\"target\\", OLD.target,\\n            \\"kind\\", OLD.kind,\\n            \\"in_development\\", OLD.in_development),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 745, "character": 0}, "end": {"line": 765, "character": 3}},
-      "selection_range": {"start": {"line": 745, "character": 15}, "end": {"line": 745, "character": 48}}
+      "update_columns": []
     },
     {
       "name": "url_host_alias_AFTER_INSERT_AUDIT_LOG",
@@ -8881,10 +7351,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"url_host_alias\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"url_host_id\\", NEW.url_host_id,\\n            \\"alias\\", NEW.alias),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 768, "character": 0}, "end": {"line": 786, "character": 3}},
-      "selection_range": {"start": {"line": 768, "character": 15}, "end": {"line": 768, "character": 54}}
+      "update_columns": []
     },
     {
       "name": "url_host_alias_AFTER_UPDATE_AUDIT_LOG",
@@ -8894,10 +7361,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"url_host_alias\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"url_host_id\\", OLD.url_host_id,\\n            \\"alias\\", OLD.alias),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"url_host_id\\", NEW.url_host_id,\\n            \\"alias\\", NEW.alias),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 789, "character": 0}, "end": {"line": 810, "character": 3}},
-      "selection_range": {"start": {"line": 789, "character": 15}, "end": {"line": 789, "character": 54}}
+      "update_columns": []
     },
     {
       "name": "url_host_alias_AFTER_DELETE_AUDIT_LOG",
@@ -8907,10 +7371,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"url_host_alias\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"url_host_id\\", OLD.url_host_id,\\n            \\"alias\\", OLD.alias),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 813, "character": 0}, "end": {"line": 831, "character": 3}},
-      "selection_range": {"start": {"line": 813, "character": 15}, "end": {"line": 813, "character": 54}}
+      "update_columns": []
     },
     {
       "name": "url_host_AFTER_INSERT_AUDIT_LOG",
@@ -8920,10 +7381,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"url_host\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"name\\", NEW.name,\\n            \\"comments\\", NEW.comments),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 834, "character": 0}, "end": {"line": 852, "character": 3}},
-      "selection_range": {"start": {"line": 834, "character": 15}, "end": {"line": 834, "character": 48}}
+      "update_columns": []
     },
     {
       "name": "url_host_AFTER_UPDATE_AUDIT_LOG",
@@ -8933,10 +7391,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"url_host\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"name\\", OLD.name,\\n            \\"comments\\", OLD.comments),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"name\\", NEW.name,\\n            \\"comments\\", NEW.comments),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 855, "character": 0}, "end": {"line": 876, "character": 3}},
-      "selection_range": {"start": {"line": 855, "character": 15}, "end": {"line": 855, "character": 48}}
+      "update_columns": []
     },
     {
       "name": "url_host_AFTER_DELETE_AUDIT_LOG",
@@ -8946,10 +7401,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"url_host\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"name\\", OLD.name,\\n            \\"comments\\", OLD.comments),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 879, "character": 0}, "end": {"line": 897, "character": 3}},
-      "selection_range": {"start": {"line": 879, "character": 15}, "end": {"line": 879, "character": 48}}
+      "update_columns": []
     },
     {
       "name": "content_file_AFTER_INSERT_AUDIT_LOG",
@@ -8959,10 +7411,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"content_file\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"content_set_id\\", NEW.content_set_id,\\n            \\"request_path\\", NEW.request_path,\\n            \\"requires_auth\\", NEW.requires_auth,\\n            \\"enabled\\", NEW.enabled,\\n            \\"size\\", NEW.size,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 900, "character": 0}, "end": {"line": 922, "character": 3}},
-      "selection_range": {"start": {"line": 900, "character": 15}, "end": {"line": 900, "character": 52}}
+      "update_columns": []
     },
     {
       "name": "content_file_AFTER_UPDATE_AUDIT_LOG",
@@ -8972,10 +7421,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"content_file\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"content_set_id\\", OLD.content_set_id,\\n            \\"request_path\\", OLD.request_path,\\n            \\"requires_auth\\", OLD.requires_auth,\\n            \\"enabled\\", OLD.enabled,\\n            \\"size\\", OLD.size,\\n            \\"options\\", OLD.options),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"content_set_id\\", NEW.content_set_id,\\n            \\"request_path\\", NEW.request_path,\\n            \\"requires_auth\\", NEW.requires_auth,\\n            \\"enabled\\", NEW.enabled,\\n            \\"size\\", NEW.size,\\n            \\"options\\", NEW.options),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 925, "character": 0}, "end": {"line": 954, "character": 3}},
-      "selection_range": {"start": {"line": 925, "character": 15}, "end": {"line": 925, "character": 52}}
+      "update_columns": []
     },
     {
       "name": "content_file_AFTER_DELETE_AUDIT_LOG",
@@ -8985,10 +7431,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"content_file\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"content_set_id\\", OLD.content_set_id,\\n            \\"request_path\\", OLD.request_path,\\n            \\"requires_auth\\", OLD.requires_auth,\\n            \\"enabled\\", OLD.enabled,\\n            \\"size\\", OLD.size,\\n            \\"options\\", OLD.options),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 957, "character": 0}, "end": {"line": 979, "character": 3}},
-      "selection_range": {"start": {"line": 957, "character": 15}, "end": {"line": 957, "character": 52}}
+      "update_columns": []
     },
     {
       "name": "content_set_AFTER_INSERT_AUDIT_LOG",
@@ -8998,10 +7441,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"content_set\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"service_id\\", NEW.service_id,\\n            \\"content_type\\", NEW.content_type,\\n            \\"request_path\\", NEW.request_path,\\n            \\"requires_auth\\", NEW.requires_auth,\\n            \\"enabled\\", NEW.enabled,\\n            \\"internal\\", NEW.internal,\\n            \\"comments\\", NEW.comments,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 982, "character": 0}, "end": {"line": 1006, "character": 3}},
-      "selection_range": {"start": {"line": 982, "character": 15}, "end": {"line": 982, "character": 51}}
+      "update_columns": []
     },
     {
       "name": "content_set_AFTER_UPDATE_AUDIT_LOG",
@@ -9011,10 +7451,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"content_set\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"service_id\\", OLD.service_id,\\n            \\"content_type\\", OLD.content_type,\\n            \\"request_path\\", OLD.request_path,\\n            \\"requires_auth\\", OLD.requires_auth,\\n            \\"enabled\\", OLD.enabled,\\n            \\"internal\\", OLD.internal,\\n            \\"comments\\", OLD.comments,\\n            \\"options\\", OLD.options),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"service_id\\", NEW.service_id,\\n            \\"content_type\\", NEW.content_type,\\n            \\"request_path\\", NEW.request_path,\\n            \\"requires_auth\\", NEW.requires_auth,\\n            \\"enabled\\", NEW.enabled,\\n            \\"internal\\", NEW.internal,\\n            \\"comments\\", NEW.comments,\\n            \\"options\\", NEW.options),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1009, "character": 0}, "end": {"line": 1042, "character": 3}},
-      "selection_range": {"start": {"line": 1009, "character": 15}, "end": {"line": 1009, "character": 51}}
+      "update_columns": []
     },
     {
       "name": "content_set_AFTER_DELETE_AUDIT_LOG",
@@ -9024,10 +7461,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"content_set\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"service_id\\", OLD.service_id,\\n            \\"content_type\\", OLD.content_type,\\n            \\"request_path\\", OLD.request_path,\\n            \\"requires_auth\\", OLD.requires_auth,\\n            \\"enabled\\", OLD.enabled,\\n            \\"internal\\", OLD.internal,\\n            \\"comments\\", OLD.comments,\\n            \\"options\\", OLD.options),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1045, "character": 0}, "end": {"line": 1069, "character": 3}},
-      "selection_range": {"start": {"line": 1045, "character": 15}, "end": {"line": 1045, "character": 51}}
+      "update_columns": []
     },
     {
       "name": "mrs_role_AFTER_INSERT_AUDIT_LOG",
@@ -9037,10 +7471,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_role\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"derived_from_role_id\\", NEW.derived_from_role_id,\\n            \\"specific_to_service_id\\", NEW.specific_to_service_id,\\n            \\"caption\\", NEW.caption,\\n            \\"description\\", NEW.description,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1072, "character": 0}, "end": {"line": 1093, "character": 3}},
-      "selection_range": {"start": {"line": 1072, "character": 15}, "end": {"line": 1072, "character": 48}}
+      "update_columns": []
     },
     {
       "name": "mrs_role_AFTER_UPDATE_AUDIT_LOG",
@@ -9050,10 +7481,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_role\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"derived_from_role_id\\", OLD.derived_from_role_id,\\n            \\"specific_to_service_id\\", OLD.specific_to_service_id,\\n            \\"caption\\", OLD.caption,\\n            \\"description\\", OLD.description,\\n            \\"options\\", OLD.options),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"derived_from_role_id\\", NEW.derived_from_role_id,\\n            \\"specific_to_service_id\\", NEW.specific_to_service_id,\\n            \\"caption\\", NEW.caption,\\n            \\"description\\", NEW.description,\\n            \\"options\\", NEW.options),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1096, "character": 0}, "end": {"line": 1123, "character": 3}},
-      "selection_range": {"start": {"line": 1096, "character": 15}, "end": {"line": 1096, "character": 48}}
+      "update_columns": []
     },
     {
       "name": "mrs_role_AFTER_DELETE_AUDIT_LOG",
@@ -9063,10 +7491,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_role\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"derived_from_role_id\\", OLD.derived_from_role_id,\\n            \\"specific_to_service_id\\", OLD.specific_to_service_id,\\n            \\"caption\\", OLD.caption,\\n            \\"description\\", OLD.description,\\n            \\"options\\", OLD.options),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1126, "character": 0}, "end": {"line": 1147, "character": 3}},
-      "selection_range": {"start": {"line": 1126, "character": 15}, "end": {"line": 1126, "character": 48}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_has_role_AFTER_INSERT_AUDIT_LOG",
@@ -9076,10 +7501,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_has_role\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"user_id\\", NEW.user_id,\\n            \\"role_id\\", NEW.role_id,\\n            \\"comments\\", NEW.comments,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.user_id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1150, "character": 0}, "end": {"line": 1169, "character": 3}},
-      "selection_range": {"start": {"line": 1150, "character": 15}, "end": {"line": 1150, "character": 57}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_has_role_AFTER_UPDATE_AUDIT_LOG",
@@ -9089,10 +7511,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_has_role\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"user_id\\", OLD.user_id,\\n            \\"role_id\\", OLD.role_id,\\n            \\"comments\\", OLD.comments,\\n            \\"options\\", OLD.options),\\n        JSON_OBJECT(\\n            \\"user_id\\", NEW.user_id,\\n            \\"role_id\\", NEW.role_id,\\n            \\"comments\\", NEW.comments,\\n            \\"options\\", NEW.options),\\n        OLD.user_id,\\n        NEW.user_id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1172, "character": 0}, "end": {"line": 1195, "character": 3}},
-      "selection_range": {"start": {"line": 1172, "character": 15}, "end": {"line": 1172, "character": 57}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_has_role_AFTER_DELETE_AUDIT_LOG",
@@ -9102,10 +7521,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_has_role\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"user_id\\", OLD.user_id,\\n            \\"role_id\\", OLD.role_id,\\n            \\"comments\\", OLD.comments,\\n            \\"options\\", OLD.options),\\n        NULL,\\n        OLD.user_id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1198, "character": 0}, "end": {"line": 1217, "character": 3}},
-      "selection_range": {"start": {"line": 1198, "character": 15}, "end": {"line": 1198, "character": 57}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_hierarchy_AFTER_INSERT_AUDIT_LOG",
@@ -9115,10 +7531,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_hierarchy\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"user_id\\", NEW.user_id,\\n            \\"reporting_to_user_id\\", NEW.reporting_to_user_id,\\n            \\"user_hierarchy_type_id\\", NEW.user_hierarchy_type_id,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.user_id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1220, "character": 0}, "end": {"line": 1239, "character": 3}},
-      "selection_range": {"start": {"line": 1220, "character": 15}, "end": {"line": 1220, "character": 58}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_hierarchy_AFTER_UPDATE_AUDIT_LOG",
@@ -9128,10 +7541,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_hierarchy\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"user_id\\", OLD.user_id,\\n            \\"reporting_to_user_id\\", OLD.reporting_to_user_id,\\n            \\"user_hierarchy_type_id\\", OLD.user_hierarchy_type_id,\\n            \\"options\\", OLD.options),\\n        JSON_OBJECT(\\n            \\"user_id\\", NEW.user_id,\\n            \\"reporting_to_user_id\\", NEW.reporting_to_user_id,\\n            \\"user_hierarchy_type_id\\", NEW.user_hierarchy_type_id,\\n            \\"options\\", NEW.options),\\n        OLD.user_id,\\n        NEW.user_id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1242, "character": 0}, "end": {"line": 1265, "character": 3}},
-      "selection_range": {"start": {"line": 1242, "character": 15}, "end": {"line": 1242, "character": 58}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_hierarchy_AFTER_DELETE_AUDIT_LOG",
@@ -9141,10 +7551,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_hierarchy\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"user_id\\", OLD.user_id,\\n            \\"reporting_to_user_id\\", OLD.reporting_to_user_id,\\n            \\"user_hierarchy_type_id\\", OLD.user_hierarchy_type_id,\\n            \\"options\\", OLD.options),\\n        NULL,\\n        OLD.user_id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1268, "character": 0}, "end": {"line": 1287, "character": 3}},
-      "selection_range": {"start": {"line": 1268, "character": 15}, "end": {"line": 1268, "character": 58}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_hierarchy_type_AFTER_INSERT_AUDIT_LOG",
@@ -9154,10 +7561,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_hierarchy_type\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"caption\\", NEW.caption,\\n            \\"description\\", NEW.description,\\n            \\"specific_to_service_id\\", NEW.specific_to_service_id,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1290, "character": 0}, "end": {"line": 1310, "character": 3}},
-      "selection_range": {"start": {"line": 1290, "character": 15}, "end": {"line": 1290, "character": 63}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_hierarchy_type_AFTER_UPDATE_AUDIT_LOG",
@@ -9167,10 +7571,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_hierarchy_type\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"caption\\", OLD.caption,\\n            \\"description\\", OLD.description,\\n            \\"specific_to_service_id\\", OLD.specific_to_service_id,\\n            \\"options\\", OLD.options),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"caption\\", NEW.caption,\\n            \\"description\\", NEW.description,\\n            \\"specific_to_service_id\\", NEW.specific_to_service_id,\\n            \\"options\\", NEW.options),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1313, "character": 0}, "end": {"line": 1338, "character": 3}},
-      "selection_range": {"start": {"line": 1313, "character": 15}, "end": {"line": 1313, "character": 63}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_hierarchy_type_AFTER_DELETE_AUDIT_LOG",
@@ -9180,10 +7581,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_hierarchy_type\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"caption\\", OLD.caption,\\n            \\"description\\", OLD.description,\\n            \\"specific_to_service_id\\", OLD.specific_to_service_id,\\n            \\"options\\", OLD.options),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1341, "character": 0}, "end": {"line": 1361, "character": 3}},
-      "selection_range": {"start": {"line": 1341, "character": 15}, "end": {"line": 1341, "character": 63}}
+      "update_columns": []
     },
     {
       "name": "mrs_privilege_AFTER_INSERT_AUDIT_LOG",
@@ -9193,10 +7591,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_privilege\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"role_id\\", NEW.role_id,\\n            \\"crud_operations\\", NEW.crud_operations,\\n            \\"service_path\\", NEW.service_path,\\n            \\"schema_path\\", NEW.schema_path,\\n            \\"object_path\\", NEW.object_path,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1364, "character": 0}, "end": {"line": 1386, "character": 3}},
-      "selection_range": {"start": {"line": 1364, "character": 15}, "end": {"line": 1364, "character": 53}}
+      "update_columns": []
     },
     {
       "name": "mrs_privilege_AFTER_UPDATE_AUDIT_LOG",
@@ -9206,10 +7601,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_privilege\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"role_id\\", OLD.role_id,\\n            \\"crud_operations\\", OLD.crud_operations,\\n            \\"service_path\\", OLD.service_path,\\n            \\"schema_path\\", OLD.schema_path,\\n            \\"object_path\\", OLD.object_path,\\n            \\"options\\", OLD.options),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"role_id\\", NEW.role_id,\\n            \\"crud_operations\\", NEW.crud_operations,\\n            \\"service_path\\", NEW.service_path,\\n            \\"schema_path\\", NEW.schema_path,\\n            \\"object_path\\", NEW.object_path,\\n            \\"options\\", NEW.options),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1389, "character": 0}, "end": {"line": 1418, "character": 3}},
-      "selection_range": {"start": {"line": 1389, "character": 15}, "end": {"line": 1389, "character": 53}}
+      "update_columns": []
     },
     {
       "name": "mrs_privilege_AFTER_DELETE_AUDIT_LOG",
@@ -9219,10 +7611,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_privilege\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"role_id\\", OLD.role_id,\\n            \\"crud_operations\\", OLD.crud_operations,\\n            \\"service_path\\", OLD.service_path,\\n            \\"schema_path\\", OLD.schema_path,\\n            \\"object_path\\", OLD.object_path,\\n            \\"options\\", OLD.options),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1421, "character": 0}, "end": {"line": 1443, "character": 3}},
-      "selection_range": {"start": {"line": 1421, "character": 15}, "end": {"line": 1421, "character": 53}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_group_AFTER_INSERT_AUDIT_LOG",
@@ -9232,10 +7621,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_group\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"specific_to_service_id\\", NEW.specific_to_service_id,\\n            \\"caption\\", NEW.caption,\\n            \\"description\\", NEW.description,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1446, "character": 0}, "end": {"line": 1466, "character": 3}},
-      "selection_range": {"start": {"line": 1446, "character": 15}, "end": {"line": 1446, "character": 54}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_group_AFTER_UPDATE_AUDIT_LOG",
@@ -9245,10 +7631,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_group\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"specific_to_service_id\\", OLD.specific_to_service_id,\\n            \\"caption\\", OLD.caption,\\n            \\"description\\", OLD.description,\\n            \\"options\\", OLD.options),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"specific_to_service_id\\", NEW.specific_to_service_id,\\n            \\"caption\\", NEW.caption,\\n            \\"description\\", NEW.description,\\n            \\"options\\", NEW.options),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1469, "character": 0}, "end": {"line": 1494, "character": 3}},
-      "selection_range": {"start": {"line": 1469, "character": 15}, "end": {"line": 1469, "character": 54}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_group_AFTER_DELETE_AUDIT_LOG",
@@ -9258,10 +7641,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_group\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"specific_to_service_id\\", OLD.specific_to_service_id,\\n            \\"caption\\", OLD.caption,\\n            \\"description\\", OLD.description,\\n            \\"options\\", OLD.options),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1497, "character": 0}, "end": {"line": 1517, "character": 3}},
-      "selection_range": {"start": {"line": 1497, "character": 15}, "end": {"line": 1497, "character": 54}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_group_has_role_AFTER_INSERT_AUDIT_LOG",
@@ -9271,10 +7651,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_group_has_role\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"user_group_id\\", NEW.user_group_id,\\n            \\"role_id\\", NEW.role_id,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.user_group_id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1520, "character": 0}, "end": {"line": 1538, "character": 3}},
-      "selection_range": {"start": {"line": 1520, "character": 15}, "end": {"line": 1520, "character": 63}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_group_has_role_AFTER_UPDATE_AUDIT_LOG",
@@ -9284,10 +7661,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_group_has_role\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"user_group_id\\", OLD.user_group_id,\\n            \\"role_id\\", OLD.role_id,\\n            \\"options\\", OLD.options),\\n        JSON_OBJECT(\\n            \\"user_group_id\\", NEW.user_group_id,\\n            \\"role_id\\", NEW.role_id,\\n            \\"options\\", NEW.options),\\n        OLD.user_group_id,\\n        NEW.user_group_id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1541, "character": 0}, "end": {"line": 1562, "character": 3}},
-      "selection_range": {"start": {"line": 1541, "character": 15}, "end": {"line": 1541, "character": 63}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_group_has_role_AFTER_DELETE_AUDIT_LOG",
@@ -9297,10 +7671,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_group_has_role\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"user_group_id\\", OLD.user_group_id,\\n            \\"role_id\\", OLD.role_id,\\n            \\"options\\", OLD.options),\\n        NULL,\\n        OLD.user_group_id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1565, "character": 0}, "end": {"line": 1583, "character": 3}},
-      "selection_range": {"start": {"line": 1565, "character": 15}, "end": {"line": 1565, "character": 63}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_has_group_AFTER_INSERT_AUDIT_LOG",
@@ -9310,10 +7681,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_has_group\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"user_id\\", NEW.user_id,\\n            \\"user_group_id\\", NEW.user_group_id,\\n            \\"comments\\", NEW.comments,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.user_id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1586, "character": 0}, "end": {"line": 1605, "character": 3}},
-      "selection_range": {"start": {"line": 1586, "character": 15}, "end": {"line": 1586, "character": 58}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_has_group_AFTER_UPDATE_AUDIT_LOG",
@@ -9323,10 +7691,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_has_group\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"user_id\\", OLD.user_id,\\n            \\"user_group_id\\", OLD.user_group_id,\\n            \\"comments\\", OLD.comments,\\n            \\"options\\", OLD.options),\\n        JSON_OBJECT(\\n            \\"user_id\\", NEW.user_id,\\n            \\"user_group_id\\", NEW.user_group_id,\\n            \\"comments\\", NEW.comments,\\n            \\"options\\", NEW.options),\\n        OLD.user_id,\\n        NEW.user_id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1608, "character": 0}, "end": {"line": 1631, "character": 3}},
-      "selection_range": {"start": {"line": 1608, "character": 15}, "end": {"line": 1608, "character": 58}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_has_group_AFTER_DELETE_AUDIT_LOG",
@@ -9336,10 +7701,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_has_group\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"user_id\\", OLD.user_id,\\n            \\"user_group_id\\", OLD.user_group_id,\\n            \\"comments\\", OLD.comments,\\n            \\"options\\", OLD.options),\\n        NULL,\\n        OLD.user_id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1634, "character": 0}, "end": {"line": 1653, "character": 3}},
-      "selection_range": {"start": {"line": 1634, "character": 15}, "end": {"line": 1634, "character": 58}}
+      "update_columns": []
     },
     {
       "name": "mrs_group_hierarchy_type_AFTER_INSERT_AUDIT_LOG",
@@ -9349,10 +7711,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_group_hierarchy_type\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"caption\\", NEW.caption,\\n            \\"description\\", NEW.description,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1656, "character": 0}, "end": {"line": 1675, "character": 3}},
-      "selection_range": {"start": {"line": 1656, "character": 15}, "end": {"line": 1656, "character": 64}}
+      "update_columns": []
     },
     {
       "name": "mrs_group_hierarchy_type_AFTER_UPDATE_AUDIT_LOG",
@@ -9362,10 +7721,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_group_hierarchy_type\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"caption\\", OLD.caption,\\n            \\"description\\", OLD.description,\\n            \\"options\\", OLD.options),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"caption\\", NEW.caption,\\n            \\"description\\", NEW.description,\\n            \\"options\\", NEW.options),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1678, "character": 0}, "end": {"line": 1701, "character": 3}},
-      "selection_range": {"start": {"line": 1678, "character": 15}, "end": {"line": 1678, "character": 64}}
+      "update_columns": []
     },
     {
       "name": "mrs_group_hierarchy_type_AFTER_DELETE_AUDIT_LOG",
@@ -9375,10 +7731,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_group_hierarchy_type\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"caption\\", OLD.caption,\\n            \\"description\\", OLD.description,\\n            \\"options\\", OLD.options),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1704, "character": 0}, "end": {"line": 1723, "character": 3}},
-      "selection_range": {"start": {"line": 1704, "character": 15}, "end": {"line": 1704, "character": 64}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_group_hierarchy_AFTER_INSERT_AUDIT_LOG",
@@ -9388,10 +7741,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_group_hierarchy\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"user_group_id\\", NEW.user_group_id,\\n            \\"parent_group_id\\", NEW.parent_group_id,\\n            \\"group_hierarchy_type_id\\", NEW.group_hierarchy_type_id,\\n            \\"level\\", NEW.level,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.user_group_id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1726, "character": 0}, "end": {"line": 1746, "character": 3}},
-      "selection_range": {"start": {"line": 1726, "character": 15}, "end": {"line": 1726, "character": 64}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_group_hierarchy_AFTER_UPDATE_AUDIT_LOG",
@@ -9401,10 +7751,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_group_hierarchy\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"user_group_id\\", OLD.user_group_id,\\n            \\"parent_group_id\\", OLD.parent_group_id,\\n            \\"group_hierarchy_type_id\\", OLD.group_hierarchy_type_id,\\n            \\"level\\", OLD.level,\\n            \\"options\\", OLD.options),\\n        JSON_OBJECT(\\n            \\"user_group_id\\", NEW.user_group_id,\\n            \\"parent_group_id\\", NEW.parent_group_id,\\n            \\"group_hierarchy_type_id\\", NEW.group_hierarchy_type_id,\\n            \\"level\\", NEW.level,\\n            \\"options\\", NEW.options),\\n        OLD.user_group_id,\\n        NEW.user_group_id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1749, "character": 0}, "end": {"line": 1774, "character": 3}},
-      "selection_range": {"start": {"line": 1749, "character": 15}, "end": {"line": 1749, "character": 64}}
+      "update_columns": []
     },
     {
       "name": "mrs_user_group_hierarchy_AFTER_DELETE_AUDIT_LOG",
@@ -9414,10 +7761,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_user_group_hierarchy\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"user_group_id\\", OLD.user_group_id,\\n            \\"parent_group_id\\", OLD.parent_group_id,\\n            \\"group_hierarchy_type_id\\", OLD.group_hierarchy_type_id,\\n            \\"level\\", OLD.level,\\n            \\"options\\", OLD.options),\\n        NULL,\\n        OLD.user_group_id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1777, "character": 0}, "end": {"line": 1797, "character": 3}},
-      "selection_range": {"start": {"line": 1777, "character": 15}, "end": {"line": 1777, "character": 64}}
+      "update_columns": []
     },
     {
       "name": "mrs_rest_object_row_group_security_AFTER_INSERT_AUDIT_LOG",
@@ -9427,10 +7771,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_rest_object_row_group_security\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"rest_object_id\\", NEW.rest_object_id,\\n            \\"group_hierarchy_type_id\\", NEW.group_hierarchy_type_id,\\n            \\"row_group_ownership_column\\", NEW.row_group_ownership_column,\\n            \\"level\\", NEW.level,\\n            \\"match_level\\", NEW.match_level,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.rest_object_id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1800, "character": 0}, "end": {"line": 1821, "character": 3}},
-      "selection_range": {"start": {"line": 1800, "character": 15}, "end": {"line": 1800, "character": 74}}
+      "update_columns": []
     },
     {
       "name": "mrs_rest_object_row_group_security_AFTER_UPDATE_AUDIT_LOG",
@@ -9440,10 +7781,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_rest_object_row_group_security\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"rest_object_id\\", OLD.rest_object_id,\\n            \\"group_hierarchy_type_id\\", OLD.group_hierarchy_type_id,\\n            \\"row_group_ownership_column\\", OLD.row_group_ownership_column,\\n            \\"level\\", OLD.level,\\n            \\"match_level\\", OLD.match_level,\\n            \\"options\\", OLD.options),\\n        JSON_OBJECT(\\n            \\"rest_object_id\\", NEW.rest_object_id,\\n            \\"group_hierarchy_type_id\\", NEW.group_hierarchy_type_id,\\n            \\"row_group_ownership_column\\", NEW.row_group_ownership_column,\\n            \\"level\\", NEW.level,\\n            \\"match_level\\", NEW.match_level,\\n            \\"options\\", NEW.options),\\n        OLD.rest_object_id,\\n        NEW.rest_object_id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1824, "character": 0}, "end": {"line": 1851, "character": 3}},
-      "selection_range": {"start": {"line": 1824, "character": 15}, "end": {"line": 1824, "character": 74}}
+      "update_columns": []
     },
     {
       "name": "mrs_rest_object_row_group_security_AFTER_DELETE_AUDIT_LOG",
@@ -9453,10 +7791,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"mrs_rest_object_row_group_security\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"rest_object_id\\", OLD.rest_object_id,\\n            \\"group_hierarchy_type_id\\", OLD.group_hierarchy_type_id,\\n            \\"row_group_ownership_column\\", OLD.row_group_ownership_column,\\n            \\"level\\", OLD.level,\\n            \\"match_level\\", OLD.match_level,\\n            \\"options\\", OLD.options),\\n        NULL,\\n        OLD.rest_object_id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1854, "character": 0}, "end": {"line": 1875, "character": 3}},
-      "selection_range": {"start": {"line": 1854, "character": 15}, "end": {"line": 1854, "character": 74}}
+      "update_columns": []
     },
     {
       "name": "data_mapping_AFTER_INSERT_AUDIT_LOG",
@@ -9466,10 +7801,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"data_mapping\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"rest_object_id\\", NEW.rest_object_id,\\n            \\"name\\", NEW.name,\\n            \\"kind\\", NEW.kind,\\n            \\"position\\", NEW.position,\\n            \\"row_ownership_field_id\\", NEW.row_ownership_field_id,\\n            \\"options\\", NEW.options,\\n            \\"sdk_options\\", NEW.sdk_options,\\n            \\"comments\\", NEW.comments),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1878, "character": 0}, "end": {"line": 1902, "character": 3}},
-      "selection_range": {"start": {"line": 1878, "character": 15}, "end": {"line": 1878, "character": 52}}
+      "update_columns": []
     },
     {
       "name": "data_mapping_AFTER_UPDATE_AUDIT_LOG",
@@ -9479,10 +7811,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"data_mapping\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"rest_object_id\\", OLD.rest_object_id,\\n            \\"name\\", OLD.name,\\n            \\"kind\\", OLD.kind,\\n            \\"position\\", OLD.position,\\n            \\"row_ownership_field_id\\", OLD.row_ownership_field_id,\\n            \\"options\\", OLD.options,\\n            \\"sdk_options\\", OLD.sdk_options,\\n            \\"comments\\", OLD.comments),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"rest_object_id\\", NEW.rest_object_id,\\n            \\"name\\", NEW.name,\\n            \\"kind\\", NEW.kind,\\n            \\"position\\", NEW.position,\\n            \\"row_ownership_field_id\\", NEW.row_ownership_field_id,\\n            \\"options\\", NEW.options,\\n            \\"sdk_options\\", NEW.sdk_options,\\n            \\"comments\\", NEW.comments),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1905, "character": 0}, "end": {"line": 1938, "character": 3}},
-      "selection_range": {"start": {"line": 1905, "character": 15}, "end": {"line": 1905, "character": 52}}
+      "update_columns": []
     },
     {
       "name": "data_mapping_AFTER_DELETE_AUDIT_LOG",
@@ -9492,10 +7821,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"data_mapping\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"rest_object_id\\", OLD.rest_object_id,\\n            \\"name\\", OLD.name,\\n            \\"kind\\", OLD.kind,\\n            \\"position\\", OLD.position,\\n            \\"row_ownership_field_id\\", OLD.row_ownership_field_id,\\n            \\"options\\", OLD.options,\\n            \\"sdk_options\\", OLD.sdk_options,\\n            \\"comments\\", OLD.comments),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1941, "character": 0}, "end": {"line": 1965, "character": 3}},
-      "selection_range": {"start": {"line": 1941, "character": 15}, "end": {"line": 1941, "character": 52}}
+      "update_columns": []
     },
     {
       "name": "data_mapping_field_AFTER_INSERT_AUDIT_LOG",
@@ -9505,10 +7831,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"data_mapping_field\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"data_mapping_id\\", NEW.data_mapping_id,\\n            \\"parent_reference_id\\", NEW.parent_reference_id,\\n            \\"represents_reference_id\\", NEW.represents_reference_id,\\n            \\"name\\", NEW.name,\\n            \\"position\\", NEW.position,\\n            \\"db_column\\", NEW.db_column,\\n            \\"enabled\\", IF(NEW.enabled, 1, 0),\\n            \\"allow_filtering\\", IF(NEW.allow_filtering, 1, 0),\\n            \\"allow_sorting\\", IF(NEW.allow_sorting, 1, 0),\\n            \\"no_check\\", IF(NEW.no_check, 1, 0),\\n            \\"no_update\\", IF(NEW.no_update, 1, 0),\\n            \\"json_schema\\", NEW.json_schema,\\n            \\"options\\", NEW.options,\\n            \\"sdk_options\\", NEW.sdk_options,\\n            \\"comments\\", NEW.comments),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 1968, "character": 0}, "end": {"line": 1999, "character": 3}},
-      "selection_range": {"start": {"line": 1968, "character": 15}, "end": {"line": 1968, "character": 58}}
+      "update_columns": []
     },
     {
       "name": "data_mapping_field_AFTER_UPDATE_AUDIT_LOG",
@@ -9518,10 +7841,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"data_mapping_field\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"data_mapping_id\\", OLD.data_mapping_id,\\n            \\"parent_reference_id\\", OLD.parent_reference_id,\\n            \\"represents_reference_id\\", OLD.represents_reference_id,\\n            \\"name\\", OLD.name,\\n            \\"position\\", OLD.position,\\n            \\"db_column\\", OLD.db_column,\\n            \\"enabled\\", IF(OLD.enabled, 1, 0),\\n            \\"allow_filtering\\", IF(OLD.allow_filtering, 1, 0),\\n            \\"allow_sorting\\", IF(OLD.allow_sorting, 1, 0),\\n            \\"no_check\\", IF(OLD.no_check, 1, 0),\\n            \\"no_update\\", IF(OLD.no_update, 1, 0),\\n            \\"json_schema\\", OLD.json_schema,\\n            \\"options\\", OLD.options,\\n            \\"sdk_options\\", OLD.sdk_options,\\n            \\"comments\\", OLD.comments),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"data_mapping_id\\", NEW.data_mapping_id,\\n            \\"parent_reference_id\\", NEW.parent_reference_id,\\n            \\"represents_reference_id\\", NEW.represents_reference_id,\\n            \\"name\\", NEW.name,\\n            \\"position\\", NEW.position,\\n            \\"db_column\\", NEW.db_column,\\n            \\"enabled\\", IF(NEW.enabled, 1, 0),\\n            \\"allow_filtering\\", IF(NEW.allow_filtering, 1, 0),\\n            \\"allow_sorting\\", IF(NEW.allow_sorting, 1, 0),\\n            \\"no_check\\", IF(NEW.no_check, 1, 0),\\n            \\"no_update\\", IF(NEW.no_update, 1, 0),\\n            \\"json_schema\\", NEW.json_schema,\\n            \\"options\\", NEW.options,\\n            \\"sdk_options\\", NEW.sdk_options,\\n            \\"comments\\", NEW.comments),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 2002, "character": 0}, "end": {"line": 2049, "character": 3}},
-      "selection_range": {"start": {"line": 2002, "character": 15}, "end": {"line": 2002, "character": 58}}
+      "update_columns": []
     },
     {
       "name": "data_mapping_field_AFTER_DELETE_AUDIT_LOG",
@@ -9531,10 +7851,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"data_mapping_field\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"data_mapping_id\\", OLD.data_mapping_id,\\n            \\"parent_reference_id\\", OLD.parent_reference_id,\\n            \\"represents_reference_id\\", OLD.represents_reference_id,\\n            \\"name\\", OLD.name,\\n            \\"position\\", OLD.position,\\n            \\"db_column\\", OLD.db_column,\\n            \\"enabled\\", IF(OLD.enabled, 1, 0),\\n            \\"allow_filtering\\", IF(OLD.allow_filtering, 1, 0),\\n            \\"allow_sorting\\", IF(OLD.allow_sorting, 1, 0),\\n            \\"no_check\\", IF(OLD.no_check, 1, 0),\\n            \\"no_update\\", IF(OLD.no_update, 1, 0),\\n            \\"json_schema\\", OLD.json_schema,\\n            \\"options\\", OLD.options,\\n            \\"sdk_options\\", OLD.sdk_options,\\n            \\"comments\\", OLD.comments),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 2052, "character": 0}, "end": {"line": 2083, "character": 3}},
-      "selection_range": {"start": {"line": 2052, "character": 15}, "end": {"line": 2052, "character": 58}}
+      "update_columns": []
     },
     {
       "name": "data_mapping_reference_AFTER_INSERT_AUDIT_LOG",
@@ -9544,10 +7861,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"data_mapping_reference\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"reduce_to_value_of_field_id\\", NEW.reduce_to_value_of_field_id,\\n            \\"row_ownership_field_id\\", NEW.row_ownership_field_id,\\n            \\"reference_mapping\\", NEW.reference_mapping,\\n            \\"unnest\\", IF(NEW.unnest, 1, 0),\\n            \\"options\\", NEW.options,\\n            \\"sdk_options\\", NEW.sdk_options,\\n            \\"comments\\", NEW.comments),\\n        NULL,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 2086, "character": 0}, "end": {"line": 2109, "character": 3}},
-      "selection_range": {"start": {"line": 2086, "character": 15}, "end": {"line": 2086, "character": 62}}
+      "update_columns": []
     },
     {
       "name": "data_mapping_reference_AFTER_UPDATE_AUDIT_LOG",
@@ -9557,10 +7871,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"data_mapping_reference\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"reduce_to_value_of_field_id\\", OLD.reduce_to_value_of_field_id,\\n            \\"row_ownership_field_id\\", OLD.row_ownership_field_id,\\n            \\"reference_mapping\\", OLD.reference_mapping,\\n            \\"unnest\\", IF(OLD.unnest, 1, 0),\\n            \\"options\\", OLD.options,\\n            \\"sdk_options\\", OLD.sdk_options,\\n            \\"comments\\", OLD.comments),\\n        JSON_OBJECT(\\n            \\"id\\", NEW.id,\\n            \\"reduce_to_value_of_field_id\\", NEW.reduce_to_value_of_field_id,\\n            \\"row_ownership_field_id\\", NEW.row_ownership_field_id,\\n            \\"reference_mapping\\", NEW.reference_mapping,\\n            \\"unnest\\", IF(NEW.unnest, 1, 0),\\n            \\"options\\", NEW.options,\\n            \\"sdk_options\\", NEW.sdk_options,\\n            \\"comments\\", NEW.comments),\\n        OLD.id,\\n        NEW.id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 2112, "character": 0}, "end": {"line": 2143, "character": 3}},
-      "selection_range": {"start": {"line": 2112, "character": 15}, "end": {"line": 2112, "character": 62}}
+      "update_columns": []
     },
     {
       "name": "data_mapping_reference_AFTER_DELETE_AUDIT_LOG",
@@ -9570,10 +7881,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"data_mapping_reference\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"id\\", OLD.id,\\n            \\"reduce_to_value_of_field_id\\", OLD.reduce_to_value_of_field_id,\\n            \\"row_ownership_field_id\\", OLD.row_ownership_field_id,\\n            \\"reference_mapping\\", OLD.reference_mapping,\\n            \\"unnest\\", IF(OLD.unnest, 1, 0),\\n            \\"options\\", OLD.options,\\n            \\"sdk_options\\", OLD.sdk_options,\\n            \\"comments\\", OLD.comments),\\n        NULL,\\n        OLD.id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 2146, "character": 0}, "end": {"line": 2169, "character": 3}},
-      "selection_range": {"start": {"line": 2146, "character": 15}, "end": {"line": 2146, "character": 62}}
+      "update_columns": []
     },
     {
       "name": "service_has_auth_app_AFTER_INSERT_AUDIT_LOG",
@@ -9583,10 +7891,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"service_has_auth_app\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"service_id\\", NEW.service_id,\\n            \\"auth_app_id\\", NEW.auth_app_id,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.service_id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 2172, "character": 0}, "end": {"line": 2190, "character": 3}},
-      "selection_range": {"start": {"line": 2172, "character": 15}, "end": {"line": 2172, "character": 60}}
+      "update_columns": []
     },
     {
       "name": "service_has_auth_app_AFTER_UPDATE_AUDIT_LOG",
@@ -9596,10 +7901,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"service_has_auth_app\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"service_id\\", OLD.service_id,\\n            \\"auth_app_id\\", OLD.auth_app_id,\\n            \\"options\\", OLD.options),\\n        JSON_OBJECT(\\n            \\"service_id\\", NEW.service_id,\\n            \\"auth_app_id\\", NEW.auth_app_id,\\n            \\"options\\", NEW.options),\\n        OLD.service_id,\\n        NEW.service_id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 2193, "character": 0}, "end": {"line": 2214, "character": 3}},
-      "selection_range": {"start": {"line": 2193, "character": 15}, "end": {"line": 2193, "character": 60}}
+      "update_columns": []
     },
     {
       "name": "service_has_auth_app_AFTER_DELETE_AUDIT_LOG",
@@ -9609,10 +7911,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"service_has_auth_app\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"service_id\\", OLD.service_id,\\n            \\"auth_app_id\\", OLD.auth_app_id,\\n            \\"options\\", OLD.options),\\n        NULL,\\n        OLD.service_id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 2217, "character": 0}, "end": {"line": 2235, "character": 3}},
-      "selection_range": {"start": {"line": 2217, "character": 15}, "end": {"line": 2217, "character": 60}}
+      "update_columns": []
     },
     {
       "name": "content_set_has_rest_object_AFTER_INSERT_AUDIT_LOG",
@@ -9622,10 +7921,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"content_set_has_rest_object\\",\\n        \\"INSERT\\",\\n        NULL,\\n        JSON_OBJECT(\\n            \\"content_set_id\\", NEW.content_set_id,\\n            \\"rest_object_id\\", NEW.rest_object_id,\\n            \\"kind\\", NEW.kind,\\n            \\"priority\\", NEW.priority,\\n            \\"language\\", NEW.language,\\n            \\"name\\", NEW.name,\\n            \\"class_name\\", NEW.class_name,\\n            \\"comments\\", NEW.comments,\\n            \\"options\\", NEW.options),\\n        NULL,\\n        NEW.content_set_id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 2238, "character": 0}, "end": {"line": 2262, "character": 3}},
-      "selection_range": {"start": {"line": 2238, "character": 15}, "end": {"line": 2238, "character": 67}}
+      "update_columns": []
     },
     {
       "name": "content_set_has_rest_object_AFTER_UPDATE_AUDIT_LOG",
@@ -9635,10 +7931,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"content_set_has_rest_object\\",\\n        \\"UPDATE\\",\\n        JSON_OBJECT(\\n            \\"content_set_id\\", OLD.content_set_id,\\n            \\"rest_object_id\\", OLD.rest_object_id,\\n            \\"kind\\", OLD.kind,\\n            \\"priority\\", OLD.priority,\\n            \\"language\\", OLD.language,\\n            \\"name\\", OLD.name,\\n            \\"class_name\\", OLD.class_name,\\n            \\"comments\\", OLD.comments,\\n            \\"options\\", OLD.options),\\n        JSON_OBJECT(\\n            \\"content_set_id\\", NEW.content_set_id,\\n            \\"rest_object_id\\", NEW.rest_object_id,\\n            \\"kind\\", NEW.kind,\\n            \\"priority\\", NEW.priority,\\n            \\"language\\", NEW.language,\\n            \\"name\\", NEW.name,\\n            \\"class_name\\", NEW.class_name,\\n            \\"comments\\", NEW.comments,\\n            \\"options\\", NEW.options),\\n        OLD.content_set_id,\\n        NEW.content_set_id,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 2265, "character": 0}, "end": {"line": 2298, "character": 3}},
-      "selection_range": {"start": {"line": 2265, "character": 15}, "end": {"line": 2265, "character": 67}}
+      "update_columns": []
     },
     {
       "name": "content_set_has_rest_object_AFTER_DELETE_AUDIT_LOG",
@@ -9648,10 +7941,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "body": "BEGIN\\n    INSERT INTO `audit_log` (\\n        table_name, dml_type, old_row_data, new_row_data, old_row_id, new_row_id, changed_by, changed_at)\\n    VALUES (\\n        \\"content_set_has_rest_object\\",\\n        \\"DELETE\\",\\n        JSON_OBJECT(\\n            \\"content_set_id\\", OLD.content_set_id,\\n            \\"rest_object_id\\", OLD.rest_object_id,\\n            \\"kind\\", OLD.kind,\\n            \\"priority\\", OLD.priority,\\n            \\"language\\", OLD.language,\\n            \\"name\\", OLD.name,\\n            \\"class_name\\", OLD.class_name,\\n            \\"comments\\", OLD.comments,\\n            \\"options\\", OLD.options),\\n        NULL,\\n        OLD.content_set_id,\\n        NULL,\\n        SESSION_USER(),\\n        CURRENT_TIMESTAMP\\n    );\\nEND",
       "order": null,
       "definer": null,
-      "update_columns": [],
-      "source": 7,
-      "range": {"start": {"line": 2301, "character": 0}, "end": {"line": 2325, "character": 3}},
-      "selection_range": {"start": {"line": 2301, "character": 15}, "end": {"line": 2301, "character": 67}}
+      "update_columns": []
     }
   ],
   "events": [
@@ -9662,10 +7952,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "status": "ENABLE",
       "comment": null,
       "body": "BEGIN\\n    DELETE FROM `audit_log`\\n        WHERE changed_at < NOW() - INTERVAL 14 DAY;\\nEND",
-      "definer": null,
-      "source": 8,
-      "range": {"start": {"line": 10, "character": 0}, "end": {"line": 15, "character": 3}},
-      "selection_range": {"start": {"line": 10, "character": 13}, "end": {"line": 10, "character": 43}}
+      "definer": null
     },
     {
       "name": "audit_log_dump_event",
@@ -9674,10 +7961,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "status": "DISABLE",
       "comment": null,
       "body": "BEGIN\\n    CALL `dump_audit_log`();\\nEND",
-      "definer": null,
-      "source": 8,
-      "range": {"start": {"line": 20, "character": 0}, "end": {"line": 26, "character": 3}},
-      "selection_range": {"start": {"line": 20, "character": 13}, "end": {"line": 20, "character": 35}}
+      "definer": null
     },
     {
       "name": "rest_daemon_status_cleanup",
@@ -9686,10 +7970,7 @@ SELECT 'schema_definition', 'msm-schema/1',
       "status": "ENABLE",
       "comment": "Aggregate and clean up rest_daemon_status entries",
       "body": "CALL rest_daemon_status_do_cleanup(NOW())",
-      "definer": null,
-      "source": 8,
-      "range": {"start": {"line": 31, "character": 0}, "end": {"line": 33, "character": 45}},
-      "selection_range": {"start": {"line": 31, "character": 13}, "end": {"line": 31, "character": 41}}
+      "definer": null
     },
     {
       "name": "rest_daemon_log_cleanup",
@@ -9698,17 +7979,11 @@ SELECT 'schema_definition', 'msm-schema/1',
       "status": "ENABLE",
       "comment": "Clean up rest_daemon_general_log entries",
       "body": "DELETE FROM `rest_daemon_general_log`\\n        WHERE `log_time` <= NOW() - INTERVAL 1 DAY",
-      "definer": null,
-      "source": 8,
-      "range": {"start": {"line": 39, "character": 0}, "end": {"line": 44, "character": 50}},
-      "selection_range": {"start": {"line": 39, "character": 13}, "end": {"line": 39, "character": 38}}
+      "definer": null
     }
   ],
   "sequences": [],
-  "range": {"start": {"line": 51, "character": 0}, "end": {"line": 52, "character": 69}},
-  "selection_range": {"start": {"line": 51, "character": 51}, "end": {"line": 51, "character": 71}},
   "rest": {"services": [], "auth_apps": [], "roles": [], "users": []},
-  "notes": [],
   "rest_outline": true
 }'
 UNION ALL

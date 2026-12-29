@@ -37,14 +37,14 @@ EXPECT_EQ("26.10.0", row[9])
 # configuration options
 doc = json.loads(rest("SHOW REST METADATA STATUS FORMAT=JSON").fetch_one()[0])
 EXPECT_EQ([False, None, None], [doc["service_configured"], doc["current_metadata_version"], doc["metadata_version"]])
-EXPECT_EQ("5.0.0", doc["available_metadata_version"])
+EXPECT_EQ("5.0.1", doc["available_metadata_version"])
 EXPECT_EQ("26.10.0", doc["required_rest_daemon_version"])
-EXPECT_EQ(["5.0.0"], doc["available_metadata_versions"])
+EXPECT_EQ(["5.0.0", "5.0.1"], doc["available_metadata_versions"])
 EXPECT_EQ({}, doc["configuration_options"])
 
 #@<> CONFIGURE REST METADATA creates the schema
 EXPECT_EQ("REST metadata configured successfully.", rest_info("CONFIGURE REST METADATA ENABLED"))
-EXPECT_EQ([[5, 0, 0]], [list(r) for r in session.run_sql("SELECT major, minor, patch FROM mariadb_rest_service.msm_schema_version").fetch_all()])
+EXPECT_EQ([[5, 0, 1]], [list(r) for r in session.run_sql("SELECT major, minor, patch FROM mariadb_rest_service.msm_schema_version").fetch_all()])
 EXPECT_EQ(1, session.run_sql("SELECT service_enabled FROM mariadb_rest_service.config").fetch_one()[0])
 
 #@<> SHOW REST METADATA STATUS with the schema
@@ -52,15 +52,15 @@ row = rest("SHOW REST METADATA STATUS").fetch_one()
 EXPECT_EQ("true", row[0])
 EXPECT_EQ("true", row[1])
 EXPECT_EQ(0, row[4])
-EXPECT_EQ("5.0.0", row[7])
-EXPECT_EQ("5.0.0", row[8])
+EXPECT_EQ("5.0.1", row[7])
+EXPECT_EQ("5.0.1", row[8])
 # The metadata version is the id of the last audit log entry
 metadata_version = row[10]
 EXPECT_EQ(session.run_sql("SELECT CAST(COALESCE(MAX(id), 0) AS SIGNED) FROM mariadb_rest_service.audit_log").fetch_one()[0], metadata_version)
 res = rest("SHOW REST STATUS FORMAT=JSON")
 EXPECT_EQ(["REST METADATA STATUS"], res.get_column_names())
 doc = json.loads(res.fetch_one()[0])
-EXPECT_EQ({"service_configured": True, "service_enabled": True, "service_count": 0, "current_metadata_version": "5.0.0", "metadata_version": metadata_version}, {k: doc[k] for k in ["service_configured", "service_enabled", "service_count", "current_metadata_version", "metadata_version"]})
+EXPECT_EQ({"service_configured": True, "service_enabled": True, "service_count": 0, "current_metadata_version": "5.0.1", "metadata_version": metadata_version}, {k: doc[k] for k in ["service_configured", "service_enabled", "service_count", "current_metadata_version", "metadata_version"]})
 EXPECT_EQ(json.loads(session.run_sql("SELECT data FROM mariadb_rest_service.config").fetch_one()[0]), doc["configuration_options"])
 EXPECT_EQ(dict, type(doc["configuration_options"]))
 

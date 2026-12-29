@@ -37,6 +37,7 @@
 
 #include "mysql-secret-store/include/mysql-secret-store/api.h"
 #include "mysqlshdk/include/shellcore/scoped_contexts.h"
+#include "mysqlshdk/libs/utils/shell_naming.h"
 #include "mysqlshdk/libs/utils/utils_encoding.h"
 #include "mysqlshdk/libs/utils/utils_general.h"
 #include "mysqlshdk/libs/utils/utils_string.h"
@@ -79,8 +80,10 @@ constexpr auto k_no_such_secret_error = "Could not find the secret";
 constexpr auto k_invalid_url_error = "Invalid URL";
 constexpr auto k_invalid_secret_error =
     "Secret contains a disallowed character";
-constexpr std::string_view k_internal_secret_id_prefix = "mysqlsh:";
-constexpr std::string_view k_mfa_password_id_prefix = "mysqlsh:mfa-password:";
+const std::string k_internal_secret_id_prefix =
+    std::string{shcore::k_secret_store_name} + ":";
+const std::string k_mfa_password_id_prefix =
+    k_internal_secret_id_prefix + "mfa-password:";
 
 Helper_name get_helper_by_name(const std::string &name) {
   auto helpers = get_available_helpers();

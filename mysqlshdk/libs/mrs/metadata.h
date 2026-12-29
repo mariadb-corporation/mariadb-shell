@@ -64,7 +64,7 @@ struct Version {
 };
 
 // The version of the metadata schema this module deploys and expects.
-inline constexpr Version k_schema_version{5, 0, 0};
+inline constexpr Version k_schema_version{5, 0, 1};
 // The oldest major version this module can manage: ids are UUIDs since 5.0.0.
 inline constexpr int k_supported_major_version = 5;
 

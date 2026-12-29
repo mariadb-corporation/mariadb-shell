@@ -44,7 +44,7 @@ namespace {
 
 constexpr auto k_keychain_name_env_variable =
     "MARIADB_SHELL_CREDENTIAL_STORE_KEYCHAIN";
-constexpr auto k_creator_code = "MYSH";
+constexpr auto k_creator_code = shcore::k_secret_store_keychain_creator_code;
 
 std::string quote_string(const std::string &input) {
   return shcore::quote_string(input, '\"');
@@ -235,7 +235,8 @@ void Security_invoker::get_args(const Entry &entry,
   args->emplace_back("-c");
   args->emplace_back(process(k_creator_code));
   args->emplace_back("-D");
-  args->emplace_back(process("mysql " + entry.type));
+  args->emplace_back(
+      process(std::string{shcore::k_secret_store_name} + " " + entry.type));
 }
 
 std::string Security_invoker::get_keychain() {

@@ -1,4 +1,4 @@
-# MySQL Shell — MariaDB Port
+# MariaDB Shell — Port from MySQL Shell
 
 This document describes the port of MySQL Shell to build and run against
 **MariaDB** (server sources + MariaDB Connector/C) instead of MySQL. It covers
@@ -6,7 +6,7 @@ the build setup, what was dropped, the notable engineering decisions, and the
 items that still need validation against a live MariaDB server.
 
 The port is gated behind the **`MARIADB_BUILD`** macro (defined automatically
-when `MARIADB_SOURCE_DIR` is set — see [CMakeLists.txt](CMakeLists.txt)). A
+when `MARIADB_SOURCE_DIR` is set — see [CMakeLists.txt](../../CMakeLists.txt)). A
 normal MySQL build is unaffected: every change is wrapped in
 `#ifdef MARIADB_BUILD` / `#ifndef MARIADB_BUILD` or `IF(MARIADB_BUILD)` in CMake.
 
@@ -15,14 +15,14 @@ normal MySQL build is unaffected: every change is wrapped in
 `MARIADB_BUILD` is still the master switch, but feature exclusions that are
 *not* intrinsic to the build (Connector/C, mysys, Python, …) are
 gated on dedicated **`HAVE_*`** macros so the intent of each guard is explicit.
-These are defined in [CMakeLists.txt](CMakeLists.txt) **exactly when
+These are defined in [CMakeLists.txt](../../CMakeLists.txt) **exactly when
 `MARIADB_BUILD` is not** (i.e. on normal MySQL builds):
 
 | Macro | Gates | Convention |
 |---|---|---|
 | `HAVE_UPGRADE_CHECKER` | the Upgrade Checker | `#ifdef HAVE_UPGRADE_CHECKER` = MySQL-only code |
 | `HAVE_ADMIN_API` | AdminAPI (`dba`, Cluster/ReplicaSet/ClusterSet, InnoDB Cluster, metadata) | `#ifdef HAVE_ADMIN_API` = MySQL-only code; `#ifndef HAVE_ADMIN_API` = MariaDB stub |
-| `HAVE_X_PROTOCOL` | X protocol / X DevAPI (`mysqlx://`, X sessions, collections, X expr parser, `importJson`, the `db` global variable) | `#ifdef HAVE_X_PROTOCOL` = MySQL-only code; `#ifndef HAVE_X_PROTOCOL` = MariaDB stub |
+| `HAVE_X_PROTOCOL` | X protocol / X DevAPI (`mysqlx://`, X sessions, collections, X expr parser, `importJson`, the `db` global variable, the `--mx`/`--mysqlx`/`--sqlx` options, and `--sqlc` and `--mc`, which only pick the classic protocol over X; `--mysql`, which also makes a connection `mysql://`, stays) | `#ifdef HAVE_X_PROTOCOL` = MySQL-only code; `#ifndef HAVE_X_PROTOCOL` = MariaDB stub |
 | `HAVE_BINLOG_UTILS` | `util.dumpBinlogs()` / `util.loadBinlogs()` and the binlog streaming under them | `#ifdef HAVE_BINLOG_UTILS` = MySQL-only code |
 | `HAVE_HEATWAVE` | migration to MySQL HeatWave Service: the dump options that prepare a dump for it, detecting a HeatWave target and what it turns on, and the load options and dump capabilities made for it | `#ifdef HAVE_HEATWAVE` = MySQL-only code; scripted tests use `__have_heatwave` |
 
@@ -173,7 +173,7 @@ joined to `INNODB_TRX` (only locks waited for or blocking, unlike
 
 ## 3. Classic protocol → MariaDB Connector/C
 
-The classic session ([mysqlshdk/libs/db/mysql/session.cc](mysqlshdk/libs/db/mysql/session.cc))
+The classic session ([mysqlshdk/libs/db/mysql/session.cc](../../mysqlshdk/libs/db/mysql/session.cc))
 was adapted to libmariadb, which lacks several MySQL 8.x client APIs:
 
 | MySQL API | MariaDB handling |
@@ -187,7 +187,7 @@ was adapted to libmariadb, which lacks several MySQL 8.x client APIs:
 | `MYSQL_OPT_TLS_CIPHERSUITES` | not in libmariadb, but its OpenSSL backend tries the `MYSQL_OPT_SSL_CIPHER` string as TLS v1.3 suites first (`SSL_CTX_set_ciphersuites()`, then `SSL_CTX_set_cipher_list()` if that fails), so `tls-ciphersuites` goes through it (`Session_impl::setup_ssl()`). Refused there: together with `ssl-cipher`, an empty list (OpenSSL's way to turn TLS v1.3 off, which Connector/C ignores), a name without the `TLS_` prefix (which OpenSSL would apply as a TLS v1.2 cipher list), and a Connector/C not built with OpenSSL |
 | `MYSQL_OPT_GET_SERVER_PUBLIC_KEY` | not in libmariadb, whose `caching_sha2_password` and `sha256_password` ask the server for the key whenever they have no key file. `get-server-public-key` (option, URI/dictionary key, `--get-server-public-key`) is accepted for MySQL Shell's option files and scripts; `true` is what happens anyway, `false` adds a warning (`Connection_options::set()`). They also ask the server when the `MYSQL_SERVER_PUBLIC_KEY` file can't be read, without an error, which would undo the point of the file (a key not taken from a connection without TLS), so `Session_impl::connect()` opens the file first and fails the connection if it can't |
 | FIDO device registration (`register-factor`, `fido::register_device`) and the OCI, WebAuthn, OpenID Connect and Kerberos auth plugin options | need MySQL client auth plugins — the options are not built |
-| `read_user_name()` (the default user) | libmysqlclient asks `getlogin()` first and Connector/C the effective uid's passwd entry first. `shcore::get_system_user()` ([utils_general.cc](mysqlshdk/libs/utils/utils_general.cc)), upstream a copy of libmysqlclient's order, follows Connector/C, in both builds. It gives the default database user, the default SSH user of every tunnel (as with OpenSSH) and `%system_user%`. `getlogin()` names the owner of the login session, which is another account, often `root`, when another account opened it: `sudo -u`, CI runners, agents |
+| `read_user_name()` (the default user) | libmysqlclient asks `getlogin()` first and Connector/C the effective uid's passwd entry first. `shcore::get_system_user()` ([utils_general.cc](../../mysqlshdk/libs/utils/utils_general.cc)), upstream a copy of libmysqlclient's order, follows Connector/C, in both builds. It gives the default database user, the default SSH user of every tunnel (as with OpenSSH) and `%system_user%`. `getlogin()` names the owner of the login session, which is another account, often `root`, when another account opened it: `sudo -u`, CI runners, agents |
 | `MYSQL_OPT_LOCAL_INFILE` | set only when `local-infile` is given (`Session_impl::connect()`), so otherwise the library's default applies: off in libmysqlclient (`ENABLED_LOCAL_INFILE` OFF since MySQL 8.0), AUTO in Connector/C (its build default `ENABLED_LOCAL_INFILE=AUTO`), which offers `CLIENT_LOCAL_FILES` but honours a file request only after a statement that starts with `LOAD` (`mariadb_lib.c`), so a server can't ask for files unprompted. `local-infile=1` passes ON, which Connector/C turns into accepting every request, and `0` turns the capability off, both as the `mariadb` client's `--local-infile`. The utilities set it to 1 on their own sessions, behind upstream's handlers that reject unexpected requests (`reject_local_infile_requests`) |
 | `mysql_real_escape_string_quote` | falls back to `mysql_real_escape_string` |
 | `CR_*` client error codes | `#include <errmsg.h>`; MySQL-only `CR_*`/`ER_*` constants gated out |
@@ -198,7 +198,7 @@ was adapted to libmariadb, which lacks several MySQL 8.x client APIs:
 ## 4. Binlog utilities (`util.dumpBinlogs` / `util.loadBinlogs`) — MySQL-only
 
 Not built for MariaDB. `HAVE_BINLOG_UTILS` is defined only on a MySQL build and
-gates `modules/util/binlog/*`, [db/mysql/binary_log.cc](mysqlshdk/libs/db/mysql/binary_log.cc)
+gates `modules/util/binlog/*`, [db/mysql/binary_log.cc](../../mysqlshdk/libs/db/mysql/binary_log.cc)
 and the two `util` methods. The code is upstream's, unchanged: it streams with
 MySQL's client binlog API (`MYSQL_RPL`, `mysql_binlog_open/fetch/close`) and
 decodes with **libbinlogevents** (`mysql::binlog::event`, `mysql::gtids`),
@@ -223,21 +223,21 @@ tracked in [AIPL-24](https://jira.mariadb.org/browse/AIPL-24).
 
 ## 5. Build wiring (CMake)
 
-- **Client libraries** ([CMakeLists.txt](CMakeLists.txt)): `MYSQL_LIBRARIES` =
+- **Client libraries** ([CMakeLists.txt](../../CMakeLists.txt)): `MYSQL_LIBRARIES` =
   `libmariadbclient.a` + `libmysys.a` + `libmysys_ssl.a` + `libstrings.a` +
   `libdbug.a` (the shell calls `get_charset`, `my_load_defaults`, `my_convert`,
   DBUG, … directly — these live in the server's mysys/strings/dbug, not in the
   client lib). mysys/strings are listed twice for the linker's circular refs.
-- **zstd / zlib** ([mysqlshdk/CMakeLists.txt](mysqlshdk/CMakeLists.txt)): linked
+- **zstd / zlib** ([mysqlshdk/CMakeLists.txt](../../mysqlshdk/CMakeLists.txt)): linked
   explicitly (`libzstd_static`, `z`); X-only `lz4`/`protobuf`/`mysqlx` libs
   dropped.
-- **yparser** ([mysqlshdk/libs/yparser/CMakeLists.txt](mysqlshdk/libs/yparser/CMakeLists.txt)):
+- **yparser** ([mysqlshdk/libs/yparser/CMakeLists.txt](../../mysqlshdk/libs/yparser/CMakeLists.txt)):
   the runtime plugin *loader* (`parser.cc`) is built so `yacc::Parser` symbols
   resolve, but the per-version MySQL-grammar plugins under `mysql/` are **not**
   built (they need MySQL's `sql_yacc.yy`). Syntax-check upgrade checks therefore
   have no parser plugin to load at runtime.
 - **adminapi_modules** removed from the `api_modules` / `mysqlsh` link.
-- **macOS deployment target** ([cmake/macos_deployment_target.cmake](cmake/macos_deployment_target.cmake)):
+- **macOS deployment target** ([cmake/macos_deployment_target.cmake](../../cmake/macos_deployment_target.cmake)):
   `CMAKE_OSX_DEPLOYMENT_TARGET` defaults to the older of the two latest macOS
   releases (15.0), set before the bootstraps, which build before `project()`.
   Each component needs it its own way: vcpkg only from the triplet (an overlay
@@ -253,7 +253,7 @@ tracked in [AIPL-24](https://jira.mariadb.org/browse/AIPL-24).
   overlay triplet with it, the server gets it as `CMAKE_OSX_DEPLOYMENT_TARGET`,
   the tag is its major, and `scripts/check_sandbox_server_deps.sh` fails any
   binary stamped newer.
-- **Linux RPATH of bundled binaries** ([cmake/exeutils.cmake](cmake/exeutils.cmake)):
+- **Linux RPATH of bundled binaries** ([cmake/exeutils.cmake](../../cmake/exeutils.cmake)):
   upstream's `get_linux_rpath_command()` removes the RPATH from bundled shared
   libraries and gives a bundled executable the relative `$ORIGIN` RPATH only
   when it ships its own OpenSSL, which it detects as `BUNDLED_OPENSSL`. A vcpkg
@@ -274,7 +274,7 @@ tracked in [AIPL-24](https://jira.mariadb.org/browse/AIPL-24).
 
 libmariadb's `mysql_library_init()` does **not** initialize the *server* mysys
 library the shell links separately. Handled in
-[shell_init.cc](mysqlshdk/shellcore/shell_init.cc):
+[shell_init.cc](../../mysqlshdk/shellcore/shell_init.cc):
 
 - `my_init()` is called early in `global_init()` (before `my_load_defaults`
   parses the command line / `my.cnf`), otherwise mysys' thread-local error state
@@ -294,7 +294,7 @@ library the shell links separately. Handled in
   runs on **every** exit path — including early exits like `--version` that
   bypass `global_end()` — before mysys' own safemalloc atexit handler.
 - The `my_load_defaults()` argv buffer is released with `free_defaults()` after
-  option parsing ([option_file_loader.cc](mysqlshdk/shellcore/option_file_loader.cc)).
+  option parsing ([option_file_loader.cc](../../mysqlshdk/shellcore/option_file_loader.cc)).
   MySQL frees it via a caller `MEM_ROOT`; MariaDB requires `free_defaults()`.
   (Without this, the debug-build safemalloc leak reporter crashes at exit.)
 - A stub `FI_DEFINE(mysqlx)` fault-injection handler is provided in session.cc
@@ -334,7 +334,7 @@ library the shell links separately. Handled in
   `mysqlsh/__init__.py` looks up `mysql`/`mysqlx` defensively (the X module is
   absent on MariaDB).
 - **Plugin parameters declared `=None`:** `parse_parameter()` in
-  [mod_extensible_object.cc](modules/mod_extensible_object.cc) keeps a null
+  [mod_extensible_object.cc](../../modules/mod_extensible_object.cc) keeps a null
   default instead of dropping it, and `Cpp_function` (`cpp.cc`) accepts null for
   a parameter whose declared default is null. Upstream dropped the null, so an
   omitted parameter arrived as the type's empty value (`{}` for a dict, from the
@@ -344,7 +344,7 @@ library the shell links separately. Handled in
 Also note: MariaDB has no MySQL-style **args-separator** in `my_load_defaults`,
 and its signature takes 5 args (no `MEM_ROOT`). The option-file reading lives in
 `Option_file_loader`
-([option_file_loader.cc](mysqlshdk/shellcore/option_file_loader.cc)), a file of
+([option_file_loader.cc](../../mysqlshdk/shellcore/option_file_loader.cc)), a file of
 the port's own, so that `Shell_options::handle_mycnf_options()` stays a short
 call site in an upstream file. On MariaDB it finds the config/cmdline boundary by
 pointer identity instead of scanning for `----args-separator----`.
@@ -360,7 +360,7 @@ pointer identity instead of scanning for `----args-separator----`.
   target on macOS (the server's
   own reads `osx10.21`) and `MariaDB Server`; a build against a server tree of
   one's own keeps that tree's values
-- `mysqlsh --help`
+- `mariadb-shell --help`
 - Classic-protocol connect (e.g. to an unreachable host) → proper libmariadb
   error (`Error 2002: Can't connect to server`), no crash
 - `ninja all` — clean
@@ -419,7 +419,7 @@ build now produces `run_unit_tests` (and `mariadb-shell-rec`) cleanly. The suite
 - **SSH tests against a MariaDB target**: the `shell_ssh_*_norecord.py` tests
   need an sshd with a server behind it, given by `SSH_URI`, `SSH_USER_URI` and
   `MYSQL_OVER_SSH_URI`. The image
-  ([unittest/data/docker/sshd_pw_login/Dockerfile](unittest/data/docker/sshd_pw_login/Dockerfile))
+  ([unittest/data/docker/sshd_pw_login/Dockerfile](../../unittest/data/docker/sshd_pw_login/Dockerfile))
   is `mariadb:11.4` plus openssh-server, where upstream's was a MySQL 8.0 one,
   and tcsh with a user whose login shell it is, for the remote-command tests;
   CI starts it for every test run. The `mysqlx` parts are gated with
@@ -474,7 +474,7 @@ unlike a python.org install (self-contained root). The Windows bundling logic in
 Python3_EXECUTABLE`), not the headers, so both layouts work; deriving from the
 headers lands on `<prefix>/include` and bundles empty `Lib`/`DLLs`. A python.org
 install is still preferred (it also ships `pip`/`ensurepip`, which vcpkg's does
-not — bootstrap those with `mysqlsh --pym ensurepip` / `get-pip.py`, or pre-stage
+not — bootstrap those with `mariadb-shell --pym ensurepip` / `get-pip.py`, or pre-stage
 `certifi`/`pyyaml`/`antlr4-python3-runtime`/`mcp` via `-DPYTHON_DEPS=<dir>`).
 This is the fallback: the release packages bundle Python built from source on
 every platform, Windows included (`-DWITH_PYTHON_SOURCE` in shell-release.yml,
@@ -931,7 +931,7 @@ message is a non-fatal notice as long as `/usr/include/linux` is present
 
 The `login-path` helper is built for both vendors, on every platform except
 Windows (upstream's own `if (WIN32)` in
-[mysql-secret-store/CMakeLists.txt](mysql-secret-store/CMakeLists.txt)). It is
+[mysql-secret-store/CMakeLists.txt](../../mysql-secret-store/CMakeLists.txt)). It is
 therefore the default credential helper on Linux, exactly as upstream, and
 `get_default_helper_name()` carries **no** MariaDB guard. macOS still defaults to
 `keychain` (that function tests `__APPLE__` first) with `login-path` merely
@@ -1072,7 +1072,7 @@ and `login-path` is used instead. Keeping the
 `dbus-run-session` / `gnome-keyring-daemon --unlock --components=secrets` setup in
 CI now buys **`secret-service` test coverage** rather than making the suites pass,
 which is why it has been kept rather than dropped. End-user setup instructions:
-[docs/CREDENTIAL_STORE.md](docs/CREDENTIAL_STORE.md).
+[docs/CREDENTIAL_STORE.md](../../docs/CREDENTIAL_STORE.md).
 
 The notes below still apply to `secret-service` whenever it is selected.
 
@@ -1220,7 +1220,7 @@ Upgrade-Checker tests were updated to match the generated SQL.
 
 On connect, the shell appends `sql_mode` to `session_track_system_variables`
 (`track_system_variable("sql_mode")` in
-[src/mysqlsh/mysql_shell.cc](src/mysqlsh/mysql_shell.cc)), and on MySQL it then
+[src/mysqlsh/mysql_shell.cc](../../src/mysqlsh/mysql_shell.cc)), and on MySQL it then
 trusts the OK packet's tracker for the cached `sql_mode` the SQL splitter and
 auto-completion use (`ANSI_QUOTES`, `NO_BACKSLASH_ESCAPES`): it never queries
 the server again.
@@ -1235,7 +1235,7 @@ which broke `SELECT "acte` + TAB completing to `"actest"` after
 `SET @@sql_mode='ANSI_QUOTES'`.
 
 So `ShellBaseSession::track_system_variable()`
-([mysqlshdk/shellcore/base_session.cc](mysqlshdk/shellcore/base_session.cc))
+([mysqlshdk/shellcore/base_session.cc](../../mysqlshdk/shellcore/base_session.cc))
 sets `m_tracking_sql_mode = false` when the server is MariaDB, a runtime vendor
 check rather than `MARIADB_BUILD`, since either build can connect to either
 server. The shell then refreshes as it does without tracking:
@@ -1251,7 +1251,7 @@ straight to a `mysql_*()` function crash when the session was never connected,
 where libmysqlclient returned safely.
 
 Concrete instance: `Session_impl::get_mysql_info()`
-([mysqlshdk/libs/db/mysql/session.h](mysqlshdk/libs/db/mysql/session.h)) called
+([mysqlshdk/libs/db/mysql/session.h](../../mysqlshdk/libs/db/mysql/session.h)) called
 `mysql_info(_mysql)` with no null guard, unlike every adjacent accessor
 (`get_ssl_cipher`, `get_server_version`, … all test `_mysql` first). With a mock
 session (`testing::Mock_mysql_session`, which never connects, so `_mysql == nullptr`),
@@ -1281,7 +1281,7 @@ leaked argv buffer (safemalloc "bytes lost" plus a SIGSEGV at exit, unless the
 buffer is recorded before the success check), and an unmasked password on stdout.
 
 So `Option_file_loader::load()`
-([mysqlshdk/shellcore/option_file_loader.cc](mysqlshdk/shellcore/option_file_loader.cc))
+([mysqlshdk/shellcore/option_file_loader.cc](../../mysqlshdk/shellcore/option_file_loader.cc))
 records the buffer when rc is 0 **or** 4 so it is always reclaimed, and handles
 `--print-defaults` itself: it strips the option from the argv handed to
 `my_load_defaults()` so mysys stays quiet, loads the defaults, then prints the
@@ -1364,7 +1364,7 @@ maintain, and no divergence between the two builds' on-disk layouts.
 ### 14.1 Single source of truth
 
 Every user-visible name derived from the product name lives in
-[mysqlshdk/libs/utils/shell_naming.h](mysqlshdk/libs/utils/shell_naming.h):
+[mysqlshdk/libs/utils/shell_naming.h](../../mysqlshdk/libs/utils/shell_naming.h):
 
 | Constant | Value |
 |---|---|
@@ -1384,18 +1384,18 @@ Every user-visible name derived from the product name lives in
 
 The CMake half of the same names is `INSTALL_LIBDIR` / `INSTALL_SHAREDIR` /
 `INSTALL_LIBEXECDIR` / `INSTALL_INCLUDEDIR` in the top-level
-[CMakeLists.txt](CMakeLists.txt) plus [cmake/packaging.cmake](cmake/packaging.cmake).
+[CMakeLists.txt](../../CMakeLists.txt) plus [cmake/packaging.cmake](../../cmake/packaging.cmake).
 **These must be changed together with the header** — the C++ resolves installed
 data at runtime by joining those same leaf names onto `MARIADB_SHELL_HOME`.
 
 ### 14.2 Environment variables — legacy fallback
 
 `MYSQLSH_*` became `MARIADB_SHELL_*`, but the old names are still honoured:
-`shcore::getenv_shell()` ([utils_general.cc](mysqlshdk/libs/utils/utils_general.cc))
+`shcore::getenv_shell()` ([utils_general.cc](../../mysqlshdk/libs/utils/utils_general.cc))
 looks up the `MARIADB_SHELL_`-prefixed name and, only if unset, retries under the
 `MYSQLSH_` prefix. Options that declare an `environment_variable` route through
 the same helper in
-[libs/utils/options.cc](mysqlshdk/libs/utils/options.cc) when the declared name
+[libs/utils/options.cc](../../mysqlshdk/libs/utils/options.cc) when the declared name
 carries the new prefix.
 
 The my.cnf reader likewise reads `[mariadb-shell]`, `[mysqlsh]` **and** the client
@@ -1420,7 +1420,7 @@ set themselves (`Shell_options`), so a `--ssl-mode` given after them stays.
 
 `bin/msh` is installed alongside the real binary as a short alias — a symlink on
 Unix, a `.cmd` shim on Windows (a symlink needs privileges the installer may not
-have). See `SHELL_BINARY_ALIASES` in [src/CMakeLists.txt](src/CMakeLists.txt).
+have). See `SHELL_BINARY_ALIASES` in [src/CMakeLists.txt](../../src/CMakeLists.txt).
 The install uses `install(CODE ...)` rather than `install(FILES ...)`: CPack's
 DESTDIR staging dereferences symlinks, which would ship an extra full copy of
 the ~12 MB binary. `man/msh.1` is a one-line `.so` stub pointing at
@@ -1438,14 +1438,14 @@ from upstream's `mysql-secret-store-<helper>` — MySQL Shell installs helpers
 under the old prefix into the same `/usr/bin`, so the names collided.
 
 The prefix is load-bearing, not cosmetic:
-`api::get_available_helpers()` ([api.cc](mysqlshdk/libs/secret-store-api/api.cc))
+`api::get_available_helpers()` ([api.cc](../../mysqlshdk/libs/secret-store-api/api.cc))
 finds helpers by scanning the shell's own binary folder for it and takes whatever
 follows as the helper name. Sharing the prefix with MySQL Shell in a shared
 bindir would have made *its* helpers appear as this shell's. It therefore lives
 in `shell_naming.h` as `k_secret_store_helper_prefix`, used by that scan, by
-`Helper::name()` ([helper.cc](mysql-secret-store/core/helper.cc)) for the name a
+`Helper::name()` ([helper.cc](../../mysql-secret-store/core/helper.cc)) for the name a
 helper reports about itself, and mirrored by `exec_name` in
-[mysql_secret_store.cmake](mysql-secret-store/cmake/mysql_secret_store.cmake),
+[mysql_secret_store.cmake](../../mysql-secret-store/cmake/mysql_secret_store.cmake),
 which every helper's `add_helper_executable()` goes through.
 
 Only the executables were renamed. The source directory `mysql-secret-store/`,
@@ -1454,10 +1454,33 @@ the `mysql::secret_store` namespace, the public header path
 convenience libraries keep their names, the same way §14.9 leaves the internal
 `mysqlsh` namespace alone.
 
-Nothing changes about *where* secrets live: the backend keys (login file
-records, secret-service attributes, keychain items) are derived from the secret
-ID, never from the executable name, so a helper renamed under a user's feet
-still finds what the old one stored. The user-facing
+The names under which secrets are stored are MariaDB Shell's own too, so a
+store that both shells use keeps their secrets apart:
+
+| Helper | Stored name | MySQL Shell's |
+|---|---|---|
+| `keychain` | creator code `MDBS`, kind `mariadb-shell <type>`, service of non-password secrets `mariadb-shell:/<type>` | `MYSH`, `mysql <type>`, `mysqlsh:/<type>` |
+| `login-path` | section of the shell's own secrets `[mariadb-shell+<type>:/<id>]` | `[mysqlsh+<type>:/<id>]` |
+| `windows-credential` | `MariaDB\|mariadb-secret-store-windows-credential\|<type>\|<id>` | `Oracle\|mysql-secret-store-windows-credential\|…` |
+| `secret-service` | attribute `secret_store=mariadb-secret-store-secret-service` | `mysql-secret-store-secret-service` |
+| all | internal secret IDs `mariadb-shell:` (reserved), e.g. `mariadb-shell:mfa-password:<factor>:<url>` | `mysqlsh:` |
+
+The keychain and login-path names and the internal prefix come from
+`k_secret_store_name` and `k_secret_store_keychain_creator_code` in
+`shell_naming.h`. The keychain helper finds and lists only items with its
+creator code, so that code alone separates the two shells there, connection
+passwords included. In `~/.mylogin.cnf` two kinds of entry stay shared on
+purpose: connection passwords, which are ordinary login paths that the `mysql`
+and `mariadb` clients read too, and SSH passwords and key passphrases
+(`[ssh://…]`, `[file:/…]` sections).
+
+These names changed without migration (the windows-credential and
+secret-service names in 26.8.0 and 26.9.3, the others after 26.12.2): a secret
+saved under an older name stays in the store, where MySQL Shell still finds
+its own, but MariaDB Shell no longer sees it and asks for it again. Changing
+any of these names again has the same effect.
+
+The user-facing
 `shell.options['credentialStore.helper']` values are the unprefixed names
 (`login-path`, `secret-service`, `keychain`, `windows-credential`) and are
 unaffected.
@@ -1470,12 +1493,12 @@ under that exact path (note the plural `plugins`, which is what made it a
 mysql-shell collision rather than a server-package one; MySQL and MariaDB servers
 use `lib/mysql/plugin`).
 
-`INSTALL_MYSQL_PLUGINS_DIR` in the top-level [CMakeLists.txt](CMakeLists.txt) is
+`INSTALL_MYSQL_PLUGINS_DIR` in the top-level [CMakeLists.txt](../../CMakeLists.txt) is
 the single definition. It is both the `install_bundled_binaries()` destination
-([src/CMakeLists.txt](src/CMakeLists.txt)) and, compiled in as
+([src/CMakeLists.txt](../../src/CMakeLists.txt)) and, compiled in as
 `DEFAULT_MYSQL_PLUGIN_DIR`, the default the shell resolves against its own home
 at run time in `shcore::get_default_mysql_plugin_dir()`
-([utils_file.cc](mysqlshdk/libs/utils/utils_file.cc)) — so the two packaging file
+([utils_file.cc](../../mysqlshdk/libs/utils/utils_file.cc)) — so the two packaging file
 lists are the only other places that spell the path out.
 
 What goes in it is the Connector/C's loadable auth plugins, the ones MariaDB's
@@ -1499,7 +1522,7 @@ Connector/C's `dialog` asks every question of the server but a first password
 one (PAM one-time codes, a retry after a wrong password) on raw stdin/stdout,
 unless the executable exports `mariadb_auth_dialog()`. The shell exports
 nothing; it registers its own `dialog` plugin instead
-([auth_plugins/dialog.cc](mysqlshdk/libs/db/mysql/auth_plugins/dialog.cc)),
+([auth_plugins/dialog.cc](../../mysqlshdk/libs/db/mysql/auth_plugins/dialog.cc)),
 once, before the first connection, where MySQL builds register their tracer.
 Connector/C keeps one plugin per name and looks there before loading a
 `dialog.so`, so the shell's is used, and `dialog.so` is not bundled; it asks
@@ -1560,10 +1583,10 @@ The value is the default of the `sandboxDir` shell option, built from
 `MARIADB_SHELL_USER_CONFIG_HOME` when it is set, else from
 `k_shell_user_config_dir_unix` (or the two Windows constants), plus
 `k_shell_sandbox_dir_name` in
-[shell_options.cc](mysqlshdk/shellcore/shell_options.cc). The sandbox plugin
+[shell_options.cc](../../mysqlshdk/shellcore/shell_options.cc). The sandbox plugin
 normally just reads `shell.options["sandboxDir"]`, but
 `default_sandbox_base_dir()` in
-[sandboxlib.py](python/plugins/sandbox/sandboxlib.py) duplicates the same default
+[sandboxlib.py](../../python/plugins/sandbox/sandboxlib.py) duplicates the same default
 as a fallback for when the option is unavailable (unit tests, plugin loaded
 outside the shell) — **the two must be changed together.**
 
@@ -1579,7 +1602,7 @@ A sandbox listens on `127.0.0.1` only (`bind_address`, plus `mysqlx_bind_address
 for MySQL), and `_set_root_password()` sets the password on every `root` row in
 `mysql.user`, which includes the `root@<hostname>` that `mariadb-install-db`
 creates. Both test harnesses (`deploy_sandbox_with_plugin()` in
-[mod_testutils.cc](unittest/test_utils/mod_testutils.cc) and the runner's own
+[mod_testutils.cc](../../unittest/test_utils/mod_testutils.cc) and the runner's own
 deploy in `scripts/run_unit_tests.py`) pass `bind_address=*` and
 `loose_mysqlx_bind_address=*` back, because tests may reach a server through the
 machine's hostname, which need not resolve to `127.0.0.1`.
@@ -1594,13 +1617,13 @@ regenerates the scripts only when `mariadbdPath` is given or the script is
 missing — never the `my.cnf`. Redeploy, or keep using the old path.
 
 The AdminAPI `dba.*Sandbox*` help text still documents `~/mysql-sandboxes`
-([mod_dba.cc](modules/adminapi/mod_dba.cc)), as does
+([mod_dba.cc](../../modules/adminapi/mod_dba.cc)), as does
 `DEFAULT_SANDBOX_DIR` in
-[mysql_gadgets/command/sandbox.py](python/packages/mysql_gadgets/command/sandbox.py);
+[mysql_gadgets/command/sandbox.py](../../python/packages/mysql_gadgets/command/sandbox.py);
 both are left out of MariaDB builds and were left untouched to keep the upstream
 diff small: the AdminAPI is compiled out by `HAVE_ADMIN_API`, and the
 `mysql_gadgets` package, which only the AdminAPI uses, is copied to the build
-tree but not installed ([python/CMakeLists.txt](python/CMakeLists.txt)).
+tree but not installed ([python/CMakeLists.txt](../../python/CMakeLists.txt)).
 
 ### 14.8 Help text
 
@@ -1612,14 +1635,14 @@ connects to: the `mysql` module and `ClassicSession`, `mysql.ErrorCode`, the
 connection topics, the Command Line and Extension Objects topics,
 `shell.version`, `shell.register_sql_handler()`, the `\connect`, `\exit`,
 `\quit` and `\history` commands, and the `plugins` plugin
-([init.py](python/plugins/plugins_plugin/init.py),
-[repositories.py](python/packages/mysqlsh/plugin_manager/repositories.py)).
+([init.py](../../python/plugins/plugins_plugin/init.py),
+[repositories.py](../../python/packages/mysqlsh/plugin_manager/repositories.py)).
 The protocol is named only where it is the point, as "the MariaDB client/server
-protocol" (`\connect --mc`); elsewhere a session is simply "to a MariaDB server".
+protocol" (`\connect --mc` on builds with the X protocol); elsewhere a session is simply "to a MariaDB server".
 
 Without X Protocol (`HAVE_X_PROTOCOL` undefined), the `Row` and `Column` classes
 are listed under the `mysql` module instead of the ShellAPI category
-([base_resultset.cc](modules/devapi/base_resultset.cc)): upstream puts them at
+([base_resultset.cc](../../modules/devapi/base_resultset.cc)): upstream puts them at
 the top because X DevAPI results share them, and here only `mysql` results
 return them. `\? Row` still finds them; the API Reference calls them
 `mysql.Row` and `mysql.Column`.
@@ -1666,19 +1689,12 @@ JavaScript-enabled text.
   renamed (§14.4).
 - Test-harness-only variables: `MYSQLSH_TEST_HOME`, `MYSQLSH_S3_*`,
   `MYSQLSH_AWS_*`.
-- The names of stored secrets: the keychain helper's service `mysqlsh:/<type>`,
-  creator `MYSH` and kind `mysql <type>`, the login-path helper's
-  `mysqlsh+<type>` scheme, and the shell's internal secret IDs `mysqlsh:` and
-  `mysqlsh:mfa-password:`. Renaming them would orphan every password saved
-  before; the price is that the keychain and login-path stores are shared with
-  MySQL Shell. (The secret-service and windows-credential helpers took the new
-  helper prefix in their stored names in 26.8.0.)
 - A load still drops temporary tables marked with MySQL Shell's comment
   `mysqlsh-tmp-218ffeec-…`, left by an interrupted load of an older version.
 
 Note that the Windows installer GUIDs *were* changed
-([cmake/packaging.cmake](cmake/packaging.cmake),
-[cmake/WIX.template.in](cmake/WIX.template.in)): MariaDB Shell is a separate
+([cmake/packaging.cmake](../../cmake/packaging.cmake),
+[cmake/WIX.template.in](../../cmake/WIX.template.in)): MariaDB Shell is a separate
 product, so `CPACK_WIX_UPGRADE_GUID` and the `UpdatePath` component GUID both
 differ from MySQL Shell's. The MSI therefore never sees an installed MySQL Shell
 as an upgradeable predecessor, the two can coexist, and uninstalling one does not
@@ -1712,7 +1728,7 @@ shell launch hang rather than fail loudly.
 The shell talks to both vendors, so the product name baked into a prompt theme
 is not necessarily the server's. `%vendor%` (set in
 `Base_shell::update_prompt_variables()`,
-[mysqlshdk/shellcore/base_shell.cc](mysqlshdk/shellcore/base_shell.cc)) resolves
+[mysqlshdk/shellcore/base_shell.cc](../../mysqlshdk/shellcore/base_shell.cc)) resolves
 to the vendor the **connected server** reports — `ISession::get_server_vendor()`,
 i.e. `MariaDB` or `MySQL` — and falls back to `shcore::k_shell_vendor_name`
 (`MariaDB`) while no session is open. Like the other connection-derived
@@ -1731,13 +1747,13 @@ The sample set also gains `prompt_256_nerd-fonts.json` and
 Fonts (github.com/ryanoasis/nerd-fonts) supersedes the Powerline and
 awesome-terminal-fonts patched fonts the `_256pl` / `_256pl+aw` themes need.
 Like those, they are opt-in — `pick_prompt_theme()`
-([src/mysqlsh/main.cc](src/mysqlsh/main.cc)) only ever auto-selects a theme
+([src/mysqlsh/main.cc](../../src/mysqlsh/main.cc)) only ever auto-selects a theme
 that needs no patched font.
 
 Without a theme (`MARIADB_SHELL_PROMPT_THEME` empty, or naming a file that is
 missing or not valid JSON), the shell shows its plain prompt, which upstream
 spells `mysql-sql [schema]>`/`mysql-py>`: `Prompt_manager`'s default style
-([src/mysqlsh/prompt_manager.cc](src/mysqlsh/prompt_manager.cc)), and
+([src/mysqlsh/prompt_manager.cc](../../src/mysqlsh/prompt_manager.cc)), and
 `Base_shell::prompt()` for shells without a prompt manager. Both take the first
 word from `shcore::k_shell_plain_prompt_prefix` instead: `mariadb-sql [shop]>`,
 `mariadb-py>`, as `prompt_classic.json` does.
@@ -1766,9 +1782,9 @@ Each kind now has one name, the Python class that scripts catch, in both builds:
 | a plugin's Python exception | its class, `KeyError: …` | its class | the same exception |
 
 - The exception types: `Exception::mysql_error_with_code[_and_state]()`
-  ([mysqlshdk/include/scripting/types.h](mysqlshdk/include/scripting/types.h))
+  ([mysqlshdk/include/scripting/types.h](../../mysqlshdk/include/scripting/types.h))
   and `Exception(message, code)`
-  ([mysqlshdk/scripting/types.cc](mysqlshdk/scripting/types.cc)). A plain
+  ([mysqlshdk/scripting/types.cc](../../mysqlshdk/scripting/types.cc)). A plain
   `shcore::Error` with a code already formatted as `Error <code>: …`.
 - Errors without a code: upstream prints the internal type of the exception
   (`ArgumentError: …`, `LogicError: …`, `MetadataError: …`, `ParserError: …`) on
@@ -1792,7 +1808,7 @@ Each kind now has one name, the Python class that scripts catch, in both builds:
   text: `RuntimeError: PluginError: …` for the plugin's own class, losing its
   attributes, `mysqlsh.Error` for a subclass of it, and a built-in exception with
   its text quoted again (`KeyError('x')` read `"'x'\n"`). `throw_python_error()`
-  ([mysqlshdk/scripting/python_types.cc](mysqlshdk/scripting/python_types.cc))
+  ([mysqlshdk/scripting/python_types.cc](../../mysqlshdk/scripting/python_types.cc))
   now keeps the exception object in the `shcore::Exception`
   (`python_exception()`), and `set_python_error()` raises that object again, so
   the caller gets the plugin's exception itself.
@@ -1801,13 +1817,13 @@ Each kind now has one name, the Python class that scripts catch, in both builds:
   exception that a plugin raises passes through with its class name as type, so
   a class named like the database type was taken for a database error.
 - `mysqlshdk::db::Error::format()`
-  ([mysqlshdk/libs/db/session.h](mysqlshdk/libs/db/session.h)), which
+  ([mysqlshdk/libs/db/session.h](../../mysqlshdk/libs/db/session.h)), which
   `main.cc` and `Mysql_shell::cmd_connect()` now call instead of building the
   same text themselves.
 - Python's `str()` holds no kind word, since the class name says it, as with
   Python's own `OSError` (`[Errno 2] No such file or directory`): `(1146) …`,
   `(53025) …`, and the message alone without a code (`Error.__str__`,
-  [python/packages/mysqlsh/__init__.py](python/packages/mysqlsh/__init__.py),
+  [python/packages/mysqlsh/__init__.py](../../python/packages/mysqlsh/__init__.py),
   which `DBError` now inherits). Places that show `str()` alone, such as an MCP
   tool error, no longer carry a `Shell Error: ` prefix. The code stays in
   parentheses, so code that looks for it, such as the VS Code extension's check
@@ -1825,7 +1841,7 @@ and the guides refer to them. `is_mysqlsh()` and its check are removed.
 A plugin's `mysqlsh.Error("message")`, without a code, printed as
 `Error: Shell Error: message` (`RuntimeError: Error: Shell Error: …` in Python
 mode): it stored `args` as `("message", None)`, which
-`get_code_and_msg()` ([mysqlshdk/scripting/python_context.cc](mysqlshdk/scripting/python_context.cc))
+`get_code_and_msg()` ([mysqlshdk/scripting/python_context.cc](../../mysqlshdk/scripting/python_context.cc))
 does not read, so the shell printed the Python exception as such.
 `Error.__init__` now stores `(None, "message")`, and the error is a
 `mysqlsh.Error` without a code: `Error: message` on the command line, and the
@@ -1842,7 +1858,7 @@ Upstream maps a column declared `"type": "float"` to `Type::Double` and has no
 decimal type, so a SQL handler could return an exact amount only as a double,
 losing digits (`1.2345678901234568e16`), or as a string, printed as text and as
 a JSON string. `db_type()`
-([mysqlshdk/shellcore/custom_result.cc](mysqlshdk/shellcore/custom_result.cc))
+([mysqlshdk/shellcore/custom_result.cc](../../mysqlshdk/shellcore/custom_result.cc))
 now maps `float` to `Type::Float` and the new `decimal` to `Type::Decimal`,
 both numeric (`NUM` flag, right-aligned), so the printer formats them as it does
 server columns: a float with float precision, a decimal as its exact text, which
@@ -1862,13 +1878,13 @@ code and message only, so `DBError.sqlstate` is always `None`, and
 state, so a query error that a plugin lets through, or a `DBError` it raises
 with a SQLSTATE, prints without it (`MySQL Error 1146: …`).
 On the way the error also passes through `Cpp_object_bridge::call_function()`
-([mysqlshdk/scripting/types/cpp.cc](mysqlshdk/scripting/types/cpp.cc)) and the
+([mysqlshdk/scripting/types/cpp.cc](../../mysqlshdk/scripting/types/cpp.cc)) and the
 `CATCH_AND_TRANSLATE` macros
-([modules/mysqlxtest_utils.h](modules/mysqlxtest_utils.h)), which also dropped it.
+([modules/mysqlxtest_utils.h](../../modules/mysqlxtest_utils.h)), which also dropped it.
 All four now carry it: `set_shell_error()` takes the SQLSTATE and passes it as
 the third argument of `DBError`, and `throw_if_mysqlsh_error()` reads
 `DBError.sqlstate` back
-([mysqlshdk/scripting/python_context.cc](mysqlshdk/scripting/python_context.cc)).
+([mysqlshdk/scripting/python_context.cc](../../mysqlshdk/scripting/python_context.cc)).
 `str(DBError)` has no SQLSTATE: `(1146) …` (§14.12).
 
 ### 15.3 UTF-8 locale fallback
@@ -1877,7 +1893,7 @@ Upstream sets `LC_ALL` to `en_US.UTF-8` at startup, in the process and its
 environment, and warns on every run where that locale isn't installed, as in
 slim container images, leaving the process in the `C` locale.
 `shcore::set_utf8_locale()`
-([mysqlshdk/libs/utils/utils_general.cc](mysqlshdk/libs/utils/utils_general.cc)),
+([mysqlshdk/libs/utils/utils_general.cc](../../mysqlshdk/libs/utils/utils_general.cc)),
 called by `main()` and the test harness (`unittest/test_main.cc`), falls back
 to `C.UTF-8`, which glibc 2.35 and later have built in, and warns only when
 neither exists; `LC_ALL` is then `C`, the locale the process is in.
@@ -1889,6 +1905,21 @@ character, so a path with spaces runs only in double quotes. Upstream's
 completion took everything after the command as an unquoted path: it offered a
 path with spaces without quotes, which then failed to open, and completed
 nothing after an opening quote. `Shell_command_provider::complete_source_path()`
-([src/mysqlsh/mysql_shell.cc](src/mysqlsh/mysql_shell.cc)) looks the path up
+([src/mysqlsh/mysql_shell.cc](../../src/mysqlsh/mysql_shell.cc)) looks the path up
 without a typed `"` or `'` and gives back in `"` every completion that was
 quoted or contains whitespace, closed for a file and open for a directory.
+
+### 15.5 `*SECRET*` in the default ignore patterns
+
+`history.sql.ignorePattern` (also `--histignore`, which the system log uses
+too) and `logSql.ignorePatternUnsafe` default to
+`*IDENTIFIED*:*PASSWORD*:*SECRET*`; upstream's default has no `*SECRET*`. It
+keeps the REST statements that take an `APP SECRET` (`CREATE` and `ALTER REST
+AUTH APP`) out of the history, the system log and the SQL log, as
+`*IDENTIFIED*` does for `CREATE REST USER ... IDENTIFIED BY`
+([mysqlshdk/shellcore/shell_options.cc](../../mysqlshdk/shellcore/shell_options.cc)).
+The statements the REST module runs for them write the app secret and the
+password hash with `sql::Value::secret()`
+([mysqlshdk/libs/mrs/sql.h](../../mysqlshdk/libs/mrs/sql.h)), between the
+`/*((*/ ... /*))*/` markers that the SQL log shows as `****`.
+

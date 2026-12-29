@@ -227,6 +227,70 @@ TEST_F(Mysqlsh_misc, export_help) {
   MY_EXPECT_CMD_OUTPUT_NOT_CONTAINS("--export-help");
 }
 
+TEST_F(Mysqlsh_misc, help_options_wording) {
+  // Option help that depends on what the build has
+  execute({_mysqlsh, "--help", nullptr});
+
+#ifdef HAVE_X_PROTOCOL
+  MY_EXPECT_CMD_OUTPUT_CONTAINS(
+      "Start in SQL mode, auto-detecting the\n"
+      "                                   protocol to use");
+#else
+  MY_EXPECT_CMD_OUTPUT_CONTAINS(
+      "  --sql                            Start in SQL mode.\n");
+#endif
+
+  // --sqlc only exists to pick the classic protocol over X
+#ifdef HAVE_X_PROTOCOL
+  MY_EXPECT_CMD_OUTPUT_CONTAINS(
+      "  --sqlc                           Start in SQL mode using a classic "
+      "session.\n");
+#else
+  MY_EXPECT_CMD_OUTPUT_NOT_CONTAINS("--sqlc");
+  wipe_out();
+
+  execute({_mysqlsh, "--sqlc", "-e", "print(1)", nullptr});
+  MY_EXPECT_CMD_OUTPUT_CONTAINS("unknown option --sqlc");
+  wipe_out();
+  execute({_mysqlsh, "--help", nullptr});
+#endif
+
+  // --mc only exists to pick the classic protocol over X; --mysql stays
+#ifdef HAVE_X_PROTOCOL
+  MY_EXPECT_CMD_OUTPUT_CONTAINS("  --mc, --mysql ");
+#else
+  MY_EXPECT_CMD_OUTPUT_CONTAINS("  --mysql ");
+  MY_EXPECT_CMD_OUTPUT_NOT_CONTAINS("--mc");
+  wipe_out();
+
+  execute({_mysqlsh, "--mc", "-e", "print(1)", nullptr});
+  MY_EXPECT_CMD_OUTPUT_CONTAINS("unknown option --mc");
+  wipe_out();
+  execute({_mysqlsh, "--help", nullptr});
+#endif
+
+#ifdef HAVE_X_PROTOCOL
+  MY_EXPECT_CMD_OUTPUT_CONTAINS(
+      "Enable LOAD DATA LOCAL INFILE. (classic\n"
+      "                                   protocol only). Boolean option\n");
+#else
+  MY_EXPECT_CMD_OUTPUT_CONTAINS(
+      "Enable LOAD DATA LOCAL INFILE. Boolean option\n");
+#endif
+
+  // the RSA key exchange is not specific to MySQL 8.0 (MariaDB has the
+  // plugins too)
+  MY_EXPECT_CMD_OUTPUT_CONTAINS(
+      "  --server-public-key-path=<p>     The path name to a file containing a\n"
+      "                                   client-side copy of the public key "
+      "required\n"
+      "                                   by the server for RSA key pair-based\n"
+      "                                   password exchange. Used by the\n"
+      "                                   sha256_password and "
+      "caching_sha2_password\n");
+  MY_EXPECT_CMD_OUTPUT_NOT_CONTAINS("MySQL 8.0");
+}
+
 #ifdef HAVE_JS
 TEST_F(Mysqlsh_misc, autocompletion_options) {
   execute({_mysqlsh, "--js", "-e",

@@ -436,7 +436,7 @@ Shell_test_json_validator Shell_test_output_handler::stdout_as_json() {
 }
 
 void Shell_core_test_wrapper::connect_classic(const std::string &schema) {
-  execute("\\connect --mc " + _mysql_uri +
+  execute("\\connect --mysql " + _mysql_uri +
           (schema.empty() ? "" : "/" + schema));
 }
 

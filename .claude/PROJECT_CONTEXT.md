@@ -11,7 +11,7 @@ MariaDB Shell (`mariadb-shell`, alias `msh`) is a fork of MySQL Shell. It is bui
 | `docs-ref/content/` | GitBook source of the reference docs (`community/mariadb-shell/`, `community/mariadb-rest-service/`; page tree in `SUMMARY.md`) |
 | `mysqlshdk/libs/mrs/antlr_grammar/` | ANTLR reference grammar of REST SQL + scripts for its railroad diagrams and the reference's rule blocks (npm `docs-ref:mrs-diagrams`, `docs-ref:mrs-grammar-docs`) |
 | `docs-ref/` (rest) | Docusaurus offline preview, copied from ai-plugins; `npm run docs-ref` from the repo root |
-| `MARIADB_PORT.md`, `MARIADB_DUMP_LOAD.md` | Engineering records of the port and of dump/load; sources for the docs |
+| `docs/dev/MARIADB_PORT.md`, `docs/dev/MARIADB_DUMP_LOAD.md` | Engineering records of the port and of dump/load; sources for the docs |
 | `bld/` | The local build (`bld/bin/mariadb-shell`), used to check help text and docs examples |
 | `src/lsp-server/`, `cmake/lsp_server.cmake` | The lsp-server submodule (`mariadb-lsp`, the SQL language server) and its build; see [context/lsp-server.md](context/lsp-server.md) |
 | `python/packages/mysqlsh/task_manager.py`, `python/plugins/task_plugin/` | Background tasks shared by every plugin, and the `task` global object; see [context/task-manager.md](context/task-manager.md) |

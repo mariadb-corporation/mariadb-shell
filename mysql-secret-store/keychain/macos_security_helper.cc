@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2018, 2025, Oracle and/or its affiliates.
+ * Copyright (c) 2026, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -29,6 +30,7 @@
 #include <string_view>
 #include <utility>
 
+#include "mysqlshdk/libs/utils/shell_naming.h"
 #include "mysqlshdk/libs/utils/utils_general.h"
 #include "mysqlshdk/libs/utils/utils_string.h"
 
@@ -42,7 +44,8 @@ namespace keychain {
 
 namespace {
 
-constexpr std::string_view k_mysqlsh_scheme = "mysqlsh:/";
+const std::string k_shell_scheme =
+    std::string{shcore::k_secret_store_name} + ":/";
 constexpr std::string_view k_password_type = "password";
 
 void handle_find_exception(const Helper_exception &ex) {
@@ -97,7 +100,7 @@ void Macos_security_helper::erase(const common::Secret_id &id) {
 
 void Macos_security_helper::list(std::vector<common::Secret_id> *secrets,
                                  std::optional<std::string> secret_type) {
-  const std::string mysqlsh_scheme{k_mysqlsh_scheme};
+  const std::string shell_scheme{k_shell_scheme};
 
   for (auto &entry : m_invoker.list()) {
     std::string id;
@@ -109,7 +112,7 @@ void Macos_security_helper::list(std::vector<common::Secret_id> *secrets,
         id = entry.account + entry.service;
       }
     } else {
-      if (entry.service != mysqlsh_scheme + entry.type) {
+      if (entry.service != shell_scheme + entry.type) {
         throw Helper_exception{"Invalid entry detected"};
       }
 
@@ -139,8 +142,8 @@ Security_invoker::Entry Macos_security_helper::get_entry(
     }
   } else {
     entry.account = id.id;
-    entry.service.reserve(k_mysqlsh_scheme.length() + id.secret_type.length());
-    entry.service = k_mysqlsh_scheme;
+    entry.service.reserve(k_shell_scheme.length() + id.secret_type.length());
+    entry.service = k_shell_scheme;
     entry.service += id.secret_type;
   }
 

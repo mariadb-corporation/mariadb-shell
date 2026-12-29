@@ -17,8 +17,8 @@ shell.storeCredential(credential_url, {
 });
 let stored = JSON.parse(testutil.catFile(credential_file));
 EXPECT_EQ("password1", stored.find(secret => secret.SecretType === "password" && secret.SecretID === credential_url).Secret);
-EXPECT_EQ("password2", stored.find(secret => secret.SecretType === "generic" && secret.SecretID === "mysqlsh:mfa-password:2:mfa@host").Secret);
-EXPECT_EQ("password3", stored.find(secret => secret.SecretType === "generic" && secret.SecretID === "mysqlsh:mfa-password:3:mfa@host").Secret);
+EXPECT_EQ("password2", stored.find(secret => secret.SecretType === "generic" && secret.SecretID === "mariadb-shell:mfa-password:2:mfa@host").Secret);
+EXPECT_EQ("password3", stored.find(secret => secret.SecretType === "generic" && secret.SecretID === "mariadb-shell:mfa-password:3:mfa@host").Secret);
 
 //@<> Delete all stored MFA factors
 shell.deleteCredential(credential_url);
@@ -33,7 +33,7 @@ shell.storeCredential(unnormalized_credential_url, {
   password2: "password2"
 });
 stored = JSON.parse(testutil.catFile(credential_file));
-EXPECT_EQ("password2", stored.find(secret => secret.SecretType === "generic" && secret.SecretID === "mysqlsh:mfa-password:2:" + normalized_credential_url).Secret);
+EXPECT_EQ("password2", stored.find(secret => secret.SecretType === "generic" && secret.SecretID === "mariadb-shell:mfa-password:2:" + normalized_credential_url).Secret);
 shell.deleteCredential(unnormalized_credential_url);
 stored = JSON.parse(testutil.catFile(credential_file));
 EXPECT_EQ(0, stored.filter(secret => secret.SecretID === normalized_credential_url || secret.SecretID.endsWith(":" + normalized_credential_url)).length);

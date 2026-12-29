@@ -168,8 +168,8 @@ class Fake_backup : public Schema_backup {
 constexpr const char *k_script = R"(
 CREATE SCHEMA /*<msm:schema_prefix>*/mariadb_rest_service/*<msm:schema_postfix>*/;
 DELIMITER %%
-DROP PROCEDURE IF EXISTS `msm_update_4.1.6_to_5.0.0`%%
-CREATE PROCEDURE `msm_update_4.1.6_to_5.0.0`()
+DROP PROCEDURE IF EXISTS `msm_update_4.1.6_to_5.0.1`%%
+CREATE PROCEDURE `msm_update_4.1.6_to_5.0.1`()
 BEGIN
 END%%
 DELIMITER ;
@@ -225,7 +225,7 @@ TEST_F(Mrs_schema_deployment, fresh_deployment) {
   Script_deployer deployer(dir(), &log);
 
   EXPECT_EQ(
-      "Deployment of `mariadb_rest_service` version 5.0.0 completed "
+      "Deployment of `mariadb_rest_service` version 5.0.1 completed "
       "successfully.",
       deployer.deploy(&session, true));
   EXPECT_EQ(1, session.scripts_run);
@@ -240,7 +240,7 @@ TEST_F(Mrs_schema_deployment, fresh_deployment) {
             session.last_script.find("CREATE SCHEMA mariadb_rest_service;"));
   EXPECT_TRUE(log.has(
       "INFO - Starting deployment of database schema "
-      "`mariadb_rest_service` using version 5.0.0 ..."));
+      "`mariadb_rest_service` using version 5.0.1 ..."));
   EXPECT_TRUE(log.has("INFO - Running SQL script `"));
 }
 
@@ -252,7 +252,7 @@ TEST_F(Mrs_schema_deployment, prefixed_schema) {
   Script_deployer deployer(dir());
 
   EXPECT_EQ(
-      "Deployment of `acme_mariadb_rest_service_eu` version 5.0.0 completed "
+      "Deployment of `acme_mariadb_rest_service_eu` version 5.0.1 completed "
       "successfully.",
       deployer.deploy(&session, true));
   EXPECT_NE(std::string::npos,
@@ -291,7 +291,7 @@ TEST_F(Mrs_schema_deployment, update_with_backup) {
 
   EXPECT_EQ(
       "Completed the update of `mariadb_rest_service` version 4.1.6 "
-      "to 5.0.0 successfully.",
+      "to 5.0.1 successfully.",
       deployer.deploy(&session, true));
   EXPECT_TRUE(backup.created);
   EXPECT_TRUE(backup.discarded);
@@ -317,7 +317,7 @@ TEST_F(Mrs_schema_deployment, versions_that_cannot_be_updated) {
 
   EXPECT_EQ(
       "Update of database schema `mariadb_rest_service` to version "
-      "5.0.0 requested but the version 4.1.5 cannot be updated.",
+      "5.0.1 requested but the version 4.1.5 cannot be updated.",
       message_of([&] { deployer.deploy(&session, true); }));
 
   // msm compares with the last updatable version, not the target
@@ -339,7 +339,7 @@ TEST_F(Mrs_schema_deployment, schema_not_managed_by_msm) {
 
   EXPECT_EQ(
       "Deployment or update of database schema `mariadb_rest_service` "
-      "using version 5.0.0 requested but the schema is not managed by MSM.",
+      "using version 5.0.1 requested but the schema is not managed by MSM.",
       message_of([&] { deployer.deploy(&session, true); }));
 }
 
@@ -350,7 +350,7 @@ TEST_F(Mrs_schema_deployment, missing_deployment_script) {
 
   EXPECT_EQ(
       "Deployment or update of database schema `mariadb_rest_service` "
-      "using version 5.0.0 requested but there is no deployment script "
+      "using version 5.0.1 requested but there is no deployment script "
       "available for this version.",
       message_of([&] { deployer.deploy(&session, true); }));
   EXPECT_TRUE(log.has("ERROR - Deployment or update"));
@@ -381,7 +381,7 @@ TEST_F(Mrs_schema_deployment, failed_update_is_restored_from_the_backup) {
   const auto message = message_of([&] { deployer.deploy(&session, true); });
   EXPECT_TRUE(message.starts_with(
       "An error occurred while updating the database schema "
-      "`mariadb_rest_service` to version 5.0.0. The schema has been "
+      "`mariadb_rest_service` to version 5.0.1. The schema has been "
       "restored back to version 4.1.6. Failed to run the SQL script.\nboom"))
       << message;
   EXPECT_TRUE(session.ran("DROP SCHEMA IF EXISTS"));
@@ -443,7 +443,7 @@ TEST_F(Mrs_schema_deployment, schema_deployed_while_waiting_for_the_lock) {
 
   EXPECT_EQ(
       "Deployment or update of database schema `mariadb_rest_service` using "
-      "version 5.0.0 requested but the schema is already on the requested "
+      "version 5.0.1 requested but the schema is already on the requested "
       "version. No changes performed.",
       deployer.deploy(&session, true));
   EXPECT_EQ(0, session.scripts_run);
@@ -461,7 +461,7 @@ TEST_F(Mrs_schema_deployment, failed_update_without_backup_keeps_the_schema) {
   const auto message = message_of([&] { deployer.deploy(&session, true); });
   EXPECT_TRUE(message.starts_with(
       "An error occurred while updating the database schema "
-      "`mariadb_rest_service` to version 5.0.0. Failed to run the SQL "
+      "`mariadb_rest_service` to version 5.0.1. Failed to run the SQL "
       "script.\nboom"))
       << message;
   EXPECT_FALSE(session.ran("DROP SCHEMA"));

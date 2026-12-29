@@ -66,9 +66,9 @@ while res.next_result():
 EXPECT_EQ(["The REST metadata is not configured, so there is nothing to remove.",
            "REST metadata configured successfully.",
            "REST SERVICE `/svc` dropped successfully."], infos)
-EXPECT_EQ("5.0.0", query_one("SELECT CONCAT(major, '.', minor, '.', patch) FROM mariadb_rest_service.msm_schema_version"))
+EXPECT_EQ("5.0.1", query_one("SELECT CONCAT(major, '.', minor, '.', patch) FROM mariadb_rest_service.msm_schema_version"))
 EXPECT_EQ(["mariadb_rest_service_admin", "mariadb_rest_service_data_provider", "mariadb_rest_service_dev", "mariadb_rest_service_meta_provider", "mariadb_rest_service_schema_admin", "mariadb_rest_service_user"], roles_like("mariadb_rest_service_%"))
-EXPECT_EQ([["mariadb_rest_service", "5.0.0", "YES"]], rest_rows("SHOW REST METADATA SCHEMAS"))
+EXPECT_EQ([["mariadb_rest_service", "5.0.1", "YES"]], rest_rows("SHOW REST METADATA SCHEMAS"))
 # MySQL's mysql_tasks role is not created
 EXPECT_EQ([], roles_like("mysql_task%"))
 rest("CREATE REST SERVICE /default")
@@ -89,8 +89,8 @@ rest("CREATE REST SERVICE /acme")
 EXPECT_EQ([["/acme", "ENABLED", "NO", ""]], rest_rows("SHOW REST SERVICES"))
 EXPECT_EQ(1, query_one("SELECT COUNT(*) FROM acme_mariadb_rest_service_eu.service"))
 EXPECT_EQ(1, query_one("SELECT COUNT(*) FROM mariadb_rest_service.service"))
-EXPECT_EQ([["acme_mariadb_rest_service_eu", "5.0.0", "YES"], ["mariadb_rest_service", "5.0.0", "NO"]], rest_rows("SHOW REST METADATA SCHEMAS"))
-EXPECT_EQ([{"schema_name": "acme_mariadb_rest_service_eu", "version": "5.0.0", "current": True}, {"schema_name": "mariadb_rest_service", "version": "5.0.0", "current": False}], json.loads(rest("SHOW REST METADATA SCHEMAS FORMAT=JSON").fetch_one()[0]))
+EXPECT_EQ([["acme_mariadb_rest_service_eu", "5.0.1", "YES"], ["mariadb_rest_service", "5.0.1", "NO"]], rest_rows("SHOW REST METADATA SCHEMAS"))
+EXPECT_EQ([{"schema_name": "acme_mariadb_rest_service_eu", "version": "5.0.1", "current": True}, {"schema_name": "mariadb_rest_service", "version": "5.0.1", "current": False}], json.loads(rest("SHOW REST METADATA SCHEMAS FORMAT=JSON").fetch_one()[0]))
 
 #@<> A session that chose nothing uses the default name while it is visible
 other = shell.open_session(__sandbox_uri1)
@@ -137,7 +137,7 @@ EXPECT_THROWS(lambda: rest("SHOW REST METADATA STATUS", other), "There are sever
 # Metadata the session has not chosen still counts: an IF EXISTS removal
 # fails as the other statements do, rather than leave endpoints behind
 EXPECT_THROWS(lambda: rest("DROP REST SERVICE IF EXISTS /svc", other), "There are several REST metadata schemas")
-EXPECT_EQ([["acme_mariadb_rest_service_eu", "5.0.0", "NO"], ["beta_mariadb_rest_service", "5.0.0", "NO"]], rest_rows("SHOW REST METADATA SCHEMAS", other))
+EXPECT_EQ([["acme_mariadb_rest_service_eu", "5.0.1", "NO"], ["beta_mariadb_rest_service", "5.0.1", "NO"]], rest_rows("SHOW REST METADATA SCHEMAS", other))
 rest("USE REST METADATA SCHEMA beta_mariadb_rest_service", other)
 EXPECT_EQ([], rest_rows("SHOW REST SERVICES", other))
 EXPECT_EQ("beta_mariadb_rest_service", status_schema(other))
@@ -151,17 +151,71 @@ session.run_sql("CREATE USER tenant@'%' IDENTIFIED BY 'tenantpwd'")
 session.run_sql("GRANT acme_mariadb_rest_service_admin_eu TO tenant@'%'")
 session.run_sql("SET DEFAULT ROLE acme_mariadb_rest_service_admin_eu FOR tenant@'%'")
 tenant = shell.open_session(f"tenant:tenantpwd@localhost:{__mysql_sandbox_port1}")
-EXPECT_EQ([["acme_mariadb_rest_service_eu", "5.0.0", "YES"]], rest_rows("SHOW REST METADATA SCHEMAS", tenant))
+EXPECT_EQ([["acme_mariadb_rest_service_eu", "5.0.1", "YES"]], rest_rows("SHOW REST METADATA SCHEMAS", tenant))
 EXPECT_EQ("acme_mariadb_rest_service_eu", status_schema(tenant))
 EXPECT_EQ([["/acme", "ENABLED", "NO", ""]], rest_rows("SHOW REST SERVICES", tenant))
 rest("CREATE REST SERVICE /tenant", tenant)
 EXPECT_EQ(2, query_one("SELECT COUNT(*) FROM acme_mariadb_rest_service_eu.service"))
 tenant.close()
 
+#@<> A schema deployed with 5.0.0 is updated to the current version
+# The released 5.0.0 deployment script, with the prefix zeta_
+import os, tempfile
+project = os.path.join(__test_home_path, "..", "mysqlshdk", "libs", "mrs", "db_schema", "mariadb_rest_service.msm.project")
+with open(os.path.join(project, "releases", "deployment", "mariadb_rest_service_deployment_5.0.0.sql"), encoding="utf-8") as f:
+    script = f.read().replace("/*<msm:schema_prefix>*/", "zeta_").replace("/*<msm:schema_postfix>*/", "")
+script_file = os.path.join(tempfile.mkdtemp(), "zeta_5.0.0.sql")
+with open(script_file, "w", encoding="utf-8") as f:
+    f.write(script)
+testutil.import_data(__sandbox_uri1, script_file)
+EXPECT_EQ("5.0.0", query_one("SELECT CONCAT(major, '.', minor, '.', patch) FROM zeta_mariadb_rest_service.msm_schema_version"))
+
+rest("USE REST METADATA SCHEMA zeta_mariadb_rest_service")
+EXPECT_EQ("REST metadata configured successfully.", rest_info("CONFIGURE REST METADATA UPDATE IF AVAILABLE"))
+EXPECT_EQ("5.0.1", query_one("SELECT CONCAT(major, '.', minor, '.', patch) FROM zeta_mariadb_rest_service.msm_schema_version"))
+# msm's metadata VIEW was called msm_schema_diagrams in 5.0.0
+EXPECT_EQ(["msm_metadata"], [row[0] for row in session.run_sql("SELECT TABLE_NAME FROM information_schema.VIEWS WHERE TABLE_SCHEMA = 'zeta_mariadb_rest_service' AND TABLE_NAME LIKE 'msm\\_%' AND TABLE_NAME <> 'msm_schema_version'").fetch_all()])
+
+#@<> The status cleanup takes only identifier names and counter columns from the daemon
+# The list of status variables comes from rest_daemon.attributes, which the
+# daemon account writes, and the hourly rest_daemon_status_cleanup event runs
+# the downsampling with it as the account that deployed the schema
+daemon_id = "99000000-0000-0000-0000-000000000000"
+
+def set_status_variables(variables):
+    session.run_sql("UPDATE zeta_mariadb_rest_service.rest_daemon SET attributes = ? WHERE id = ?", [json.dumps({"statusVariables": variables}), daemon_id])
+
+def add_status_rows():
+    session.run_sql("INSERT INTO zeta_mariadb_rest_service.rest_daemon_status (rest_daemon_id, status_time, timespan, http_requests_get, details) VALUES (?, NOW() - INTERVAL 3 DAY, 1000, 2, '{\"restReturnedItems\": 5}'), (?, NOW() - INTERVAL 3 DAY, 1000, 3, '{\"restReturnedItems\": 7}')", [daemon_id, daemon_id])
+
+def downsampled_rows():
+    return [list(row) for row in session.run_sql("SELECT `timespan`, http_requests_get, CAST(JSON_EXTRACT(details, '$.restReturnedItems') AS UNSIGNED) FROM zeta_mariadb_rest_service.rest_daemon_status WHERE rest_daemon_id = ?", [daemon_id]).fetch_all()]
+
+session.run_sql("INSERT INTO zeta_mariadb_rest_service.rest_daemon (id, name, address, product_name, version) VALUES (?, 'daemon', 'host', 'MariaDB REST Daemon', '9.9.9')", [daemon_id])
+counted = [{"name": "httpRequestGet", "column": "http_requests_get"}, {"name": "restReturnedItems"}]
+
+# A name that would close the JSON path and run SQL of its own
+set_status_variables(counted + [{"name": "a')) + ((@leak := CURRENT_USER()) IS NULL) + SUM(JSON_EXTRACT(details, '$.a"}])
+add_status_rows()
+session.run_sql("SET @leak = NULL")
+session.run_sql("CALL zeta_mariadb_rest_service.rest_daemon_status_do_cleanup(NOW())")
+EXPECT_EQ(None, query_one("SELECT @leak"))
+EXPECT_EQ([[86400000, 5, 12]], downsampled_rows())
+
+# Columns that are not counters of rest_daemon_status
+session.run_sql("DELETE FROM zeta_mariadb_rest_service.rest_daemon_status WHERE rest_daemon_id = ?", [daemon_id])
+set_status_variables(counted + [{"name": "missing", "column": "no_such_column"}, {"name": "key", "column": "id"}, {"name": "spliced", "column": "http_requests_get`, `http_requests_put"}])
+add_status_rows()
+session.run_sql("CALL zeta_mariadb_rest_service.rest_daemon_status_do_cleanup(NOW())")
+EXPECT_EQ([[86400000, 5, 12]], downsampled_rows())
+
+session.run_sql("DELETE FROM zeta_mariadb_rest_service.rest_daemon_status WHERE rest_daemon_id = ?", [daemon_id])
+session.run_sql("DELETE FROM zeta_mariadb_rest_service.rest_daemon WHERE id = ?", [daemon_id])
+
 #@<> Older versions cannot be updated
 rest("USE REST METADATA SCHEMA beta_mariadb_rest_service")
 session.run_sql("CREATE OR REPLACE VIEW beta_mariadb_rest_service.msm_schema_version (major, minor, patch) AS SELECT 4, 1, 5")
-EXPECT_THROWS(lambda: rest("CONFIGURE REST METADATA UPDATE IF AVAILABLE"), "Failed to configure the REST metadata. Update of database schema `beta_mariadb_rest_service` to version 5.0.0 requested but the version 4.1.5 cannot be updated.")
+EXPECT_THROWS(lambda: rest("CONFIGURE REST METADATA UPDATE IF AVAILABLE"), "Failed to configure the REST metadata. Update of database schema `beta_mariadb_rest_service` to version 5.0.1 requested but the version 4.1.5 cannot be updated.")
 
 #@<> Invalid names are refused
 EXPECT_THROWS(lambda: rest("CONFIGURE REST METADATA SCHEMA mysql_rest_service_metadata"), "Invalid REST metadata schema name `mysql_rest_service_metadata`.")
@@ -201,7 +255,7 @@ EXPECT_EQ(1, query_one("SELECT @@foreign_key_checks"))
 msm_version[0] = "26.10.1"
 EXPECT_EQ("REST metadata configured successfully.", rest_info("CONFIGURE REST METADATA SCHEMA delta_mariadb_rest_service"))
 EXPECT_EQ(1, len(msm_calls))
-EXPECT_EQ("5.0.0", query_one("SELECT CONCAT(major, '.', minor, '.', patch) FROM delta_mariadb_rest_service.msm_schema_version"))
+EXPECT_EQ("5.0.1", query_one("SELECT CONCAT(major, '.', minor, '.', patch) FROM delta_mariadb_rest_service.msm_schema_version"))
 
 #@<> Cleanup
 session.close()

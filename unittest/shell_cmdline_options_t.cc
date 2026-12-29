@@ -856,7 +856,7 @@ TEST_F(Shell_cmdline_options, default_values) {
   EXPECT_TRUE(!options.connection_options().has_compression_level());
   EXPECT_EQ("error", options.log_sql);
   EXPECT_EQ("*SELECT*:SHOW*", options.log_sql_ignore);
-  EXPECT_EQ("*IDENTIFIED*:*PASSWORD*", options.log_sql_ignore_unsafe);
+  EXPECT_EQ("*IDENTIFIED*:*PASSWORD*:*SECRET*", options.log_sql_ignore_unsafe);
 
 #if defined(_WIN32) && !defined(MARIADB_BUILD)
   EXPECT_FALSE(options.connection_options().has_kerberos_auth_mode());
@@ -967,8 +967,9 @@ TEST_F(Shell_cmdline_options, app) {
                          !IS_CONNECTION_DATA, !IS_NULLABLE,
                          "execute_statement");
 
-  // --mysql asks for mysql:// (MySQL Shell's behavior); --sqlc only for a
-  // classic session, which gets the default classic scheme.
+  // --mysql asks for mysql:// (MySQL Shell's behavior); --sqlc (only with the
+  // X protocol) only for a classic session, which gets the default classic
+  // scheme.
   test_option_with_no_value("--mysql", "session-type", "mysql");
 #ifdef HAVE_X_PROTOCOL
   test_option_with_no_value("--mysqlx", "session-type",
@@ -980,12 +981,12 @@ TEST_F(Shell_cmdline_options, app) {
   test_option_with_no_value("--sql", "initial-mode",
                             shell_mode_name(IShell_core::Mode::SQL));
 
+#ifdef HAVE_X_PROTOCOL
   test_option_with_no_value("--sqlc", "session-type",
                             session_type_name(mysqlsh::SessionType::Classic));
   test_option_with_no_value("--sqlc", "initial-mode",
                             shell_mode_name(IShell_core::Mode::SQL));
 
-#ifdef HAVE_X_PROTOCOL
   test_option_with_no_value("--sqlx", "session-type",
                             session_type_name(mysqlsh::SessionType::X));
   test_option_with_no_value("--sqlx", "initial-mode",
@@ -1070,10 +1071,9 @@ TEST_F(Shell_cmdline_options, app) {
 }
 
 TEST_F(Shell_cmdline_options, test_session_type_conflicts) {
+#ifdef HAVE_X_PROTOCOL
   test_session_type_conflicts("--sqlc", "--sqlc", 0);
   test_session_type_conflicts("--sqlc", "--mysql", 0);
-
-#ifdef HAVE_X_PROTOCOL
   test_session_type_conflicts("--sqlc", "--mysqlx", 1);
   test_session_type_conflicts("--sqlc", "--sqlx", 1);
 
@@ -1089,18 +1089,18 @@ TEST_F(Shell_cmdline_options, test_session_type_conflicts) {
   test_session_type_conflicts("--mysqlx", "--mysql", 0);
 #endif
 
+#ifdef HAVE_X_PROTOCOL
   test_session_type_conflicts("--mc", "--mysql", 0);
   test_session_type_conflicts("--mysql", "--sqlc", 0);
-#ifdef HAVE_X_PROTOCOL
   test_session_type_conflicts("--mc", "--mysqlx", 0);
   test_session_type_conflicts("--mysql", "--sqlx", 1);
   test_session_type_conflicts("--mysql", "--mysqlx", 0);
 #endif
 
-  test_session_type_conflicts("mysql://root@localhost", "--sqlc", 0);
   test_session_type_conflicts("mysql://root@localhost", "--mysql", 0);
 
 #ifdef HAVE_X_PROTOCOL
+  test_session_type_conflicts("mysql://root@localhost", "--sqlc", 0);
   test_session_type_conflicts("mysqlx://root@localhost", "--sqlx", 0);
   test_session_type_conflicts("mysqlx://root@localhost", "--mysqlx", 0);
 
@@ -1111,7 +1111,9 @@ TEST_F(Shell_cmdline_options, test_session_type_conflicts) {
   test_session_type_conflicts("mysqlx://root@localhost", "--mysql", 0);
 #endif
 
+#ifdef HAVE_X_PROTOCOL
   test_session_type_conflicts("mariadb://root@localhost", "--sqlc", 0);
+#endif
   test_session_type_conflicts("mariadb://root@localhost", "--mysql", 0);
 }
 

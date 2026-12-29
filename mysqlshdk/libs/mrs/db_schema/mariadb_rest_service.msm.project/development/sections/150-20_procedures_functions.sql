@@ -483,17 +483,30 @@ here:BEGIN
         IF done THEN
             LEAVE variable_loop;
         END IF;
+        -- The list comes from rest_daemon.attributes, which the daemon account
+        -- writes, and its names go into the SQL below: a name must be an
+        -- identifier and a column one of the counter columns, or the entry is
+        -- skipped
+        IF attr_name IS NULL OR NOT attr_name REGEXP '^[A-Za-z][A-Za-z0-9_]*$' THEN
+            ITERATE variable_loop;
+        END IF;
+        IF attr_column IS NOT NULL AND attr_column NOT IN (
+                SELECT c.COLUMN_NAME FROM information_schema.COLUMNS c
+                WHERE c.TABLE_SCHEMA = DATABASE() AND c.TABLE_NAME = 'rest_daemon_status'
+                    AND c.COLUMN_NAME NOT IN ('id', 'rest_daemon_id', 'timespan', 'status_time', 'details')) THEN
+            ITERATE variable_loop;
+        END IF;
         IF attr_non_resettable THEN
              IF attr_column IS NOT NULL THEN
-                SET direct_query = CONCAT(direct_query, 'MAX(', attr_column, ') as ', attr_column, ', ');
-                SET direct_columns = CONCAT(direct_columns, attr_column, ',');
+                SET direct_query = CONCAT(direct_query, 'MAX(`', attr_column, '`) as `', attr_column, '`, ');
+                SET direct_columns = CONCAT(direct_columns, '`', attr_column, '`,');
             ELSE
                 SET details_query = CONCAT(details_query, quote(attr_name), ',MAX(JSON_EXTRACT(details, ''$.', attr_name, ''')), ');
             END IF;
         ELSE
             IF attr_column IS NOT NULL THEN
-                SET direct_query = CONCAT(direct_query, 'SUM(', attr_column, ') as ', attr_column, ', ');
-                SET direct_columns = CONCAT(direct_columns, attr_column, ',');
+                SET direct_query = CONCAT(direct_query, 'SUM(`', attr_column, '`) as `', attr_column, '`, ');
+                SET direct_columns = CONCAT(direct_columns, '`', attr_column, '`,');
             ELSE
                 SET details_query = CONCAT(details_query, quote(attr_name), ',SUM(JSON_EXTRACT(details, ''$.', attr_name, ''')), ');
              END IF;

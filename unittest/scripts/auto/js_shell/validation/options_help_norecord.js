@@ -68,7 +68,7 @@ DESCRIPTION
         *SELECT*:*SHOW*
       - logSql.ignorePatternUnsafe: Colon separated list of glob patterns to
         filter out SQL queries to be logged when logSql is set to "all".
-        Default: *IDENTIFIED*:*PASSWORD*
+        Default: *IDENTIFIED*:*PASSWORD*:*SECRET*
       - mysqlPluginDir: Directory for client-side authentication plugins
       - oci.configFile: Path to OCI (Oracle Cloud Infrastructure) configuration
         file
@@ -95,9 +95,16 @@ DESCRIPTION
       - ssh.configFile string, default empty, custom path for SSH
         configuration. If not defined, the standard SSH paths will be used
         (~/.ssh/config).
+?{__have_admin_api}
       - useWizards: read-only, boolean value to indicate if interactive
         prompting and wizards are enabled by default in AdminAPI and others.
         Use --no-wizard to disable.
+?{}
+?{not __have_admin_api}
+      - useWizards: read-only, boolean value to indicate if interactive
+        prompting and wizards are enabled by default. Use --no-wizard to
+        disable.
+?{}
       - verbose: 0..4, verbose output level. If >0, additional output that may
         help diagnose issues is printed to the screen. Larger values mean more
         verbose. Default is 0.

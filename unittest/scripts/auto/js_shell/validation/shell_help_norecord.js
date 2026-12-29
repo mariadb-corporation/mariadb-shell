@@ -201,7 +201,7 @@ DESCRIPTION
         *SELECT*:*SHOW*
       - logSql.ignorePatternUnsafe: Colon separated list of glob patterns to
         filter out SQL queries to be logged when logSql is set to "all".
-        Default: *IDENTIFIED*:*PASSWORD*
+        Default: *IDENTIFIED*:*PASSWORD*:*SECRET*
       - mysqlPluginDir: Directory for client-side authentication plugins
       - oci.configFile: Path to OCI (Oracle Cloud Infrastructure) configuration
         file
@@ -228,9 +228,16 @@ DESCRIPTION
       - ssh.configFile string, default empty, custom path for SSH
         configuration. If not defined, the standard SSH paths will be used
         (~/.ssh/config).
+?{__have_admin_api}
       - useWizards: read-only, boolean value to indicate if interactive
         prompting and wizards are enabled by default in AdminAPI and others.
         Use --no-wizard to disable.
+?{}
+?{not __have_admin_api}
+      - useWizards: read-only, boolean value to indicate if interactive
+        prompting and wizards are enabled by default. Use --no-wizard to
+        disable.
+?{}
       - verbose: 0..4, verbose output level. If >0, additional output that may
         help diagnose issues is printed to the screen. Larger values mean more
         verbose. Default is 0.
@@ -1559,8 +1566,8 @@ The following options are valid for use either in a URI or in a dictionary:
 ?{}
 - auth-method: Authentication method.
 - get-server-public-key: Request public key from the server required for RSA
-  key pair-based password exchange. Use when connecting to MySQL 8.0 servers
-  with classic MySQL sessions with SSL mode DISABLED.
+  key pair-based password exchange. Used by the sha256_password and
+  caching_sha2_password authentication plugins on a connection without TLS.
 - server-public-key-path: The path name to a file containing a client-side copy
   of the public key required by the server for RSA key pair-based password
   exchange. Used by the sha256_password and caching_sha2_password
@@ -1879,8 +1886,8 @@ The following options are valid for use either in a URI or in a dictionary:
 ?{}
 - auth-method: Authentication method.
 - get-server-public-key: Request public key from the server required for RSA
-  key pair-based password exchange. Use when connecting to MySQL 8.0 servers
-  with classic MySQL sessions with SSL mode DISABLED.
+  key pair-based password exchange. Used by the sha256_password and
+  caching_sha2_password authentication plugins on a connection without TLS.
 - server-public-key-path: The path name to a file containing a client-side copy
   of the public key required by the server for RSA key pair-based password
   exchange. Used by the sha256_password and caching_sha2_password
@@ -2277,8 +2284,8 @@ The following options are valid for use either in a URI or in a dictionary:
 ?{}
 - auth-method: Authentication method.
 - get-server-public-key: Request public key from the server required for RSA
-  key pair-based password exchange. Use when connecting to MySQL 8.0 servers
-  with classic MySQL sessions with SSL mode DISABLED.
+  key pair-based password exchange. Used by the sha256_password and
+  caching_sha2_password authentication plugins on a connection without TLS.
 - server-public-key-path: The path name to a file containing a client-side copy
   of the public key required by the server for RSA key pair-based password
   exchange. Used by the sha256_password and caching_sha2_password

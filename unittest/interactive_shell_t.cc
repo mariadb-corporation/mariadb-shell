@@ -275,7 +275,7 @@ TEST_F(Interactive_shell_test, shell_command_connect_node) {
 #endif
 
 TEST_F(Interactive_shell_test, shell_command_connect_classic) {
-  execute("\\connect --mc " + _mysql_uri);
+  execute("\\connect --mysql " + _mysql_uri);
   MY_EXPECT_STDOUT_CONTAINS("Creating a Classic session to '" +
                             _mysql_uri_nopasswd + "'");
   MY_EXPECT_STDOUT_CONTAINS("Your " + server_vendor + " connection id is ");
@@ -300,7 +300,7 @@ TEST_F(Interactive_shell_test, shell_command_connect_classic) {
 
   execute("session.close()");
 
-  execute("\\connect --mc " + _mysql_uri + "/mysql");
+  execute("\\connect --mysql " + _mysql_uri + "/mysql");
   MY_EXPECT_STDOUT_CONTAINS("Creating a Classic session to '" +
                             _mysql_uri_nopasswd + "/mysql'");
   MY_EXPECT_STDOUT_CONTAINS("Your " + server_vendor + " connection id is ");
@@ -324,9 +324,9 @@ TEST_F(Interactive_shell_test, shell_command_connect_classic) {
   output_handler.wipe_all();
 #endif
 
-  // FR_EXTRA_SUCCEED_7 : \connect --mc mysql://user@host:3306/db
+  // FR_EXTRA_SUCCEED_7 : \connect --mysql mysql://user@host:3306/db
   {
-    execute("\\connect --mc mysql://" + _mysql_uri + "/mysql");
+    execute("\\connect --mysql mysql://" + _mysql_uri + "/mysql");
     MY_EXPECT_STDOUT_CONTAINS("Creating a Classic session to '" +
                               _mysql_uri_nopasswd + "/mysql'");
     MY_EXPECT_STDOUT_CONTAINS("Your " + server_vendor + " connection id is ");
@@ -340,9 +340,9 @@ TEST_F(Interactive_shell_test, shell_command_connect_classic) {
     execute("session.close()");
   }
 
-  // FR_EXTRA_SUCCEED_8 : \c --mc mysql://user@host:3306/db
+  // FR_EXTRA_SUCCEED_8 : \c --mysql mysql://user@host:3306/db
   {
-    execute("\\c --mc mysql://" + _mysql_uri + "/mysql");
+    execute("\\c --mysql mysql://" + _mysql_uri + "/mysql");
     MY_EXPECT_STDOUT_CONTAINS("Creating a Classic session to '" +
                               _mysql_uri_nopasswd + "/mysql'");
     MY_EXPECT_STDOUT_CONTAINS("Your " + server_vendor + " connection id is ");
@@ -537,9 +537,9 @@ TEST_F(Interactive_shell_test, shell_command_connect_auto) {
     // Check for URI syntax with socket path (classic)
     if (!_mysql_socket.empty()) {
       data.set_socket(_mysql_socket);
-      // \connect --mc user@/path%2Fto%2Fsocket
+      // \connect --mysql user@/path%2Fto%2Fsocket
       {
-        execute("\\connect --mc " +
+        execute("\\connect --mysql " +
                 data.as_uri(mysqlshdk::db::uri::formats::full()));
         MY_EXPECT_STDOUT_CONTAINS("Creating a Classic session to ");
         MY_EXPECT_STDOUT_CONTAINS("Your " + server_vendor +
@@ -651,7 +651,7 @@ TEST_F(Interactive_shell_test, shell_command_connect_auto) {
         MY_EXPECT_STDOUT_CONTAINS("<Session:disconnected>");
         output_handler.wipe_all();
       }
-      // \connect --mc user@/path%2Fto%2Fx_socket
+      // \connect --mysql user@/path%2Fto%2Fx_socket
       // using x socket as classic connection must fail
       // Test omitted due to long time to discover wrong protocol
     }
@@ -773,8 +773,8 @@ TEST_F(Interactive_shell_test, shell_command_connect_no_parameters) {
   const char *usage =
       "\\connect [--mx|--mysqlx|--mc|--mysql] [--ssh <sshuri>] <URI>\n";
 #else
-  // without the X protocol there is no --mx/--mysqlx to offer
-  const char *usage = "\\connect [--mc|--mysql] [--ssh <sshuri>] <URI>\n";
+  // without the X protocol there is no --mx/--mysqlx/--mc to offer
+  const char *usage = "\\connect [--mysql] [--ssh <sshuri>] <URI>\n";
 #endif
   execute("\\connect");
   MY_EXPECT_STDERR_CONTAINS(usage);
@@ -872,7 +872,7 @@ TEST_F(Interactive_shell_test, shell_command_use) {
   execute("session.close()");
 #endif
 
-  execute("\\connect --mc " + _mysql_uri);
+  execute("\\connect --mysql " + _mysql_uri);
   MY_EXPECT_STDOUT_CONTAINS(
       "No default schema selected; type \\use <schema> to set one.");
   output_handler.wipe_all();
@@ -892,7 +892,7 @@ TEST_F(Interactive_shell_test, shell_command_use) {
   execute("session.close()");
 
   execute("\\sql");
-  execute("\\connect --mc " + _mysql_uri);
+  execute("\\connect --mysql " + _mysql_uri);
   execute("use mysql; select 'sabracadabra';");
   MY_EXPECT_STDOUT_CONTAINS("Default schema set to `mysql`.");
   MY_EXPECT_STDOUT_CONTAINS("sabracadabra");
@@ -1044,7 +1044,7 @@ TEST_F(Interactive_shell_test, shell_command_sql_use) {
   output_handler.wipe_all();
 #endif
 
-  execute("\\connect --mc " + _mysql_uri);
+  execute("\\connect --mysql " + _mysql_uri);
   MY_EXPECT_STDOUT_CONTAINS(
       "No default schema selected; type \\use <schema> to set one.");
   output_handler.wipe_all();
@@ -1149,7 +1149,7 @@ TEST_F(Interactive_shell_test, shell_command_source_incomplete_files) {
 #ifdef HAVE_X_PROTOCOL
   execute("\\connect --mx " + _uri);
 #else
-  execute("\\connect --mc " + _mysql_uri);
+  execute("\\connect --mysql " + _mysql_uri);
 #endif
 
   for (const auto &item : data) {
@@ -3773,7 +3773,7 @@ TEST_F(Interactive_shell_test, windows_python_locale) {
 
 TEST_F(Interactive_shell_test, shell_command_connect_stoi) {
   {
-    execute("\\connect --mc " + _mysql_uri + "?connect-timeout=");
+    execute("\\connect --mysql " + _mysql_uri + "?connect-timeout=");
     MY_EXPECT_STDERR_NOT_CONTAINS("stoi");
     MY_EXPECT_STDERR_CONTAINS(
         "Invalid URI: Invalid value '' for 'connect-timeout'. The "
@@ -3781,7 +3781,7 @@ TEST_F(Interactive_shell_test, shell_command_connect_stoi) {
     wipe_all();
   }
   {
-    execute("\\connect --mc " + _mysql_uri + "?net-read-timeout=");
+    execute("\\connect --mysql " + _mysql_uri + "?net-read-timeout=");
     MY_EXPECT_STDERR_NOT_CONTAINS("stoi");
     MY_EXPECT_STDERR_CONTAINS(
         "Invalid URI: Invalid value '' for 'net-read-timeout'. The "
@@ -3789,7 +3789,7 @@ TEST_F(Interactive_shell_test, shell_command_connect_stoi) {
     wipe_all();
   }
   {
-    execute("\\connect --mc " + _mysql_uri + "?net-write-timeout=");
+    execute("\\connect --mysql " + _mysql_uri + "?net-write-timeout=");
     MY_EXPECT_STDERR_NOT_CONTAINS("stoi");
     MY_EXPECT_STDERR_CONTAINS(
         "Invalid URI: Invalid value '' for 'net-write-timeout'. The "

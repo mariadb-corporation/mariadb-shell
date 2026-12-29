@@ -157,9 +157,11 @@ mysqlsh::SessionType session_type_for_option(const std::string &option) {
   } else if (shcore::str_beginswith(option, "mysqlx://")) {
     return mysqlsh::SessionType::X;
 #endif
-  } else if (option == "--mc" || option == "--mysql" || option == "--sqlc") {
+  } else if (option == "--mysql") {
     return mysqlsh::SessionType::Classic;
 #ifdef HAVE_X_PROTOCOL
+  } else if (option == "--mc" || option == "--sqlc") {
+    return mysqlsh::SessionType::Classic;
   } else if (option == "--mx" || option == "--mysqlx" || option == "--sqlx") {
     return mysqlsh::SessionType::X;
 #endif
@@ -575,7 +577,11 @@ Shell_options::Shell_options(
 
   add_startup_bool_options(true)
     ("--local-infile",
+#ifdef HAVE_X_PROTOCOL
       "Enable LOAD DATA LOCAL INFILE. (classic protocol only). Boolean option",
+#else
+      "Enable LOAD DATA LOCAL INFILE. Boolean option",
+#endif
       [this](const std::string&, const bool value) {
         if (storage.connection_data.has(mysqlshdk::db::kLocalInfile)) {
           storage.connection_data.remove(mysqlshdk::db::kLocalInfile);
@@ -659,7 +665,11 @@ Shell_options::Shell_options(
         std::bind(
             &Shell_options::override_session_type, this, _1, _2))
 #endif
+#ifdef HAVE_X_PROTOCOL
     (cmdline("--mc", "--mysql"),
+#else
+    (cmdline("--mysql"),
+#endif
         "Uses connection data to create a classic session, as a mysql:// "
         "URI does.",
         std::bind(
@@ -690,14 +700,18 @@ Shell_options::Shell_options(
         "InnoDB ReplicaSet and if so, set the 'rs' global variable.",
         assign_value(&storage.default_replicaset_set, true))
 #endif
+#ifdef HAVE_X_PROTOCOL
     (cmdline("--sql"), "Start in SQL mode, auto-detecting the protocol to use "
         "if it is not specified as part of the connection information.",
+#else
+    (cmdline("--sql"), "Start in SQL mode.",
+#endif
         assign_value(
             &storage.initial_mode, shcore::IShell_core::Mode::SQL))
+#ifdef HAVE_X_PROTOCOL
     (cmdline("--sqlc"), "Start in SQL mode using a classic session.",
         std::bind(
             &Shell_options::override_session_type, this, _1, _2))
-#ifdef HAVE_X_PROTOCOL
     (cmdline("--sqlx"),
         "Start in SQL mode using an X protocol session.",
         std::bind(
@@ -767,10 +781,10 @@ Shell_options::Shell_options(
         SHCORE_LOG_SQL_IGNORE,
         "Colon separated list of SQL statement patterns to filter out, unless logSql is set to 'all' or 'unfiltered'."
         "Default: *SELECT*:SHOW*")
-    (&storage.log_sql_ignore_unsafe, "*IDENTIFIED*:*PASSWORD*",
+    (&storage.log_sql_ignore_unsafe, "*IDENTIFIED*:*PASSWORD*:*SECRET*",
         SHCORE_LOG_SQL_IGNORE_UNSAFE,
         "Colon separated list of SQL statement patterns to filter out, unless logSql is set to 'unfiltered'."
-        "Default: *IDENTIFIED*:*PASSWORD*");
+        "Default: *IDENTIFIED*:*PASSWORD*:*SECRET*");
 
   add_startup_options(true)
 #ifdef MARIADB_BUILD
@@ -786,16 +800,18 @@ Shell_options::Shell_options(
         })
 #else
     (cmdline("--get-server-public-key"), "Request public key from the server "
-        "required for RSA key pair-based password exchange. Use when connecting"
-        " to MySQL 8.0 servers with classic sessions with SSL mode DISABLED.",
+        "required for RSA key pair-based password exchange. Used by the "
+        "sha256_password and caching_sha2_password authentication plugins on "
+        "a connection without TLS.",
         [this](const std::string&, const char*) {
           storage.connection_data.set(mysqlshdk::db::kGetServerPublicKey, "true");
         })
 #endif
     (cmdline("--server-public-key-path=<p>"), "The path name to a file "
         "containing a client-side copy of the public key required by the "
-        "server for RSA key pair-based password exchange. Use when connecting "
-        "to MySQL 8.0 servers with classic sessions with SSL mode DISABLED.",
+        "server for RSA key pair-based password exchange. Used by the "
+        "sha256_password and caching_sha2_password authentication plugins on "
+        "a connection without TLS.",
         [this](const std::string&, const char* value) {
           storage.connection_data.set(mysqlshdk::db::kServerPublicKeyPath, value);
         })
@@ -929,7 +945,7 @@ Shell_options::Shell_options(
     (&storage.history_max_size, 1000, SHCORE_HISTORY_MAX_SIZE,
         "Max. number of entries to keep in the command line history.",
         shcore::opts::Range<int>(0, std::numeric_limits<int>::max()))
-    (&storage.histignore, "*IDENTIFIED*:*PASSWORD*", SHCORE_HISTIGNORE,
+    (&storage.histignore, "*IDENTIFIED*:*PASSWORD*:*SECRET*", SHCORE_HISTIGNORE,
         cmdline("--histignore=<filters>"), "Shell's history ignore list.")
     (&storage.history_autosave, true, SHCORE_HISTORY_AUTOSAVE,
         "Automatically persist command line history when exiting the Shell.")
@@ -1597,6 +1613,7 @@ void Shell_options::override_session_type(const std::string &option,
 
   switch (session_type) {
     case mysqlsh::SessionType::Classic:
+#ifdef HAVE_X_PROTOCOL
       // --mysql (--mc) asks for MySQL Shell's behavior, as mysql:// does;
       // --sqlc only for a classic session, so it keeps a classic scheme given.
       if (option == "--mysql" || option == "--mc") {
@@ -1604,6 +1621,10 @@ void Shell_options::override_session_type(const std::string &option,
       } else {
         storage.connection_data.set_classic_scheme();
       }
+#else
+      // --mysql asks for MySQL Shell's behavior, as mysql:// does
+      storage.connection_data.set_scheme(mysqlshdk::db::kSchemeMySQL);
+#endif
       break;
 #ifdef HAVE_X_PROTOCOL
     case mysqlsh::SessionType::X:

@@ -79,7 +79,7 @@ class Command_line_connection_test : public Command_line_test {
                               const char *password = NULL) {
     std::string pwd_param = "--password=" + _pwd;
     std::vector<const char *> args = {
-        _mysqlsh,          "--mc", "--interactive=full",
+        _mysqlsh,          "--mysql", "--interactive=full",
         pwd_param.c_str(), "-e",   "\\status",
     };
 
@@ -301,8 +301,8 @@ TEST_F(Command_line_connection_test, session_cmdline_options) {
   MY_EXPECT_CMD_OUTPUT_CONTAINS("Creating a Classic session to ");
   MY_EXPECT_CMD_OUTPUT_CONTAINS("Protocol version:             Classic 10");
 
-  // FR_EXTRA_SUCCEED_2 : mysqlsh --uri mysql://user@host:3306/db --mc
-  execute({_mysqlsh, mysql_uri_db.c_str(), "--mc", "--interactive=full", "-e",
+  // FR_EXTRA_SUCCEED_2 : mysqlsh --uri mysql://user@host:3306/db --mysql
+  execute({_mysqlsh, mysql_uri_db.c_str(), "--mysql", "--interactive=full", "-e",
            "\\status", NULL});
 
   MY_EXPECT_CMD_OUTPUT_CONTAINS("Creating a Classic session to ");
@@ -676,7 +676,7 @@ TEST_F(Command_line_connection_test, socket_connection_with_default_path) {
     }
   }
   {
-    execute({_mysqlsh, "-u", _user.c_str(), pwd.c_str(), "-S", "--mc", "--js",
+    execute({_mysqlsh, "-u", _user.c_str(), pwd.c_str(), "-S", "--mysql", "--js",
              "-e", cmd.c_str(), nullptr});
 
     if (_output.find("Can't connect to local MySQL server through socket") ==
