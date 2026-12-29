@@ -24,6 +24,7 @@
  * 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
+#include <clocale>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -871,5 +872,29 @@ TEST(utils_general, get_system_user) {
   EXPECT_EQ(expected, get_system_user());
 }
 #endif
+
+TEST(utils_general, set_utf8_locale) {
+  // Leaves the process as the harness set it up.
+  const std::string previous_locale = std::setlocale(LC_ALL, nullptr);
+  const char *previous_env = getenv("LC_ALL");
+  const std::string previous_lc_all = previous_env ? previous_env : "";
+
+  // Which locale is picked depends on what the system has installed: the
+  // process and LC_ALL must agree on it, and it must be a UTF-8 one.
+  const auto name = set_utf8_locale();
+  ASSERT_NE(nullptr, getenv("LC_ALL"));
+
+  if (name) {
+    EXPECT_TRUE(std::string_view{name} == "en_US.UTF-8" ||
+                std::string_view{name} == "C.UTF-8");
+    EXPECT_STREQ(name, getenv("LC_ALL"));
+    EXPECT_STREQ(name, std::setlocale(LC_ALL, nullptr));
+  } else {
+    EXPECT_STREQ("C", getenv("LC_ALL"));
+  }
+
+  std::setlocale(LC_ALL, previous_locale.c_str());
+  setenv("LC_ALL", previous_lc_all);
+}
 
 }  // namespace shcore

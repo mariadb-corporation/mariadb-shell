@@ -515,6 +515,16 @@ bool setenv(const std::string &name, const std::string &value);
 bool setenv(const std::string &name_value);
 
 /**
+ * Sets the locale of the process to a UTF-8 one: en_US.UTF-8, or C.UTF-8 where
+ * that is not installed, as in slim container images. The locale is exported
+ * in LC_ALL as well, so that a library calling setlocale(LC_XXX, "") keeps it.
+ *
+ * @returns the name of the locale set, or nullptr if neither is available.
+ * LC_ALL is then set to "C", the locale the process stays in.
+ */
+const char *set_utf8_locale();
+
+/**
  * Clears the environment variable called 'name'.
  *
  * @param name - name of the environment variable to clear

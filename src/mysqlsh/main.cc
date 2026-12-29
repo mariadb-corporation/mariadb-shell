@@ -45,7 +45,6 @@
 #include "mysqlshdk/libs/utils/utils_string.h"
 
 #include <sys/stat.h>
-#include <clocale>
 #include <cstdio>
 #include <ctime>
 #include <iostream>
@@ -537,14 +536,12 @@ int main(int argc, char **argv) {
   }
 #endif  // _WIN32
 
-  if (const auto locale = std::setlocale(LC_ALL, "en_US.UTF-8"); !locale) {
+  if (!shcore::set_utf8_locale()) {
     // logger is not initialized yet here
-    fprintf(stderr, "Cannot set LC_ALL to locale en_US.UTF-8: %s\n",
-            strerror(errno));
+    fprintf(stderr,
+            "Cannot set LC_ALL to a UTF-8 locale: neither en_US.UTF-8 nor "
+            "C.UTF-8 is available\n");
   }
-  // set the environment variable as well, this ensures that locale is not
-  // reset using setlocale(LC_XXX, "") call by any of our dependencies
-  shcore::setenv("LC_ALL", "en_US.UTF-8");
 
   mysqlsh::global_init();
 

@@ -1870,3 +1870,14 @@ the third argument of `DBError`, and `throw_if_mysqlsh_error()` reads
 `DBError.sqlstate` back
 ([mysqlshdk/scripting/python_context.cc](mysqlshdk/scripting/python_context.cc)).
 `str(DBError)` has no SQLSTATE: `(1146) …` (§14.12).
+
+### 15.3 UTF-8 locale fallback
+
+Upstream sets `LC_ALL` to `en_US.UTF-8` at startup, in the process and its
+environment, and warns on every run where that locale isn't installed, as in
+slim container images, leaving the process in the `C` locale.
+`shcore::set_utf8_locale()`
+([mysqlshdk/libs/utils/utils_general.cc](mysqlshdk/libs/utils/utils_general.cc)),
+called by `main()` and the test harness (`unittest/test_main.cc`), falls back
+to `C.UTF-8`, which glibc 2.35 and later have built in, and warns only when
+neither exists; `LC_ALL` is then `C`, the locale the process is in.

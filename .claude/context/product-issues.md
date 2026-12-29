@@ -15,16 +15,6 @@ These were found by testing a 26.9.5 build (osx, arm64, for MariaDB 13.1.0) agai
 
 - **uvicorn's access log in the MCP server** prints request paths with query strings, so `GET /authorize?client_id=…&state=…` shows the OAuth client ID. It is uvicorn's own logger (stdout), not `log_event`; `access_log=False` in `lib/server.py`'s `uvicorn.Config` would silence it. [mcp-server/starting-the-mcp-server.md would need a note]
 
-### Sandboxes
-
-- **Sandbox server packages aren't fetched automatically.** The `mariadb-*-sandbox.tar.gz` packages on the release are fetched by neither the plugin nor the installers; the docs describe them from the build workflows only. [sandbox-instances.md]
-
-### Installation and Packaging
-
-- **The default install skips prereleases.** `install.sh`/`install.ps1` without `MARIADB_SHELL_TAG` skip GitHub prereleases, and every release so far (v26.9.5 included) is one, so the default command fails today. [installation/*, hint]
-- **Release tarballs contain no LICENSE file.** [license.md links to the repo's LICENSE]
-- **The shell hard-codes `setlocale(LC_ALL, "en_US.UTF-8")`** (`src/mysqlsh/main.cc:444`) and prints "Cannot set LC_ALL to locale en_US.UTF-8" on every run where that locale isn't generated, as in slim container images; setting `LC_ALL=C.UTF-8` doesn't help. A fallback to `C.UTF-8` would fix it. [docker/linux-debian13-mcp-server.Dockerfile generates the locale as a workaround]
-
 ## Help Text and Man Page Out of Date
 
 These items still describe MySQL Shell, or disagree with the code. The docs follow the code.

@@ -63,6 +63,7 @@ errno_t memset_s(void *__s, rsize_t __smax, int __c, rsize_t __n);
 
 #include <cassert>
 #include <cctype>
+#include <clocale>
 #include <cstdio>
 #include <ctime>
 #include <locale>
@@ -1027,6 +1028,18 @@ bool setenv(const std::string &name_value) {
   }
 
   return false;
+}
+
+const char *set_utf8_locale() {
+  for (const auto name : {"en_US.UTF-8", "C.UTF-8"}) {
+    if (std::setlocale(LC_ALL, name)) {
+      shcore::setenv("LC_ALL", name);
+      return name;
+    }
+  }
+
+  shcore::setenv("LC_ALL", "C");
+  return nullptr;
 }
 
 bool unsetenv(const char *name) {

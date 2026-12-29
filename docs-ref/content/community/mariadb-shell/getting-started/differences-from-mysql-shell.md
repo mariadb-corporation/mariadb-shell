@@ -74,6 +74,7 @@ MariaDB Connector/C replaces the MySQL client library, and some MySQL 8.0 client
 | Default mode | Without `--py` or a `defaultMode` setting, the shell starts in SQL mode. |
 | Slash prefix for shell commands | Shell commands also run with a `/` in place of the `\`, such as `/quit` or `/status`. The `slashCommands` option turns it off. See [Shell Commands](../using-mariadb-shell/shell-commands.md#the-slash-prefix). |
 | `decimal` columns in `shell.create_result()` | A result built by a SQL handler or a script can have exact decimal columns, given as numbers or strings, which are shown and written to JSON as exact numbers. A `float` column holds single-precision values; in MySQL Shell it is a double. See [SQL Handlers](../extending-mariadb-shell/sql-handlers.md). |
+| `C.UTF-8` locale fallback | Where the `en_US.UTF-8` locale is not installed, as in slim container images, the shell uses `C.UTF-8` instead of warning on every run. |
 | SQLSTATE of errors in Python | `mysqlsh.DBError.sqlstate` holds the SQLSTATE of a failed statement, and an error that a plugin lets through, or raises with a SQLSTATE, keeps it on the way back, such as `DBError 1146 (42S02): …`. In MySQL Shell, `sqlstate` is always `None` and the shell shows `MySQL Error 1146: …` (without the SQLSTATE). See [Plugins](../extending-mariadb-shell/plugins.md). |
 
 ## Renamed Items
