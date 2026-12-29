@@ -63,7 +63,10 @@ jobs:
       ref: ${{ inputs.server_ref || (github.event_name == 'schedule' && 'main') || vars.MARIADB_SERVER_REF }}
 
   build:
-    name: Shell-CI-Verification
+    # Not the required check itself: a job that is skipped counts as passed
+    # for a required check, and this one is skipped when the runner or the
+    # test server failed. The verify job below is the required check.
+    name: Build and Test
 
     needs: [ ensure-runner, test-server ]
 
@@ -442,3 +445,35 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  # ==========================================================================
+  # THE REQUIRED CHECK
+  #
+  # Branch protection requires a check named Shell-CI-Verification. GitHub
+  # counts a skipped job as passed for that, and the build above is skipped
+  # whenever ensure-runner or test-server fails (otherwise it would wait 24 h
+  # for a runner that is not coming), so it cannot be the required check
+  # itself: a run whose runner failed to start would let the pull request be
+  # merged untested. This job runs whatever happened before it, unless the
+  # run was cancelled, on a hosted runner, and passes only if the build
+  # passed. The build runs, and passes without steps, for a [bypass-ci] pull
+  # request, and builds on a hosted runner for one from a fork, so both still
+  # get a green check.
+  # ==========================================================================
+  verify:
+    name: Shell-CI-Verification
+    needs: [ ensure-runner, test-server, build ]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Check The Build Result
+        env:
+          ENSURE_RUNNER: ${{ needs.ensure-runner.result }}
+          TEST_SERVER: ${{ needs.test-server.result }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          echo "ensure-runner: $ENSURE_RUNNER, test-server: $TEST_SERVER, build: $BUILD"
+          if [ "$BUILD" != success ]; then
+            echo "::error::The build did not pass (build: $BUILD; ensure-runner: $ENSURE_RUNNER, test-server: $TEST_SERVER). Re-run the failed jobs once the cause is fixed."
+            exit 1
+          fi
