@@ -2716,6 +2716,29 @@ TEST_F(Completer_frontend, cmd_source) {
     res = complete_path("\\source " + joindir("invalid"));
     EXPECT_EQ(res, strv({}));
 
+    // \source reads a path with spaces only in double quotes, so a completed
+    // one gets them, closed for a file and open for a directory, and a quote
+    // typed before the path is completed as one
+    shcore::create_directory(joindir("my dir"));
+    shcore::create_file(joindir("my dir", "my file.sql"), "SELECT 1;");
+    const auto quoted = [](const std::string &path) { return '"' + path; };
+
+    res = complete_path("\\source " + joindir("my d"));
+    EXPECT_EQ(res, strv({quoted(joindir("my dir", ""))}));
+
+    res = complete_path("\\source " + quoted(joindir("my dir", "my")));
+    EXPECT_EQ(res, strv({quoted(joindir("my dir", "my file.sql")) + '"'}));
+
+    res = complete_path("\\source '" + joindir("my dir", "my"));
+    EXPECT_EQ(res, strv({quoted(joindir("my dir", "my file.sql")) + '"'}));
+
+    res = complete_path("\\source --sql " + quoted(joindir("sub-dir1", "m")));
+    EXPECT_EQ(res, strv({quoted(joindir("sub-dir1", "myfile.txt")) + '"'}));
+
+    res = complete_path("\\source " +
+                        quoted(joindir("sub-dir1", "myfile.txt")) + '"');
+    EXPECT_EQ(res, strv({quoted(joindir("sub-dir1", "myfile.txt")) + '"'}));
+
     shcore::remove_directory(joindir(), true);
   }
 }

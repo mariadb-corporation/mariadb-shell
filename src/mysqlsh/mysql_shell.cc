@@ -376,6 +376,27 @@ class Shell_command_provider : public shcore::completer::Provider {
     return options;
   }
 
+  // Completes the path argument of \source as the command reads it: split at
+  // whitespace, with " as its only quote character, so a path with spaces
+  // runs only in double quotes. A quote typed before the path is left out of
+  // the lookup and given back as ", and a completed path with whitespace is
+  // put in quotes; a file's are closed, a directory's stay open for the rest.
+  shcore::completer::Completion_list complete_source_path(
+      const std::string &arg) {
+    const bool quoted = arg[0] == '"' || arg[0] == '\'';
+    auto path = quoted ? arg.substr(1) : arg;
+    if (quoted && !path.empty() && path.back() == arg[0]) path.pop_back();
+
+    auto options = shell_->completer()->complete_path(path);
+    for (auto &option : options) {
+      if (!quoted && option.find_first_of(" \t") == std::string::npos) continue;
+
+      const bool directory = option.back() == '/' || option.back() == '\\';
+      option = '"' + option + (directory ? "" : "\"");
+    }
+    return options;
+  }
+
   shcore::completer::Completion_list complete_command(const std::string &line,
                                                       size_t cmdend,
                                                       size_t *compl_offset) {
@@ -415,7 +436,7 @@ class Shell_command_provider : public shcore::completer::Provider {
       arg_pos = skip_option(line, arg_pos);
       if (arg_pos == line.size() || *compl_offset < arg_pos) return {};
 
-      return shell_->completer()->complete_path(line.substr(arg_pos));
+      return complete_source_path(line.substr(arg_pos));
     }
 
     return {};

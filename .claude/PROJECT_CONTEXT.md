@@ -27,7 +27,7 @@ MariaDB Shell (`mariadb-shell`, alias `msh`) is a fork of MySQL Shell. It is bui
 | --- | --- |
 | [context/docker-mcp.md](context/docker-mcp.md) | The MariaDB Shell container image and the containerized multi-tenant MCP server: decisions, the plugin features it relies on (`--trustedProxies`, Keycloak login theme, `--loginTheme`), what was verified, next steps, gotchas |
 | [context/docs-ref.md](context/docs-ref.md) | The reference docs: setup, decisions, how the pages were written and verified, files, next steps, gotchas |
-| [context/product-issues.md](context/product-issues.md) | Open product bugs and out-of-date help/man text found while writing the docs, each with the page to update when it is fixed |
+| [context/product-issues.md](context/product-issues.md) | Known product issues that are not fixed yet, each with the docs page to update when it is fixed |
 | [context/mrs-module.md](context/mrs-module.md) | The MariaDB REST Service in the shell, replacing the Python mrs_plugin's REST SQL: core library `mysqlshdk/libs/mrs/` (bison grammar, executor, metadata schema project), integration `src/mysqlsh/mrs/` (SQL handler); layout, design decisions, gotchas, state, next steps |
 | [context/lsp-server.md](context/lsp-server.md) | `mariadb-lsp`, the SQL language server, built from the `src/lsp-server` submodule and installed next to `mariadb-shell`: how it is built and bundled, `WITH_LSP`, the guards, gotchas, next steps (what changes once lsp-server is public) |
 | [context/installers.md](context/installers.md) | `install.sh` and `install.ps1`: their callers and stable interface, the concurrent-install design (private unpack folder, `mkdir` lock / named mutex, keeping an identical build), Windows folders in use, the concurrency test scripts and their local mirror, gotchas |
@@ -38,7 +38,7 @@ MariaDB Shell (`mariadb-shell`, alias `msh`) is a fork of MySQL Shell. It is bui
 
 - **Docs:** porting to mariadb-docs (`docs-ref/README.md` § Porting); the placement decision (Enterprise Tools?); whether to keep the object-storage warning. See [context/docs-ref.md](context/docs-ref.md).
 - **mariadb-lsp once lsp-server is public:** fetch the submodule with `submodules: true`, and ship `mariadb-lsp` in the native `.deb`/`.rpm` packages (they build with `WITH_LSP=OFF` until then). See [context/lsp-server.md](context/lsp-server.md).
-- **Product bugs and help-text leftovers:** [context/product-issues.md](context/product-issues.md).
+- **Known product issues:** [context/product-issues.md](context/product-issues.md).
 - **Unverified in the docs:**
   - object storage (S3/OCI/Azure)
   - cross-vendor refusal (no MySQL server was available)

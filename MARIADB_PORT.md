@@ -1881,3 +1881,14 @@ slim container images, leaving the process in the `C` locale.
 called by `main()` and the test harness (`unittest/test_main.cc`), falls back
 to `C.UTF-8`, which glibc 2.35 and later have built in, and warns only when
 neither exists; `LC_ALL` is then `C`, the locale the process is in.
+
+### 15.4 `\source` path completion and quotes
+
+`\source` splits its arguments at whitespace with `"` as the only quote
+character, so a path with spaces runs only in double quotes. Upstream's
+completion took everything after the command as an unquoted path: it offered a
+path with spaces without quotes, which then failed to open, and completed
+nothing after an opening quote. `Shell_command_provider::complete_source_path()`
+([src/mysqlsh/mysql_shell.cc](src/mysqlsh/mysql_shell.cc)) looks the path up
+without a typed `"` or `'` and gives back in `"` every completion that was
+quoted or contains whitespace, closed for a file and open for a directory.
