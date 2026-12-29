@@ -165,9 +165,12 @@ class Dump_schema_backup : public ::mrs::metadata::Schema_backup {
     m_log->write("INFO", "Creating dump of `" + std::string(schema_name) +
                              "` version " + version.str() + " ...");
     dump::Dump_schemas_options options;
-    dump::Dump_schemas_options::options().unpack(
-        shcore::make_dict("skipUpgradeChecks", true, "showProgress", false),
-        &options);
+    auto dump_options = shcore::make_dict("showProgress", false);
+#ifdef HAVE_UPGRADE_CHECKER
+    // a build without the Upgrade Checker has no such option
+    dump_options->set("skipUpgradeChecks", shcore::Value::True());
+#endif
+    dump::Dump_schemas_options::options().unpack(dump_options, &options);
     options.set_schemas({std::string(schema_name)});
     options.set_url(m_directory);
     options.set_session(m_target);
