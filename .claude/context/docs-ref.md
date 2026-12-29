@@ -13,22 +13,20 @@ Back to the index: [../PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md). Known product
   - `MARIADB_SHELL_*` env vars, `~/.mariadb-shell`, and the `[mariadb-shell]` option group
   - script-based install
   - MariaDB objects in dump/load
-- **Dump & load docs.** They are based on the product team's Confluence pages (login-gated; ask the user for an export).
-  - Dropped: internal status, the owner and the AIPL ticket links.
-  - Kept: the warning that object storage has not been validated against MariaDB.
+- **Dump & load docs.** They keep the warning that object storage has not been validated against MariaDB.
 - **Conventions.** Python APIs are snake_case; option dict keys are camelCase. The built-in help (`\? topic`) plus the code are the authority. The MySQL Shell manual was used only to see which topics exist; it was never copied.
 - **Copyright hook exception.** `.githooks/copyright-exceptions` exempts `docs-ref/content/.*\.md$`. Without it, the copyright hook inserts a MariaDB copyright line into banner samples.
-- **Space placement is an assumption.** The docs are in the Enterprise Tools space (`tools/mariadb-shell`) only to mirror the AI Plugins; the user has not confirmed it. Server › Clients & Utilities is the alternative.
+- **Space placement is not settled.** The docs are in the Enterprise Tools space (`tools/mariadb-shell`) to mirror the AI Plugins. Server › Clients & Utilities is the alternative.
 - **MCP Server section (`mcp-server/`).** Scope is setting up, running and securing the server; tool usage stays in the ai-plugins docs (linked as absolute `https://mariadb.com/docs/tools/mariadb-ai-plugins` URLs, which won't resolve until those docs are ported). Pages: README (overview, `mcp` object, groups), Configuring Access (`mcp setup`), Migration Tooling, Automated Setup (CLI options), Starting the MCP Server (transports, `--functionGroups`, log), Connecting MCP Clients (Claude Code, Codex, VS Code, Claude Desktop, Windows `cmd /c`), Security and Session Handling, Multi-Tenant Mode, OAuth Authentication, Running in a Container, Dump and Load Tools.
   - Sources: mcp_plugin `README.md`, `server.py`, `lib/server.py`, `lib/general.py`, `lib/setup*.py`, and the generated `--help`.
   - Verified live on 26.9.5 in a scratch config home: `setup --show/--json/--addPaths`, every CLI refusal message, the walkthrough and menu rendering under a pty (`[Y/n]`, `[6]`), HTTP `/mcp` 200, 421 on a foreign Host, 403 on a foreign Origin, `--allowedHosts` (bare name 200, name:port 421), the 0.0.0.0 warning, transport/group errors, the port-in-use error, stdio tool sets per group (db 8, msm 12; `msm.deploy_schema` only with db), and `claude mcp add` / `codex mcp add` (`CODEX_HOME` scratch) keeping the second `--`.
   - Unverified: the VS Code and Claude Desktop JSON formats (from those products' documented formats), Windows `cmd /c mariadb-shell.cmd`, the SSH host-key prompt in `mcp setup`, and the stderr connection-event log lines (taken from the README).
-  - Deviates from the ai-plugins rule "passwords only at the prompt": Automated Setup documents `--passwordEnv` and `--passwordStdin` for CI and secret managers, and names `--password` only to discourage it. Ask the user if this should be aligned.
+  - Deviates from the ai-plugins rule "passwords only at the prompt": Automated Setup documents `--passwordEnv` and `--passwordStdin` for CI and secret managers, and names `--password` only to discourage it. Whether to align it is open.
   - `--gui` is listed once, as reserved for the VS Code extension; nothing else GUI-specific.
   - Exception to "tool usage stays in the ai-plugins docs": Dump and Load Tools documents the `util` group, because its task model (start, follow with `util.get_task`, cancel) is part of how the server runs, not a single tool's usage. Facts from mcp_plugin `lib/tasks.py` and `lib/util_functions.py`.
   - Second such exception: REST Daemon Tools documents the `restd` group (`restd.configure_restd` and the deployment tools; the group was `rest` until mariadb-shell-plugins #57 renamed it, and the REST Service group `mrs` became `rest`; the sandbox hooks), because it sets up and runs processes outside the server. Written from mariadb-shell-plugins PR #50: `mcp_plugin/lib/rest_functions.py`, `lib/restd.py`, `lib/restd_install.py`, `lib/sandbox_functions.py`, and its `.claude/context/rest.md`; not verified live. The rest-daemon install script did not exist yet, so the page says only that a missing `mariadb-restd` is installed with it. The same change added `mrs` and `rest` to every group list (README, Starting the MCP Server, Multi-Tenant Mode, Allowed Paths) and a pointer from the REST Service quickstart's Setting Up page. Revisit these when PR #50 changes.
-  - **When mcp_plugin changes**, read its `.claude/context/multi-tenant.md` "Review round"/"Next steps" and `security-review-multi-tenant.md` (M-items) first; they list the user-visible behaviour changes. Compare `git log -- mcp_plugin` in mariadb-shell-plugins with `git log -- docs-ref/content/community/mariadb-shell/mcp-server` here to see what landed since the pages were last updated.
-  - **Running in a Container** (after OAuth Authentication in `SUMMARY.md`): the image, env table, reverse proxy with `MCP_TRUSTED_PROXIES` and a fixed Compose subnet, a Compose setup without Keycloak (builtin + API-keys variant, which needs `MCP_ALLOWED_HOSTS`) and one with Keycloak (8 steps incl. theme extraction from the image and `--client-id mariadb-mcp`). `--trustedProxies` has its canonical section "Client Addresses Behind a Reverse Proxy" in Security and Session Handling (referenced from Starting, Multi-Tenant and OAuth); `setup-keycloak-realm --loginTheme` and the `mariadb-mcp` theme are in OAuth Authentication ("Use the MariaDB Login Theme"), with `claude mcp add --client-id` for Keycloak's Trusted Hosts policy. These options need a plugin release later than 26.10.1. The image namespace `mariadb/` is a placeholder until IT picks the Docker Hub namespace. See [docker-mcp.md](docker-mcp.md).
+  - **When mcp_plugin changes**, read its `.claude/context/multi-tenant.md` "Review round"/"Next steps" first; it lists the user-visible behaviour changes. Compare `git log -- mcp_plugin` in mariadb-shell-plugins with `git log -- docs-ref/content/community/mariadb-shell/mcp-server` here to see what landed since the pages were last updated.
+  - **Running in a Container** (after OAuth Authentication in `SUMMARY.md`): the image, env table, reverse proxy with `MCP_TRUSTED_PROXIES` and a fixed Compose subnet, a Compose setup without Keycloak (builtin + API-keys variant, which needs `MCP_ALLOWED_HOSTS`) and one with Keycloak (8 steps incl. theme extraction from the image and `--client-id mariadb-mcp`). `--trustedProxies` has its canonical section "Client Addresses Behind a Reverse Proxy" in Security and Session Handling (referenced from Starting, Multi-Tenant and OAuth); `setup-keycloak-realm --loginTheme` and the `mariadb-mcp` theme are in OAuth Authentication ("Use the MariaDB Login Theme"), with `claude mcp add --client-id` for Keycloak's Trusted Hosts policy. See [docker-mcp.md](docker-mcp.md).
 - **Schema Management section (`schema-management/`).** Pages: README (lifecycle, quick start, interactive vs non-interactive), Schema Projects, MSM Sections (the core reference: dev/update/deployment section tables, idempotent model, stored-procedure rules, server variables, version view), Developing a Schema (SOURCE files), Preparing Releases, Deploying Schemas, Function Reference.
   - **Behaviour the pages rely on:** section 180 is deployed on every deployment, REST views deploy, and section 010 sets `NO_AUTO_CREATE_USER`. If msm changes any of these, revisit MSM Sections and Deploying Schemas.
   - **Section model as the user defined it (verified):** idempotent objects come only from the target's section 150, new roles/grants only from section 170 (both run on every deployment); the update script carries only what those can't express: table changes and removals in 240, `REVOKE`/`DROP ROLE` in 270. Section 250 is documented as not deployed. The ai-plugins schema-management skills follow the same model.
@@ -36,14 +34,14 @@ Back to the index: [../PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md). Known product
   - **`GRANT` to a missing account:** section 010 sets `NO_AUTO_CREATE_USER`, so such a `GRANT` fails with 1133; MSM Sections shows the SQL mode and says so. Preparing Releases says a `GRANT` in 270 to a role new in this version fails the deployment.
   - Verified on a 12.3.2 sandbox with msm_plugin: Quick Start verbatim, the Developing REST example (service `/shop`, schema `/shop`, view `/product`), the update-script example, Test a Release, Correct a Release (re-preparing the same version keeps the update script), the copyright example (keyword form; positional `None` is refused), CLI deploy with a URI, `--sql -f` on the development script (runs once; CREATE TABLE fails on a rerun).
   - Unverified: the exact privileges list, the dump progress output wording, `msm.get_schema_diagram()` behavior beyond reading the code.
-- **Two-level Utilities.** Utilities contains a **Dump and Load** subsection, structured after the Confluence pages:
+- **Two-level Utilities.** Utilities contains a **Dump and Load** subsection:
   - overview (`README.md`), Quick Start, How Dump and Load Work
   - the dump, load and copy option references
   - What a Dump Carries, MariaDB-Specific Features, Object Storage, Limitations
 
   Table export/import, password change and diagnostics are pages directly under Utilities.
-- **Unwanted options are named, not taught.** HeatWave and MySQL-only options that the help still lists are mentioned once, in a hint, as "not available for MariaDB sources". They are never presented as usable.
-- **Bugs are documented as they behave today**, using `warning`/`danger` hints: `mariadb+ssh` only from Python, diagnostics broken, `\show threads` broken, `change_password` switching the plugin. When a bug is fixed, update its page; see [product-issues.md](product-issues.md). Where a fix is cheap, fix the bug instead of documenting it.
+- **Unwanted options are named, not taught.** MySQL-only options, which the help marks "MySQL only:", are mentioned once, in a hint, as not available for MariaDB sources. They are never presented as usable.
+- **Bugs are documented as they behave today**, using `warning`/`danger` hints. When a bug is fixed, update its page; see [product-issues.md](product-issues.md). Where a fix is cheap, fix the bug instead of documenting it.
 - **No Release Notes or Bug Reports pages.** The ai-plugins docs have both. They were left out here because no verified content was available (release-notes source, issue tracker).
 - **Install page.** The main command is the latest-release form. A hint explains that it fails while every release is a prerelease, and documents `--pre-release` and `MARIADB_SHELL_TAG`. The installers take no GitHub token; `MARIADB_SHELL_REPO` is documented as "must be public".
 
@@ -74,8 +72,8 @@ Back to the index: [../PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md). Known product
   - `createInvisiblePKs` works on load.
   - Without `RELOAD` the dump falls back to `LOCK TABLES`; without that as well, it fails.
   - `ocimds` and `compatibility` are refused for a MariaDB source, and `updateGtidSet` is refused while replication is running.
-- **Quick Start fix to the Confluence recipe:** a full load with `loadUsers` into a fresh server stops on the existing `root` accounts, so the recipe adds `"excludeUsers": ["root"]`.
-- **Confluence claim dropped.** Confluence says a dump without `RELOAD` "cannot be verified against schema changes". It was left out because `MARIADB_DUMP_LOAD.md` §4.4 and the observed output show the dump checks DDL consistency using the binary log.
+- **Quick Start full load:** a full load with `loadUsers` into a fresh server stops on the existing `root` accounts, so the recipe adds `"excludeUsers": ["root"]`.
+- **A dump without `RELOAD` is still checked against schema changes:** `MARIADB_DUMP_LOAD.md` §4.4 and the observed output show the dump checks DDL consistency using the binary log, so the pages don't say otherwise.
 - **Documented as new in 26.9.5:**
   - the terminators `\Gj`, `\GJ`, `\GT` and `\Gt`
   - in SQL mode, `source` without the backslash
@@ -101,17 +99,17 @@ Back to the index: [../PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md). Known product
 2. Decide whether public docs keep the "object storage not validated" warning, and confirm the Enterprise Tools placement (versus Server › Clients & Utilities).
 3. When a known product issue is fixed, update the page it names; see [product-issues.md](product-issues.md).
 4. Once a stable (non-prerelease) release exists, drop the install-page hint about `--pre-release` being needed.
-5. Before publishing the container docs: run both Compose setups of `running-in-a-container.md` under Docker, and replace the image-name placeholder.
-6. Keep the MCP pages in step with mcp_plugin (see § MCP Server section for how); the plugin's own open items (uvicorn access log, `/register` rate limit M18, per-tool step-up M9) may need docs notes when done.
+5. Before publishing the container docs: run both Compose setups of `running-in-a-container.md` under Docker.
+6. Keep the MCP pages in step with mcp_plugin (see § MCP Server section for how).
 7. Recheck the pages that depend on `util` account functions against the current build: `changePassword` changed (commit `a36944d9c`) after the pages were written.
 8. Verify the gaps before publishing:
    - object storage
    - the cross-vendor refusal (needs a MySQL server)
    - `updateGtidSet` / `skipBinlog` privileges
    - Windows named pipes (`install.ps1` itself was verified on Windows 11 ARM64 under PowerShell 5.1 and 7)
-9. Document the `task` global object (`task.list`, `task.get`, `task.cancel`) and, for plugin authors, `mysqlsh.task_manager` (`create`/`start`/`answer`, how a command-line call follows a task, what a script does with running tasks at its end); see [task-manager.md](task-manager.md). A plugins page for the Python `@plugin`/`@plugin_function` decorators would go with it.
    - `--pym pip install` from PyPI
    - `change_password` on your own ed25519 account
+9. Document the `task` global object (`task.list`, `task.get`, `task.cancel`) and, for plugin authors, `mysqlsh.task_manager` (`create`/`start`/`answer`, how a command-line call follows a task, what a script does with running tasks at its end); see [task-manager.md](task-manager.md). A plugins page for the Python `@plugin`/`@plugin_function` decorators would go with it.
 
 ## Gotchas / things not to repeat
 
@@ -123,7 +121,6 @@ Back to the index: [../PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md). Known product
   - Use `printf '\\? topic\n' | bld/bin/mariadb-shell --py --nw --quiet-start=2 --disable-plugins -i` and strip ANSI codes.
   - Without `--disable-plugins`, the AI Plugins' `mcp`/`rest`/`msm` show up.
 - **Sandbox location.** The default `sandboxDir` is `$MARIADB_SHELL_USER_CONFIG_HOME/sandboxes` when the variable is set, else `~/.mariadb-shell/sandboxes`. Set the variable (or pass `sandboxDir`) so tests don't deploy into the user's own sandboxes, which must not be touched.
-- **The Confluence page is login-gated.** WebFetch can't read it; ask the user for an export.
 - **`MARIADB_SHELL_USER_CONFIG_HOME` doesn't isolate MCP connections.** They live in the macOS keychain, so a scratch config home still shows the user's real connections. Never add or delete MCP connections in tests.
 - **The MCP Inspector mangles `mariadb-shell -- mcp start-server ...`** (the shell ended up evaluating `true` as Python), so the docs don't recommend it.
 - **Credential tests use the real keychain.** On macOS they default to the user's own keychain, so pass `--credential-store-helper=plaintext` or clean up afterwards.
