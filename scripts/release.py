@@ -13,7 +13,7 @@
 #                        the lsp-server pin against lsp-server's main. A
 #                        published server built with packaging files that
 #                        have changed since is reported as "refresh", as is
-#                        one named with --refresh MAJOR.
+#                        one named with --refresh SERIES.
 #   shell-bump-pr V      Opens the PR that sets MYSQL_VERSION on main to V (or
 #                        finds the one already open).
 #   lsp-pin-pr SHA       Opens the PR that moves main's src/lsp-server pin to
@@ -49,6 +49,7 @@ import subprocess
 import sys
 import textwrap
 import time
+import urllib.request
 
 import update_lsp_server  # this directory: the vcpkg manifest check
 
@@ -70,15 +71,23 @@ LSP_NON_BUILD_FILES = re.compile(r"(^|/)(LICENSE[^/]*|[^/]*\.md)$")
 # The compare API lists at most this many files; a longer list is incomplete.
 COMPARE_FILES_LIMIT = 300
 
-# Kept in step with SERVER_MAJORS, SERVER_TAG_PATTERN, RUN_SEARCH_LIMIT,
-# EXPECTED_PLATFORMS and classify_series() in the plugins repo's
-# tools/update_version/update_version.py: this decides which sandbox servers to
-# build, that script decides what the index says about them, and the two have
-# to agree on the tags, on each series' status and on the runs. Only this side
-# detects outdated packaging: for every series preflight reports as "refresh",
-# the release passes --refresh <major> to update_version.py, which then reports
-# it as "refresh" too.
-SERVER_MAJORS = (11, 12, 13)
+# Kept in step with MARIADB_RELEASES_API, OLDEST_SERIES, PRERELEASE_NAMES,
+# SERVER_TAG_PATTERN, RUN_SEARCH_LIMIT, EXPECTED_PLATFORMS, choose_series() and
+# classify_series() in the plugins repo's tools/update_version/update_version.py:
+# this decides which sandbox servers to build, that script decides what the
+# index says about them, and the two have to agree on the series, the tags, each
+# series' status and the runs. Only this side detects outdated packaging: for
+# every series preflight reports as "refresh", the release passes
+# --refresh <series> to update_version.py, which then reports it as "refresh" too.
+#
+# The series to ship come from MariaDB's release API: every Stable LTS series not
+# past its end of life, from OLDEST_SERIES on, the newest Stable rolling series,
+# and the newest Preview or RC series newer than those, with that maturity.
+MARIADB_RELEASES_API = "https://downloads.mariadb.org/rest-api/mariadb/"
+# The oldest series the shell supports.
+OLDEST_SERIES = (11, 4)
+# A point release whose name carries one of these is not GA.
+PRERELEASE_NAMES = ("Preview", "RC", "Alpha", "Beta")
 SERVER_TAG_PATTERN = re.compile(r"^mariadb-(\d+)\.(\d+)\.(\d+)$")
 RUN_SEARCH_LIMIT = 50
 EXPECTED_PLATFORMS = ("darwin-arm64", "darwin-x64", "linux-arm64", "linux-x64", "win32-arm64", "win32-x64")
@@ -106,8 +115,10 @@ SANDBOX_PACKAGING_FILES = (
 )
 
 # A row of publish-release.yml's "Sandbox server packages" table in the release
-# notes: | 13.x | `mariadb-13.1.1` | `e0802cd` | `<package>` |
-SERVER_NOTES_ROW = re.compile(r"^\|\s*\d+\.x\s*\|\s*`(mariadb-[0-9.]+)`\s*\|\s*`([0-9a-f]{7,40})`\s*\|")
+# notes: | 13.2 (RC) | `mariadb-13.2.1` | `e0802cd` | `<package>` |, or, in
+# releases published before the table was per series, | 13.x | ... |.
+SERVER_NOTES_ROW = re.compile(r"^\|\s*\d+\.(?:x|\d+)(?:\s*\([A-Za-z]+\))?\s*\|\s*`(mariadb-[0-9.]+)`\s*\|"
+                              r"\s*`([0-9a-f]{7,40})`\s*\|")
 
 # Workflow display names, for reporting: a run number is always printed with
 # the name of the workflow it belongs to.
@@ -403,17 +414,89 @@ def lsp_subject(subject):
 # Sandbox servers
 # ---------------------------------------------------------------------------
 
-def latest_server_tags():
+def server_tag_versions():
+    """The versions, as tuples, that have a mariadb-X.Y.Z tag in MariaDB/server."""
     output = run(["git", "ls-remote", "--tags", "--refs", SERVER_SOURCE_REPO, "mariadb-*"]).stdout
-    latest = {}
+    versions = set()
     for line in output.splitlines():
         match = SERVER_TAG_PATTERN.match(line.rpartition("refs/tags/")[2])
-        if match is None:
+        if match is not None:
+            versions.add(tuple(int(part) for part in match.groups()))
+    return versions
+
+
+def fetch_json(url):
+    with urllib.request.urlopen(url, timeout=60) as response:
+        return json.load(response)
+
+
+def release_maturity(name):
+    """The maturity a point release's name gives ("MariaDB Server 13.2.1 RC"
+    gives "RC"), or None for a GA release."""
+    words = (name or "").split()
+    return next((word for word in PRERELEASE_NAMES if word in words), None)
+
+
+def series_key(series):
+    return tuple(int(part) for part in series.split("."))
+
+
+def choose_series(major_releases, series_releases, tagged, today):
+    """The series to ship and the release of each, as update_version.py
+    decides them: a list of {"series", "tag", "maturity"} in version order,
+    "maturity" None for a GA release, else MariaDB's word ("Preview", "RC").
+
+    major_releases is the release API's major_releases list, series_releases a
+    function from a series ("11.4") to the API's releases of it, tagged the
+    versions (tuples) that have a mariadb-X.Y.Z tag. The Stable LTS series not
+    past end of life from OLDEST_SERIES on, the newest Stable rolling series and
+    the newest Preview or RC series newer than those, each with its newest
+    tagged release of that maturity. A series with no such release is left
+    out."""
+    def newest_release(series, prerelease):
+        found = []
+        for version, info in series_releases(series).items():
+            parts = series_key(version)
+            maturity = release_maturity(info.get("release_name"))
+            if parts in tagged and (maturity is not None) == prerelease:
+                found.append((parts, maturity))
+        return max(found, default=None)
+
+    supported = [r for r in major_releases if series_key(r["release_id"]) >= OLDEST_SERIES]
+    chosen = []
+    for r in supported:
+        eol = r.get("release_eol_date")
+        if (r.get("release_support_type") == "Long Term Support" and r.get("release_status") == "Stable"
+                and (not eol or datetime.date.fromisoformat(eol) >= today)):
+            chosen.append(r["release_id"])
+    rolling = [r["release_id"] for r in supported
+               if r.get("release_support_type") == "Rolling" and r.get("release_status") == "Stable"]
+    if rolling:
+        chosen.append(max(rolling, key=series_key))
+
+    result = []
+    for series in chosen:
+        release = newest_release(series, False)
+        if release is not None:
+            result.append({"series": series, "tag": "mariadb-{}.{}.{}".format(*release[0]), "maturity": None})
+
+    newest_stable = max((series_key(item["series"]) for item in result), default=())
+    for r in sorted(supported, key=lambda r: series_key(r["release_id"]), reverse=True):
+        if r.get("release_status") not in ("Preview", "RC") or series_key(r["release_id"]) <= newest_stable:
             continue
-        version = tuple(int(part) for part in match.groups())
-        if version[0] in SERVER_MAJORS and version > latest.get(version[0], ()):
-            latest[version[0]] = version
-    return {major: "mariadb-{}.{}.{}".format(*version) for major, version in latest.items()}
+        release = newest_release(r["release_id"], True)
+        if release is not None:
+            result.append({"series": r["release_id"], "tag": "mariadb-{}.{}.{}".format(*release[0]),
+                           "maturity": release[1]})
+            break
+    return sorted(result, key=lambda item: series_key(item["series"]))
+
+
+def select_series(today):
+    """The series to ship, from MariaDB's release API: see choose_series()."""
+    major_releases = fetch_json(MARIADB_RELEASES_API)["major_releases"]
+    return choose_series(major_releases, lambda series: fetch_json(f"{MARIADB_RELEASES_API}{series}/")["releases"],
+                         server_tag_versions(), today)
 
 
 def galera_pin_state(main_sha):
@@ -442,17 +525,16 @@ def galera_pin_state(main_sha):
 
 
 def index_series(index):
-    """{major: (version tuple, {platform key: package})}, the newest patch of
-    each supported series in the sandbox server index."""
+    """{"major.minor": (version tuple, {platform key: package})}, the newest
+    patch of each series in the sandbox server index."""
     series = {}
     for entry in index.get("serverVersions", []):
-        if entry.get("major") not in SERVER_MAJORS:
-            continue
+        name = f"{entry['major']}.{entry['minor']}"
         for patch_group in entry.get("patches", []):
             for patch, packages in patch_group.items():
                 version = (entry["major"], entry["minor"], int(patch))
-                if entry["major"] not in series or version > series[entry["major"]][0]:
-                    series[entry["major"]] = (version, {package["os"]: package for package in packages})
+                if name not in series or version > series[name][0]:
+                    series[name] = (version, {package["os"]: package for package in packages})
     return series
 
 
@@ -594,10 +676,12 @@ def classify_series(tag_version, indexed):
     return "unchanged", f"the index has {indexed_text} from {', '.join(releases)} ({SERVER_CHECKSUMS_ASSET} matches)"
 
 
-def sandbox_status(tags, index, main_sha, refresh=()):
-    """For each series: its status against the index, and for a series that
-    needs packages from a build, the run publish-release would attach or why
-    there is none.
+def sandbox_status(selected, index, main_sha, refresh=()):
+    """For each series to ship (select_series()), keyed by "major.minor": its
+    status against the index, and for a series that needs packages from a
+    build, the run publish-release would attach or why there is none. A series
+    the index has but no longer ships is reported as "dropped": update_version.py
+    leaves it out of the index, and it needs nothing.
 
     New and pending series need a build, and so does a refreshed one: the same
     version again, because the packages published for it were built while the
@@ -616,31 +700,27 @@ def sandbox_status(tags, index, main_sha, refresh=()):
     indexed = index_series(index)
 
     status = {}
-    for major in SERVER_MAJORS:
-        tag = tags.get(major)
-        entry = {"tag": tag, "needs_build": False, "blocked": False}
-        status[major] = entry
-        if tag is None:
-            entry.update(series_status="problem", blocked=True,
-                         decision=f"MariaDB/server has no mariadb-{major}.x.y release tag")
-            continue
+    for item in selected:
+        name, tag = item["series"], item["tag"]
+        entry = {"tag": tag, "maturity": item["maturity"], "needs_build": False, "blocked": False}
+        status[name] = entry
 
         tag_version = tuple(int(part) for part in tag.split("-")[1].split("."))
-        series_status, reason = classify_series(tag_version, indexed.get(major))
+        series_status, reason = classify_series(tag_version, indexed.get(name))
         not_before = None
         # Same rule as update_version.py's --refresh: it turns an unchanged,
         # inconsistent or pending series into a refreshed one.
-        if major in refresh and series_status in ("unchanged", "inconsistent", "pending"):
-            not_before = published_at(indexed[major][1])
+        if name in refresh and series_status in ("unchanged", "inconsistent", "pending"):
+            not_before = published_at(indexed[name][1])
             series_status, reason = "refresh", f"--refresh: replacing the index's packages ({reason})"
         elif series_status == "unchanged":
-            state, why = published_build_state(tag, indexed[major][1], main_sha)
+            state, why = published_build_state(tag, indexed[name][1], main_sha)
             if state == "outdated":
                 series_status, reason = "refresh", why
             elif state == "unknown":
                 entry.update(series_status=series_status, reason=reason, note=why,
                              decision=f"unchanged: {reason} -- no build, no index change "
-                                      f"(but {why}; pass --refresh {major} to rebuild it)")
+                                      f"(but {why}; pass --refresh {name} to rebuild it)")
                 continue
         entry.update(series_status=series_status, reason=reason)
         if series_status == "unchanged":
@@ -704,7 +784,14 @@ def sandbox_status(tags, index, main_sha, refresh=()):
                                   f"{failed['databaseId']} concluded {failed['conclusion']}), build it")
         else:
             entry["decision"] = f"{prefix} -- never built, build it"
-    return status
+
+    for name in sorted(set(indexed) - set(status), key=series_key):
+        version = "{}.{}.{}".format(*indexed[name][0])
+        status[name] = {"tag": f"mariadb-{version}", "maturity": None, "needs_build": False, "blocked": False,
+                        "series_status": "dropped", "reason": "no longer among the series to ship",
+                        "decision": f"dropped: the index has {version}, no longer among the series to ship "
+                                    "-- no build; update_version leaves it out of the index"}
+    return dict(sorted(status.items(), key=lambda pair: series_key(pair[0])))
 
 
 # ---------------------------------------------------------------------------
@@ -723,7 +810,12 @@ def cmd_preflight(args):
     version_check = check_shell_version(shell["main_version"], last, today)
     lsp = lsp_pin_state(shell["main_sha"])
     index = json.loads(raw_file(PLUGINS_REPO, SERVER_INDEX_FILE, plugins["main_sha"]))
-    servers = sandbox_status(latest_server_tags(), index, shell["main_sha"], set(args.refresh))
+    selected = select_series(today)
+    unknown = sorted(set(args.refresh) - {item["series"] for item in selected})
+    if unknown:
+        raise SystemExit(f"--refresh {', '.join(unknown)}: not among the series to ship "
+                         f"({', '.join(item['series'] for item in selected)}).")
+    servers = sandbox_status(selected, index, shell["main_sha"], set(args.refresh))
     galera = galera_pin_state(shell["main_sha"])
 
     report = {
@@ -780,8 +872,9 @@ def cmd_preflight(args):
           f"{'in sync with' if report['step2_plugins_in_sync'] else 'differs from'} "
           f"the shell's {shell['main_version']}")
     print("  newest MariaDB/server tag of each series, against the plugins main sandbox index:")
-    for major, entry in servers.items():
-        print(f"  {major}.x  {entry['tag'] or '-':<16} {entry['decision']}")
+    for name, entry in servers.items():
+        label = name + (f" ({entry['maturity']})" if entry["maturity"] else "")
+        print(f"  {label:<12} {entry['tag']:<16} {entry['decision']}")
     print(f"  Galera library (Linux packages), newest {GALERA_REPO} release "
           f"{galera['latest']} ({galera['latest_published'][:10]}): ", end="")
     if galera["status"] == "current":
@@ -1221,8 +1314,8 @@ def main():
 
     p = sub.add_parser("preflight", help="Report the state every release step depends on.")
     p.add_argument("--json", action="store_true", help="Print the report as JSON.")
-    p.add_argument("--refresh", type=int, action="append", default=[], choices=SERVER_MAJORS, metavar="MAJOR",
-                   help="Rebuild and republish this series' current version even though it is unchanged, "
+    p.add_argument("--refresh", action="append", default=[], metavar="SERIES",
+                   help="Rebuild and republish this series' (\"11.4\") current version even though it is unchanged, "
                         "for a change preflight cannot detect (such as the Windows runners' OpenSSL). "
                         "Repeatable. Outdated packaging is detected without it.")
     p.set_defaults(func=cmd_preflight)

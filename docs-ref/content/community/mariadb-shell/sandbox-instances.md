@@ -225,7 +225,7 @@ sandbox.deploy(3320, {"password": "sandbox-root-pw", "mariadbdPath": "/opt/mysql
 
 ## Sandbox Server Packages
 
-Each MariaDB Shell release on [GitHub](https://github.com/mariadb-corporation/mariadb-shell/releases) also carries minimal MariaDB Server packages for sandboxes, with the checksums in `SERVER_SHA256SUMS`. A release includes one package per supported platform for each MariaDB Server series it carries, such as 11.8, 12.3, and 13.2, named like the shell packages with a `-sandbox` suffix:
+Each MariaDB Shell release on [GitHub](https://github.com/mariadb-corporation/mariadb-shell/releases) also carries minimal MariaDB Server packages for sandboxes, with the checksums in `SERVER_SHA256SUMS`. The series are MariaDB Server's supported releases from 11.4 on: every long-term support series not past its end of life, such as 11.4, 11.8, and 12.3, and the current GA rolling release, such as 13.1. Beside them comes one preview or release candidate of the next release, such as 13.2.1, marked as such in the release notes. A release carries the series whose packages are new or changed in it, with one package per supported platform; a series whose packages have not changed stays in the release that first carried it, as the release notes' sandbox server table shows. The packages are named like the shell packages, with a `-sandbox` suffix:
 
 ```text
 mariadb-<version>-linux-glibc2.34-x86-64bit-sandbox.tar.gz
