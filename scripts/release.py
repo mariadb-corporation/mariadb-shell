@@ -14,6 +14,11 @@
 #                        published server built with packaging files that
 #                        have changed since is reported as "refresh", as is
 #                        one named with --refresh SERIES.
+#   build-sandboxes      Starts, on main and signed, the sandbox server builds
+#                        preflight says the next release needs (new, pending,
+#                        outdated or --refresh series without a usable build),
+#                        and nothing else; --dry-run only lists them. Lets them
+#                        be built ahead of a release, which then reuses them.
 #   shell-bump-pr V      Opens the PR that sets MYSQL_VERSION on main to V (or
 #                        finds the one already open).
 #   lsp-pin-pr SHA       Opens the PR that moves main's src/lsp-server pin to
@@ -794,6 +799,102 @@ def sandbox_status(selected, index, main_sha, refresh=()):
     return dict(sorted(status.items(), key=lambda pair: series_key(pair[0])))
 
 
+def series_to_ship(today, refresh):
+    """select_series(), after checking that every --refresh names one."""
+    selected = select_series(today)
+    unknown = sorted(set(refresh) - {item["series"] for item in selected})
+    if unknown:
+        raise SystemExit(f"--refresh {', '.join(unknown)}: not among the series to ship "
+                         f"({', '.join(item['series'] for item in selected)}).")
+    return selected
+
+
+# ---------------------------------------------------------------------------
+# build-sandboxes
+# ---------------------------------------------------------------------------
+
+def series_label(name, entry):
+    return name + (f" ({entry['maturity']})" if entry.get("maturity") else "")
+
+
+def start_sandbox_build(tag, main_sha, timeout, interval):
+    """Dispatches a signed MariaDB-Sandbox-Server build of a tag on main and
+    waits for its run to appear. Returns the run, or None when none appeared.
+    The run builds main as it is when it starts: a run of another commit is
+    reported, since its packaging files may not be the ones checked."""
+    start = now_utc()
+    gh("workflow", "run", "sandbox-server.yml", "-R", SHELL_REPO, "--ref", "main",
+       "-f", f"mariadb_version={tag}", "-f", "sign=true")
+    title = f"Sandbox Server {tag}"
+    deadline = time.monotonic() + timeout
+    while True:
+        runs = gh_json("run", "list", "-R", SHELL_REPO, "--workflow", "sandbox-server.yml",
+                       "--event", "workflow_dispatch", "--limit", "20",
+                       "--json", "databaseId,displayTitle,headSha,createdAt,url")
+        # Listed with the time GitHub created it, which can be a second or two
+        # before our clock read `start`.
+        new = [r for r in runs if r["displayTitle"] == title
+               and parse_time(r["createdAt"]) >= start - datetime.timedelta(seconds=5)]
+        if new:
+            run_info = new[-1]
+            if run_info["headSha"] != main_sha:
+                print(f"  note: {SANDBOX_WORKFLOW_NAME} run {run_info['databaseId']} builds "
+                      f"{run_info['headSha'][:9]}, not {main_sha[:9]}: main moved since the check", flush=True)
+            return run_info
+        if time.monotonic() >= deadline:
+            return None
+        time.sleep(interval)
+
+
+def cmd_build_sandboxes(args):
+    """Starts the sandbox server builds the next release needs, and only those:
+    the same decision as preflight's step 2 (series from MariaDB's release API
+    against the plugins' main index, main's packaging files), so /release finds
+    them later as "built by" and builds nothing again. Starts no other release
+    step. A series that is blocked (inconsistent, a problem) is reported and not
+    built; a build already running is not started again."""
+    main_sha = branch_sha(SHELL_REPO, "main")
+    plugins_main = branch_sha(PLUGINS_REPO, "main")
+    index = json.loads(raw_file(PLUGINS_REPO, SERVER_INDEX_FILE, plugins_main))
+    servers = sandbox_status(series_to_ship(now_utc().date(), args.refresh), index, main_sha, set(args.refresh))
+
+    to_build, blocked = [], []
+    print(f"Sandbox server series (shell main {main_sha[:9]}, plugins main {plugins_main[:9]}):")
+    for name, entry in servers.items():
+        print(f"  {series_label(name, entry):<12} {entry['tag']:<16} {entry['decision']}")
+        if entry["blocked"]:
+            blocked.append(name)
+        elif entry["needs_build"]:
+            to_build.append((name, entry))
+
+    print()
+    if not to_build:
+        print("Nothing to build.")
+    elif args.dry_run:
+        print("Would build (dry run, nothing started):")
+        for name, entry in to_build:
+            print(f"  {entry['tag']} ({name}{' ' + entry['maturity'] if entry.get('maturity') else ''})")
+    else:
+        print("Starting signed builds on main:")
+        failed = False
+        for name, entry in to_build:
+            run_info = start_sandbox_build(entry["tag"], main_sha, args.timeout, args.interval)
+            if run_info is None:
+                failed = True
+                print(f"  {entry['tag']}: the dispatch was accepted, but no run appeared within {args.timeout}s",
+                      flush=True)
+                continue
+            print(f"  {entry['tag']} ({name}{' ' + entry['maturity'] if entry.get('maturity') else ''}): "
+                  f"{SANDBOX_WORKFLOW_NAME} run "
+                  f"{run_info['databaseId']}\t{run_info['url']}", flush=True)
+        if failed:
+            return 1
+    if blocked:
+        print(f"\nNot built, blocked: {', '.join(blocked)} -- see the decisions above.")
+        return 1
+    return 0
+
+
 # ---------------------------------------------------------------------------
 # preflight
 # ---------------------------------------------------------------------------
@@ -810,12 +911,7 @@ def cmd_preflight(args):
     version_check = check_shell_version(shell["main_version"], last, today)
     lsp = lsp_pin_state(shell["main_sha"])
     index = json.loads(raw_file(PLUGINS_REPO, SERVER_INDEX_FILE, plugins["main_sha"]))
-    selected = select_series(today)
-    unknown = sorted(set(args.refresh) - {item["series"] for item in selected})
-    if unknown:
-        raise SystemExit(f"--refresh {', '.join(unknown)}: not among the series to ship "
-                         f"({', '.join(item['series'] for item in selected)}).")
-    servers = sandbox_status(selected, index, shell["main_sha"], set(args.refresh))
+    servers = sandbox_status(series_to_ship(today, args.refresh), index, shell["main_sha"], set(args.refresh))
     galera = galera_pin_state(shell["main_sha"])
 
     report = {
@@ -1319,6 +1415,16 @@ def main():
                         "for a change preflight cannot detect (such as the Windows runners' OpenSSL). "
                         "Repeatable. Outdated packaging is detected without it.")
     p.set_defaults(func=cmd_preflight)
+
+    p = sub.add_parser("build-sandboxes",
+                       help="Start the signed sandbox server builds the next release needs (and nothing else).")
+    p.add_argument("--refresh", action="append", default=[], metavar="SERIES",
+                   help="Rebuild this series (\"11.4\") even though its published packages are current, as "
+                        "preflight's --refresh. Repeatable.")
+    p.add_argument("--dry-run", action="store_true", help="Say what would be built, and start nothing.")
+    p.add_argument("--timeout", type=int, default=300, help="Seconds to wait for each run to appear (default 300).")
+    p.add_argument("--interval", type=int, default=10)
+    p.set_defaults(func=cmd_build_sandboxes)
 
     p = sub.add_parser("shell-bump-pr", help="Open (or find) the PR setting MYSQL_VERSION on main.")
     p.add_argument("version", help="The new version, yy.mm.p.")
