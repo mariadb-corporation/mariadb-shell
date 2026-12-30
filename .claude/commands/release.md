@@ -1,6 +1,6 @@
 ---
-description: Run the MariaDB Shell release end to end -- version bump, lsp-server pin, plugins version and sandbox server index, release/candidate build and verification, publish. Usage: /release [--official] [--dry-run] [--refresh <major>]... [--help]
-argument-hint: "[--official] [--dry-run] [--refresh <major>]... [--help]"
+description: Run the MariaDB Shell release end to end -- version bump, lsp-server pin, plugins version and sandbox server index, release/candidate build and verification, publish. Usage: /release [--official] [--dry-run] [--refresh <series>]... [--help]
+argument-hint: "[--official] [--dry-run] [--refresh <series>]... [--help]"
 ---
 
 # Release Command
@@ -29,19 +29,19 @@ Parse `$ARGUMENTS`:
 |---|---|---|
 | `--official` | publish with `prerelease=false` | pre-release (`prerelease=true`) |
 | `--dry-run` | publish with `dry_run=true`: assembled and checked, nothing released | off |
-| `--refresh <major>` | rebuild and republish that series' current server version even though it is unchanged, for a change `preflight` cannot detect (such as the Windows runners' OpenSSL). Repeatable; `<major>` is 11, 12 or 13. Passed to every `preflight` run. Outdated packaging is detected without it (step 2) | none |
+| `--refresh <series>` | rebuild and republish that series' current server version even though it is unchanged, for a change `preflight` cannot detect (such as the Windows runners' OpenSSL). Repeatable; `<series>` is one of the series `preflight` lists, such as `11.4`. Passed to every `preflight` run. Outdated packaging is detected without it (step 2) | none |
 | `--help` | print the help below and stop | — |
 
 With `--help`, print the block below exactly as written and stop. Run
 nothing, not even `preflight`, and ignore any other flag given with it. If
-there is any other unknown argument, or a `--refresh` without a major of 11,
-12 or 13, stop and print the usage line,
-`Usage: /release [--official] [--dry-run] [--refresh <major>]... [--help]`.
+there is any other unknown argument, or a `--refresh` without a series
+(`<major>.<minor>`), stop and print the usage line,
+`Usage: /release [--official] [--dry-run] [--refresh <series>]... [--help]`.
 Before step 1, print the mode in effect, for example: `Mode: pre-release, real
-publish`, adding `, refresh 13.x` for each `--refresh`.
+publish`, adding `, refresh 13.1` for each `--refresh`.
 
 ```
-/release [--official] [--dry-run] [--refresh <major>]... [--help]
+/release [--official] [--dry-run] [--refresh <series>]... [--help]
 
 Takes MariaDB Shell from "main is ready" to a published GitHub release,
 across mariadb-shell and mariadb-shell-plugins.
@@ -49,9 +49,9 @@ across mariadb-shell and mariadb-shell-plugins.
   --official   publish an official release (default: pre-release)
   --dry-run    run everything, but publish-release assembles and checks
                the release without creating it (default: off)
-  --refresh <major>
+  --refresh <series>
                rebuild and republish the current server version of that
-               series (11, 12 or 13) although it is unchanged, for a change
+               series (such as 11.4) although it is unchanged, for a change
                preflight cannot see, such as the Windows runners' OpenSSL.
                Repeatable. A series whose packages were built with older
                packaging files is refreshed without it.
@@ -68,7 +68,7 @@ running /release again resumes where the last run stopped.
                 commits the pin lacks, list them and ask whether to move the
                 pin; on yes, open and merge the pin PR. Wait for
                 MariaDB-Shell-CI-Publish on main after each merge
-  2 Plugins &   newest MariaDB/server 11.x/12.x/13.x tags vs the sandbox
+  2 Plugins &   the server series to ship and their tags vs the sandbox
     sandboxes   index: build only new or pending tags, and published ones
                 built with packaging files that have changed since (or named
                 with --refresh); others are never rebuilt; ask whether to
@@ -163,8 +163,8 @@ Details: .claude/commands/release.md · helper: scripts/release.py --help
 ## Step 0: Preflight
 
 ```
-python3 scripts/release.py preflight [--refresh <major> ...]          # human summary
-python3 scripts/release.py preflight [--refresh <major> ...] --json   # same data, for decisions
+python3 scripts/release.py preflight [--refresh <series> ...]          # human summary
+python3 scripts/release.py preflight [--refresh <series> ...] --json   # same data, for decisions
 ```
 
 Pass every `--refresh` given to `/release` to this and to every later
@@ -289,16 +289,20 @@ commits kept out.
 
 ### 2.1 / 2.2 Sandbox server builds
 
-`step2_servers` holds, for each of 11.x, 12.x and 13.x, the newest
-`mariadb-X.Y.Z` tag of MariaDB/server, which is the same tag `update-version`
-picks. It compares that tag with the sandbox server index on the plugins'
-main and gives a `series_status`, decided the same way `update-version`
-decides it.
+`step2_servers` holds, for each server series to ship (keyed `"11.4"`), the
+`mariadb-X.Y.Z` tag to ship it at, which is the same tag `update-version`
+picks. The series come from MariaDB's release API: every Stable LTS series
+not past its end of life, from 11.4 on, the newest Stable rolling series, and
+the newest Preview or RC series newer than those, with its `maturity` (`RC`,
+`Preview`; `null` for the GA ones). Each gets its newest tagged point release
+of that maturity. `preflight` compares
+the tag with the sandbox server index on the plugins' main and gives a
+`series_status`, decided the same way `update-version` decides it.
 
 **Sandbox servers are decided by tag and by packaging, never by build
 artifacts.** A series whose newest tag is already in the index, from a
 published release whose `SERVER_SHA256SUMS` matches, is left alone: no build,
-no index change, no `server_NN_tag`. That holds however old its build is,
+no index change, no tag in `server_tags`. That holds however old its build is,
 because release assets don't expire and Actions artifacts do (after 90 days).
 Rebuilding it would not even reproduce it: the builds aren't bit-for-bit
 reproducible, so the same server version would be shipped again under new
@@ -315,7 +319,7 @@ There are two exceptions, both reported as `refresh`:
   rebuilding the same version gives different packages on purpose (in
   2026-11, the packages started shipping their own OpenSSL). The reason names
   the files and the commit.
-- **Forced with `--refresh <major>`,** for a change in what the build picks
+- **Forced with `--refresh <series>`,** for a change in what the build picks
   up that no file in this repo records, such as a new OpenSSL on the Windows
   runners.
 
@@ -327,7 +331,7 @@ The report must first list the tags found, one line per series, before any
 build starts:
 
 ```
-   Newest MariaDB/server tags: 11.x mariadb-11.8.9 · 12.x mariadb-12.3.3 · 13.x mariadb-13.1.1
+   Server series to ship: 11.4 mariadb-11.4.14 · 11.8 mariadb-11.8.10 · 12.3 mariadb-12.3.4 · 13.1 mariadb-13.1.2 · 13.2 mariadb-13.2.1 (RC)
 ```
 
 Then act on each series:
@@ -339,7 +343,8 @@ Then act on each series:
 | `new` | a newer tag than the index's, or a series not in the index | needs packages from a build (below) |
 | `pending` | the index has this version, but in a release that isn't published (a resumed or abandoned release) | needs packages from a build (below) |
 | `inconsistent` | the index has this version, but the published release doesn't carry it under those checksums: someone edited the index or the release by hand | **ask the user** (below) |
-| `problem` | no release tag for the series, or the tag is older than the index | stop: report it |
+| `problem` | the tag is older than the index | stop: report it |
+| `dropped` | the index has the series, but it is no longer among the series to ship (an LTS past its end of life, a rolling, Preview or RC series replaced by a newer one) | none: `update-version` leaves it out of the index |
 
 For `new`, `pending` and `refresh`, `decision` says whether a usable build
 exists. A successful run is only usable when it was built with main's
@@ -357,11 +362,11 @@ For `inconsistent`, show the reason and ask with AskUserQuestion. Give two
 options: **Rebuild `<tag>` (Recommended)**, because a fresh build is the way
 to be sure the index and the release agree, or **Stop**, so the user can fix
 it by hand. On *Rebuild*, build the tag as below, and pass `--refresh
-<major>` to `update-version` in 2.3, which replaces that series' packages
+<series>` to `update-version` in 2.3, which replaces that series' packages
 with the new build's. On *Stop*, stop the release.
 
 To build a tag, say which tag is being built and why first:
-`Building mariadb-12.3.4 (12.x): never built`. Then note the time (UTC,
+`Building mariadb-12.3.4 (12.3): never built`. Then note the time (UTC,
 ISO-8601) and run:
 
 ```
@@ -411,14 +416,14 @@ index without changing a version.
 
 ```
 gh repo clone mariadb-corporation/mariadb-shell-plugins <scratch>/plugins -- --depth 1
-cd <scratch>/plugins/tools && npm run update-version [-- --refresh <major> ...] 2>&1 | tee <scratch>/update-version.log
+cd <scratch>/plugins/tools && npm run update-version [-- --refresh <series> ...] 2>&1 | tee <scratch>/update-version.log
 ```
 
-Add `--refresh <major>` for each series `preflight` reports as `refresh`,
+Add `--refresh <series>` for each series `preflight` reports as `refresh`,
 and for each series rebuilt from an `inconsistent` state. `update-version`
 does not detect outdated packaging itself; with `--refresh` it reports the
 series as `refresh` too. It downloads artifacts only for `new`, `pending` and
-refreshed series. It prints one `<major>.x <tag>: <status> -- <reason>` line
+refreshed series. It prints one `<series> <tag>: <status> -- <reason>` line
 per series, and its status must match the one `preflight` gave. If they
 differ, stop and report both.
 
@@ -438,7 +443,7 @@ differ, stop and report both.
     (`sandbox_server_versions.json: <old versions> (from …) -> <new> (from …)`)
     and, when the file changed, the server versions that `git diff` shows
     added or removed.
-  - The `server_NN_tag = mariadb-…` lines (`INDEX_TAGS`) and the
+  - The `server_tags = mariadb-… mariadb-…` line (`INDEX_TAGS`) and the
     artifact-expiry deadline.
 - `git status --porcelain` is empty: **skipped**. Main already has this
   version and this index.
@@ -614,7 +619,7 @@ verification marker artifact.
    final summary table, filled in from steps 1–3, with the Publish row
    holding what is about to be sent:
    - the exact `gh workflow run publish-release.yml …` inputs: `run_id`,
-     `prerelease`, `dry_run=false`, and each `server_NN_tag`, or "none";
+     `prerelease`, `dry_run=false`, and `server_tags`, or "none";
    - the release it creates: tag `v<v>`, title `MariaDB Shell <v>`,
      pre-release or official, at the MariaDB-Shell-Release run's commit;
    - the source tags it creates first (4.4): `mariadb-shell-v<v>` in
@@ -673,11 +678,12 @@ verification marker artifact.
    ```
    gh workflow run publish-release.yml -R mariadb-corporation/mariadb-shell --ref main \
        -f run_id=<BUILD> -f prerelease=<true unless --official> -f dry_run=<true if --dry-run> \
-       [-f server_11_tag=<tag>] [-f server_12_tag=<tag>] [-f server_13_tag=<tag>]
+       [-f server_tags="<tag> <tag> ..."]
    ```
 
-   Pass a `server_NN_tag` only for the series in the tag set from 2.3. Leave
-   the others out. Report the inputs given. For a real publish they must be
+   Pass `server_tags` with exactly the tag set from 2.3, space-separated, and
+   leave it out when the set is empty. publish-release fails on a tag it finds
+   no successful build for. Report the inputs given. For a real publish they must be
    exactly the ones the user confirmed. If anything changed since, for
    example main moved or a newer build appeared, show the pre-publish
    summary again and ask again.
@@ -716,7 +722,7 @@ read on its own. Use one row per item, and `—` when a step had nothing to do:
 | Version for this release | the version, and whether main had to be bumped |
 | Shell version bump | the PR (number, link) and the MariaDB-Shell-CI-Publish run after its merge, or "already bumped" |
 | lsp-server pin | the pin before → after; the pin PR (number, link), whether it skipped CI, and the MariaDB-Shell-CI-Publish run after its merge; or "already the latest"; or the lsp-server commits kept out by the user's choice |
-| MariaDB/server tags | the newest tag found for 11.x, 12.x and 13.x |
+| Server series | each series to ship and its tag (a Preview or RC marked with its maturity), and any series dropped |
 | Sandbox server builds | per tag: its `series_status` (for `refresh`, its reason), then not needed (unchanged), reused or built, with its MariaDB-Sandbox-Server run and result; any inconsistency and the user's answer |
 | Plugins version | before → after |
 | Sandbox index | per series: packages updated (to this release) or kept (in which release) |
