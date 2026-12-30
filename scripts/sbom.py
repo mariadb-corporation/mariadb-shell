@@ -22,8 +22,14 @@ Subcommands:
              as the last install rule when WITH_SBOM is ON, so CPack packs it
              (share/mariadb-shell/Docs/sbom.cdx.json) and the release
              publishes the same file next to the package.
-  check      Checks the SBOM of an unpacked package against the package
-             itself (scripts/verify_package.sh runs it).
+  generate-sandbox
+             Writes the SBOM of a sandbox server package (sbom.cdx.json at
+             its top) before it is tarred: sandbox-server.yml's packaging
+             steps and docker/entrypoint-sandbox-server.sh run it. Its
+             sources are described at "Sandbox server packages" below.
+  check      Checks the SBOM of an unpacked package, of either kind, against
+             the package itself (scripts/verify_package.sh and
+             sandbox-verification.yml run it).
 
 The SBOM is made from what the build used, not from what a scanner can
 recognize in the binaries afterwards; statically linked code leaves nothing a
@@ -66,6 +72,7 @@ import uuid
 
 SPEC_VERSION = "1.6"
 SBOM_PATH = "share/mariadb-shell/Docs/sbom.cdx.json"
+SANDBOX_SBOM_PATH = "sbom.cdx.json"  # in a sandbox server package
 SUPPLIER = {"name": "MariaDB plc", "url": ["https://mariadb.com"]}
 PROP = "mariadb-shell:"  # prefix of the properties this script adds
 
@@ -459,19 +466,21 @@ def _python_package_components(root, site):
     return comps
 
 
-def _mariadb_components(server_dir, server_ref, files):
-    if not server_dir or not os.path.isdir(server_dir):
-        raise Error(f"no MariaDB server checkout at {server_dir!r}")
-    commit = _git(server_dir, "rev-parse", "HEAD")
-
+def _server_version(server_dir, extra=True):
+    """The server's version from its VERSION file, as cmake/mysql_version.cmake
+    forms it: MAJOR.MINOR.PATCH, then EXTRA if asked for."""
     version_vars = {}
     with open(os.path.join(server_dir, "VERSION"), encoding="utf-8") as f:
         for line in f:
             k, _, v = line.strip().partition("=")
             version_vars[k] = v
-    server_version = ".".join(version_vars[f"MYSQL_VERSION_{p}"]
-                              for p in ("MAJOR", "MINOR", "PATCH"))
+    version = ".".join(version_vars[f"MYSQL_VERSION_{p}"]
+                       for p in ("MAJOR", "MINOR", "PATCH"))
+    return version + (version_vars.get("MYSQL_VERSION_EXTRA", "") if extra else "")
 
+
+def _connector_c_version(server_dir):
+    """Version and commit of the server checkout's libmariadb."""
     cc_cmake = os.path.join(server_dir, "libmariadb", "CMakeLists.txt")
     with open(cc_cmake, encoding="utf-8") as f:
         text = f.read()
@@ -479,8 +488,18 @@ def _mariadb_components(server_dir, server_ref, files):
                 for p in ("MAJOR", "MINOR", "PATCH")]
     if not all(cc_parts):
         raise Error(f"no Connector/C version in {cc_cmake}")
-    cc_version = ".".join(m.group(1) for m in cc_parts)
-    cc_commit = _git(os.path.join(server_dir, "libmariadb"), "rev-parse", "HEAD")
+    return (".".join(m.group(1) for m in cc_parts),
+            _git(os.path.join(server_dir, "libmariadb"), "rev-parse", "HEAD"))
+
+
+def _mariadb_components(server_dir, server_ref, files):
+    if not server_dir or not os.path.isdir(server_dir):
+        raise Error(f"no MariaDB server checkout at {server_dir!r}")
+    commit = _git(server_dir, "rev-parse", "HEAD")
+
+    server_version = _server_version(server_dir, extra=False)
+
+    cc_version, cc_commit = _connector_c_version(server_dir)
 
     ref_props = [("git-ref", server_ref)] if server_ref else []
     connector = _component(
@@ -632,6 +651,12 @@ def generate(args):
         + [("package", os.path.basename(root))])
     shell["licenses"][0]["license"]["acknowledgement"] = "declared"
 
+    _write_bom(root, args.out, shell, components)
+
+
+def _write_bom(root, out_rel, product, components, extra_deps=()):
+    """Writes the document: `product` is the package's own component, every
+    top-level component one of its dependencies."""
     epoch = os.environ.get("SOURCE_DATE_EPOCH")
     now = (datetime.datetime.fromtimestamp(int(epoch), datetime.timezone.utc)
            if epoch else datetime.datetime.now(datetime.timezone.utc))
@@ -651,22 +676,375 @@ def generate(args):
                     "type": "vcs",
                     "url": "https://github.com/mariadb-corporation/mariadb-shell"}]}]},
             "supplier": SUPPLIER,
-            "component": shell,
+            "component": product,
         },
         "components": components,
         "dependencies": [
-            {"ref": "mariadb-shell",
+            {"ref": product["bom-ref"],
              "dependsOn": [c["bom-ref"] for c in components]},
+            *extra_deps,
         ],
     }
-    out = os.path.join(root, args.out)
+    out = os.path.join(root, out_rel)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(bom, f, indent=2)
         f.write("\n")
     nested = sum(len(c.get("components", [])) for c in components)
-    print(f"-- SBOM: {args.out}: {len(components)} components "
+    print(f"-- SBOM: {out_rel}: {len(components)} components "
           f"({nested} more nested)")
+
+
+# ---------------------------------------------------------------------------
+# Sandbox server packages
+# ---------------------------------------------------------------------------
+
+# A sandbox server package is the server and what its build compiled in,
+# which the server's CMakeCache.txt says (TLS library, bundled PCRE2, zlib,
+# readline, the fmt headers, Connector/C, wsrep-lib), plus the shared
+# libraries the packaging step copies in (OpenSSL, the VC++ runtime).
+#
+# What a sandbox server build adds to the server's own source, beyond what the
+# server's CMake cache records: the libraries the build image provides (Linux:
+# docker/linux-rocky9-server.Dockerfile), named on the command line with
+# --bundled NAME=VERSION[:REVISION]. REVISION is the RPM release or the git
+# commit the purl names.
+SANDBOX_BUNDLED = {
+    "galera": {
+        "license": "GPL-2.0-only",
+        "description": "Galera wsrep provider (lib/libgalera_smm.so), built "
+                       "from MariaDB/galera",
+        "purl": "pkg:github/mariadb/galera@{revision}",
+        "vcs": "https://github.com/MariaDB/galera",
+        "files": r"lib/libgalera_smm\.so",
+        "note": "NVD has no CPE for Galera; its advisories name "
+                "cpe:2.3:a:mariadb:mariadb",
+        "depends": ["openssl"],
+    },
+    "asio": {
+        "parent": "galera",
+        "license": "BSL-1.0",
+        "description": "Asio, header-only, compiled into Galera",
+        "purl": "pkg:generic/asio@{version}",
+        "vcs": "https://github.com/chriskohlhoff/asio",
+        "note": "NVD has no CPE for Asio",
+    },
+    "libaio": {
+        "license": "LGPL-2.1-or-later",
+        "description": "libaio, statically linked into mariadbd (built from "
+                       "the Rocky Linux 9 source RPM)",
+        "purl": "pkg:rpm/rocky/libaio@{version}-{revision}?distro=rocky-9",
+        "note": "NVD has no CPE for libaio",
+    },
+    "libxcrypt": {
+        "license": "LGPL-2.1-or-later",
+        "description": "libxcrypt (crypt()), statically linked into mariadbd "
+                       "(Rocky Linux 9's libxcrypt-static)",
+        "purl": "pkg:rpm/rocky/libxcrypt@{version}-{revision}?distro=rocky-9",
+        "note": "NVD has no CPE for libxcrypt",
+    },
+    "ncurses": {
+        "license": "MIT",
+        "description": "ncurses, statically linked into the mariadb client "
+                       "(Rocky Linux 9's ncurses-static)",
+        "purl": "pkg:rpm/rocky/ncurses@{version}-{revision}?distro=rocky-9",
+        "cpe": ("gnu", "ncurses"),
+    },
+}
+
+
+def _cmake_cache(build_dir):
+    cache = {}
+    path = os.path.join(build_dir, "CMakeCache.txt")
+    if not os.path.isfile(path):
+        raise Error(f"no CMakeCache.txt in {build_dir}")
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            m = re.match(r"([A-Za-z_][\w.-]*):[A-Z]+=(.*)$", line.rstrip("\n"))
+            if m:
+                cache[m.group(1)] = m.group(2)
+    return cache
+
+
+def _grep(path, pattern):
+    """First group of the first match of pattern in a text file, or None."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            m = re.search(pattern, f.read(), re.M)
+    except OSError:
+        return None
+    return m.group(1) if m else None
+
+
+def _matching(files, pattern):
+    return [f for f in files if re.fullmatch(pattern, f)]
+
+
+def _openssl_component(cache, files):
+    include = cache.get("OPENSSL_INCLUDE_DIR")
+    if not include:
+        raise Error("the server's CMake cache names no OPENSSL_INCLUDE_DIR")
+    header = os.path.join(include, "openssl", "opensslv.h")
+    version = (_grep(header, r'^#\s*define\s+OPENSSL_VERSION_STR\s+"([^"]+)"')
+               or _grep(header, r'^#\s*define\s+OPENSSL_FULL_VERSION_STR\s+"([^"]+)"'))
+    if not version:
+        raise Error(f"no OpenSSL version in {header}")
+    prefix = os.path.dirname(include)
+    spdx_path = os.path.join(prefix, "share", "openssl", "vcpkg.spdx.json")
+    props, source = [], "openssl.org release"
+    if os.path.isfile(spdx_path):
+        # Built with vcpkg's port and the shell's overlay (Windows, macOS).
+        pkg = next(p for p in _read_json(spdx_path)["packages"]
+                   if p["SPDXID"] == "SPDXRef-port")
+        _, _, port_version = pkg["versionInfo"].partition("#")
+        source = "vcpkg"
+        if port_version:
+            props.append(("vcpkg-port-version", port_version))
+    return _component(
+        "openssl", "openssl", version, purl=f"pkg:generic/openssl@{version}",
+        cpe=_cpe(*PORT_CPES["openssl"], version), license="Apache-2.0",
+        description="OpenSSL, shipped as shared libraries", source=source,
+        occurrences=_matching(
+            files, r"(lib|lib/private|bin)/lib(ssl|crypto)([-.][\w.-]*)?"
+                   r"\.(so(\.[\d.]+)?|dylib|dll)"),
+        refs=[{"type": "website", "url": "https://www.openssl.org"}],
+        properties=props)
+
+
+def _server_bundled_components(server_dir, build_dir, cache, files):
+    """The third-party code the server build compiled in from the server's own
+    tree or downloaded itself, as its CMake cache says it was configured."""
+    comps = []
+
+    def add(ref, name, version, **kw):
+        comps.append(_component(ref, name, version, source="mariadb-server",
+                                **kw))
+
+    if cache.get("WITH_SSL", "").lower() == "bundled":
+        version = _grep(os.path.join(server_dir, "extra", "wolfssl", "wolfssl",
+                                     "wolfssl", "version.h"),
+                        r'LIBWOLFSSL_VERSION_STRING\s+"([^"]+)"')
+        add("wolfssl", "wolfssl", version, purl=f"pkg:generic/wolfssl@{version}",
+            cpe=_cpe("wolfssl", "wolfssl", version), license="GPL-2.0-or-later",
+            description="wolfSSL, the server's bundled TLS library, statically "
+                        "linked")
+    else:
+        comps.append(_openssl_component(cache, files))
+
+    if cache.get("WITH_PCRE", "").lower() == "bundled":
+        version = _grep(os.path.join(server_dir, "cmake", "pcre.cmake"),
+                        r"pcre2-(\d+(?:\.\d+)+)\.(?:zip|tar)")
+        if not version:
+            raise Error("no PCRE2 version in the server's cmake/pcre.cmake")
+        add("pcre2", "pcre2", version, purl=f"pkg:generic/pcre2@{version}",
+            cpe=_cpe("pcre", "pcre2", version),
+            license="BSD-3-Clause WITH PCRE2-exception",
+            description="PCRE2, downloaded by the server build and statically "
+                        "linked")
+
+    if cache.get("WITH_ZLIB", "").lower() == "bundled":
+        version = _grep(os.path.join(server_dir, "zlib", "zlib.h"),
+                        r'^#define ZLIB_VERSION "([^"]+)"')
+        add("zlib", "zlib", version, purl=f"pkg:generic/zlib@{version}",
+            cpe=_cpe("zlib", "zlib", version), license="Zlib",
+            description="zlib, the server's bundled copy, statically linked")
+
+    # fmt is header-only: whichever copy the build compiled against is in the
+    # binaries, the one it downloaded or the system's.
+    # (cmake/libfmt.cmake: Libfmt_core_h is set when it took the system's.)
+    fmt_dirs = [os.path.join(build_dir, "extra", "libfmt", "src", "libfmt",
+                             "include")]
+    if cache.get("HAVE_SYSTEM_LIBFMT") and cache.get("Libfmt_core_h", "").endswith(
+            "core.h"):
+        fmt_dirs.insert(0, os.path.dirname(os.path.dirname(cache["Libfmt_core_h"])))
+    for d in fmt_dirs:
+        raw = next(filter(None, (_grep(os.path.join(d, "fmt", h),
+                                       r"^#\s*define FMT_VERSION (\d+)")
+                                 for h in ("base.h", "core.h"))), None)
+        if raw:
+            n = int(raw)
+            version = f"{n // 10000}.{n // 100 % 100}.{n % 100}"
+            add("fmt", "fmt", version, purl=f"pkg:github/fmtlib/fmt@{version}",
+                cpe=_cpe("fmt", "fmt", version), license="MIT",
+                description="{fmt}, header-only, compiled into the server")
+            break
+    else:
+        if os.path.isfile(os.path.join(server_dir, "cmake", "libfmt.cmake")):
+            raise Error("the server build uses {fmt}, but its headers are in "
+                        "none of " + ", ".join(fmt_dirs))
+
+    if cache.get("WITH_READLINE", "").upper() in ("ON", "1", "TRUE", "YES"):
+        for d in ("extra/readline", "cmd-line-utils/readline"):
+            header = os.path.join(server_dir, d, "readline.h")
+            major = _grep(header, r"^#define\s+RL_VERSION_MAJOR\s+(\d+)")
+            minor = _grep(header, r"^#define\s+RL_VERSION_MINOR\s+(\d+)")
+            if major and minor:
+                version = f"{major}.{minor}"
+                add("readline", "readline", version,
+                    purl=f"pkg:generic/readline@{version}",
+                    cpe=_cpe("gnu", "readline", version),
+                    license="GPL-2.0-or-later",
+                    description="GNU Readline, the server's bundled copy, "
+                                "statically linked into the mariadb client")
+                break
+        else:
+            raise Error("WITH_READLINE is on, but the server tree has no "
+                        "bundled readline.h")
+
+    cc_version, cc_commit = _connector_c_version(server_dir)
+    add("mariadb-connector-c", "mariadb-connector-c", cc_version,
+        supplier=SUPPLIER,
+        purl=(f"pkg:github/mariadb-corporation/mariadb-connector-c@{cc_commit}"
+              if cc_commit else None),
+        cpe=_cpe("mariadb", "connector\\/c", cc_version),
+        license="LGPL-2.1-or-later",
+        description="MariaDB Connector/C (the server's libmariadb), built into "
+                    "the client programs and the client plugins",
+        refs=[{"type": "vcs",
+               "url": "https://github.com/mariadb-corporation/mariadb-connector-c"}],
+        properties=[("commit", cc_commit)] if cc_commit else [])
+
+    if cache.get("WITH_WSREP", "").upper() in ("ON", "1", "TRUE", "YES"):
+        commit = _git(os.path.join(server_dir, "wsrep-lib"), "rev-parse", "HEAD")
+        add("wsrep-lib", "wsrep-lib", None,
+            purl=f"pkg:github/codership/wsrep-lib@{commit}" if commit else None,
+            license="GPL-2.0-only",
+            description="wsrep-lib and the wsrep API, the server's submodule, "
+                        "built into mariadbd",
+            refs=[{"type": "vcs", "url": "https://github.com/codership/wsrep-lib"}],
+            properties=([("commit", commit)] if commit else [])
+            + [("note", "no releases: identified by the submodule's commit")])
+    return comps
+
+
+def _msvc_runtime_component(cache, files):
+    """The VC++ runtime DLLs the server's CMake installs next to the
+    executables (its VCCRT component, InstallRequiredSystemLibraries)."""
+    dlls = _matching(files, r"bin/(vcruntime|msvcp|concrt|vccorlib)140[\w]*\.dll")
+    if not dlls:
+        return None
+    redist = (cache.get("MSVC_REDIST_DIR")
+              or os.environ.get("VCToolsRedistDir", "")).rstrip("/\\")
+    version = os.path.basename(redist) or None
+    return _component(
+        "msvc-runtime", "Microsoft Visual C++ Redistributable", version,
+        supplier={"name": "Microsoft Corporation"}, license=None,
+        description="The Visual C++ runtime DLLs the binaries are linked "
+                    "against, from the build machine's Visual Studio",
+        source="Visual Studio", occurrences=dlls,
+        properties=[("note", "Microsoft software license; no CPE")]
+        + ([] if version else [("note", "version unknown: no MSVC_REDIST_DIR")]))
+
+
+def _bundled_args(values):
+    out = {}
+    for v in values or ():
+        name, sep, rest = v.partition("=")
+        if not sep or name not in SANDBOX_BUNDLED or not rest:
+            raise Error(f"--bundled {v!r}: expected NAME=VERSION[:REVISION] with "
+                        f"NAME one of {', '.join(sorted(SANDBOX_BUNDLED))}")
+        version, _, revision = rest.partition(":")
+        out[name] = (version, revision)
+    return out
+
+
+def _image_bundled_components(bundled, files):
+    """The --bundled libraries, nested under their parent where they have one."""
+    tops, deps = {}, []
+    for name, (version, revision) in bundled.items():
+        spec = SANDBOX_BUNDLED[name]
+        if "parent" in spec:
+            continue
+        if "{revision}" in spec["purl"] and not revision:
+            raise Error(f"--bundled {name}: needs a :REVISION for its purl")
+        purl = spec["purl"].format(version=version, revision=revision)
+        props = [("revision", revision)] if revision else []
+        if spec.get("note"):
+            props.append(("note", spec["note"]))
+        comp = _component(
+            name, name, version, purl=purl,
+            cpe=_cpe(*spec["cpe"], version) if spec.get("cpe") else None,
+            license=spec["license"], description=spec["description"],
+            source="build image",
+            occurrences=_matching(files, spec["files"]) if spec.get("files") else (),
+            refs=[{"type": "vcs", "url": spec["vcs"]}] if spec.get("vcs") else (),
+            properties=props)
+        if spec.get("files") and not comp.get("evidence"):
+            raise Error(f"--bundled {name}: the package has no {spec['files']}")
+        tops[name] = comp
+        if spec.get("depends"):
+            deps.append({"ref": name, "dependsOn": list(spec["depends"])})
+    for name, (version, revision) in bundled.items():
+        spec = SANDBOX_BUNDLED[name]
+        if "parent" in spec:
+            if spec["parent"] not in tops:
+                raise Error(f"--bundled {name} needs --bundled {spec['parent']}")
+            nested = _component(
+                f"{spec['parent']}:{name}", name, version,
+                purl=spec["purl"].format(version=version, revision=revision),
+                license=spec["license"], description=spec["description"],
+                source="build image",
+                refs=[{"type": "vcs", "url": spec["vcs"]}] if spec.get("vcs") else (),
+                properties=[("note", spec["note"])] if spec.get("note") else [])
+            tops[spec["parent"]].setdefault("components", []).append(nested)
+    return list(tops.values()), deps
+
+
+def _server_own_files(files, root):
+    """The package's native files the server build made: its programs and
+    plugins. Shared libraries next to them (lib/*.so*, lib/private, the DLLs
+    in bin/ other than server.dll) are third-party and claimed by name."""
+    own = []
+    for f in files:
+        if not _is_native(os.path.join(root, f)):
+            continue
+        if (f.startswith(("lib/plugin/", "scripts/", "sbin/"))
+                or (f.startswith("bin/") and not f.endswith(".dll"))
+                or f == "bin/server.dll"):
+            own.append(f)
+    return own
+
+
+def generate_sandbox(args):
+    root = os.path.abspath(args.root)
+    files = [f for f in _walk_files(root) if f != SANDBOX_SBOM_PATH]
+    cache = _cmake_cache(args.build_dir)
+    server_dir = args.server_source_dir
+
+    components = _server_bundled_components(server_dir, args.build_dir, cache,
+                                            files)
+    runtime = _msvc_runtime_component(cache, files)
+    if runtime:
+        components.append(runtime)
+    image, deps = _image_bundled_components(_bundled_args(args.bundled), files)
+    components += image
+
+    version = _server_version(server_dir)
+    commit = _git(server_dir, "rev-parse", "HEAD")
+    server = _component(
+        "mariadb-server", "mariadb-server", version, ctype="application",
+        supplier=SUPPLIER,
+        purl=f"pkg:github/mariadb/server@{commit}" if commit else None,
+        cpe=_cpe("mariadb", "mariadb", version), license="GPL-2.0-only",
+        description="MariaDB Server, sandbox build for MariaDB Shell",
+        occurrences=_server_own_files(files, root),
+        refs=[{"type": "vcs", "url": "https://github.com/MariaDB/server"}],
+        properties=([("git-ref", args.server_ref)] if args.server_ref else [])
+        + ([("commit", commit)] if commit else [])
+        + [("package", os.path.basename(root))])
+    server["licenses"][0]["license"]["acknowledgement"] = "declared"
+
+    # Every native file belongs to some component: a library the build or the
+    # packaging step started to ship without this script knowing fails here.
+    owned = {o["location"] for c in _all_components([server] + components)
+             for o in c.get("evidence", {}).get("occurrences", [])}
+    unowned = [f for f in files
+               if f not in owned and _is_native(os.path.join(root, f))]
+    if unowned:
+        raise Error("native files no component accounts for (add them to "
+                    "scripts/sbom.py): " + ", ".join(unowned))
+
+    _write_bom(root, SANDBOX_SBOM_PATH, server, components, deps)
 
 
 # ---------------------------------------------------------------------------
@@ -682,25 +1060,29 @@ def _all_components(comps):
 def check(args):
     """Returns a list of problems (empty when the SBOM matches the package)."""
     root = os.path.abspath(args.root)
-    path = os.path.join(root, SBOM_PATH)
-    if not os.path.isfile(path):
-        return [f"no SBOM at {SBOM_PATH}"]
+    # A shell package carries it under share/, a sandbox server package at
+    # its top, next to its license files.
+    products = {SBOM_PATH: "mariadb-shell", SANDBOX_SBOM_PATH: "mariadb-server"}
+    rel = next((p for p in products if os.path.isfile(os.path.join(root, p))),
+               None)
+    if not rel:
+        return ["no SBOM at " + " or ".join(products)]
     try:
-        bom = _read_json(path)
+        bom = _read_json(os.path.join(root, rel))
     except ValueError as e:
-        return [f"{SBOM_PATH} is not JSON: {e}"]
+        return [f"{rel} is not JSON: {e}"]
 
     problems = []
     if bom.get("bomFormat") != "CycloneDX" or bom.get("specVersion") != SPEC_VERSION:
         problems.append(f"not a CycloneDX {SPEC_VERSION} document")
-    shell = bom.get("metadata", {}).get("component", {})
-    if shell.get("name") != "mariadb-shell":
-        problems.append("metadata.component is not mariadb-shell")
-    if args.expect_version and shell.get("version") != args.expect_version:
-        problems.append(f"metadata.component.version is {shell.get('version')!r},"
+    product = bom.get("metadata", {}).get("component", {})
+    if product.get("name") != products[rel]:
+        problems.append(f"metadata.component is not {products[rel]}")
+    if args.expect_version and product.get("version") != args.expect_version:
+        problems.append(f"metadata.component.version is {product.get('version')!r},"
                         f" expected {args.expect_version!r}")
 
-    comps = [shell] + bom.get("components", [])
+    comps = [product] + bom.get("components", [])
     refs = [c.get("bom-ref") for c in _all_components(comps)]
     dupes = sorted({r for r in refs if refs.count(r) > 1})
     if dupes:
@@ -719,7 +1101,7 @@ def check(args):
         if not c.get("version") and not notes:
             problems.append(f"{c.get('bom-ref')}: no version")
 
-    files = list(_walk_files(root))
+    files = [f for f in _walk_files(root) if f != rel]
     fileset = set(files)
     exact, prefixes = set(), []
     for c in _all_components(comps):
@@ -785,6 +1167,18 @@ def main():
     g.add_argument("--plugins-dir", help="plugins/external of the checkout")
     g.add_argument("--plugins-revision", help="commit of the bundled plugins")
 
+    s = sub.add_parser("generate-sandbox",
+                       help="write the SBOM into a sandbox server package tree")
+    s.add_argument("--root", required=True, help="the package tree")
+    s.add_argument("--server-source-dir", required=True,
+                   help="the MariaDB server checkout it was built from")
+    s.add_argument("--build-dir", required=True,
+                   help="the server's build directory (CMakeCache.txt)")
+    s.add_argument("--server-ref", help="the branch or tag the build asked for")
+    s.add_argument("--bundled", action="append", metavar="NAME=VERSION[:REV]",
+                   help="a library the build image provides: "
+                        + ", ".join(sorted(SANDBOX_BUNDLED)))
+
     c = sub.add_parser("check", help="check a package's SBOM against it")
     c.add_argument("root", help="the unpacked package")
     c.add_argument("--expect-version")
@@ -793,6 +1187,9 @@ def main():
     try:
         if args.cmd == "generate":
             generate(args)
+            return 0
+        if args.cmd == "generate-sandbox":
+            generate_sandbox(args)
             return 0
         problems = check(args)
     except Error as e:

@@ -205,7 +205,21 @@ for f in "$PKG_DIR"/lib/plugin/*.so; do
   patchelf --force-rpath --set-rpath '$ORIGIN/..' "$f"
 done
 
-# 3d. Fail the build if any binary still needs a library the package does not
+# 3d. The package's SBOM (sbom.cdx.json, next to the license files): the
+#     server, the code its build compiled in (from the CMake cache), and the
+#     libraries this image built or installed for it (/opt/sbom-bundled.txt,
+#     written by the Dockerfile). It fails if the package holds a native file
+#     none of those accounts for.
+BUNDLED_ARGS=()
+while IFS= read -r line; do
+  [ -n "$line" ] && BUNDLED_ARGS+=(--bundled "$line")
+done < /opt/sbom-bundled.txt
+python3 /usr/local/bin/sbom.py generate-sandbox --root "$PKG_DIR" \
+  --server-source-dir "$SRC_DIR" --build-dir "$BUILD_DIR" \
+  ${SANDBOX_SERVER_REF:+--server-ref "$SANDBOX_SERVER_REF"} \
+  "${BUNDLED_ARGS[@]}"
+
+# 3e. Fail the build if any binary still needs a library the package does not
 #     carry and the target distros cannot be relied on to have.
 /usr/local/bin/check_sandbox_server_deps.sh "$PKG_DIR"
 

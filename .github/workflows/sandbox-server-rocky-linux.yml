@@ -125,6 +125,7 @@ jobs:
           docker run --rm \
             --platform ${{ matrix.docker-platform }} \
             -e SANDBOX_ARCH=${{ matrix.arch }} \
+            -e SANDBOX_SERVER_REF=${{ env.MARIADB_VERSION }} \
             -e CCACHE_DIR=/workspace/ccache \
             -v "${{ github.workspace }}/server-src:/workspace/src" \
             -v "${{ github.workspace }}/out:/workspace/output" \

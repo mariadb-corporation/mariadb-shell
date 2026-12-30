@@ -405,7 +405,21 @@ jobs:
 
           if [ -s dist/SERVER_MANIFEST.tsv ]; then
             cd dist
-            cut -f4 SERVER_MANIFEST.tsv | xargs sha256sum > SERVER_SHA256SUMS
+            # Each package's CycloneDX SBOM (sbom.cdx.json at its top, written
+            # by sandbox-server.yml's packaging steps), published next to it
+            # as <package>.cdx.json, as for the shell packages above. A run
+            # that predates it has none: rebuild that series.
+            sboms=()
+            while IFS= read -r pkg; do
+              base="${pkg%.tar.gz}"
+              if ! tar -xzf "$pkg" -O "$base/sbom.cdx.json" > "$base.cdx.json"; then
+                echo "::error::$pkg has no sbom.cdx.json: its Sandbox Server run predates the SBOM; rebuild that series."
+                exit 1
+              fi
+              sboms+=("$base.cdx.json")
+            done < <(cut -f4 SERVER_MANIFEST.tsv)
+            { cut -f4 SERVER_MANIFEST.tsv; printf '%s\n' "${sboms[@]}"; } \
+              | xargs sha256sum > SERVER_SHA256SUMS
             echo "==> SERVER_SHA256SUMS:"
             cat SERVER_SHA256SUMS
           else
@@ -635,6 +649,9 @@ jobs:
 
           Built by [MariaDB-Sandbox-Server](../../actions/workflows/sandbox-server.yml)
           runs matching each tag below. Checksums are in \`SERVER_SHA256SUMS\`.
+          Each package has a CycloneDX SBOM next to it, \`<package>.cdx.json\`
+          (also in \`SERVER_SHA256SUMS\`), the same file as the package's
+          \`sbom.cdx.json\`.
 
           | Series | Tag | Commit | Package |
           |---|---|---|---|

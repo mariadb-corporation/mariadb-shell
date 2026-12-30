@@ -35,7 +35,7 @@ A Linux or macOS package runs on the platform version in its name and on any lat
 Releases after 26.12.2 also provide a software bill of materials (SBOM) for each package; see [Software Bill of Materials](#software-bill-of-materials).
 
 {% hint style="info" %}
-The release also contains `mariadb-<version>-...-sandbox.tar.gz` packages and a `SERVER_SHA256SUMS` file. These are MariaDB Server builds for [sandbox instances](../sandbox-instances.md), not part of MariaDB Shell.
+The release also contains `mariadb-<version>-...-sandbox.tar.gz` packages and a `SERVER_SHA256SUMS` file. These are MariaDB Server builds for [sandbox instances](../sandbox-instances.md), not part of MariaDB Shell. They have SBOMs of their own; see [Sandbox Server Packages](../sandbox-instances.md#sandbox-server-packages).
 {% endhint %}
 
 ## Download and Verify
