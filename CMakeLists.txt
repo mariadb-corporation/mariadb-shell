@@ -2149,3 +2149,7 @@ INCLUDE(packaging)
 if(CPACK_WIX_MYSQLSH_USE_CUSTOM_ACTION)
   add_subdirectory(packaging/wix4/custom_action)
 endif()
+
+# Keep last: the SBOM is written from the staged install tree, after every
+# other install rule has run (cmake/sbom.cmake).
+INCLUDE(sbom)

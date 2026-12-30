@@ -46,9 +46,11 @@ echo "==> Using CPU Cores: $(nproc)"
 #    build against (cmake/bootstrap_mariadb.cmake has no default), and
 #    SHELL_PLUGINS_REVISION the commit of the plugins staged into
 #    plugins/external, which arrive without their git data: both go to INFO_SRC.
+#    WITH_SBOM writes the package's CycloneDX SBOM into it (cmake/sbom.cmake).
 cmake -S "$SRC_DIR" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
   -DWITH_TESTS=0 \
+  -DWITH_SBOM=ON \
   -DWITH_LSP="${WITH_LSP:-AUTO}" \
   -DWITH_PYTHON_SOURCE="$PYTHON_VERSION" \
   -DPYTHON_INSTALL_ROOT="$PYTHON_ROOT" \

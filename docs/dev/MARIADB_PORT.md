@@ -267,6 +267,17 @@ tracked in [AIPL-24](https://jira.mariadb.org/browse/AIPL-24).
   also skips inspecting a binary that does not exist yet at configure time
   (`mariadb-lsp`, built later by the lsp-server ExternalProject) and emits its
   command as is.
+- **SBOM** ([cmake/sbom.cmake](../../cmake/sbom.cmake), new): `WITH_SBOM=ON`
+  (the release builds) adds a last install rule that runs `scripts/sbom.py`
+  over the staged tree, so every CPack package carries a CycloneDX SBOM in
+  `share/mariadb-shell/Docs/sbom.cdx.json`; Publish Release puts the same file
+  next to the package. It is made from the build's inputs (vcpkg's SPDX files
+  and file lists, CPython's own SBOM, the dist-info of every Python
+  distribution and the SBOMs wheels carry, the server checkout, lsp-server,
+  the plugins, `ext/`). It relies on install rules running in declaration
+  order (CMP0082, NEW from the unconditional 3.14.6 minimum).
+  `scripts/verify_package.sh` checks it against the package. Upstream has no
+  SBOM.
 
 ---
 

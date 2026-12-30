@@ -338,10 +338,26 @@ jobs:
             exit 1
           fi
 
+          # Each package's CycloneDX SBOM (cmake/sbom.cmake), published next to
+          # it as <package>.cdx.json. Taken out of the package rather than
+          # uploaded by the build, so the asset and the copy inside cannot
+          # differ. Verify Packages has checked it against the package.
+          sboms=()
+          for pkg in "${pkgs[@]}"; do
+            base="${pkg%.tar.gz}"
+            if ! tar -xzf "$pkg" -O "$base/share/mariadb-shell/Docs/sbom.cdx.json" > "$base.cdx.json"; then
+              echo "$pkg has no share/mariadb-shell/Docs/sbom.cdx.json: was it built without WITH_SBOM?" >&2
+              exit 1
+            fi
+            sboms+=("$base.cdx.json")
+          done
+
           # SHA256SUMS is both the integrity check and the installer's manifest:
           # install.sh reads the available platforms straight out of it, so there
           # is no second index that can fall out of sync with the real assets.
-          sha256sum "${pkgs[@]}" > SHA256SUMS
+          # The installers only read the lines of the packages, so the SBOMs
+          # can be listed too.
+          sha256sum "${pkgs[@]}" "${sboms[@]}" > SHA256SUMS
           echo "==> SHA256SUMS:"
           cat SHA256SUMS
 
@@ -584,6 +600,12 @@ jobs:
           \`--ignore-missing\` is what lets the check pass with only the one
           tarball you downloaded present, rather than all of them.
 
+          ## Software bill of materials
+
+          Each package has a CycloneDX SBOM next to it, \`<package>.cdx.json\`,
+          listed in SHA256SUMS too. It is the same file the package carries as
+          \`share/mariadb-shell/Docs/sbom.cdx.json\`.
+
           ## Source
           The source these packages were built from:
           - MariaDB Shell: this release's tag, \`v$VERSION\` (\`${SHA:0:7}\`).
@@ -660,10 +682,11 @@ jobs:
 
           echo "==> Published: https://github.com/$REPO/releases/tag/$TAG"
 
-      # The assets a dry run assembled but did not upload anywhere -- SHA256SUMS
-      # and both installers included, so the manifest they read can be checked
-      # before a release ever exists. Excludes the tarballs: they are already in
-      # the build run, and re-uploading ~6 of them per dry run is pointless.
+      # The assets a dry run assembled but did not upload anywhere -- SHA256SUMS,
+      # the SBOMs and both installers included, so the manifest they read can be
+      # checked before a release ever exists. Excludes the tarballs: they are
+      # already in the build run, and re-uploading ~6 of them per dry run is
+      # pointless.
       - name: Upload Assembled Assets (dry run)
         if: ${{ inputs.dry_run }}
         uses: actions/upload-artifact@v7
@@ -671,6 +694,7 @@ jobs:
           name: dry-run-assets-${{ steps.run.outputs.run_id }}
           path: |
             dist/SHA256SUMS
+            dist/*.cdx.json
             dist/install.sh
             dist/install.ps1
             dist/SERVER_SHA256SUMS
