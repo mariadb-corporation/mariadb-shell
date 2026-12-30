@@ -16,8 +16,8 @@ two repos:
 | `mariadb-corporation/mariadb-shell-plugins` (`PLUGINS`) | `VERSION`, the sandbox server index and `npm run update-version` (in `tools/`). Its release/candidate is what the build bundles; a push to it starts nothing |
 
 `scripts/release.py` does the checks and the waiting:
-`preflight`, `shell-bump-pr`, `lsp-pin-pr`, `push-rc`, `start-build`, `find-run`,
-`approve-build`, `watch` and `tag-sources`. Run it as
+`preflight`, `build-sandboxes`, `shell-bump-pr`, `lsp-pin-pr`, `push-rc`,
+`start-build`, `find-run`, `approve-build`, `watch` and `tag-sources`. Run it as
 `python3 scripts/release.py <subcommand>`. Run `--help` on a
 subcommand for its flags.
 
@@ -361,30 +361,36 @@ successful run of a tag, whatever it was built from.
 For `inconsistent`, show the reason and ask with AskUserQuestion. Give two
 options: **Rebuild `<tag>` (Recommended)**, because a fresh build is the way
 to be sure the index and the release agree, or **Stop**, so the user can fix
-it by hand. On *Rebuild*, build the tag as below, and pass `--refresh
-<series>` to `update-version` in 2.3, which replaces that series' packages
-with the new build's. On *Stop*, stop the release.
+it by hand. On *Rebuild*, add `--refresh <series>` for it to the build below,
+and pass `--refresh <series>` to `update-version` in 2.3, which replaces that
+series' packages with the new build's. On *Stop*, stop the release.
 
-To build a tag, say which tag is being built and why first:
-`Building mariadb-12.3.4 (12.3): never built`. Then note the time (UTC,
-ISO-8601) and run:
+Every series to build is started by one command, which makes the same
+decision as `preflight` and starts a build only where it says "build it":
 
 ```
-gh workflow run sandbox-server.yml -R mariadb-corporation/mariadb-shell --ref main -f mariadb_version=<tag> -f sign=true
-python3 scripts/release.py find-run --workflow sandbox-server.yml \
-    --event workflow_dispatch --title "Sandbox Server <tag>" --created-after <time>
+python3 scripts/release.py build-sandboxes [--refresh <series> ...]
 ```
 
-Always with `sign=true`: only a signed build is titled `Sandbox Server <tag>`,
-which is what `preflight`, `update-version` and Publish Release look for (an
-unsigned one is `Sandbox Server <tag> (unsigned)`). Once its builds finish,
-each run waits for a `release-build` review that releases its macOS and
-Windows signing, so watch it with `release.py watch <run> --approve`, as for
-the shell build in step 3.
+Pass every `--refresh` given to `/release`, plus one for each `inconsistent`
+series the user chose to rebuild. Before running it, say which tags will be
+built and why, one line each: `Building mariadb-12.3.4 (12.3): never built`
+(`--dry-run` lists them without starting anything). It starts each build on
+main with `sign=true`, since only a signed build is titled `Sandbox Server
+<tag>`, which is what `preflight`, `update-version` and Publish Release look
+for (an unsigned one is `Sandbox Server <tag> (unsigned)`), and prints one
+`<tag> (<series>): MariaDB-Sandbox-Server run N` line per build. A non-zero
+exit means a run did not appear, or a series is blocked: report it.
 
-Then watch it, and report each build as `<tag>: MariaDB-Sandbox-Server run N
-— <result>`. Start all the builds and watchers together, since the series
-are independent. Keep the list of tags built in this step (`BUILT_TAGS`). When
+Once its builds finish, each run waits for a `release-build` review that
+releases its macOS and Windows signing, so watch every run it started, and
+any `still running` one, with `release.py watch <run> --approve`, as for the
+shell build in step 3. Start the watchers together, since the series are
+independent, and report each build as `<tag>: MariaDB-Sandbox-Server run N —
+<result>`.
+
+The same builds can be made ahead of a release with `/sandbox-servers`; this
+step then finds them as `built by` and builds nothing. Keep the list of tags built in this step (`BUILT_TAGS`). When
 every `new`, `pending` and `refresh` series shows `built by`, and every `inconsistent`
 one the user chose to rebuild has a new build, go on. A re-run of `preflight`
 confirms it.
