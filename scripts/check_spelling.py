@@ -19,7 +19,8 @@
 The documentation's style guide asks for American English. This runs
 codespell, with its typo dictionary and its British-to-American one, on every
 tracked Markdown file: the reference docs in docs-ref/content/, the README
-files and the engineering notes. The API Reference pages there are generated
+files, the engineering notes and the Claude skills in .claude/skills/, which
+ai-plugins ships to users. The API Reference pages there are generated
 from the shell's help and from plugin docstrings, and CI fails a pull request
 whose pages are not regenerated, so checking the pages checks that help text
 too: fix a flagged word there in the help, in the C++ or Python source, and
@@ -29,9 +30,9 @@ Text in a code span (`...`) is not checked: it names something, such as a
 dictionary key or a status value, that is spelled as the code spells it.
 
 Usage: scripts/check_spelling.py [--codespell PATH] [FILE ...]
-With no FILE, every tracked Markdown file is checked, but for the API
-Reference pages of the bundled plugins. Exits 1 when a word is
-flagged.
+With no FILE, every tracked Markdown file is checked, but for vendored code,
+.claude/ outside its skills and the API Reference pages of the bundled
+plugins. Exits 1 when a word is flagged.
 """
 
 import argparse
@@ -56,6 +57,10 @@ IGNORE_REGEX = r"``[^`\n]*``|`[^`\n]*`"
 
 SKIP = ("ext/", ".claude/", "graphify-out/", "node_modules/")
 
+# Checked although under .claude/: mariadb-corporation/ai-plugins ships these
+# skills in its contributor plugins.
+SHIPPED = (".claude/skills/",)
+
 # API Reference pages generated from the plugins MariaDB Shell bundles
 # (plugins/external-plugins.txt). They are documented from the plugins'
 # release/candidate branch, which moves only at a release, so a fix in the
@@ -71,7 +76,8 @@ def tracked_markdown():
     out = subprocess.run(["git", "ls-files", "*.md"], cwd=REPO, check=True,
                          capture_output=True, text=True).stdout
     return [f for f in out.splitlines()
-            if not any(f.startswith(s) or "/" + s in f for s in SKIP)
+            if (f.startswith(SHIPPED)
+                or not any(f.startswith(s) or "/" + s in f for s in SKIP))
             and not f.startswith(PLUGIN_PAGES)]
 
 

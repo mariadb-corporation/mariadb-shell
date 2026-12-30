@@ -12,7 +12,7 @@ goal is N groups, in file order (group 1 first … group N last), that finish at
 the same time. Every group must still pass on its own.
 
 The mechanics are in `scripts/balance_chunk_groups.py`, and its docstring is
-the reference for them. This skill covers the procedure and the judgement calls
+the reference for them. This skill covers the procedure and the judgment calls
 that the script can't make.
 
 ## Tools
