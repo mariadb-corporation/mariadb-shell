@@ -50,14 +50,14 @@ report wastes the review and trains people to skim it.
   fails the pull request.
 
 Missing tests **are** in scope, but only where the change alters observable
-behaviour and the repo has an obvious home for the test (see §5).
+behavior and the repo has an obvious home for the test (see §5).
 
 ### 1.1 A scenario the product cannot produce is not a bug
 
 A finding needs a path through the product: a shell statement, an API call, a
 plugin command, a daemon action, or the metadata, files and state those
 produce. If reaching the scenario needs state only a person can create by
-hand, it is not a finding, however real the misbehaviour would be once there.
+hand, it is not a finding, however real the misbehavior would be once there.
 Typical cases in this repo:
 
 - Rows written straight into the MRS metadata schema (`mariadb_rest_service`)
@@ -70,7 +70,7 @@ Typical cases in this repo:
 
 Do not propose defensive code for these. The product's own write paths define
 what can exist; when a later change adds a path that can create the state, the
-behaviour becomes that change's problem, and the review of that change is
+behavior becomes that change's problem, and the review of that change is
 where to raise it. If the review happens to notice such a case and it seems
 worth remembering, it goes in the follow-up list of §8, in one line, marked as
 unreachable, not among the findings.
@@ -186,15 +186,15 @@ as a crash, not a nit.
 
 ### 4.5 Vendor differences are runtime, not compile-time
 
-Server behaviour that differs between MySQL and MariaDB is decided at runtime
+Server behavior that differs between MySQL and MariaDB is decided at runtime
 through `ISession::get_server_vendor()`
 ([session.h:130](../../../mysqlshdk/libs/db/session.h#L130), returning
 `ServerVendor::{MySQL, MariaDB}`) — **not** by `#ifdef MARIADB_BUILD`. A
 MariaDB-targeted build must still talk to MySQL servers, so a compile-time guard
-around a server behaviour difference is a bug. Watch for it in dump/load,
+around a server behavior difference is a bug. Watch for it in dump/load,
 schema_dumper, and anything reading server metadata.
 
-Known behaviour differences worth remembering when judging a change: MariaDB
+Known behavior differences worth remembering when judging a change: MariaDB
 never emits `sql_mode` via session tracking (the shell must refresh
 explicitly); check constraints are enforced per session, not per constraint;
 sequences filter as tables and cache ahead; GTID positions are per domain, and
@@ -209,10 +209,10 @@ Two mechanisms, and picking the wrong one is a finding:
   Use it for chunks that depend on a feature this build excludes:
   `#@ ... {__mariadb_build}` / `{not __mariadb_build}`.
 - **`sandbox.vendor()`** — the *server* vendor, `"MySQL"` or `"MariaDB"`. Use it
-  for chunks that depend on server behaviour:
+  for chunks that depend on server behavior:
   `#@ ... {sandbox.vendor() == "MySQL"}`.
 
-Gating a server-behaviour difference on `__mariadb_build` conflates the two and
+Gating a server-behavior difference on `__mariadb_build` conflates the two and
 breaks the moment someone runs a MariaDB build against a MySQL server. Flag it.
 
 Note the unittest `GLOB` gotcha: excluding a test source from the build is not
@@ -240,7 +240,7 @@ dba plugin and its cloud deployments, the REST daemon, or any plugin not under
 in it goes stale the moment the consumer changes, and ties the meaning of an
 API to something a reader of this repository cannot see.
 
-Describe the behaviour in this repository's own terms instead: what the
+Describe the behavior in this repository's own terms instead: what the
 function does and what a caller sees, with examples drawn from here (the
 sandbox plugin, `util`, a dump or a load, an abstract `object.function`).
 Where an external consumer is the reason for a design, the place to say so is
@@ -258,10 +258,10 @@ external plugin.
 ## 8. Discipline
 
 - **A finding is about the change.** It concerns lines the diff adds or
-  alters, or behaviour the change introduces or relies on. A defect the review
+  alters, or behavior the change introduces or relies on. A defect the review
   noticed in surrounding code, a pre-existing corner case, a cleanup the change
   did not cause: these are not findings, even when the diff touches the file.
-  They go in a separate, clearly labelled **follow-up** list at the end, each
+  They go in a separate, clearly labeled **follow-up** list at the end, each
   in one line with a proposed home (a REST or AIPL Jira ticket, a context note,
   a later change), and are never folded into the patch under review. The patch
   stays the size of its purpose.
