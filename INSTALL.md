@@ -306,6 +306,28 @@ my-shell-src/bld $ cmake .. -DBUNDLED_PYTHON_DIR=<path-to-python> \
                             ...
 ```
 
+### 5.4 Software Bill of Materials (SBOM)
+
+`-DWITH_SBOM=ON` (release builds; default `OFF`) writes a CycloneDX 1.6 SBOM
+of the package into it, as `share/mariadb-shell/Docs/sbom.cdx.json`. The
+release publishes the same file next to each package as `<package>.cdx.json`.
+
+`scripts/sbom.py generate` writes it at install time, as the last install rule,
+from the staged tree and from what the build used: the vcpkg ports of the
+target triplet (vcpkg's `vcpkg.spdx.json` and file lists), the bundled CPython
+and the code it vendors (CPython's `Misc/sbom.spdx.json`), every installed
+Python distribution (with the SBOMs wheels carry in `dist-info/sboms`), Connector/C
+and the MariaDB server libraries, `mariadb-lsp`, the bundled plugins and the
+libraries in `ext/`. Each component names the package files that are its own.
+It needs a vcpkg build (`WITH_VCPKG_TRIPLET`); a missing input fails the
+install rather than leaving a gap.
+
+`scripts/sbom.py check <unpacked package>` checks an SBOM against its package:
+every native file and Python distribution in the package belongs to a component,
+at its version. `scripts/verify_package.sh` runs it. A new vcpkg port needs an
+entry in `PORT_CPES` (or `PORT_NO_CPE`) in `scripts/sbom.py`, and a new library
+in `ext/` one in `VENDORED`: `generate` fails until they have one.
+
 ## 6. Configuration Details
 
 ## 6.1 Any platform (vcpkg, auto-bootstrapped)

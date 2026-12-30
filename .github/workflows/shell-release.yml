@@ -302,11 +302,14 @@ jobs:
           # Visual Studio projects: cmake/bootstrap_python_windows.cmake).
           # The server tag comes from check-versions. The plugins are bundled
           # without their git data: name their commit for INFO_SRC, next to the
-          # server and mariadb-lsp commits.
+          # server and mariadb-lsp commits. WITH_SBOM writes the package's
+          # CycloneDX SBOM into it (cmake/sbom.cmake); Publish Release puts the
+          # same file next to the package.
           cmake -B ${{ env.MARIADB_SHELL_BUILD_DIR }} -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DWITH_TESTS=0 \
             -DWITH_LSP=ON \
+            -DWITH_SBOM=ON \
             -DWITH_VCPKG_TRIPLET=${{ matrix.vcpkg-triplet }} \
             -DWITH_PYTHON_SOURCE=3.15.3 \
             -DMARIADB_GIT_TAG="${{ needs.check-versions.outputs.server_ref }}" \

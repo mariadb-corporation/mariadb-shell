@@ -92,5 +92,12 @@ for plugin in "${plugins[@]}"; do
   done
 done
 
+# The plugins' version, for the package's SBOM (scripts/sbom.py). Only
+# folders are installed as plugins, so the file stays out of the package.
+rm -f "$DEST/VERSION"
+if [ -f "$SRC/VERSION" ]; then
+  cp "$SRC/VERSION" "$DEST/VERSION"
+fi
+
 echo "External plugins staged for packaging:"
 ls -la "$DEST"
