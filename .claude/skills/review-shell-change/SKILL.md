@@ -45,6 +45,9 @@ report wastes the review and trains people to skim it.
 - Copyright headers. The pre-commit hook rewrites them, and it will abort a
   commit that needs one — see `.githooks/pre-commit`.
 - Commit message style and changelog entries.
+- British spellings and typos in Markdown files and in help text that reaches
+  the API Reference. The Check Spelling job (`scripts/check_spelling.py`)
+  fails the pull request.
 
 Missing tests **are** in scope, but only where the change alters observable
 behaviour and the repo has an obvious home for the test (see §5).

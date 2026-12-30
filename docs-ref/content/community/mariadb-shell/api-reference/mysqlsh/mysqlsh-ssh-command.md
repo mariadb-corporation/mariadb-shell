@@ -27,7 +27,7 @@ Kills the command's process group and closes its channel.
 <SshCommand>.cancel()
 ```
 
-A thread waiting on the command returns within a fraction of a second, with cancelled true. Releasing a command object that is still running kills it the same way, and so does closing its session.
+A thread waiting on the command returns within a fraction of a second, with `cancelled` true. Releasing a command object that is still running kills it the same way, and so does closing its session.
 
 ## close_stdin()
 
@@ -45,7 +45,7 @@ Returns the command's status without waiting.
 <SshCommand>.poll()
 ```
 
-**Returns:** A dictionary with running, exitCode, exitSignal, cancelled, stdoutBytes, stderrBytes, stdoutLines, stderrLines, elapsed (seconds since the start), lastOutputAt (seconds since the last byte of output) and pid (the remote process id, also its process group).
+**Returns:** A dictionary with `running`, `exitCode`, `exitSignal`, `cancelled`, `stdoutBytes`, `stderrBytes`, `stdoutLines`, `stderrLines`, `elapsed` (seconds since the start), `lastOutputAt` (seconds since the last byte of output) and `pid` (the remote process id, also its process group).
 
 ## read_new()
 
@@ -91,7 +91,7 @@ Waits for the command to end, delivering output to onOutput meanwhile.
 
 **Returns:** The poll() dictionary once the command ended, None on timeout.
 
-A non-zero exit is a result, not an error. A dropped connection raises error 54604. After cancel(), it returns with cancelled true.
+A non-zero exit is a result, not an error. A dropped connection raises error 54604. After cancel(), it returns with `cancelled` true.
 
 ## write()
 

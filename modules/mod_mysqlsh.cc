@@ -193,7 +193,7 @@ doing: "connecting", "retrying", "verifying_host_key", "authenticating",
 Errors carry these codes: 54600 unreachable, 54601 timeout, 54602
 authentication failed, 54603 host key mismatch, 54604 connection lost, 54605
 command timeout, 54606 session closed, 54607 file exists, 54608 file not
-found, 54609 permission denied, 54610 other SFTP error, 54611 cancelled.
+found, 54609 permission denied, 54610 other SFTP error, 54611 canceled.
 )*");
 
 /**

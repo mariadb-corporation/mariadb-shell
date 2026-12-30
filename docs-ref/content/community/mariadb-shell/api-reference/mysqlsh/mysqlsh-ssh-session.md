@@ -9,7 +9,7 @@ Created by open\_ssh\_session(). It stays connected until close() is called or t
 
 Any thread may use it, and several commands and transfers may run on it at once.
 
-Failures raise errors with these codes: 54600 unreachable, 54601 timeout, 54602 authentication failed, 54603 host key mismatch, 54604 connection lost, 54605 command timeout, 54606 session closed, 54607 file exists, 54608 file not found, 54609 permission denied, 54610 other SFTP error, 54611 cancelled.
+Failures raise errors with these codes: 54600 unreachable, 54601 timeout, 54602 authentication failed, 54603 host key mismatch, 54604 connection lost, 54605 command timeout, 54606 session closed, 54607 file exists, 54608 file not found, 54609 permission denied, 54610 other SFTP error, 54611 canceled.
 
 ## Properties
 

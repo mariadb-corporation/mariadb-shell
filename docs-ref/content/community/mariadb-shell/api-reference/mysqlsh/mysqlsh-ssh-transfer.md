@@ -31,7 +31,7 @@ Returns the transfer's status without waiting.
 <SshTransfer>.poll()
 ```
 
-**Returns:** A dictionary with state ("running", "done", "failed" or "cancelled"), bytesDone, bytesTotal, elapsed, error and errorCode.
+**Returns:** A dictionary with `state` (`"running"`, `"done"`, `"failed"` or `"cancelled"`), `bytesDone`, `bytesTotal`, `elapsed`, `error` and `errorCode`.
 
 ## wait()
 
@@ -47,4 +47,4 @@ Moves the data until the transfer is done.
 
 **Returns:** The poll() dictionary once it finished, None on timeout.
 
-A failed transfer raises its error. A cancelled one returns with state "cancelled".
+A failed transfer raises its error. A canceled one returns with `state` `"cancelled"`.

@@ -130,7 +130,7 @@ Using a *Developer Command Prompt* for VS execute the following:
 
 ```bash
 rem The prompt's VCPKG_ROOT (Visual Studio's bundled vcpkg) is ignored: only
-rem a vcpkg git checkout is honoured, so vcpkg is cloned to ..\vcpkg
+rem a vcpkg git checkout is honored, so vcpkg is cloned to ..\vcpkg
 
 mkdir bld && cd bld
 
@@ -369,7 +369,7 @@ cache: it is built once and reused on later configures — delete it (or set
 When combined with a vcpkg build (`-DWITH_VCPKG_TRIPLET` or an explicit vcpkg
 toolchain), Python is configured *after* the vcpkg dependencies are installed
 and links its extension modules (`_ssl`, `zlib`, …) against the vcpkg closure
-rather than the system libraries. The build type (`-DCMAKE_BUILD_TYPE`) is honoured
+rather than the system libraries. The build type (`-DCMAKE_BUILD_TYPE`) is honored
 for the interpreter's optimization/debug-info flags. Passing `-DBUNDLED_PYTHON_DIR`
 explicitly still works and takes precedence over `-DWITH_PYTHON_SOURCE`.
 
@@ -456,7 +456,7 @@ binaries should have been built as well:
 - `run_unit_tests`
 - `mariadb-shell-rec`
 
-The firs one, is the test suite itself, while te second one is a shell binary with
+The first one is the test suite itself, while the second one is a shell binary with
 additional test helper functionality.
 
 The test suite is a google test application, for this reason it supports the standard

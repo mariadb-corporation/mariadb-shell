@@ -40,7 +40,7 @@ mariadb-shell --py -e "shell.options.set_persist('credentialStore.helper', '<dis
 ```
 
 Point the shell at a different file with the `MYSQL_TEST_LOGIN_FILE` environment
-variable (the same variable MySQL's tooling honours).
+variable (the same variable MySQL's tooling honors).
 
 ## 1. What the `secret-service` helper needs
 

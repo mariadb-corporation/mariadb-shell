@@ -14,6 +14,7 @@ Back to the index: [../PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md). Known product
   - script-based install
   - MariaDB objects in dump/load
 - **Dump & load docs.** They keep the warning that object storage has not been validated against MariaDB.
+- **Spelling.** American English, checked by `scripts/check_spelling.py` (codespell with its `en-GB_to_en-US` dictionary) in CI's Check Spelling job, which the required check depends on, so it also runs for `[bypass-ci]` PRs. Code spans are skipped, so API values spelled the British way (`cancelled` in the SSH status dicts, the MCP/util task status) stay as they are. The API Reference pages of the bundled plugins are skipped: they come from the plugins' release/candidate, which moves only at a release; mariadb-shell-plugins checks those docstrings itself.
 - **Conventions.** Python APIs are snake_case; option dict keys are camelCase. The built-in help (`\? topic`) plus the code are the authority. The MySQL Shell manual was used only to see which topics exist; it was never copied.
 - **Copyright hook exception.** `.githooks/copyright-exceptions` exempts `docs-ref/content/.*\.md$`. Without it, the copyright hook inserts a MariaDB copyright line into banner samples.
 - **Space placement is not settled.** The docs are in the Enterprise Tools space (`tools/mariadb-shell`) to mirror the AI Plugins. Server › Clients & Utilities is the alternative.

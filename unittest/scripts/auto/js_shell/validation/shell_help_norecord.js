@@ -485,7 +485,7 @@ DESCRIPTION
       - qualifier - optional, one or two unquoted identifiers which were typed
         so far
       - references - optional, references detected in the statement
-      - labels - optional, labels in labelled blocks
+      - labels - optional, labels in labeled blocks
       - keywords - optional, candidate keywords
       - functions - optional, candidate MySQL library (runtime) functions whose
         names are also keywords
@@ -519,7 +519,7 @@ DESCRIPTION
       - "charsets" - character sets
       - "collations" - collations
       - "plugins" - plugins
-      - "labels" - labels in labelled blocks
+      - "labels" - labels in labeled blocks
 
 //@<OUT> Help on Connect
 NAME
@@ -1047,7 +1047,7 @@ DESCRIPTION
 
       Confirm Prompts
 
-      The default behaviour of these prompts if to allow the user answering
+      The default behavior of these prompts is to allow the user answering
       Yes/No questions, however, the default '&Yes' and '&No' options can be
       overridden through the 'yes' and 'no' options.
 

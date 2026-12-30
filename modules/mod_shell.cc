@@ -444,7 +444,7 @@ displayed on the screen.
 
 <b>Confirm Prompts</b>
 
-The default behaviour of these prompts if to allow the user answering Yes/No
+The default behavior of these prompts is to allow the user answering Yes/No
 questions, however, the default '&Yes' and '&No' options can be overridden
 through the 'yes' and 'no' options.
 
@@ -2673,7 +2673,7 @@ where:
 @li <b>qualifier</b> - optional, one or two unquoted identifiers which were
 typed so far
 @li <b>references</b> - optional, references detected in the statement
-@li <b>labels</b> - optional, labels in labelled blocks
+@li <b>labels</b> - optional, labels in labeled blocks
 @li <b>keywords</b> - optional, candidate keywords
 @li <b>functions</b> - optional, candidate MySQL library (runtime) functions
 whose names are also keywords
@@ -2705,7 +2705,7 @@ The <b>candidates</b> list contains one or more of the following values:
 @li <b>"charsets"</b> - character sets
 @li <b>"collations"</b> - collations
 @li <b>"plugins"</b> - plugins
-@li <b>"labels"</b> - labels in labelled blocks
+@li <b>"labels"</b> - labels in labeled blocks
 )*");
 
 /**

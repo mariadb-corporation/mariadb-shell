@@ -65,7 +65,7 @@ The options are:
 * `keepaliveInterval`: float - seconds of quiet before a keepalive is sent; with TCP keepalive, a dead peer then shows as error 54604. 0 turns it off. Default: 30.
 * `onStatus`: function(state, detail) - told what the connect is doing: "connecting", "retrying", "verifying\_host\_key", "authenticating", "connected"; for the bastion the same, prefixed "bastion\_".
 
-Errors carry these codes: 54600 unreachable, 54601 timeout, 54602 authentication failed, 54603 host key mismatch, 54604 connection lost, 54605 command timeout, 54606 session closed, 54607 file exists, 54608 file not found, 54609 permission denied, 54610 other SFTP error, 54611 cancelled.
+Errors carry these codes: 54600 unreachable, 54601 timeout, 54602 authentication failed, 54603 host key mismatch, 54604 connection lost, 54605 command timeout, 54606 session closed, 54607 file exists, 54608 file not found, 54609 permission denied, 54610 other SFTP error, 54611 canceled.
 
 ## thread_end()
 
