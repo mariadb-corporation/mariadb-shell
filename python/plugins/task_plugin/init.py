@@ -99,7 +99,7 @@ def cancel_task(task_id):
     """Asks a background task to stop.
 
     The task stops as soon as its work can: what it already started outside
-    the shell goes on there. Cancelling a task that already ended does
+    the shell goes on there. Canceling a task that already ended does
     nothing.
 
     Args:

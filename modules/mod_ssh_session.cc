@@ -517,10 +517,11 @@ REGISTER_HELP_FUNCTION(poll, SshCommand);
 REGISTER_HELP_FUNCTION_TEXT(SSHCOMMAND_POLL, R"*(
 Returns the command's status without waiting.
 
-@returns A dictionary with running, exitCode, exitSignal, cancelled,
-stdoutBytes, stderrBytes, stdoutLines, stderrLines, elapsed (seconds since
-the start), lastOutputAt (seconds since the last byte of output) and pid
-(the remote process id, also its process group).
+@returns A dictionary with <b>running</b>, <b>exitCode</b>,
+<b>exitSignal</b>, <b>cancelled</b>, <b>stdoutBytes</b>, <b>stderrBytes</b>,
+<b>stdoutLines</b>, <b>stderrLines</b>, <b>elapsed</b> (seconds since the
+start), <b>lastOutputAt</b> (seconds since the last byte of output) and
+<b>pid</b> (the remote process id, also its process group).
 )*");
 shcore::Dictionary_t SshCommand::poll() {
   return status_dict(m_command->poll());
@@ -535,7 +536,7 @@ Waits for the command to end, delivering output to onOutput meanwhile.
 @returns The poll() dictionary once the command ended, None on timeout.
 
 A non-zero exit is a result, not an error. A dropped connection raises error
-54604. After cancel(), it returns with cancelled true.
+54604. After cancel(), it returns with <b>cancelled</b> true.
 )*");
 shcore::Value SshCommand::wait(const std::optional<double> &timeout) {
   auto s = m_command->wait(timeout_ms(timeout));
@@ -561,7 +562,7 @@ REGISTER_HELP_FUNCTION_TEXT(SSHCOMMAND_CANCEL, R"*(
 Kills the command's process group and closes its channel.
 
 A thread waiting on the command returns within a fraction of a second, with
-cancelled true. Releasing a command object that is still running kills it
+<b>cancelled</b> true. Releasing a command object that is still running kills it
 the same way, and so does closing its session.
 )*");
 void SshCommand::cancel() { m_command->cancel(); }
@@ -588,8 +589,9 @@ REGISTER_HELP_FUNCTION(poll, SshTransfer);
 REGISTER_HELP_FUNCTION_TEXT(SSHTRANSFER_POLL, R"*(
 Returns the transfer's status without waiting.
 
-@returns A dictionary with state ("running", "done", "failed" or
-"cancelled"), bytesDone, bytesTotal, elapsed, error and errorCode.
+@returns A dictionary with <b>state</b> (<b>"running"</b>, <b>"done"</b>,
+<b>"failed"</b> or <b>"cancelled"</b>), <b>bytesDone</b>, <b>bytesTotal</b>,
+<b>elapsed</b>, <b>error</b> and <b>errorCode</b>.
 )*");
 shcore::Dictionary_t SshTransfer::poll() {
   return transfer_dict(m_transfer->poll());
@@ -603,8 +605,8 @@ Moves the data until the transfer is done.
 
 @returns The poll() dictionary once it finished, None on timeout.
 
-A failed transfer raises its error. A cancelled one returns with state
-"cancelled".
+A failed transfer raises its error. A canceled one returns with
+<b>state</b> <b>"cancelled"</b>.
 )*");
 shcore::Value SshTransfer::wait(const std::optional<double> &timeout) {
   auto s = m_transfer->wait(timeout_ms(timeout));
@@ -635,7 +637,7 @@ REGISTER_HELP(SSHSESSION_DETAIL2,
               "54601 timeout, 54602 authentication failed, 54603 host key "
               "mismatch, 54604 connection lost, 54605 command timeout, 54606 "
               "session closed, 54607 file exists, 54608 file not found, 54609 "
-              "permission denied, 54610 other SFTP error, 54611 cancelled.");
+              "permission denied, 54610 other SFTP error, 54611 canceled.");
 
 SshSession::SshSession(std::shared_ptr<Ssh_remote_session> session)
     : m_session(std::move(session)) {

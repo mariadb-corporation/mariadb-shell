@@ -75,9 +75,9 @@ With `wait_ms` (at most 30000), the call answers as soon as the task changes, fo
 
 Once `status` is `completed`, `failed`, or `cancelled`, the task doesn't change any more.
 
-## Cancelling a Task
+## Canceling a Task
 
-`task.cancel` interrupts the utility as Ctrl+C does when you run it in MariaDB Shell, and the task ends as `cancelled`. If the utility hasn't stopped 30 seconds later, its process is ended. A load that was cancelled [resumes where it stopped](../utilities/dump-and-load/load-dump-utility.md#resuming-an-interrupted-load) when you load the same dump again.
+`task.cancel` interrupts the utility as Ctrl+C does when you run it in MariaDB Shell, and the task ends as `cancelled`. If the utility hasn't stopped 30 seconds later, its process is ended. A load that was canceled [resumes where it stopped](../utilities/dump-and-load/load-dump-utility.md#resuming-an-interrupted-load) when you load the same dump again.
 
 ## How Tasks Run
 

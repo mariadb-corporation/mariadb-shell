@@ -188,7 +188,7 @@ was adapted to libmariadb, which lacks several MySQL 8.x client APIs:
 | `MYSQL_OPT_GET_SERVER_PUBLIC_KEY` | not in libmariadb, whose `caching_sha2_password` and `sha256_password` ask the server for the key whenever they have no key file. `get-server-public-key` (option, URI/dictionary key, `--get-server-public-key`) is accepted for MySQL Shell's option files and scripts; `true` is what happens anyway, `false` adds a warning (`Connection_options::set()`). They also ask the server when the `MYSQL_SERVER_PUBLIC_KEY` file can't be read, without an error, which would undo the point of the file (a key not taken from a connection without TLS), so `Session_impl::connect()` opens the file first and fails the connection if it can't |
 | FIDO device registration (`register-factor`, `fido::register_device`) and the OCI, WebAuthn, OpenID Connect and Kerberos auth plugin options | need MySQL client auth plugins — the options are not built |
 | `read_user_name()` (the default user) | libmysqlclient asks `getlogin()` first and Connector/C the effective uid's passwd entry first. `shcore::get_system_user()` ([utils_general.cc](../../mysqlshdk/libs/utils/utils_general.cc)), upstream a copy of libmysqlclient's order, follows Connector/C, in both builds. It gives the default database user, the default SSH user of every tunnel (as with OpenSSH) and `%system_user%`. `getlogin()` names the owner of the login session, which is another account, often `root`, when another account opened it: `sudo -u`, CI runners, agents |
-| `MYSQL_OPT_LOCAL_INFILE` | set only when `local-infile` is given (`Session_impl::connect()`), so otherwise the library's default applies: off in libmysqlclient (`ENABLED_LOCAL_INFILE` OFF since MySQL 8.0), AUTO in Connector/C (its build default `ENABLED_LOCAL_INFILE=AUTO`), which offers `CLIENT_LOCAL_FILES` but honours a file request only after a statement that starts with `LOAD` (`mariadb_lib.c`), so a server can't ask for files unprompted. `local-infile=1` passes ON, which Connector/C turns into accepting every request, and `0` turns the capability off, both as the `mariadb` client's `--local-infile`. The utilities set it to 1 on their own sessions, behind upstream's handlers that reject unexpected requests (`reject_local_infile_requests`) |
+| `MYSQL_OPT_LOCAL_INFILE` | set only when `local-infile` is given (`Session_impl::connect()`), so otherwise the library's default applies: off in libmysqlclient (`ENABLED_LOCAL_INFILE` OFF since MySQL 8.0), AUTO in Connector/C (its build default `ENABLED_LOCAL_INFILE=AUTO`), which offers `CLIENT_LOCAL_FILES` but honors a file request only after a statement that starts with `LOAD` (`mariadb_lib.c`), so a server can't ask for files unprompted. `local-infile=1` passes ON, which Connector/C turns into accepting every request, and `0` turns the capability off, both as the `mariadb` client's `--local-infile`. The utilities set it to 1 on their own sessions, behind upstream's handlers that reject unexpected requests (`reject_local_infile_requests`) |
 | `mysql_real_escape_string_quote` | falls back to `mysql_real_escape_string` |
 | `CR_*` client error codes | `#include <errmsg.h>`; MySQL-only `CR_*`/`ER_*` constants gated out |
 | `MYSQL_TYPE_VECTOR` | gated out (MySQL 9 type) |
@@ -712,10 +712,10 @@ the 3.5 LTS line. It has no entry in `overrides`; its version is in the port.
 
 Related trap: Visual Studio 2022's developer environment sets `VCPKG_ROOT` to its
 own **bundled, non-git** vcpkg (`…/VC/vcpkg`). `bootstrap_vcpkg.cmake` used to
-honour `$ENV{VCPKG_ROOT}`, try to `git clone` into it (`destination path already
+honor `$ENV{VCPKG_ROOT}`, try to `git clone` into it (`destination path already
 exists and is not an empty directory`), and then, in its full-clone fallback,
 **delete that directory**; ports built with autotools also fail under its
-"Program Files" path. It now honours the environment variable only when it names
+"Program Files" path. It now honors the environment variable only when it names
 a vcpkg git checkout (otherwise it says so and uses `../vcpkg`), and never
 replaces an existing directory that isn't a checkout (configure stops instead),
 so neither `set VCPKG_ROOT=` nor `-DVCPKG_ROOT` is needed any more.
@@ -970,7 +970,7 @@ fact work, and had never been exercised because the helper was not built.)
 
 `list()` returns the option-file *text*, masked and stripped exactly as
 `mysql_config_editor print --all` piped through `str_strip()` would be, so
-upstream's `parse_ini()` needs no change. Serialising to INI only to re-parse it
+upstream's `parse_ini()` needs no change. Serializing to INI only to re-parse it
 is silly, and deliberate: it protects the merge path. The strip is load-bearing —
 `parse_ini()` indexes `line.substr(pos + 3)` with `pos == npos` on an empty
 trailing line.
@@ -1170,7 +1170,7 @@ rebuild from a clean tree, as CI does) to force the re-copy. Verify with
 
 ---
 
-## 13. MariaDB server behaviour differences
+## 13. MariaDB server behavior differences
 
 ### 13.1 `COLLATE utf8_bin` breaks once `utf8` means utf8mb4
 
@@ -1291,7 +1291,7 @@ list with `--password*` masked and calls `exit(0)`, matching MySQL.
 
 With both `unique_checks = 0` and `foreign_key_checks = 0`, MariaDB loads the
 first statement into an **empty** InnoDB table through its bulk-insert path
-(MDEV-24621), which does not honour `IGNORE` (MDEV-31985). A duplicate key makes
+(MDEV-24621), which does not honor `IGNORE` (MDEV-31985). A duplicate key makes
 it throw away other rows, sometimes the whole statement, and it reports no error
 and no warning. Measured on 12.3.2, primary key `id`, loading into an empty
 table:
@@ -1390,7 +1390,7 @@ data at runtime by joining those same leaf names onto `MARIADB_SHELL_HOME`.
 
 ### 14.2 Environment variables — legacy fallback
 
-`MYSQLSH_*` became `MARIADB_SHELL_*`, but the old names are still honoured:
+`MYSQLSH_*` became `MARIADB_SHELL_*`, but the old names are still honored:
 `shcore::getenv_shell()` ([utils_general.cc](../../mysqlshdk/libs/utils/utils_general.cc))
 looks up the `MARIADB_SHELL_`-prefixed name and, only if unset, retries under the
 `MYSQLSH_` prefix. Options that declare an `environment_variable` route through
@@ -1429,7 +1429,7 @@ the ~12 MB binary. `man/msh.1` is a one-line `.so` stub pointing at
 No `mysqlsh` alias is installed. MySQL Shell owns that name, and an alias would
 overwrite or collide with its binary and man page on any system that has it;
 scripts written against the old name are expected to be updated. The `MYSQLSH_*`
-environment variables and the `[mysqlsh]` my.cnf group (§14.2) remain honoured.
+environment variables and the `[mysqlsh]` my.cnf group (§14.2) remain honored.
 
 ### 14.4 Secret store helpers
 
@@ -1736,7 +1736,7 @@ variables it is evaluated once per connection and cached.
 
 All sample themes but one use it for their leading segment, replacing the
 literal product name (in the 256-colour ones, a `" Maria"` + `"DB "` pair of
-differently coloured segments, now merged into one). The exception is
+differently colored segments, now merged into one). The exception is
 `prompt_classic.json`, which renders `mariadb-sql>` from a lowercase literal:
 `%vendor%` is proper-case, and a lowercase companion (`%vendor%`/`%Vendor%`, as
 `%mode%`/`%Mode%`) was judged not worth the rename, so that one theme stays
@@ -1847,9 +1847,9 @@ does not read, so the shell printed the Python exception as such.
 `mysqlsh.Error` without a code: `Error: message` on the command line, and the
 plugin's own exception in Python (see below).
 
-## 15. Shell behaviour changes
+## 15. Shell behavior changes
 
-Changes to the shell's own behaviour, in both builds, that are not tied to the
+Changes to the shell's own behavior, in both builds, that are not tied to the
 MariaDB server or the rename.
 
 ### 15.1 `shell.create_result()` column types

@@ -2,7 +2,7 @@
 
 How the dump, load and copy utilities behave in the MariaDB build, and why they
 differ from upstream MySQL Shell. Companion to [MARIADB_PORT.md](MARIADB_PORT.md),
-which covers the rest of the port. Server behaviour quoted here was measured on
+which covers the rest of the port. Server behavior quoted here was measured on
 MariaDB 12.3 to 13.1 unless a section names another version.
 
 ---
@@ -25,7 +25,7 @@ mismatch between its two sessions.
 
 The refusal keys on the dump's **dialect**, not on the source vendor. A MySQL
 build still remaps a MariaDB source to version 5.6 in `common::server_version()`
-(upstream behaviour, kept under `#ifndef MARIADB_BUILD`), which suppresses
+(upstream behavior, kept under `#ifndef MARIADB_BUILD`), which suppresses
 everything MariaDB-specific and produces a MySQL-shaped dump. That is upstream's
 MariaDB → MySQL migration path, and it keeps working:
 
@@ -307,7 +307,7 @@ wrong for a replica without `log_slave_updates`. On MariaDB GTIDs come with the
 binary log, so a dump counts GTIDs as enabled whenever `log_bin` is on.
 `common::gtid_executed()` and `common::binlog()` choose by
 `is_maria_db_dialect()`. A MySQL-shaped dump of a MariaDB server keeps upstream's
-behaviour and records no position.
+behavior and records no position.
 
 ### 4.2 `Mariadb_gtid_position`
 
@@ -917,7 +917,7 @@ Only current rows are dumped (§5.4). `mariadb-dump --dump-history` (10.11+) rea
   specification may have no body. Both are faithful to the source, and nothing
   says so.
 - `FOR SYSTEM_TIME` views lose the reference check (§8.2), so a view using a
-  filtered-out table is not reported if it is also unparseable.
+  filtered-out table is not reported if it is also unparsable.
 - `I_S.USER_PRIVILEGES` is the fallback for counting accounts when `mysql.user`
   cannot be read, and it undercounts by the number of roles.
 - The load's skip notes say "user" for a role.
@@ -932,12 +932,12 @@ Only current rows are dumped (§5.4). `mariadb-dump --dump-history` (10.11+) rea
   `--copy-s3-tables`.
 - Subpartitions of a system-versioned table.
 
-### 9.5 Behaviour kept from upstream
+### 9.5 Behavior kept from upstream
 
 - `FLUSH TABLES WITH READ LOCK` waits for the server's `lock_wait_timeout` (§3.3),
   and the backup stage bound is a constant, not an option.
 - `LOCK INSTANCE FOR BACKUP` on MySQL also waits for `lock_wait_timeout` (a year by
-  default); MySQL behaviour is unchanged.
+  default); MySQL behavior is unchanged.
 - `BACKUP LOCK <table>` is not used: it is one table per connection, which a dump
   cannot afford.
 - `sessionInitSql` statements are not retried, and one that inserts into an empty
@@ -999,7 +999,7 @@ snapshotted by name and grants, no components, no libraries.
 ### 10.3 Suites
 
 - [util_dump_and_load_mariadb_norecord.py](../../unittest/scripts/auto/py_shell/scripts/util_dump_and_load_mariadb_norecord.py)
-  covers the MariaDB-only behaviour end to end, one section per topic of this
+  covers the MariaDB-only behavior end to end, one section per topic of this
   document, and skips itself on MySQL. Chunks that inject errors with
   `testutil.set_trap()` need a debug build (`__dbug`).
 - The dump, load, copy, import and export suites run on both vendors, with

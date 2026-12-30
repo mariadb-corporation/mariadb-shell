@@ -130,7 +130,7 @@ For every function, see [`msm`](../api-reference/msm.md) in the API Reference.
 
 ## msmCoreExt
 
-The `msmCoreExt` object holds the MSM extensions that come with `msm`: functions that work on a schema project, such as giving the figures of a diagram a colour, exporting an overview of a schema, or generating audit log triggers. Run one with `msm.run_extension()`, and list the installed ones with `msm.list_extensions()`. It is included in the release packages.
+The `msmCoreExt` object holds the MSM extensions that come with `msm`: functions that work on a schema project, such as giving the figures of a diagram a color, exporting an overview of a schema, or generating audit log triggers. Run one with `msm.run_extension()`, and list the installed ones with `msm.list_extensions()`. It is included in the release packages.
 
 For every function, see [`msmCoreExt`](../api-reference/msm-core-ext.md) in the API Reference.
 

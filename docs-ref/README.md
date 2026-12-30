@@ -190,6 +190,10 @@ unchanged. The canonical guides live in the `mariadb-docs` repository:
 - Links within the space are relative `.md` links. Add every new page to
   `content/SUMMARY.md`, or it is not in the navigation.
 - American English, second person, present tense, no "simply"/"currently".
+  `scripts/check_spelling.py` (codespell) checks the spelling of every
+  Markdown file of the repository, and CI runs it on every pull request. A
+  generated API Reference page is fixed in the help text or docstring it
+  comes from.
 
 Specific to MariaDB Shell:
 
@@ -247,7 +251,7 @@ makes the preview's checks match GitBook's:
 
 [`src/theme/Navbar`](src/theme/Navbar/index.js) adds the space-tab row of the
 mariadb.com/docs header, and [`src/css/mariadb-gitbook.css`](src/css/mariadb-gitbook.css)
-carries the theme, with the colour scales copied from the live site in both
+carries the theme, with the color scales copied from the live site in both
 light and dark mode.
 
 Not rendered: `{% include %}` (shown as a placeholder by the plugin), Font

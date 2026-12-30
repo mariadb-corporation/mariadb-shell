@@ -123,7 +123,7 @@ The utilities handle MariaDB's own objects and semantics:
 
 A dump taken from a MariaDB server loads into a MariaDB server; loading it into
 a server of another vendor is refused before any DDL runs. See
-[MARIADB_DUMP_LOAD.md](https://github.com/mariadb-corporation/mariadb-shell/blob/main/docs/dev/MARIADB_DUMP_LOAD.md) for the full behaviour and the
+[MARIADB_DUMP_LOAD.md](https://github.com/mariadb-corporation/mariadb-shell/blob/main/docs/dev/MARIADB_DUMP_LOAD.md) for the full behavior and the
 reasons behind it.
 
 ### Local Server Sandboxes
