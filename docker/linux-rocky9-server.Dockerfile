@@ -23,7 +23,7 @@ RUN dnf install -y \
     git cmake ninja-build bison perl-core ccache \
     ncurses-devel libaio-devel libxml2-devel \
     libxcrypt-static cpio \
-    zip unzip tar pkgconfig patchelf \
+    zip unzip tar pkgconfig patchelf python3 \
     && dnf clean all
 
 # Static libncurses.a and libtinfo.a for the mariadb client, so the package
@@ -38,7 +38,9 @@ RUN dnf install -y \
 RUN dnf install -y --enablerepo=devel ncurses-static && dnf clean all && \
     mkdir -p /opt/static-libs && \
     printf 'CREATE /opt/static-libs/libcurses.a\nADDLIB /usr/lib64/libncurses.a\nADDLIB /usr/lib64/libtinfo.a\nSAVE\nEND\n' | ar -M && \
-    cp /usr/share/licenses/ncurses-base/COPYING /opt/static-libs/LICENSE.ncurses
+    cp /usr/share/licenses/ncurses-base/COPYING /opt/static-libs/LICENSE.ncurses && \
+    rpm -q --qf 'ncurses=%{VERSION}:%{RELEASE}\n' ncurses-static >> /opt/sbom-bundled.txt && \
+    rpm -q --qf 'libxcrypt=%{VERSION}:%{RELEASE}\n' libxcrypt-static >> /opt/sbom-bundled.txt
 
 # Ensure 'ninja' command is available if the distro defaults to 'ninja-build'
 RUN command -v ninja || ln -s /usr/bin/ninja-build /usr/bin/ninja
@@ -57,6 +59,7 @@ RUN dnf download --source -y libaio --destdir /tmp/libaio-src && \
     rpm2cpio libaio-*.src.rpm | cpio -idmv && \
     tar xzf libaio-*.tar.gz && \
     make -C libaio-*/src libaio.a && \
+    rpm -qp --qf 'libaio=%{VERSION}:%{RELEASE}\n' libaio-*.src.rpm >> /opt/sbom-bundled.txt && \
     mkdir -p /opt/static-libs && \
     cp libaio-*/src/libaio.a /opt/static-libs/libaio.a && \
     cd / && rm -rf /tmp/libaio-src
@@ -133,6 +136,10 @@ RUN dnf install -y boost-devel check-devel && dnf clean all && \
     cp "$(find bld -name libgalera_smm.so -type f)" /opt/galera/libgalera_smm.so && \
     cp COPYING /opt/galera/LICENSE.Galera && \
     cp asio/LICENSE_1_0.txt /opt/galera/LICENSE.asio && \
+    echo "galera=${GALERA_TAG#mariadb-}:${GALERA_COMMIT}" >> /opt/sbom-bundled.txt && \
+    asio=$(sed -n 's|^#define ASIO_VERSION \([0-9]*\).*|\1|p' asio/asio/version.hpp) && \
+    test -n "$asio" && \
+    echo "asio=$((asio / 100000)).$((asio / 100 % 1000)).$((asio % 100))" >> /opt/sbom-bundled.txt && \
     cd / && rm -rf /tmp/galera-src
 
 # The entrypoint is baked into the image rather than resolved through the
@@ -149,6 +156,11 @@ RUN chmod +x /usr/local/bin/prune_sandbox_server.sh
 # Same again for the self-containment check the entrypoint runs last.
 COPY scripts/check_sandbox_server_deps.sh /usr/local/bin/check_sandbox_server_deps.sh
 RUN chmod +x /usr/local/bin/check_sandbox_server_deps.sh
+
+# And for the SBOM the entrypoint writes into the package. Every library the
+# steps above build or install for the package to carry adds a
+# NAME=VERSION:REVISION line to /opt/sbom-bundled.txt, which the entrypoint hands to it.
+COPY scripts/sbom.py /usr/local/bin/sbom.py
 
 WORKDIR /workspace/src
 

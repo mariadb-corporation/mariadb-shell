@@ -544,6 +544,26 @@ jobs:
           SERVER_ROOT: ${{ steps.unpack.outputs.server_root }}
         run: bash scripts/check_package_signatures.sh "$SERVER_ROOT"
 
+      # The server package's SBOM (sbom.cdx.json at its top) against the
+      # package: every native file in it belongs to a component, and every
+      # file the SBOM names is there. A build that predates the SBOM has none:
+      # that is only noted, since this workflow also verifies older builds, and
+      # Publish Release refuses a package without one.
+      - name: Check Server Package SBOM
+        env:
+          SERVER_ROOT: ${{ steps.unpack.outputs.server_root }}
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SERVER_ROOT/sbom.cdx.json" ]; then
+            echo "::notice::The server package has no SBOM (built before sbom.cdx.json was added)"
+            exit 0
+          fi
+          PY=python3
+          "$PY" -c 'import sys' >/dev/null 2>&1 || PY=python
+          root="$SERVER_ROOT"
+          command -v cygpath >/dev/null 2>&1 && root=$(cygpath -w "$root")
+          "$PY" scripts/sbom.py check "$root"
+
       # ====================================================================
       # 4. PUT BOTH bin/ DIRECTORIES ON THE PATH
       #

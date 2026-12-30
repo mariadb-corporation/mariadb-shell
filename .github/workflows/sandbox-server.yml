@@ -455,6 +455,14 @@ jobs:
           # Studio environment step 1 loaded.
           bash "$GITHUB_WORKSPACE/ci-config/scripts/check_sandbox_server_deps.sh" "$PKG_NAME"
 
+          # The package's SBOM (sbom.cdx.json, next to the license files): the
+          # server, the code its build compiled in (from the CMake cache), the
+          # OpenSSL and VC++ runtime DLLs above. It fails if the package holds
+          # a native file none of those accounts for.
+          python "$GITHUB_WORKSPACE/ci-config/scripts/sbom.py" generate-sandbox \
+            --root "$PKG_NAME" --server-source-dir "$GITHUB_WORKSPACE" \
+            --build-dir . --server-ref "$MARIADB_VERSION"
+
           tar -czvf "${PKG_NAME}.tar.gz" "$PKG_NAME"
 
       - name: Install & Package (macOS)
@@ -518,6 +526,13 @@ jobs:
           bash "$GITHUB_WORKSPACE/ci-config/scripts/check_sandbox_server_deps.sh" "$ROOT"
 
           mv install_root/usr/local/mysql "$PKG_NAME"
+
+          # The package's SBOM, as for Windows above (here with the OpenSSL
+          # dylibs in lib/private).
+          python3 "$GITHUB_WORKSPACE/ci-config/scripts/sbom.py" generate-sandbox \
+            --root "$PKG_NAME" --server-source-dir "$GITHUB_WORKSPACE" \
+            --build-dir . --server-ref "$MARIADB_VERSION"
+
           tar -czvf "${PKG_NAME}.tar.gz" "$PKG_NAME"
 
       # ========================================

@@ -328,6 +328,17 @@ at its version. `scripts/verify_package.sh` runs it. A new vcpkg port needs an
 entry in `PORT_CPES` (or `PORT_NO_CPE`) in `scripts/sbom.py`, and a new library
 in `ext/` one in `VENDORED`: `generate` fails until they have one.
 
+The sandbox server packages (`.github/workflows/sandbox-server.yml`) carry one
+too, at their top as `sbom.cdx.json`, published next to them the same way.
+`scripts/sbom.py generate-sandbox` writes it before the package is tarred: the
+server, the third-party code its build compiled in as the server's
+`CMakeCache.txt` records it (OpenSSL or wolfSSL, PCRE2, zlib, fmt, readline,
+Connector/C, wsrep-lib), the VC++ runtime on Windows, and on Linux the
+libraries the builder image makes for the package (Galera, asio, libaio,
+libxcrypt, ncurses), which `docker/linux-rocky9-server.Dockerfile` lists in
+`/opt/sbom-bundled.txt`. It fails if the package holds a native file no
+component accounts for; `check` works on these packages too.
+
 ## 6. Configuration Details
 
 ## 6.1 Any platform (vcpkg, auto-bootstrapped)
