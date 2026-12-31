@@ -10,6 +10,16 @@ name: MariaDB-Shell-CI
 # the shell ships with, changed in the repository settings, not by a commit.
 # The daily run builds against the server's main branch instead, to catch a
 # server change that breaks the shell before it reaches a release.
+#
+# test_server_versions runs the tests against released MariaDB servers
+# ("11.4.14 11.8.10") instead of the one the shell is built against: the shell
+# is built once, and the whole suite then runs against each version in turn.
+# Each is MariaDB's own Linux tarball, which Weekly-Server-Update-CI keeps in
+# ~/.cache/ci/released/<version> (this run downloads one it has not cached
+# yet), so no server is built. MariaDB-Shell-Server-Matrix (server-matrix.yml)
+# tests the shell against every supported series this way. Such a
+# run caches nothing a pull request or a publish would use (package, test
+# timings) and skips the API Reference check, which no server changes.
 on:
   pull_request:
   schedule:
@@ -26,6 +36,11 @@ on:
         type: string
         required: false
         default: ''
+      test_server_versions:
+        description: 'Released MariaDB server versions to run the tests against, one after the other, separated by spaces ("11.4.14 11.8.10"); empty: the one built against'
+        type: string
+        required: false
+        default: ''
   workflow_call:
     inputs:
       test:
@@ -35,6 +50,11 @@ on:
         default: true
       server_ref:
         description: 'MariaDB server ref (tag, branch or commit) to build and test against; empty: the MARIADB_SERVER_REF repository variable'
+        type: string
+        required: false
+        default: ''
+      test_server_versions:
+        description: 'Released MariaDB server versions to run the tests against, one after the other, separated by spaces ("11.4.14 11.8.10"); empty: the one built against'
         type: string
         required: false
         default: ''
@@ -50,11 +70,13 @@ jobs:
   # The MariaDB server the tests run against, built for this run's server ref
   # into ~/.cache/ci/servers/<ref> unless it is already there. Only where tests
   # run on the self-hosted runner: a fork pull request builds on a hosted
-  # runner, and a [bypass-ci] one builds nothing.
+  # runner, and a [bypass-ci] one builds nothing. Not for a run against
+  # released servers (test_server_versions), which are downloaded, not built.
   test-server:
     needs: ensure-runner
     if: ${{ !contains(github.event.pull_request.title, '[bypass-ci]')
       && !github.event.pull_request.head.repo.fork
+      && !inputs.test_server_versions
       && (github.event_name == 'pull_request' || github.event_name == 'schedule'
           || inputs.test || github.ref == 'refs/heads/workflow-test') }}
     uses: ./.github/workflows/server-build.yml
@@ -117,6 +139,9 @@ jobs:
       # against that one is cached for MariaDB-Shell-CI-Publish.
       SERVER_REF: ${{ inputs.server_ref || (github.event_name == 'schedule' && 'main') || vars.MARIADB_SERVER_REF }}
       SHIPPED_SERVER: ${{ (inputs.server_ref || (github.event_name == 'schedule' && 'main') || vars.MARIADB_SERVER_REF) == vars.MARIADB_SERVER_REF }}
+      # The released MariaDB servers the tests run against, if not the one
+      # built against (see the top of the file); empty otherwise.
+      TEST_SERVER_VERSIONS: ${{ inputs.test_server_versions }}
       # The commit test-server built the test server from: empty when it was
       # skipped.
       SERVER_COMMIT: ${{ needs.test-server.outputs.commit }}
@@ -187,6 +212,16 @@ jobs:
           # this build and not every build since the runner was created.
           ccache --zero-stats
 
+      # The released servers to test against (test_server_versions), in case
+      # Weekly-Server-Update-CI has not cached one yet: a release since its
+      # last run. A no-op for those that are there.
+      - name: Fetch the Released Test Servers
+        if: env.RUN_TESTS == 'true' && env.TEST_SERVER_VERSIONS != ''
+        run: |
+          set -euo pipefail
+          read -ra versions <<< "$TEST_SERVER_VERSIONS"
+          python3 scripts/released_servers.py fetch ~/.cache/ci/released "${versions[@]}"
+
       # ============
       # 2. CONFIGURE
       # ============
@@ -200,11 +235,16 @@ jobs:
           fi
           echo "MariaDB server: $SERVER_REF"
 
-          # The test server test-server built for this ref, first on PATH for
-          # every later step. Absent where no tests run.
-          MARIADB_BIN=~/.cache/ci/servers/${SERVER_REF//\//_}/bin
-          if [ -d "$MARIADB_BIN" ]; then
-            echo "$MARIADB_BIN" >> "$GITHUB_PATH"
+          # The test server test-server built, first on PATH for every later
+          # step. Absent where no tests run, and in a run against released
+          # servers, whose test step puts each one on PATH in turn.
+          if [ -n "$TEST_SERVER_VERSIONS" ]; then
+            echo "MariaDB test servers: $TEST_SERVER_VERSIONS (released)"
+          else
+            MARIADB_BIN=~/.cache/ci/servers/${SERVER_REF//\//_}/bin
+            if [ -d "$MARIADB_BIN" ]; then
+              echo "$MARIADB_BIN" >> "$GITHUB_PATH"
+            fi
           fi
 
           # The client libraries come from a checkout of the same ref next to
@@ -323,7 +363,44 @@ jobs:
         if: env.RUN_TESTS == 'true'
         id: tests
         run: |
-          python3 scripts/run_unit_tests.py -t test-execution-times.txt --binary ${{ env.MARIADB_SHELL_BUILD_DIR }}/bin/run_unit_tests --shell-binary ${{ env.MARIADB_SHELL_BUILD_DIR }}/bin/mariadb-shell --gtest_filter="-*Threaded_file*"
+          set -uo pipefail
+          run_tests() {
+            python3 scripts/run_unit_tests.py -t test-execution-times.txt --binary ${{ env.MARIADB_SHELL_BUILD_DIR }}/bin/run_unit_tests --shell-binary ${{ env.MARIADB_SHELL_BUILD_DIR }}/bin/mariadb-shell --gtest_filter="-*Threaded_file*" "$@"
+          }
+          if [ -z "$TEST_SERVER_VERSIONS" ]; then
+            run_tests
+            exit
+          fi
+
+          # Against each released server in turn, every one of them whatever
+          # the others gave, each with its plan, logs and report in a
+          # directory of its own (test-execution-<version>/, archived below).
+          # The timing profile is shared: it only balances the workers.
+          read -ra versions <<< "$TEST_SERVER_VERSIONS"
+          failed=()
+          {
+            echo "### Tests against released MariaDB servers"
+            echo
+            echo "| Server | Result |"
+            echo "|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for version in "${versions[@]}"; do
+            out="test-execution-$version"
+            mkdir -p "$out"
+            echo "::group::MariaDB $version"
+            PATH="$HOME/.cache/ci/released/$version/bin:$PATH" run_tests \
+              -p "$out/plan.txt" --logs-dir "$out/logs" --report-file "$out/report.html"
+            status=$?
+            echo "::endgroup::"
+            if [ "$status" = 0 ]; then
+              echo "| $version | passed |" >> "$GITHUB_STEP_SUMMARY"
+            else
+              failed+=("$version")
+              echo "| $version | **failed** (exit $status) |" >> "$GITHUB_STEP_SUMMARY"
+              echo "::error::The tests failed against MariaDB $version: see $out/report.html in the test execution artifacts."
+            fi
+          done
+          [ "${#failed[@]}" = 0 ]
 
       # The runner exits non-zero when a suite fails, failing the step above;
       # the timing profile it saved is still wanted from such a run. The
@@ -332,8 +409,11 @@ jobs:
       #
       # Self-hosted only, like the package cache below: ~/.cache/ci is that
       # machine's shared cache, and a hosted runner is wiped after the job.
+      # Only from a run against the server built against: the timings of a run
+      # against a released server would seed the pull requests' partitioning.
       - name: Cache Test Timings
-        if: always() && runner.environment == 'self-hosted' && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure')
+        if: always() && runner.environment == 'self-hosted' && env.TEST_SERVER_VERSIONS == ''
+          && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure')
         run: cp test-execution-times.txt ~/.cache/ci
 
       - name: Stop SSH Test Target
@@ -354,9 +434,11 @@ jobs:
       #
       # After the tests, so stale pages never cost the test results; on any
       # successful build, whatever the tests did, so both problems surface in
-      # one run.
+      # one run. Not in a run against a released test server: the pages do
+      # not depend on the server, and the run against the server built against
+      # checks them.
       - name: Checkout Shell Plugins (release/candidate)
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && inputs.test_server_versions == '' }}
         uses: actions/checkout@v4
         with:
           repository: mariadb-corporation/mariadb-shell-plugins
@@ -364,7 +446,7 @@ jobs:
           path: _shell-plugins-src
 
       - name: Check the API Reference is up to date
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && inputs.test_server_versions == '' }}
         run: |
           python3 docs-ref/scripts/api_reference.py --check \
             --shell ${{ env.MARIADB_SHELL_BUILD_DIR }}/bin/mariadb-shell \
@@ -399,8 +481,10 @@ jobs:
         # daily run against main): its package must never be published. The
         # server ref is cached with the package, and the publish takes a
         # package built against another ref (the variable has changed since)
-        # for a miss.
+        # for a miss. And for a run whose tests ran against another server:
+        # their passing says nothing about the server the package ships with.
         if: env.RUN_BUILD == 'true' && runner.environment == 'self-hosted' && env.SHIPPED_SERVER == 'true'
+          && env.TEST_SERVER_VERSIONS == ''
         run: |
           set -euo pipefail
 

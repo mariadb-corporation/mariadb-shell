@@ -15,8 +15,9 @@ name: Weekly-Server-Update-CI
 #
 # The weekly run (and a run by hand) also keeps ~/.cache/ci/released current:
 # MariaDB's own Linux binary tarball of the newest release of every supported
-# series, one directory per version (released/11.4.14), for the shell's tests
-# to run against. They are downloaded, not built: scripts/released_servers.py.
+# series, one directory per version (released/11.4.14), which
+# MariaDB-Shell-Server-Matrix tests the shell against. They are downloaded, not
+# built: scripts/released_servers.py.
 
 on:
   # 1. Weekly Schedule: Runs every Monday at 02:00 UTC
