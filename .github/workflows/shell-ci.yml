@@ -388,9 +388,11 @@ jobs:
             out="test-execution-$version"
             mkdir -p "$out"
             echo "::group::MariaDB $version"
+            # Kept, not fatal: the step's shell runs with -e, and the next
+            # version is still wanted.
+            status=0
             PATH="$HOME/.cache/ci/released/$version/bin:$PATH" run_tests \
-              -p "$out/plan.txt" --logs-dir "$out/logs" --report-file "$out/report.html"
-            status=$?
+              -p "$out/plan.txt" --logs-dir "$out/logs" --report-file "$out/report.html" || status=$?
             echo "::endgroup::"
             if [ "$status" = 0 ]; then
               echo "| $version | passed |" >> "$GITHUB_STEP_SUMMARY"
