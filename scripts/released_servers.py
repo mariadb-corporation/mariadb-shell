@@ -24,8 +24,9 @@ directory per version (DEST/11.4.14/bin/mariadbd).
       removed. Weekly-Server-Update-CI runs this on the self-hosted runner.
 
   released_servers.py fetch DEST VERSION...
-      These versions, unless DEST has them already: one the weekly run has
-      not cached yet (a release since then), or an older one.
+      These versions, unless DEST has them already. MariaDB-Shell-CI runs this
+      for the versions it tests against, in case the weekly run has not cached
+      one yet (a release since then).
 
 Each tarball is checked against the SHA-256 the API gives, unpacked beside its
 destination and moved into place only once complete, so a cancelled run never

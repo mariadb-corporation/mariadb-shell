@@ -1,0 +1,70 @@
+name: MariaDB-Shell-Server-Matrix
+
+# Runs the whole test suite against every MariaDB server series the shell
+# supports, not only against the one it is built against.
+#
+# The shell is built as MariaDB-Shell-CI builds it for a pull request, against
+# the client libraries a release uses (MARIADB_SERVER_REF), and its tests then
+# run against the newest release of each supported series. It tests the
+# shell's code, not the release packages: those are built with other options,
+# on more platforms, and without the tests. Those are the series a release ships sandbox servers for:
+# every Stable LTS series not past its end of life from 11.4 on, the newest
+# Stable rolling series and the newest Preview or RC series newer than those,
+# as `scripts/release.py series` reads them from MariaDB's release API. So a
+# new series joins the matrix, and one past its end of life leaves it, without
+# a change here.
+#
+# The shell is built once and the suite then runs against each series in turn,
+# in one call of MariaDB-Shell-CI with test_server_versions set: the tests run
+# against MariaDB's own Linux tarball of each release, which
+# Weekly-Server-Update-CI keeps in ~/.cache/ci/released/<version> on the
+# self-hosted runner (scripts/released_servers.py). No server is built. The run's
+# summary has the result for each series, and its test execution artifacts a
+# report for each (test-execution-<version>/report.html).
+#
+# Weekly, and by hand: on a branch, `gh workflow run server-matrix.yml --ref
+# <branch>` tests that branch, for instance release/candidate before a release.
+on:
+  schedule:
+    # Sundays, after the daily MariaDB-Shell-CI run at 03:00.
+    - cron: '0 5 * * 0'
+  workflow_dispatch:
+  workflow_call:
+
+# One run at a time per branch: a second one would only queue behind the first
+# on the single self-hosted runner.
+concurrency:
+  group: server-matrix-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  series:
+    name: Supported Series
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      versions: ${{ steps.series.outputs.versions }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Read the supported series
+        id: series
+        run: |
+          set -euo pipefail
+          series=$(python3 scripts/release.py series --json)
+          echo "$series" | jq -r '.[] | "\(.series)\(if .maturity then " (\(.maturity))" else "" end)  \(.version)"'
+          echo "versions=$(echo "$series" | jq -r '[.[].version] | join(" ")')" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: Released Servers
+    needs: series
+    uses: ./.github/workflows/shell-ci.yml
+    secrets: inherit
+    with:
+      # Explicit, never left to the default: a called workflow sees this run's
+      # event, and on the schedule MariaDB-Shell-CI would build against the
+      # server's main branch.
+      server_ref: ${{ vars.MARIADB_SERVER_REF }}
+      test_server_versions: ${{ needs.series.outputs.versions }}

@@ -19,6 +19,9 @@
 #                        outdated or --refresh series without a usable build),
 #                        and nothing else; --dry-run only lists them. Lets them
 #                        be built ahead of a release, which then reuses them.
+#   series               The supported server series and the tag of each, the
+#                        ones a release ships sandbox servers for; --json for
+#                        server-matrix.yml, which tests against each one.
 #   shell-bump-pr V      Opens the PR that sets MYSQL_VERSION on main to V (or
 #                        finds the one already open).
 #   lsp-pin-pr SHA       Opens the PR that moves main's src/lsp-server pin to
@@ -897,6 +900,28 @@ def cmd_build_sandboxes(args):
 
 
 # ---------------------------------------------------------------------------
+# series
+# ---------------------------------------------------------------------------
+
+def cmd_series(args):
+    """Prints the supported server series, the same ones a release ships
+    sandbox servers for (select_series()), each with its newest release:
+    server-matrix.yml tests against each one's version. Needs only git and
+    MariaDB's release API, not gh."""
+    selected = select_series(now_utc().date())
+    if not selected:
+        raise SystemExit("MariaDB's release API gave no supported series.")
+    for entry in selected:
+        entry["version"] = entry["tag"].removeprefix("mariadb-")
+    if args.json:
+        print(json.dumps(selected))
+    else:
+        for entry in selected:
+            print(f"{series_label(entry['series'], entry):<12} {entry['tag']}")
+    return 0
+
+
+# ---------------------------------------------------------------------------
 # preflight
 # ---------------------------------------------------------------------------
 
@@ -1426,6 +1451,10 @@ def main():
     p.add_argument("--timeout", type=int, default=300, help="Seconds to wait for each run to appear (default 300).")
     p.add_argument("--interval", type=int, default=10)
     p.set_defaults(func=cmd_build_sandboxes)
+
+    p = sub.add_parser("series", help="List the supported server series and the tag of each.")
+    p.add_argument("--json", action="store_true", help="Print them as a JSON list of {series, tag, version, maturity}.")
+    p.set_defaults(func=cmd_series)
 
     p = sub.add_parser("shell-bump-pr", help="Open (or find) the PR setting MYSQL_VERSION on main.")
     p.add_argument("version", help="The new version, yy.mm.p.")
