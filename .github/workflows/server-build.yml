@@ -65,10 +65,11 @@ jobs:
   build-mariadb:
     name: Build MariaDB Server
     needs: ensure-runner
-    # Unless a run by hand turned it off. Only that run defines build_server:
-    # it is null on the schedule and when MariaDB-Shell-CI calls for its test
-    # server, and both build.
-    if: inputs.build_server != false
+    # Unless a run by hand turned it off. Only that run defines build_server,
+    # so it is tested only there: elsewhere it is null, which an expression
+    # takes for equal to false, and the schedule and MariaDB-Shell-CI's call
+    # for its test server (the one passing a ref) must always build.
+    if: inputs.ref != '' || github.event_name != 'workflow_dispatch' || inputs.build_server
 
     # Ensure this runs on your self-hosted runner
     runs-on: self-hosted
