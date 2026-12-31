@@ -12,6 +12,11 @@ name: Weekly-Server-Update-CI
 #   (MARIADB_SERVER_REF) and the daily run against main never replace each
 #   other. It is built only when the ref has moved since the last build (a
 #   tag never does), so a pinned ref costs one build.
+#
+# The weekly run (and a run by hand) also keeps ~/.cache/ci/released current:
+# MariaDB's own Linux binary tarball of the newest release of every supported
+# series, one directory per version (released/11.4.14), for the shell's tests
+# to run against. They are downloaded, not built: scripts/released_servers.py.
 
 on:
   # 1. Weekly Schedule: Runs every Monday at 02:00 UTC
@@ -25,6 +30,11 @@ on:
         description: 'MariaDB Branch/Tag to build'
         required: false
         default: 'main'
+      build_server:
+        description: 'Build the server; off: only cache the released servers'
+        type: boolean
+        required: false
+        default: true
 
   # 3. MariaDB-Shell-CI: the test server for one ref.
   workflow_call:
@@ -55,6 +65,10 @@ jobs:
   build-mariadb:
     name: Build MariaDB Server
     needs: ensure-runner
+    # Unless a run by hand turned it off. Only that run defines build_server:
+    # it is null on the schedule and when MariaDB-Shell-CI calls for its test
+    # server, and both build.
+    if: inputs.build_server != false
 
     # Ensure this runs on your self-hosted runner
     runs-on: self-hosted
@@ -199,3 +213,28 @@ jobs:
       - name: Remove the Build Trees
         if: always() && steps.cached.outputs.build == 'true'
         run: rm -rf server-src server-bld
+
+  # The released servers: weekly and by hand only, never when MariaDB-Shell-CI
+  # calls for its test server (it passes a ref; a called workflow sees its
+  # caller's event_name, so the input is what tells the two apart).
+  released-servers:
+    name: Cache Released Servers
+    needs: ensure-runner
+    if: inputs.ref == ''
+    runs-on: self-hosted
+    steps:
+      - name: Checkout scripts
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+          path: shell-scripts
+
+      # Downloads what a new release added, removes the versions no longer
+      # supported. A version MariaDB-Shell-CI needs before the next weekly run
+      # is fetched by that run itself.
+      - name: Download the Released Servers
+        run: python3 shell-scripts/scripts/released_servers.py sync ~/.cache/ci/released
+
+      - name: Remove the Checkout
+        if: always()
+        run: rm -rf shell-scripts
