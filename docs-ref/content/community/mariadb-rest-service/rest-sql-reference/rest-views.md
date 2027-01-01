@@ -228,9 +228,9 @@ restViewFormat:
 
 ![Railroad diagram of restViewFormat](../../../.gitbook/assets/mariadb-rest-service/sql/restViewFormat.svg)
 
-### Caching the Answers of a REST View
+### Caching the Responses of a REST View
 
-The `restViewCache` option sets for how many seconds the REST Daemon may answer a request from its cache instead of the database. A fraction such as `0.5` is allowed, and `CACHE OFF` turns the cache off.
+The `restViewCache` option sets for how many seconds the REST Daemon may answer a request from its cache instead of the database. `CACHE OFF`, or a time of `0`, turns the cache off. Otherwise the time is between `0.001` and `31536000` seconds (one year).
 
 ```antlr
 restViewCache:
@@ -245,10 +245,22 @@ restViewCache:
 
 ![Railroad diagram of restViewCache](../../../.gitbook/assets/mariadb-rest-service/sql/restViewCache.svg)
 
-A new REST data mapping view is cached for one second. Its clients can therefore see data that is up to one second old, and a busy endpoint needs only about one query a second for each different request. Use `CACHE OFF` for data that has to be current in every answer, and a longer time for data that rarely changes.
+```antlr
+cacheSeconds:
+    INT_NUMBER
+    | DECIMAL_NUMBER
+    | FLOAT_NUMBER
+;
+```
+
+`cacheSeconds ::=`
+
+![Railroad diagram of cacheSeconds](../../../.gitbook/assets/mariadb-rest-service/sql/cacheSeconds.svg)
+
+A new REST data mapping view is cached for one second. Its clients can therefore see data that is up to one second old, and a busy endpoint needs only about one query a second for each different request. Use `CACHE OFF` for data that has to be current in every response, and a longer time for data that rarely changes.
 
 * **A signed-in client sees its own writes.** After a write, the requests of the same session skip the cache for the cache time.
-* **A client without a session may not.** If a view can be written to without authentication, use `CACHE OFF`, or `readOwnWrites` in the [client SDK](../client-sdk/README.md). `CREATE` and `ALTER` return a note for such a view.
+* **A client without a session may not.** If a view can be written to without authentication, use `CACHE OFF`, or [`readOwnWrites`](../client-sdk/working-with-rest-views.md#read-your-writes-consistency) in the client SDK. `CREATE` and `ALTER` return a note for a cached view that allows writes while neither the view nor its REST schema requires authentication.
 * **The time can also be set for a whole REST schema or REST service** with the JSON option `{"result": {"cacheTimeToLive": <seconds>}}`. A new view without a `CACHE` clause then uses that time instead of one second.
 * **`ALTER REST VIEW` keeps the time** unless the statement has a `CACHE` clause or names `cacheTimeToLive` in its options.
 
@@ -383,7 +395,7 @@ The following options can be set for most database object endpoints, REST views 
     * When data is queried from a secondary server, controls whether to wait until the transaction GTID specified in the `asof` clause has been applied. This enables read-your-own-writes semantics.
 * `result`
   * `cacheTimeToLive` (_double_)
-    * Enables caching for GET requests. Specifies the number of seconds (including fractions of a second) to keep the response in the cache, after which it is discarded until a new request comes in, or when the cache fills up. For a REST view, the [`CACHE` clause](#caching-the-answers-of-a-rest-view) sets this option.
+    * Enables caching for GET requests. Specifies the number of seconds (including fractions of a second) to keep the response in the cache, after which it is discarded until a new request comes in, or when the cache fills up. For a REST view, the [`CACHE` clause](#caching-the-responses-of-a-rest-view) sets this option.
   * `includeLinks` (_bool_)
     * Whether to include links in returned JSON objects. The default is `true`.
 * `returnInternalErrorDetails` (_bool_)

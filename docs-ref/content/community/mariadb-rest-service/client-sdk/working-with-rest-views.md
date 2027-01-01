@@ -378,6 +378,8 @@ With multiple MariaDB Server instances in a replication setup, data read from on
 
 To make sure an application always reads its own writes, the server identifies each committed transaction with a global transaction identifier (GTID). The client receives a GTID for each write operation and can send it back, so that a subsequent read accounts for all data written up to the operation that generated that GTID. This usually has a cost, so the application enables the behavior explicitly, depending on the topology it runs on.
 
+The same option helps with a single server when the REST view is [cached](../rest-sql-reference/rest-views.md#caching-the-responses-of-a-rest-view) and the client has not signed in: a read that sends the GTID of a write is not answered with a response that was cached before that write.
+
 MRS ensures that an application reads its own writes consistently across a cluster of server instances only when retrieving or deleting resources. In the TypeScript SDK, use the `readOwnWrites` option, available for the following commands:
 
 * `find()`

@@ -388,6 +388,8 @@ TEST(Mrs_parser, cache_clause) {
   EXPECT_THROW(ttl("CACHE -1"), Parse_error);
   EXPECT_THROW(ttl("CACHE 31536001"), Parse_error);
   EXPECT_THROW(ttl("CACHE 1e999"), Parse_error);
+  EXPECT_EQ(0.001, ttl("CACHE 0.001").value());
+  EXPECT_THROW(ttl("CACHE 0.0005"), Parse_error);
 
   // Both words stay names
   const auto &s = parse_as<Create_rest_view>(

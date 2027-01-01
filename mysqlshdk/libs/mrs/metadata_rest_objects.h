@@ -68,7 +68,6 @@ struct Rest_object {
   std::optional<std::string> comments;
   std::optional<std::string> options;
   std::optional<std::string> metadata;
-  bool schema_requires_auth = false;
   // The cache time the REST daemon takes from the options of the REST schema
   // or service when the options of the object hold none
   std::optional<double> inherited_cache_ttl;
@@ -261,11 +260,9 @@ void replace_rest_object(Db_session *session, const Id &id,
 // Where the options of an object do not hold it, the daemon takes it from
 // those of the REST schema, then the service.
 
-// The cache time of an options document, if it holds one.
+// The cache time of an options document, if it names one: what is not a number
+// above 0 turns the cache off.
 std::optional<double> cache_ttl(const std::optional<std::string> &options);
-
-// Whether an options document names the cache time, whatever its value.
-bool holds_cache_ttl(const std::optional<std::string> &options);
 
 // The options document with the cache time set.
 std::string with_cache_ttl(const std::optional<std::string> &options,

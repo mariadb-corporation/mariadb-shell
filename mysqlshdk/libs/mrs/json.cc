@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, MariaDB plc.
+ * Copyright (c) 2026, 2027, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -32,8 +32,12 @@ namespace mrs {
 namespace json {
 
 Value::Value(double v) : m_type(Type::number) {
+  // The shorter text if it reads back as the same number: 0.1
   char buffer[64];
-  std::snprintf(buffer, sizeof(buffer), "%.17g", v);
+  std::snprintf(buffer, sizeof(buffer), "%.15g", v);
+  if (std::strtod(buffer, nullptr) != v) {
+    std::snprintf(buffer, sizeof(buffer), "%.17g", v);
+  }
   m_text = buffer;
 }
 

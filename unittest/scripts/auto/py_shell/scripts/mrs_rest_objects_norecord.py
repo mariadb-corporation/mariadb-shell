@@ -374,7 +374,7 @@ def cache_clause(path):
 
 rest("CREATE REST VIEW /cached AS sakila.language")
 EXPECT_EQ("1", str(cache_ttl("/cached")))
-for clause, stored, shown in [("CACHE 30", "30", "CACHE 30"), ("CACHE .5", "0.5", "CACHE 0.5"), ("CACHE 1e1", "10", "CACHE 10"), ("CACHE OFF", "0", "CACHE OFF"), ("CACHE 0", "0", "CACHE OFF"), ("CACHE 31536000", "31536000", "CACHE 31536000")]:
+for clause, stored, shown in [("CACHE 30", "30", "CACHE 30"), ("CACHE .5", "0.5", "CACHE 0.5"), ("CACHE 0.1", "0.1", "CACHE 0.1"), ("CACHE 1e1", "10", "CACHE 10"), ("CACHE OFF", "0", "CACHE OFF"), ("CACHE 0", "0", "CACHE OFF"), ("CACHE 31536000", "31536000", "CACHE 31536000")]:
     rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language " + clause)
     EXPECT_EQ(stored, str(cache_ttl("/cached")))
     EXPECT_EQ(shown, cache_clause("/cached"))
@@ -382,8 +382,8 @@ for clause, stored, shown in [("CACHE 30", "30", "CACHE 30"), ("CACHE .5", "0.5"
     rest(show_create("SHOW CREATE REST VIEW /cached"))
     EXPECT_EQ(stored, str(cache_ttl("/cached")))
 
-EXPECT_THROWS(lambda: rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language CACHE 31536001"), "The CACHE time can be at most 31536000 seconds")
-EXPECT_THROWS(lambda: rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language CACHE -1"), "Syntax Error")
+EXPECT_THROWS(lambda: rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language CACHE 31536001"), "The CACHE time needs to be 0 or between 0.001 and 31536000 seconds")
+EXPECT_THROWS(lambda: rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language CACHE -1"), "Syntax error, unexpected -")
 
 # The OPTIONS may name it instead; the clause wins over them
 rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language OPTIONS {\"result\": {\"cacheTimeToLive\": 7, \"includeLinks\": false}}")
@@ -406,6 +406,18 @@ EXPECT_IN('OPTIONS {\n        "x": 1,\n        "y": 2\n    }', show_create("SHOW
 rest("ALTER REST VIEW /cached MERGE OPTIONS {\"result\": {\"cacheTimeToLive\": 4}}")
 EXPECT_EQ("CACHE 4", cache_clause("/cached"))
 
+#@<> CACHE: times in the OPTIONS that are not plain numbers
+for value, clause in [('"60"', "CACHE 60"), ("true", "CACHE 1"), ("null", "CACHE OFF"), ("-1", "CACHE OFF"), ("0.0001", "CACHE OFF")]:
+    rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language OPTIONS {\"result\": {\"cacheTimeToLive\": %s}}" % value)
+    EXPECT_EQ(clause, cache_clause("/cached"))
+    rest("ALTER REST VIEW /cached OPTIONS {\"x\": 1}")
+    EXPECT_EQ(clause, cache_clause("/cached"))
+rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language OPTIONS {\"result\": {\"cacheTimeToLive\": 31536001}}")
+EXPECT_EQ(None, cache_clause("/cached"))
+EXPECT_IN('"cacheTimeToLive": 31536001', show_create("SHOW CREATE REST VIEW /cached"))
+rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language OPTIONS null")
+EXPECT_EQ("CACHE 1", cache_clause("/cached"))
+
 #@<> CACHE: a view that names no time inherits that of the schema or the service
 rest("ALTER REST SCHEMA /sakila MERGE OPTIONS {\"result\": {\"cacheTimeToLive\": 60}}")
 rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language")
@@ -418,6 +430,15 @@ EXPECT_EQ("CACHE OFF", cache_clause("/cached"))
 rest("ALTER REST VIEW /cached MERGE OPTIONS {\"result\": {\"cacheTimeToLive\": null}}")
 EXPECT_EQ(None, cache_clause("/cached"))
 rest("ALTER REST SCHEMA /sakila MERGE OPTIONS {\"result\": null}")
+# The schema names none: the time of the service, unless the schema's is null
+rest("ALTER REST SERVICE /svc MERGE OPTIONS {\"result\": {\"cacheTimeToLive\": 60}}")
+rest("ALTER REST SCHEMA /sakila MERGE OPTIONS {\"result\": {\"includeLinks\": false}}")
+EXPECT_EQ(None, cache_clause("/cached"))
+rest("ALTER REST SCHEMA /sakila OPTIONS {\"result\": {\"cacheTimeToLive\": null}}")
+rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language")
+EXPECT_EQ(None, cache_ttl("/cached"))
+rest("ALTER REST SCHEMA /sakila OPTIONS {}")
+rest("ALTER REST SERVICE /svc MERGE OPTIONS {\"result\": null}")
 # Nothing to inherit any more: it is not cached
 EXPECT_EQ("CACHE OFF", cache_clause("/cached"))
 rest("ALTER REST SERVICE /svc MERGE OPTIONS {\"result\": {\"cacheTimeToLive\": 60}}")

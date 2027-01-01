@@ -192,6 +192,7 @@ struct Schema_options {
 };
 
 // The longest time of a CACHE clause: a year
+inline constexpr double k_min_cache_ttl = 0.001;  // the daemon counts in ms
 inline constexpr int k_max_cache_ttl = 365 * 24 * 60 * 60;
 
 // restObjectOptions

@@ -177,7 +177,7 @@ The options of the MariaDB REST Service can include the following JSON keys.
     * `refreshWhenIncreasesBy`
       * In addition to the time-based refresh, the GTID cache can be refreshed based on the number of transactions since the last refresh, for example `500`.
 * `responseCache`
-  * Global options for the REST endpoint response cache, which keeps an in-memory cache of responses to GET requests on tables, views, procedures, and functions. An endpoint is cached when a cache time is set for it: with the [`CACHE` clause](rest-views.md#caching-the-answers-of-a-rest-view) of a REST view, which is one second by default, or with the `cacheTimeToLive` option.
+  * Global options for the REST endpoint response cache, which keeps an in-memory cache of responses to GET requests on tables, views, procedures, and functions. An endpoint is cached when a cache time is set for it: with the [`CACHE` clause](rest-views.md#caching-the-responses-of-a-rest-view) of a REST view, which is one second by default, or with the `cacheTimeToLive` option.
   * `maxCacheSize`
     * The maximum size of the cache. The default is 64M.
 * `fileCache`

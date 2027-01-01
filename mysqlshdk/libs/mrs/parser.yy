@@ -2442,10 +2442,11 @@ int64_t items_per_page(const std::string &digits) {
 
 double cache_seconds(const std::string &number, const Parser::location_type &loc) {
   const auto seconds = json::Value::number(number).as_double();
-  if (!(seconds <= k_max_cache_ttl)) {
-    throw Parser::syntax_error(loc, "The CACHE time can be at most " +
-                                        std::to_string(k_max_cache_ttl) +
-                                        " seconds");
+  if (seconds != 0 &&
+      !(seconds >= k_min_cache_ttl && seconds <= k_max_cache_ttl)) {
+    throw Parser::syntax_error(
+        loc, "The CACHE time needs to be 0 or between 0.001 and " +
+                 std::to_string(k_max_cache_ttl) + " seconds");
   }
   return seconds;
 }
