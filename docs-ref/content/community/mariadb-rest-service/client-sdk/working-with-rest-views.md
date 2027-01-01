@@ -334,6 +334,43 @@ if actor:
 {% endtab %}
 {% endtabs %}
 
+### Updating Nested Objects
+
+If a JSON-Relational Duality View includes referenced tables, `update` sends the nested objects as well. You change them in the document: change a field, add an object to a list, or remove one from it. The annotations of each table in the REST view define which changes are allowed, see [Updating Nested Objects](../developer-guide/json-relational-duality-views.md#updating-nested-objects).
+
+{% tabs %}
+{% tab title="TypeScript" %}
+```typescript
+const team = await myService.racing.team.findFirst()
+if (team?.drivers) {
+    team.drivers[0].name = "Anna"
+    team.drivers.push({ name: "Dan" }) // a new row, its key is generated
+    team.drivers.splice(1, 1) // removes the second driver
+    team.sponsor = null // the team has no sponsor anymore
+    await team.update()
+
+    console.log(team.drivers.map((driver) => driver.id)) // includes the generated key
+}
+```
+{% endtab %}
+
+{% tab title="Python" %}
+```python
+team = await my_service.racing.team.find_first()
+if team:
+    team.drivers[0].name = "Anna"
+    team.drivers.append({"name": "Dan"}) # a new row, its key is generated
+    del team.drivers[1] # removes the second driver
+    team.sponsor = None # the team has no sponsor anymore
+    await team.update()
+
+    print([driver.id for driver in team.drivers]) # includes the generated key
+```
+{% endtab %}
+{% endtabs %}
+
+After `update`, the document contains what is stored in the database, including the generated keys and the new ETag, so you can change it and call `update` again. Nested objects that you kept in variables of your own before the call don't belong to the document anymore.
+
 ### Language-Specific Implementation Details
 
 All MRS SDK commands that return one or more REST documents to the application simplify the client-side data structure. SDK-specific details, such as protocol resource metadata (ETags and GTIDs) or HATEOAS properties (links and pagination control fields), are not exposed, but the SDK still tracks them at runtime. Although an application does not handle these details, they can determine the behavior of an SDK command.
@@ -366,7 +403,7 @@ These wrappers also add a small contextual API to the object representation of a
 
 Inserting a new document and updating an existing document in a table or view through MRS have different requirements. MRS does not support partial updates, so every time an application updates a row, it provides a complete representation of the row as it will become. That representation can still leave columns unset, as long as the columns have no constraint that prevents it. Inserting new rows has no such limitation, but an application should still be aware of the underlying column constraints, to require the minimum set of fields, or to give better feedback (for example, through the type checker) about missing fields that the operation requires.
 
-For the MRS SDK, this means that the type definitions used to insert and update rows distinguish between required and optional fields. A field is required unless it maps to an auto-generated primary key column, a foreign key column, a nullable column, or a column with a default value. When inserting, all of these make a field optional. When updating, due to the limitation described above, a field is only optional when it maps to a nullable column or to a column with row ownership.
+For the MRS SDK, this means that the type definitions used to insert and update rows distinguish between required and optional fields. A field is required unless it maps to an auto-generated primary key column, a foreign key column, a nullable column, or a column with a default value. When inserting, all of these make a field optional. When updating, due to the limitation described above, a field is only optional when it maps to a nullable column or to a column with row ownership. Nested objects are optional as well, and stay as they are when omitted. Their own fields have the same requirements as for inserting, because an update can contain new nested objects. The fields of an existing nested object still have to be complete, which the type checker can't tell.
 
 ## Deleting a Document
 

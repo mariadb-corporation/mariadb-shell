@@ -99,6 +99,81 @@ The client changes the city name to `A Coruña (La Coruña)` and submits the obj
 
 If the object changed between the `GET` and the `PUT` request, for example because another user updated it, the ETag check fails, and the PUT returns the error `412 Precondition Failed`.
 
+## Updating Nested Objects
+
+A `PUT` request takes the whole document. MRS compares it with the stored one on every level, and inserts, updates, and deletes the rows of the nested tables so that they match the document. All changes of a document are one transaction.
+
+### What Can Be Updated
+
+Every table in a JSON-Relational Duality View has its own `@INSERT`, `@UPDATE`, and `@DELETE` annotations. A table without annotations is read-only, regardless of the tables around it:
+
+```sql
+CREATE OR REPLACE REST VIEW /team
+AS racing.team @INSERT @UPDATE @DELETE {
+    id: id @KEY,
+    name: name,
+    drivers: racing.driver @INSERT @UPDATE @DELETE {
+        id: id @KEY,
+        name: name,
+        awards: racing.award @DELETE {
+            id: id @KEY,
+            title: title
+        }
+    },
+    sponsor: racing.sponsor @UPDATE {
+        id: id @KEY,
+        brand: brand
+    }
+};
+```
+
+With this view, a document can change a team and its drivers in every way. It can change the brand of a sponsor, or refer to another existing sponsor, but it can't create a sponsor. The awards of a driver can be removed, but not added or changed. They need `@DELETE` for a driver with awards to be removed as well: if the rows of a nested list can be neither deleted nor separated from their parent row, the parent row can't be deleted.
+
+To change the rows of a nested table, the view must include the primary key columns of that table. Without them, MRS can't tell which row an object stands for, and accepts the nested objects only if they are unchanged. The same applies to a list that is unnested.
+
+A request for a change that the view doesn't allow fails with HTTP status code 400 and the name of the table. Unchanged objects of a read-only table can stay in the document.
+
+### How a Document Changes the Rows
+
+| In the document | Nested list (1:n) | Nested object (n:1 or 1:1) |
+| --- | --- | --- |
+| An object with changed values | Updates the row. Needs `@UPDATE`. | Updates the row. Needs `@UPDATE`. The change is visible in all documents that refer to the row. |
+| A new object without its generated key | Inserts a row. Needs `@INSERT`. Omitted fields get the default values of their columns. | Inserts a row and refers to it. Needs `@INSERT`, and `@UPDATE` on the table around it. |
+| An object with the key of another existing row | Moves the row to this document. Needs `@UPDATE`. | Refers to that row instead. Needs `@UPDATE` on the table around it. |
+| An object that is no longer there | Deletes the row, including its own nested lists. Needs `@DELETE`, and for the nested lists as well. With `@UPDATE` only, the row stays and its foreign key is set to `NULL`, if the column allows it. | `null` or `{}` ends the reference. The row stays. |
+| The field of the list or object is omitted | The rows stay as they are. An empty list `[]` removes all rows. | The reference stays as it is. |
+
+If the view includes the foreign key column of a nested table, its value must be that of the document the row is in. To move a row, add it to the other document instead of changing the foreign key.
+
+An object of an existing row must be complete: if one of its fields is missing, the request fails with HTTP status code 400. Fields with the `@NOCHECK` annotation can be omitted.
+
+Deleting a document deletes the rows of its nested lists with `@DELETE`, and sets the foreign key of those with `@UPDATE` only to `NULL`. If a nested list has neither annotation, or its foreign key can't be `NULL`, a document with rows in that list can't be deleted. Deleting a document doesn't delete the rows of nested objects, such as the sponsor, because other documents can refer to them.
+
+### Example of Updating Nested Objects
+
+The following request renames the first driver, adds a new one, and removes all other drivers of the team:
+
+```text
+PUT /myService/racing/team/1
+```
+
+```json
+{
+    "id": 1,
+    "name": "Red",
+    "drivers": [
+        { "id": 1, "name": "Anna", "awards": [ { "id": 1, "title": "Cup" } ] },
+        { "name": "Dan" }
+    ],
+    "sponsor": { "id": 1, "brand": "Oil" },
+    "_metadata": { "etag": "AB4DD55C8D1C11398D0ED6E4509A915F0B8FE6C323235CF750EDA60DF4550E75" }
+}
+```
+
+The response contains the document as it is stored now, with the generated key of the new driver and the new ETag.
+
+The client SDKs do the same with the `update` method of a document, see [Updating Nested Objects](../client-sdk/working-with-rest-views.md#updating-nested-objects).
+
 ## Interactive REST View Design
 
 You can write [`CREATE REST VIEW`](../rest-sql-reference/rest-views.md#create-rest-view) statements by hand, but it is often easier to design JSON-Relational Duality Views in a visual editor.
@@ -254,7 +329,7 @@ To update a specific REST document, use its identifier as well:
 PUT /myService/sakila/myTable/1,1
 {
     "id1": 1,
-    "id2": 2,
+    "id2": 1,
     "name": "bar"
 }
 ```
