@@ -47,7 +47,8 @@ You can set the following advanced options in JSON format:
     - `body`: If set to `true`, the full body of all responses is logged.
     - `headers`: If set to `true`, only the headers of all responses are logged.
 - `returnInternalErrorDetails`: If set to `true`, the causes of errors with code 500 are sent to the client.
-- `includeLinksInResults`: If set to `false`, the results don't include navigation links.
+- `result`:
+  - `includeLinks`: If set to `true`, the results include navigation links. The default is `false`.
 
 #### Default REST Service Options
 

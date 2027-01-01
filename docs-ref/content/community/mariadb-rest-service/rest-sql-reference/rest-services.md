@@ -112,8 +112,7 @@ CREATE OR REPLACE REST SERVICE /myTestService
                 "headers": true
             }
         },
-        "returnInternalErrorDetails": true,
-        "includeLinksInResults": false
+        "returnInternalErrorDetails": true
     };
 ```
 
@@ -295,7 +294,8 @@ The options can include the following JSON keys.
     * `body`: whether the content of response bodies is logged.
     * `headers`: whether the content of response headers is logged.
 * `returnInternalErrorDetails`: whether internal errors are returned. This is useful for application development, but turn it off for production deployments.
-* `includeLinksInResults`: if set to `false`, the results don't include navigation links.
+* `result`
+  * `includeLinks`: whether the results include navigation links. The default is `false`. REST schemas and REST objects can override it.
 * `defaultStaticContent`: static content for the request path of the REST service, returned for file paths matching the given JSON keys. If the request path of the REST service is `/myService`, the MariaDB REST Daemon serves a JSON key `index.html` as `/myService/index.html`. The file content needs to be Base64 encoded. If the same JSON key is used in `defaultStaticContent` and in `defaultRedirects`, the redirect takes priority.
 * `defaultRedirects`: internal redirects performed by the MariaDB REST Daemon. Use it to expose content on the request path of a REST service. If the request path of the REST service is `/myService`, a JSON key `index.html` holding the value `/myService/myContentSet/index.html` exposes the file from the given path as `/myService/index.html`.
 * `directoryIndexDirective`: an ordered list of files to return when a directory path is requested. The first matching file that is available is returned. The `directoryIndexDirective` applies recursively to all directory paths that the MariaDB REST Daemon exposes. To change it for a given REST object, set the corresponding option of that object.
@@ -325,8 +325,7 @@ All other keys are ignored and can store custom metadata about the service. Incl
             "headers": true
         }
     },
-    "returnInternalErrorDetails": true,
-    "includeLinksInResults": false
+    "returnInternalErrorDetails": true
 }
 ```
 

@@ -54,8 +54,7 @@ constexpr std::string_view k_default_service_options = R"({
         "request": {"body": true, "headers": true},
         "response": {"body": true, "headers": true}
     },
-    "returnInternalErrorDetails": true,
-    "includeLinksInResults": false
+    "returnInternalErrorDetails": true
 })";
 
 std::string in_development_json(const std::vector<std::string> &developers) {

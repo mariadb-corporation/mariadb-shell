@@ -69,12 +69,6 @@ This example produces a response like the following:
 
 ```json
 {
-    "links": [
-        {
-            "rel": "self",
-            "href": "http://localhost:8000/mrs/sakila/actor/2"
-        }
-    ],
     "actor_id": 2,
     "last_name": "WAHLBERG",
     "first_name": "NICK",

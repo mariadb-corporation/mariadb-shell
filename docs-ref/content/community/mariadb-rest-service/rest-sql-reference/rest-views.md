@@ -94,12 +94,6 @@ A query of the REST data mapping view with the TypeScript SDK returns the follow
 ts> myService.sakila.city.findFirst();
 {
    "city": "A Corua (La Corua)",
-   "links": [
-      {
-         "rel": "self",
-         "href": "/myService/sakila/city/1"
-      }
-   ],
    "cityId": 1,
    "countryId": 87,
    "lastUpdate": "2006-02-15 04:45:25.000000",
@@ -138,12 +132,6 @@ A TypeScript SDK query against the new REST endpoint returns the following JSON 
 ts> myService.sakila.city.findFirst();
 {
     "city": "A Corua (La Corua)",
-    "links": [
-        {
-            "rel": "self",
-            "href": "/myService/sakila/city/1"
-        }
-    ],
     "cityId": 1,
     "country": {
         "country": "Spain",
@@ -395,7 +383,7 @@ The following options can be set for most database object endpoints, REST views 
   * `cacheTimeToLive` (_double_)
     * Enables caching for GET requests. Specifies the number of seconds (including fractions of a second) to keep the response in the cache, after which it is discarded until a new request comes in, or when the cache fills up. For a REST view, the [`CACHE` clause](#caching-the-responses-of-a-rest-view) sets this option.
   * `includeLinks` (_bool_)
-    * Whether to include links in returned JSON objects. The default is `true`.
+    * Whether to include navigation links in returned JSON objects. The default is `false`.
 * `returnInternalErrorDetails` (_bool_)
   * Controls debug logging.
 * `disableAutomaticGrants` (_bool_)

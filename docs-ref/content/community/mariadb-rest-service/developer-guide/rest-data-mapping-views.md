@@ -64,12 +64,6 @@ The checksum includes all fields of the source row and of all joined rows, even 
 ```json
 {
     "city": "A Corua (La Corua)",
-    "links": [
-        {
-            "rel": "self",
-            "href": "/myService/sakila/city/1"
-        }
-    ],
     "cityId": 1,
     "country": {
         "country": "Spain",
@@ -89,12 +83,6 @@ The client changes the city name to `A Coruña (La Coruña)` and submits the obj
 ```json
 {
     "city": "A Coruña (La Coruña)",
-    "links": [
-        {
-            "rel": "self",
-            "href": "/myService/sakila/city/1"
-        }
-    ],
     "cityId": 1,
     "country": {
         "country": "Spain",
@@ -192,12 +180,6 @@ GET /myService/sakila/city/1
 ```json
 {
     "city": "A Corua (La Corua)",
-    "links": [
-        {
-            "rel": "self",
-            "href": "/myService/sakila/city/1"
-        }
-    ],
     "cityId": 1,
     "country": {
         "country": "Spain",
@@ -227,12 +209,6 @@ GET /myService/sakila/city/1
 ```json
 {
     "city": "A Corua (La Corua)",
-    "links": [
-        {
-            "rel": "self",
-            "href": "/myService/sakila/city/1"
-        }
-    ],
     "cityId": 1,
     "country": "Spain",
     "countryId": 87,
@@ -265,12 +241,6 @@ GET /myService/sakila/myTable/1,1
 {
     "id1": 1,
     "id2": 1,
-    "links": [
-        {
-            "rel": "self",
-            "href": "/myService/sakila/myTable/1,1"
-        }
-    ],
     "name": "foo",
     "_metadata": {
         "etag": "48819BABCBBA1491DBBDFE0D7A270FA3FDF8A16DA8E44E42C61759DE1F0D6A38"
@@ -293,12 +263,6 @@ PUT /myService/sakila/myTable/1,1
 {
     "id1": 1,
     "id2": 1,
-    "links": [
-        {
-            "rel": "self",
-            "href": "/myService/sakila/myTable/1,1"
-        }
-    ],
     "name": "bar",
     "_metadata": {
         "etag": "48819BABCBBA1491DBBDFE0D7A270FA3FDF8A16DA8E44E4AA62559DE1F0D6A42"

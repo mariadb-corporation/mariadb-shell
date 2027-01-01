@@ -121,6 +121,9 @@ The options can include the following JSON keys.
 * `defaultStaticContent`: serves the same purpose as described in [REST Configuration JSON Options](rest-metadata.md#rest-configuration-json-options).
 * `defaultRedirects`: serves the same purpose as described in [REST Configuration JSON Options](rest-metadata.md#rest-configuration-json-options).
 * `directoryIndexDirective`: serves the same purpose as described in [REST Configuration JSON Options](rest-metadata.md#rest-configuration-json-options).
+* `result`
+  * `cacheTimeToLive`: the cache time in seconds for the REST views of the schema that don't set their own. See [Caching the Responses of a REST View](rest-views.md#caching-the-responses-of-a-rest-view).
+  * `includeLinks`: whether the results include navigation links. The default is the setting of the REST service.
 * `sqlQuery`: see [REST Service JSON Options](rest-services.md#rest-service-json-options).
 
 All other keys are ignored and can store custom metadata about the schema. Include a unique prefix in custom keys, so that future MRS options don't overwrite them.
