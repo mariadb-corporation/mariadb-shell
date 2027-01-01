@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, MariaDB plc.
+ * Copyright (c) 2026, 2027, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -149,6 +149,8 @@ struct Sql_mode {
   X(AVAILABLE_SYMBOL, "AVAILABLE")                     \
   X(REQUIRED_SYMBOL, "REQUIRED")                       \
   X(ITEMS_SYMBOL, "ITEMS")                             \
+  X(CACHE_SYMBOL, "CACHE")                             \
+  X(OFF_SYMBOL, "OFF")                                 \
   X(PER_SYMBOL, "PER")                                 \
   X(CONTENT_SYMBOL, "CONTENT")                         \
   X(MEDIA_SYMBOL, "MEDIA")                             \

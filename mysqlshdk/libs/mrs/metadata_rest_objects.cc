@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, MariaDB plc.
+ * Copyright (c) 2026, 2027, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -26,10 +26,13 @@
 #include "mysqlshdk/libs/mrs/metadata_rest_objects.h"
 
 #include <algorithm>
+#include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <set>
 #include <stdexcept>
 
+#include "mysqlshdk/libs/mrs/ast.h"
 #include "mysqlshdk/libs/mrs/lexer.h"
 #include "mysqlshdk/libs/mrs/strings.h"
 
@@ -44,6 +47,11 @@ bool is_routine_type(std::string_view object_type) {
   return object_type == "PROCEDURE" || object_type == "FUNCTION";
 }
 
+std::optional<double> seconds(const Db_value &value) {
+  if (value.is_null()) return std::nullopt;
+  return json::Value(value.as_string()).as_double();
+}
+
 // The column list of the rest_object queries.
 const char *k_rest_object_select = R"(
 SELECT o.id, o.rest_schema_id, o.name, o.request_path,
@@ -55,7 +63,10 @@ SELECT o.id, o.rest_schema_id, o.name, o.request_path,
     o.media_type, o.auto_detect_media_type,
     o.auth_stored_procedure, o.options,
     o.metadata, o.internal,
-    se.id AS service_id, sc.name AS schema_name
+    se.id AS service_id, sc.name AS schema_name,
+    sc.requires_auth AS schema_requires_auth,
+    COALESCE(JSON_VALUE(sc.options, '$.result.cacheTimeToLive'),
+        JSON_VALUE(se.options, '$.result.cacheTimeToLive')) AS inherited_cache_ttl
 FROM `{metadata_schema}`.`rest_object` o
     LEFT OUTER JOIN `{metadata_schema}`.`rest_schema` sc
         ON sc.id = o.rest_schema_id
@@ -92,6 +103,8 @@ Rest_object rest_object_from_row(const Db_row &row) {
   o.comments = row["comments"].as_optional_string();
   o.options = row["options"].as_optional_string();
   o.metadata = row["metadata"].as_optional_string();
+  o.schema_requires_auth = row["schema_requires_auth"].as_bool();
+  o.inherited_cache_ttl = seconds(row["inherited_cache_ttl"]);
   return o;
 }
 
@@ -570,6 +583,38 @@ bool is_empty_json_object(const std::string &text) {
   return doc && doc->is_object() && doc->as_object().empty();
 }
 
+// The shortest text that reads back as the same number: 0.5, 86400
+std::string cache_ttl_text(double seconds) {
+  char buffer[32];
+  for (const int precision : {15, 17}) {
+    std::snprintf(buffer, sizeof(buffer), "%.*g", precision, seconds);
+    if (std::strtod(buffer, nullptr) == seconds) break;
+  }
+  return buffer;
+}
+
+// The CACHE clause of a REST VIEW, whose time leaves the options. Without a
+// time of its own the view is not cached, which CREATE REST VIEW needs to be
+// told, or inherits one, which it leaves alone when there is no clause. What
+// the clause cannot say (a text, a longer time) stays in the options.
+std::optional<std::string> take_cache_clause(const Rest_object &rest_object,
+                                             std::optional<std::string> *options) {
+  auto doc = json::try_parse(options->value_or("{}"));
+  auto *result = doc ? doc->get("result") : nullptr;
+  if (!result || !result->has("cacheTimeToLive")) {
+    if (rest_object.inherited_cache_ttl) return std::nullopt;
+    return "CACHE OFF";
+  }
+
+  const auto ttl = cache_ttl(*options);
+  if (!ttl || !(*ttl <= ast::k_max_cache_ttl)) return std::nullopt;
+
+  result->remove("cacheTimeToLive");
+  if (result->as_object().empty()) doc->remove("result");
+  *options = doc->dump();
+  return *ttl > 0 ? "CACHE " + cache_ttl_text(*ttl) : "CACHE OFF";
+}
+
 }  // namespace
 
 // -- rest_object rows -----------------------------------------------------------
@@ -710,6 +755,47 @@ std::optional<std::string> options_after(Db_session *session,
               {Value(*rest_object.options), Value(*changes.options)})
       .first()["options"]
       .as_string();
+}
+
+bool holds_cache_ttl(const std::optional<std::string> &options) {
+  const auto doc = json::try_parse(options.value_or(""));
+  const auto *result = doc ? doc->get("result") : nullptr;
+  return result && result->has("cacheTimeToLive");
+}
+
+std::optional<double> cache_ttl(const std::optional<std::string> &options) {
+  const auto doc = json::try_parse(options.value_or(""));
+  const auto *result = doc ? doc->get("result") : nullptr;
+  const auto *ttl = result ? result->get("cacheTimeToLive") : nullptr;
+  if (!ttl || !ttl->is_number()) return std::nullopt;
+  return ttl->as_double();
+}
+
+std::string with_cache_ttl(const std::optional<std::string> &options,
+                           double seconds) {
+  auto doc = options ? json::parse(*options) : json::Value::object();
+  if (doc.is_null()) doc = json::Value::object();
+  if (!doc.is_object()) {
+    throw std::runtime_error(
+        "The OPTIONS need to be a JSON object to hold the CACHE time.");
+  }
+  const auto *result = doc.get("result");
+  if (!result || !result->is_object()) doc.set("result", json::Value::object());
+  doc.get("result")->set("cacheTimeToLive",
+                         json::Value::number(cache_ttl_text(seconds)));
+  return doc.dump();
+}
+
+std::optional<double> inherited_cache_ttl(Db_session *session,
+                                          const Id &schema_id) {
+  const auto result = session->query(
+      "SELECT COALESCE(JSON_VALUE(sc.options, '$.result.cacheTimeToLive'),"
+      " JSON_VALUE(se.options, '$.result.cacheTimeToLive')) AS ttl FROM " +
+          sql::metadata_table("rest_schema") + " sc JOIN " +
+          sql::metadata_table("service") +
+          " se ON se.id = sc.service_id WHERE sc.id = ?",
+      {Value::id(schema_id)});
+  return result.empty() ? std::nullopt : seconds(result.first()["ttl"]);
 }
 
 void delete_rest_object(Db_session *session, const Id &id,
@@ -1029,8 +1115,14 @@ std::string rest_object_create_statement(Db_session *session,
   if (rest_object.auth_stored_procedure && !rest_object.auth_stored_procedure->empty()) {
     lines.push_back("    AUTHENTICATION PROCEDURE " + *rest_object.auth_stored_procedure);
   }
-  if (rest_object.options && !is_empty_json_object(*rest_object.options)) {
-    lines.push_back(format_json_entry("OPTIONS", rest_object.options));
+  auto options = rest_object.options;
+  if (object_type == "VIEW") {
+    if (auto cache = take_cache_clause(rest_object, &options)) {
+      lines.push_back("    " + *cache);
+    }
+  }
+  if (options && !is_empty_json_object(*options)) {
+    lines.push_back(format_json_entry("OPTIONS", options));
   }
   if (rest_object.metadata && !is_empty_json_object(*rest_object.metadata)) {
     lines.push_back(format_json_entry("METADATA", rest_object.metadata));

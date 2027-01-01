@@ -145,9 +145,12 @@ SHOW CREATE REST VIEW /city;
 |         countryId: country_id,                |
 |         lastUpdate: last_update               |
 |     }                                         |
-|     AUTHENTICATION REQUIRED;                  |
+|     AUTHENTICATION REQUIRED                   |
+|     CACHE 1;                                  |
 +-----------------------------------------------+
 ```
+
+`CACHE 1` is the default: the REST Daemon may answer a request from its cache for one second. See [Caching the Answers of a REST View](../rest-sql-reference/rest-views.md#caching-the-answers-of-a-rest-view).
 
 {% hint style="info" %}
 To access the REST object without authentication, clear the **Requires Auth** checkbox in the REST object dialog, or use the `AUTHENTICATION NOT REQUIRED` clause in the REST SQL statement. Do this only during development or for a REST endpoint that is meant to be public.

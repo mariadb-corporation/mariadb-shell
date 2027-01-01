@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, MariaDB plc.
+ * Copyright (c) 2026, 2027, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -191,6 +191,9 @@ struct Schema_options {
   std::optional<Json> metadata;
 };
 
+// The longest time of a CACHE clause: a year
+inline constexpr int k_max_cache_ttl = 365 * 24 * 60 * 60;
+
 // restObjectOptions
 enum class Result_format { feed, item, media };
 
@@ -199,6 +202,9 @@ struct Object_options : public Schema_options {
   bool media_type_autodetect = false;
   std::optional<Result_format> format;
   std::optional<Qualified_name> auth_procedure;
+  // CACHE: how long the REST daemon may answer from its cache, in seconds;
+  // 0 for CACHE OFF. REST VIEWs only.
+  std::optional<double> cache_ttl;
 };
 
 // restContentSetOptions

@@ -51,7 +51,7 @@ restResult:
 
 A procedure has a `RESULT` for each of its result sets.
 
-For `serviceSchemaSelector` and `restObjectOptions`, see [CREATE REST VIEW](rest-views.md#create-rest-view). The JSON options are described in [JSON Options for REST Objects](rest-views.md#json-options-for-rest-objects).
+For `serviceSchemaSelector` and `restObjectOptions`, see [CREATE REST VIEW](rest-views.md#create-rest-view). The `CACHE` clause is for REST views only. The JSON options are described in [JSON Options for REST Objects](rest-views.md#json-options-for-rest-objects).
 
 ### Examples
 
@@ -106,7 +106,7 @@ createRestFunctionStatement:    (
 
 ![Railroad diagram of createRestFunctionStatement](../../../.gitbook/assets/mariadb-rest-service/sql/createRestFunctionStatement.svg)
 
-A function has at most one `RESULT`. For `restResult`, see [CREATE REST PROCEDURE](#create-rest-procedure). For `serviceSchemaSelector` and `restObjectOptions`, see [CREATE REST VIEW](rest-views.md#create-rest-view). The JSON options are described in [JSON Options for REST Objects](rest-views.md#json-options-for-rest-objects).
+A function has at most one `RESULT`. For `restResult`, see [CREATE REST PROCEDURE](#create-rest-procedure). For `serviceSchemaSelector` and `restObjectOptions`, see [CREATE REST VIEW](rest-views.md#create-rest-view). The `CACHE` clause is for REST views only. The JSON options are described in [JSON Options for REST Objects](rest-views.md#json-options-for-rest-objects).
 
 ### Examples
 
@@ -144,7 +144,7 @@ alterRestProcedureStatement:
 
 ![Railroad diagram of alterRestProcedureStatement](../../../.gitbook/assets/mariadb-rest-service/sql/alterRestProcedureStatement.svg)
 
-For `serviceSchemaSelector` and `restObjectOptions`, see [CREATE REST VIEW](rest-views.md#create-rest-view).
+For `serviceSchemaSelector` and `restObjectOptions`, see [CREATE REST VIEW](rest-views.md#create-rest-view). The `CACHE` clause is for REST views only.
 
 ## ALTER REST FUNCTION
 
@@ -168,7 +168,7 @@ alterRestFunctionStatement:
 
 ![Railroad diagram of alterRestFunctionStatement](../../../.gitbook/assets/mariadb-rest-service/sql/alterRestFunctionStatement.svg)
 
-For `serviceSchemaSelector` and `restObjectOptions`, see [CREATE REST VIEW](rest-views.md#create-rest-view).
+For `serviceSchemaSelector` and `restObjectOptions`, see [CREATE REST VIEW](rest-views.md#create-rest-view). The `CACHE` clause is for REST views only.
 
 ## DROP REST PROCEDURE
 
