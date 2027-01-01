@@ -164,36 +164,18 @@ Result:
 {
     "items": [
         {
-            "links": [
-                {
-                    "rel": "self",
-                    "href": "/mrs/sakila/actor/1"
-                }
-            ],
             "actor_id": 1,
             "last_name": "GUINESSS",
             "first_name": "PENELOPE",
             "last_update": "2021-09-28 20:18:53.000000"
         },
         {
-            "links": [
-                {
-                    "rel": "self",
-                    "href": "/mrs/sakila/actor/2"
-                }
-            ],
             "actor_id": 2,
             "last_name": "WAHLBERG",
             "first_name": "NICK",
             "last_update": "2006-02-15 03:34:33.000000"
         },
         {
-            "links": [
-                {
-                    "rel": "self",
-                    "href": "/mrs/sakila/actor/3"
-                }
-            ],
             "actor_id": 3,
             "last_name": "CHASE",
             "first_name": "ED",
@@ -226,24 +208,12 @@ Result:
 {
     "items": [
         {
-            "links": [
-                {
-                    "rel": "self",
-                    "href": "/mrs/sakila/actor/11"
-                }
-            ],
             "actor_id": 11,
             "last_name": "CAGE",
             "first_name": "ZERO",
             "last_update": "2006-02-15 03:34:33.000000"
         },
         {
-            "links": [
-                {
-                    "rel": "self",
-                    "href": "/mrs/sakila/actor/12"
-                }
-            ],
             "actor_id": 12,
             "last_name": "BERRY",
             "first_name": "KARL",
@@ -253,27 +223,15 @@ Result:
     "limit": 2,
     "offset": 10,
     "hasMore": true,
-    "count": 2,
-    "links": [
-        {
-            "rel": "self",
-            "href": "/mrs/sakila/actor/"
-        },
-        {
-            "rel": "next",
-            "href": "/mrs/sakila/actor/?offset=12&limit=2"
-        },
-        {
-            "rel": "prev",
-            "href": "/mrs/sakila/actor/?offset=8&limit=2"
-        },
-        {
-            "rel": "first",
-            "href": "/mrs/sakila/actor/?limit=2"
-        }
-    ]
+    "count": 2
 }
 ```
+
+To get the next page, add `limit` to `offset` for as long as `hasMore` is `true`.
+
+{% hint style="info" %}
+By default, the results of REST objects have no navigation links; only the metadata catalog always has them. Set the JSON option `{"result": {"includeLinks": true}}` on the REST service, the REST schema or the REST object to include them. Each item then has a `self` link, and a page of results has the links `self`, `next`, `prev` and `first`, as they apply.
+{% endhint %}
 
 ### Get Table Data Using Query
 
@@ -297,12 +255,6 @@ Result:
 {
     "items": [
         {
-            "links": [
-                {
-                    "rel": "self",
-                    "href": "/mrs/sakila/actor/97"
-                }
-            ],
             "actor_id": 97,
             "last_name": "HAWKE",
             "first_name": "MEG",
@@ -312,13 +264,7 @@ Result:
     "limit": 25,
     "offset": 0,
     "hasMore": false,
-    "count": 1,
-    "links": [
-        {
-            "rel": "self",
-            "href": "/mrs/sakila/actor/"
-        }
-    ]
+    "count": 1
 }
 ```
 
@@ -348,12 +294,6 @@ Result:
 
 ```json
 {
-    "links": [
-        {
-            "rel": "self",
-            "href": "/mrs/sakila/actor/53"
-        }
-    ],
     "actor_id": 53,
     "last_name": "TEMPLE",
     "first_name": "MENA",
@@ -383,12 +323,6 @@ Result:
 
 ```json
 {
-    "links": [
-        {
-            "rel": "self",
-            "href": "/mrs/sakila/actor/201"
-        }
-    ],
     "actor_id": 201,
     "last_name": "FOLEY",
     "first_name": "MIKE",
@@ -416,12 +350,6 @@ Result:
 
 ```json
 {
-    "links": [
-        {
-            "rel": "self",
-            "href": "/mrs/sakila/actor/201"
-        }
-    ],
     "actor_id": 201,
     "last_name": "FOLEY",
     "first_name": "JACK",

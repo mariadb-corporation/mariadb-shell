@@ -129,6 +129,8 @@ EXPECT_EQ("HTTP", session.run_sql("SELECT url_protocol FROM mariadb_rest_service
 options = session.run_sql("SELECT options FROM mariadb_rest_service.service WHERE url_context_root = '/myService'").fetch_one()[0]
 EXPECT_EQ("true", json.loads(options)["headers"]["Access-Control-Allow-Credentials"])
 EXPECT_EQ(True, json.loads(options)["returnInternalErrorDetails"])
+# The daemon leaves the links out by default, so no option is needed
+EXPECT_FALSE("includeLinks" in options)
 
 #@<> Services in development
 EXPECT_EQ("REST SERVICE `mike@/myService` created successfully.", rest_info("CREATE REST SERVICE mike@/myService"))

@@ -31,12 +31,6 @@ The port number in the URL depends on the internal ID of the DB connection and i
     "items": [
         {
             "city": "A Coruña (La Coruña)",
-            "links": [
-                {
-                    "rel": "self",
-                    "href": "/myService/sakila/city/1"
-                }
-            ],
             "cityId": 1,
             "countryId": 87,
             "lastUpdate": "2006-02-15 04:45:25.000000",
@@ -46,12 +40,6 @@ The port number in the URL depends on the internal ID of the DB connection and i
         },
         {
             "city": "Abha",
-            "links": [
-                {
-                    "rel": "self",
-                    "href": "/myService/sakila/city/2"
-                }
-            ],
             "cityId": 2,
             "countryId": 82,
             "lastUpdate": "2006-02-15 04:45:25.000000",
@@ -64,17 +52,7 @@ The port number in the URL depends on the internal ID of the DB connection and i
     "limit": 25,
     "offset": 0,
     "hasMore": true,
-    "count": 25,
-    "links": [
-        {
-            "rel": "self",
-            "href": "/myService/sakila/city/"
-        },
-        {
-            "rel": "next",
-            "href": "/myService/sakila/city/?offset=25"
-        }
-    ]
+    "count": 25
 }
 ```
 
@@ -148,12 +126,6 @@ curl -s "https://localhost:8443/myService/sakila/city" | jq
   "items": [
     {
       "city": "A Coruña (La Coruña)",
-      "links": [
-        {
-          "rel": "self",
-          "href": "/myService/sakila/city/1"
-        }
-      ],
       "cityId": 1,
       "countryId": 87,
       "lastUpdate": "2006-02-15 04:45:25.000000",
@@ -163,12 +135,6 @@ curl -s "https://localhost:8443/myService/sakila/city" | jq
     },
     {
       "city": "Abha",
-      "links": [
-        {
-          "rel": "self",
-          "href": "/myService/sakila/city/2"
-        }
-      ],
       "cityId": 2,
       "countryId": 82,
       "lastUpdate": "2006-02-15 04:45:25.000000",
@@ -181,17 +147,7 @@ curl -s "https://localhost:8443/myService/sakila/city" | jq
   "limit": 25,
   "offset": 0,
   "hasMore": true,
-  "count": 25,
-  "links": [
-    {
-      "rel": "self",
-      "href": "/myService/sakila/city/"
-    },
-    {
-      "rel": "next",
-      "href": "/myService/sakila/city/?offset=25"
-    }
-  ]
+  "count": 25
 }
 ```
 
@@ -207,12 +163,6 @@ curl -s "$url?q=$(echo '{"city":{"$like":"Van%"}}'|jq -sRr @uri)" | jq
   "items": [
     {
       "city": "Vancouver",
-      "links": [
-        {
-          "rel": "self",
-          "href": "/myService/sakila/city/565"
-        }
-      ],
       "cityId": 565,
       "countryId": 20,
       "lastUpdate": "2006-02-15 04:45:25.000000",
@@ -224,13 +174,7 @@ curl -s "$url?q=$(echo '{"city":{"$like":"Van%"}}'|jq -sRr @uri)" | jq
   "limit": 25,
   "offset": 0,
   "hasMore": false,
-  "count": 1,
-  "links": [
-    {
-      "rel": "self",
-      "href": "/myService/sakila/city/"
-    }
-  ]
+  "count": 1
 }
 ```
 

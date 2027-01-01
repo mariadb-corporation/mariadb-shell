@@ -104,7 +104,7 @@ Representational State Transfer (REST) is a style of software architecture for d
 - Data is modeled as a set of resources. Resources are identified by URIs.
 - A small, uniform set of operations manipulates resources, for example PUT, POST, GET, and DELETE.
 - A resource can have multiple representations, for example a blog can have an HTML representation and an RSS representation.
-- Services are stateless. Since the client is likely to access related resources, the representation that the service returns identifies them, typically with hypertext links.
+- Services are stateless. Since the client is likely to access related resources, the representation that the service returns identifies them.
 
 ## Requirements
 
