@@ -364,6 +364,33 @@ EXPECT_EQ("Select,Insert,Update,Delete", table_privileges("city"))
 EXPECT_THROWS(lambda: rest("ALTER REST VIEW /city DISABLED"), "Failed to update the REST VIEW `/svc/sakila/city`. The given REST VIEW `/svc/sakila/city` could not be found.")
 EXPECT_THROWS(lambda: rest("ALTER REST VIEW /cities ON SERVICE /svc SCHEMA /nope DISABLED"), "Failed to update the REST VIEW `/svc/nope/cities`. The REST schema `/svc/nope` was not found.")
 
+#@<> ITEMS PER PAGE: a view inherits the page size of its schema
+def page_size(path):
+    return metadata_value("SELECT items_per_page FROM mariadb_rest_service.rest_object WHERE request_path = '%s'" % path)
+
+def page_clause(path):
+    lines = [line.strip().rstrip(";") for line in show_create("SHOW CREATE REST VIEW " + path).split("\n")]
+    return next((line for line in lines if line.startswith("ITEMS PER PAGE ")), None)
+
+rest("CREATE REST VIEW /paged AS sakila.language")
+EXPECT_EQ(None, page_size("/paged"))
+EXPECT_EQ(None, page_clause("/paged"))
+rest("ALTER REST VIEW /paged ITEMS PER PAGE 25")
+EXPECT_EQ(25, page_size("/paged"))
+EXPECT_EQ(None, page_clause("/paged"))
+# The view keeps its 25 where the schema has another size
+rest("ALTER REST SCHEMA /sakila ITEMS PER PAGE 50")
+EXPECT_EQ("ITEMS PER PAGE 25", page_clause("/paged"))
+rest("ALTER REST VIEW /paged ITEMS PER PAGE 50")
+EXPECT_EQ(None, page_clause("/paged"))
+rest("ALTER REST VIEW /paged ITEMS PER PAGE DEFAULT")
+EXPECT_EQ(None, page_size("/paged"))
+rest("CREATE OR REPLACE REST VIEW /paged AS sakila.language ITEMS PER PAGE DEFAULT")
+EXPECT_EQ(None, page_size("/paged"))
+rest("ALTER REST SCHEMA /sakila ITEMS PER PAGE DEFAULT")
+EXPECT_EQ(25, metadata_value("SELECT items_per_page FROM mariadb_rest_service.rest_schema WHERE request_path = '/sakila'"))
+rest("DROP REST VIEW /paged")
+
 #@<> CACHE: the cache time of a REST VIEW
 def cache_ttl(path):
     return metadata_value("SELECT JSON_EXTRACT(options, '$.result.cacheTimeToLive') FROM mariadb_rest_service.rest_object WHERE request_path = '%s'" % path)

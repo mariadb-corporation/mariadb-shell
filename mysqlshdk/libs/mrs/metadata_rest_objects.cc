@@ -70,7 +70,8 @@ SELECT o.id, o.rest_schema_id, o.name, o.request_path,
     o.media_type, o.auto_detect_media_type,
     o.auth_stored_procedure, o.options,
     o.metadata, o.internal,
-    se.id AS service_id, sc.name AS schema_name,)" + k_inherited_cache_ttl + R"(
+    se.id AS service_id, sc.name AS schema_name,
+    sc.items_per_page AS schema_items_per_page,)" + k_inherited_cache_ttl + R"(
 FROM `{metadata_schema}`.`rest_object` o
     LEFT OUTER JOIN `{metadata_schema}`.`rest_schema` sc
         ON sc.id = o.rest_schema_id
@@ -107,6 +108,9 @@ Rest_object rest_object_from_row(const Db_row &row) {
   o.comments = row["comments"].as_optional_string();
   o.options = row["options"].as_optional_string();
   o.metadata = row["metadata"].as_optional_string();
+  if (!row["schema_items_per_page"].is_null()) {
+    o.schema_items_per_page = row["schema_items_per_page"].as_int();
+  }
   o.inherited_cache_ttl = inherited_cache_ttl_from_row(row);
   return o;
 }
@@ -715,6 +719,7 @@ void update_rest_object(Db_session *session, const Id &id,
   update.set_if("enabled", changes.enabled);
   update.set_if("requires_auth", changes.requires_auth);
   update.set_if("items_per_page", changes.items_per_page);
+  if (changes.inherit_items_per_page) update.set("items_per_page", nullptr);
   update.set_if("format", changes.format);
   update.set_if("comments", changes.comments);
   update.set_if("media_type", changes.media_type);
@@ -1087,7 +1092,9 @@ std::string rest_object_create_statement(Db_session *session,
   }
   lines.push_back(rest_object.requires_auth ? "    AUTHENTICATION REQUIRED"
                                           : "    AUTHENTICATION NOT REQUIRED");
-  if (rest_object.items_per_page && *rest_object.items_per_page != 25) {
+  // A page size that is the same as the schema's is left to be inherited
+  if (rest_object.items_per_page.value_or(rest_object.schema_items_per_page) !=
+      rest_object.schema_items_per_page) {
     lines.push_back("    ITEMS PER PAGE " + std::to_string(*rest_object.items_per_page));
   }
   if (rest_object.comments && !rest_object.comments->empty()) {

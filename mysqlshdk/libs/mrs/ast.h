@@ -186,6 +186,7 @@ struct Schema_options {
   std::optional<Enabled_state> enabled;
   std::optional<bool> requires_auth;
   std::optional<int64_t> items_per_page;
+  bool default_items_per_page = false;  // ITEMS PER PAGE DEFAULT
   std::optional<Json_options> options;
   std::optional<std::string> comments;
   std::optional<Json> metadata;
