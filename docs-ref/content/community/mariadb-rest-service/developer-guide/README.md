@@ -23,7 +23,7 @@ A typical project goes through these steps:
 
 1. [Configure MRS](configuring-mrs.md) on a MariaDB server and grant the MRS roles to the developers.
 2. [Add a REST service](adding-rest-services.md) and expose database schemas, tables, views, and routines as REST endpoints.
-3. Design the JSON documents the endpoints return with [REST data mapping views](rest-data-mapping-views.md).
+3. Design the JSON documents the endpoints return with [JSON-Relational Duality Views](json-relational-duality-views.md).
 4. Serve the files of a web app and run server-side TypeScript with [static content and MRS scripts](static-content-and-mrs-scripts.md).
 5. Protect the endpoints with [authentication and authorization](authentication-and-authorization.md).
 6. Test the endpoints [interactively](working-interactively.md) in a DB Notebook.
@@ -39,8 +39,8 @@ A typical project goes through these steps:
 [Adding REST Services and Database Objects](adding-rest-services.md)
 {% endcontent-ref %}
 
-{% content-ref url="rest-data-mapping-views.md" %}
-[REST Data Mapping Views](rest-data-mapping-views.md)
+{% content-ref url="json-relational-duality-views.md" %}
+[JSON-Relational Duality Views](json-relational-duality-views.md)
 {% endcontent-ref %}
 
 {% content-ref url="static-content-and-mrs-scripts.md" %}

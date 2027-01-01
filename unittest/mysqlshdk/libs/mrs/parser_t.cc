@@ -400,9 +400,37 @@ TEST(Mrs_parser, cache_clause) {
   EXPECT_EQ(0, s.options.cache_ttl.value());
 }
 
+TEST(Mrs_parser, duality_view_spellings) {
+  const auto create = [](const std::string &words) {
+    return parse_as<Create_rest_view>("CREATE REST " + words +
+                                      "VIEW /v AS s.v");
+  };
+  for (const char *words : {"", "DUALITY ", "JSON DUALITY ",
+                            "JSON RELATIONAL DUALITY ",
+                            "json relational duality "}) {
+    SCOPED_TRACE(words);
+    EXPECT_EQ("v", create(words).object.name);
+  }
+  for (const char *words :
+       {"JSON ", "RELATIONAL ", "JSON RELATIONAL ", "RELATIONAL DUALITY ",
+        "DATA ", "MAPPING ", "DATA MAPPING "}) {
+    SCOPED_TRACE(words);
+    EXPECT_THROW(create(words), Parse_error);
+  }
+
+  // The words stay names
+  const auto &s = parse_as<Create_rest_view>(
+      "CREATE REST VIEW /duality AS relational.duality CLASS duality "
+      "{ relational: duality, mapping: mapping }");
+  EXPECT_EQ("relational", *s.object.schema);
+  EXPECT_EQ("duality", s.object.name);
+  EXPECT_EQ("duality", *s.class_name);
+  ASSERT_EQ(2u, s.mapping->fields.size());
+}
+
 TEST(Mrs_parser, create_rest_view_with_data_mapping) {
   const auto &s = parse_as<Create_rest_view>(R"sql(
-    CREATE OR REPLACE REST DATA MAPPING VIEW /city
+    CREATE OR REPLACE REST JSON RELATIONAL DUALITY VIEW /city
     ON SERVICE /myTestService SCHEMA /sakila
     AS sakila.city CLASS MyServiceSakilaCity @INSERT @UPDATE @DELETE @NOCHECK {
         cityId: city_id @KEY @SORTABLE @NOCHECK,
@@ -496,7 +524,7 @@ TEST(Mrs_parser, create_rest_view_minimal_and_keywords_as_field_names) {
   {
     // keywords are accepted as field names and column names
     const auto &s = parse_as<Create_rest_view>(
-        "CREATE REST DATA MAPPING VIEW /t AS t { name: name, type: type, "
+        "CREATE REST JSON RELATIONAL DUALITY VIEW /t AS t { name: name, type: type, "
         "\"quoted key\": data, user: `user` } MEDIA TYPE AUTODETECT FORMAT MEDIA");
     ASSERT_TRUE(s.mapping.has_value());
     ASSERT_EQ(4u, s.mapping->fields.size());
@@ -520,7 +548,7 @@ TEST(Mrs_parser, create_rest_view_minimal_and_keywords_as_field_names) {
 TEST(Mrs_parser, alter_and_drop_rest_view) {
   {
     const auto &s = parse_as<Alter_rest_view>(
-        "ALTER REST DATA MAPPING VIEW /actorInfo ON SERVICE /svc SCHEMA /sakila "
+        "ALTER REST JSON RELATIONAL DUALITY VIEW /actorInfo ON SERVICE /svc SCHEMA /sakila "
         "NEW REQUEST PATH /actorInfo2 CLASS MyClass @UPDATE { actorId: actor_id } "
         "DISABLED FORMAT ITEM");
     EXPECT_EQ("/actorInfo", s.path);
@@ -543,7 +571,7 @@ TEST(Mrs_parser, alter_and_drop_rest_view) {
   }
   {
     const auto &s = parse_as<Drop_rest_object>(
-        "DROP REST DATA MAPPING VIEW IF EXISTS /country FROM SERVICE /svc SCHEMA /sakila");
+        "DROP REST JSON RELATIONAL DUALITY VIEW IF EXISTS /country FROM SERVICE /svc SCHEMA /sakila");
     EXPECT_EQ(Rest_object_kind::view, s.kind);
     EXPECT_TRUE(s.if_exists);
     EXPECT_EQ("/country", s.path);
@@ -648,7 +676,7 @@ TEST(Mrs_parser, rest_procedure_and_function) {
   }
   {
     const auto &s = parse_as<Show_rest_objects>(
-        "SHOW REST DATA MAPPING VIEWS FROM SERVICE /myTestService SCHEMA /sakila");
+        "SHOW REST JSON RELATIONAL DUALITY VIEWS FROM SERVICE /myTestService SCHEMA /sakila");
     EXPECT_EQ(Rest_object_kind::view, s.kind);
     EXPECT_EQ("/sakila", s.on->schema_path);
   }
@@ -1114,7 +1142,7 @@ TEST(Mrs_parser, output_format) {
                 .format);
   for (const char *sql :
        {"SHOW CREATE REST VIEW /v ON SERVICE /s SCHEMA /db FORMAT=JSON",
-        "SHOW CREATE REST DATA MAPPING VIEW /v FORMAT=JSON",
+        "SHOW CREATE REST JSON RELATIONAL DUALITY VIEW /v FORMAT=JSON",
         "SHOW CREATE REST PROCEDURE /p FORMAT=JSON",
         "SHOW CREATE REST FUNCTION /f ON SERVICE /s SCHEMA /db FORMAT=JSON"}) {
     EXPECT_EQ(Output_format::json, parse_as<Show_create_rest_object>(sql).format)
@@ -1176,7 +1204,7 @@ TEST(Mrs_parser, list_output_format) {
   for (const auto &[sql, kind] :
        std::vector<std::pair<std::string, Rest_object_kind>>{
            {"SHOW REST VIEWS FORMAT=JSON", Rest_object_kind::view},
-           {"SHOW REST DATA MAPPING VIEWS ON SERVICE /s SCHEMA /db FORMAT=JSON",
+           {"SHOW REST JSON RELATIONAL DUALITY VIEWS ON SERVICE /s SCHEMA /db FORMAT=JSON",
             Rest_object_kind::view},
            {"SHOW REST PROCEDURES FROM SCHEMA /db FORMAT=JSON",
             Rest_object_kind::procedure},

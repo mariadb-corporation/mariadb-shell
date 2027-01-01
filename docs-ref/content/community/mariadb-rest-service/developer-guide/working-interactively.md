@@ -1,6 +1,6 @@
 ---
 description: >-
-  Test REST data mapping views and REST procedures right after you create or
+  Test JSON-Relational Duality Views and REST procedures right after you create or
   change them, with the MRS TypeScript client API in a DB Notebook of MariaDB
   Shell for VS Code.
 ---
@@ -14,7 +14,7 @@ description: >-
   GitBook editor is overwritten by the next sync.
 -->
 
-MariaDB Shell for VS Code features a live, interactive workflow for designing REST services of the MariaDB REST Service (MRS). You test new or changed REST data mapping views and REST procedures right away, with the MRS TypeScript client API in a DB Notebook.
+MariaDB Shell for VS Code features a live, interactive workflow for designing REST services of the MariaDB REST Service (MRS). You test new or changed JSON-Relational Duality Views and REST procedures right away, with the MRS TypeScript client API in a DB Notebook.
 
 {% hint style="info" %}
 The interactive workflow needs a MariaDB REST Daemon instance that serves the REST services in development. See [Running the MariaDB REST Daemon](configuring-mrs.md#running-the-mariadb-rest-daemon) and [Development Setup](../architecture.md#development-setup).

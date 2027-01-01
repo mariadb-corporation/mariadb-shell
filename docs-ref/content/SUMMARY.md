@@ -142,7 +142,7 @@
     * [Developer Guide](community/mariadb-rest-service/developer-guide/README.md)
       * [Configuring MRS](community/mariadb-rest-service/developer-guide/configuring-mrs.md)
       * [Adding REST Services and Database Objects](community/mariadb-rest-service/developer-guide/adding-rest-services.md)
-      * [REST Data Mapping Views](community/mariadb-rest-service/developer-guide/rest-data-mapping-views.md)
+      * [JSON-Relational Duality Views](community/mariadb-rest-service/developer-guide/json-relational-duality-views.md)
       * [Static Content and MRS Scripts](community/mariadb-rest-service/developer-guide/static-content-and-mrs-scripts.md)
       * [Deploying REST Services](community/mariadb-rest-service/developer-guide/deploying-rest-services.md)
       * [Authentication and Authorization](community/mariadb-rest-service/developer-guide/authentication-and-authorization.md)

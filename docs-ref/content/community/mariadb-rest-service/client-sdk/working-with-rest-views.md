@@ -157,7 +157,7 @@ MariaDB Server supports foreign keys, which cross-reference related data across 
 
 A foreign key relationship involves a parent table that holds the initial column values, and a child table with column values that reference the parent column values. The foreign key constraint is defined on the child table. Foreign keys establish one-to-one, one-to-many, or many-to-many relationships between rows in those tables.
 
-With MRS, you can expand these relationships to embed related data from different tables in the same result set, with the REST data mapping view feature available for each REST object. The client then selects which columns to expand, using a query syntax that navigates along the nesting path of columns on other tables that a root column in the main (parent) table references.
+With MRS, you can expand these relationships to embed related data from different tables in the same result set, with the JSON-Relational Duality View feature available for each REST object. The client then selects which columns to expand, using a query syntax that navigates along the nesting path of columns on other tables that a root column in the main (parent) table references.
 
 A key feature of the MRS SDK is the ability to query these relations between two database objects and include or exclude specific columns from the query response.
 
@@ -169,7 +169,7 @@ The feature is available through the `select` option of the following API comman
 
 By default, the query response contains all object fields, expanded or not, and their values. To exclude specific fields from the query response, use a plain object whose properties are the names of the fields to exclude, each with the value `false`.
 
-With the sakila sample database available under a REST service called `myService`, and the one-to-one relationship between the `city` and `country` tables expanded through the REST data mapping view feature, exclude the `lastUpdate` and `country.lastUpdate` fields as follows:
+With the sakila sample database available under a REST service called `myService`, and the one-to-one relationship between the `city` and `country` tables expanded through the JSON-Relational Duality View feature, exclude the `lastUpdate` and `country.lastUpdate` fields as follows:
 
 ```typescript
 myService.sakila.city.findFirst({ select: { lastUpdate: false, country: { lastUpdate: false } } })

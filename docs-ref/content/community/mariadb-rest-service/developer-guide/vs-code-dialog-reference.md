@@ -120,10 +120,10 @@ The dialog sets the following aspects of a REST object:
   - The allowed CRUD operations.
   - The allowed CRUD operations on referenced tables.
   - Whether row ownership is enforced, for row-level security.
-- Data mapping
+- JSON-Relational Duality
   - Which columns of the database object are exposed, and under which names.
   - Which referenced tables are included, either nested, unnested, or reduced to a single field.
 
-![The REST object dialog with its basic settings, security, and data mapping sections](../../../.gitbook/assets/mariadb-rest-service/vsc-mrs-object-dialog.svg)
+![The REST object dialog with its basic settings, security, and JSON-Relational Duality sections](../../../.gitbook/assets/mariadb-rest-service/vsc-mrs-object-dialog.svg)
 
 <sub>_This page is licensed: GPLv2_</sub>

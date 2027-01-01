@@ -198,7 +198,8 @@ Statement make_statement(T &&value, const Parser::location_type &loc) {
   REGISTER_SYMBOL "REGISTER" CLASS_SYMBOL "CLASS"
   DEVELOPMENT_SYMBOL "DEVELOPMENT" SCRIPTS_SYMBOL "SCRIPTS"
   CACHE_SYMBOL "CACHE" NOCACHE_SYMBOL "NOCACHE"
-  MAPPING_SYMBOL "MAPPING" TYPESCRIPT_SYMBOL "TYPESCRIPT" ROLES_SYMBOL "ROLES"
+  RELATIONAL_SYMBOL "RELATIONAL" DUALITY_SYMBOL "DUALITY"
+  TYPESCRIPT_SYMBOL "TYPESCRIPT" ROLES_SYMBOL "ROLES"
   EXTENDS_SYMBOL "EXTENDS" OBJECT_SYMBOL "OBJECT" HIERARCHY_SYMBOL "HIERARCHY"
   INCLUDE_SYMBOL "INCLUDE" INCLUDING_SYMBOL "INCLUDING"
   ENDPOINTS_SYMBOL "ENDPOINTS" OBJECTS_SYMBOL "OBJECTS"
@@ -806,17 +807,17 @@ create_rest_view_statement:
   ;
 
 create_rest_view_prefix:
-    CREATE_SYMBOL OR_SYMBOL REPLACE_SYMBOL REST_SYMBOL opt_data_mapping VIEW_SYMBOL
+    CREATE_SYMBOL OR_SYMBOL REPLACE_SYMBOL REST_SYMBOL opt_duality VIEW_SYMBOL
     { $$ = Create_flags{true, false}; }
-  | CREATE_SYMBOL REST_SYMBOL opt_data_mapping VIEW_SYMBOL opt_if_not_exists
+  | CREATE_SYMBOL REST_SYMBOL opt_duality VIEW_SYMBOL opt_if_not_exists
     { $$ = Create_flags{false, $5}; }
   ;
 
-opt_data_mapping:
+opt_duality:
     %empty
-  | DATA_SYMBOL
-  | MAPPING_SYMBOL
-  | DATA_SYMBOL MAPPING_SYMBOL
+  | DUALITY_SYMBOL
+  | JSON_SYMBOL DUALITY_SYMBOL
+  | JSON_SYMBOL RELATIONAL_SYMBOL DUALITY_SYMBOL
   ;
 
 opt_class:
@@ -1278,7 +1279,7 @@ opt_from_schema_name:
   ;
 
 alter_rest_view_statement:
-    ALTER_SYMBOL REST_SYMBOL opt_data_mapping VIEW_SYMBOL view_request_path
+    ALTER_SYMBOL REST_SYMBOL opt_duality VIEW_SYMBOL view_request_path
     opt_on_service_schema_selector opt_new_request_path opt_alter_view_class
     rest_object_options
     {
@@ -1416,7 +1417,7 @@ opt_for_database:
   ;
 
 drop_rest_view_statement:
-    DROP_SYMBOL REST_SYMBOL opt_data_mapping VIEW_SYMBOL opt_if_exists
+    DROP_SYMBOL REST_SYMBOL opt_duality VIEW_SYMBOL opt_if_exists
     view_request_path opt_from_service_schema_selector
     {
       Drop_rest_object s;
@@ -1702,7 +1703,7 @@ show_rest_schemas_statement:
   ;
 
 show_rest_views_statement:
-    SHOW_SYMBOL REST_SYMBOL opt_data_mapping VIEWS_SYMBOL
+    SHOW_SYMBOL REST_SYMBOL opt_duality VIEWS_SYMBOL
     opt_on_from_service_schema_selector opt_output_format
     {
       $$ = make_statement(
@@ -1888,7 +1889,7 @@ show_create_rest_schema_statement:
   ;
 
 show_create_rest_view_statement:
-    SHOW_SYMBOL CREATE_SYMBOL REST_SYMBOL opt_data_mapping VIEW_SYMBOL
+    SHOW_SYMBOL CREATE_SYMBOL REST_SYMBOL opt_duality VIEW_SYMBOL
     view_request_path opt_on_from_service_schema_selector opt_output_format
     {
       $$ = make_statement(
@@ -2336,7 +2337,6 @@ graphql_allowed_keyword:
   | CLASS_SYMBOL { $$ = keyword_text(driver, @1); }
   | DEVELOPMENT_SYMBOL { $$ = keyword_text(driver, @1); }
   | SCRIPTS_SYMBOL { $$ = keyword_text(driver, @1); }
-  | MAPPING_SYMBOL { $$ = keyword_text(driver, @1); }
   | TYPESCRIPT_SYMBOL { $$ = keyword_text(driver, @1); }
   | ROLES_SYMBOL { $$ = keyword_text(driver, @1); }
   | EXTENDS_SYMBOL { $$ = keyword_text(driver, @1); }
@@ -2386,6 +2386,8 @@ identifier_keyword:
   | CURRENT_SYMBOL { $$ = keyword_text(driver, @1); }
   | CACHE_SYMBOL { $$ = keyword_text(driver, @1); }
   | NOCACHE_SYMBOL { $$ = keyword_text(driver, @1); }
+  | RELATIONAL_SYMBOL { $$ = keyword_text(driver, @1); }
+  | DUALITY_SYMBOL { $$ = keyword_text(driver, @1); }
   ;
 
 /* An identifier where the rule using it accepts a double quoted string in

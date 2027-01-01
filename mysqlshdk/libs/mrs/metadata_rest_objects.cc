@@ -129,21 +129,27 @@ std::vector<Rest_object> query_rest_objects(Db_session *session,
   return rest_objects;
 }
 
-// The router of the previous metadata major version read the data mapping
-// flags under their old names, so they are stored twice.
-std::string with_legacy_option_keys(const std::string &options) {
+// The duality view flags and their older names. Each flag is stored under both:
+// older REST daemons read only the second, and the metadata of older shells has
+// only the second.
+constexpr std::pair<std::string_view, std::string_view> k_duality_view_flags[] =
+    {{"dualityViewInsert", "duality_view_insert"},
+     {"dualityViewUpdate", "duality_view_update"},
+     {"dualityViewDelete", "duality_view_delete"},
+     {"dualityViewNoCheck", "duality_view_no_check"}};
+
+// Options copied from metadata written before the current names (CLONE) have
+// only the older ones, which are kept and stored under the current ones too.
+std::string with_both_flag_names(const std::string &options) {
   auto doc = json::parse(options);
   if (!doc.is_object()) return options;
 
-  for (const auto &[key, legacy_key] :
-       {std::pair{"dataMappingViewInsert", "duality_view_insert"},
-        std::pair{"dataMappingViewUpdate", "duality_view_update"},
-        std::pair{"dataMappingViewDelete", "duality_view_delete"}}) {
-    const auto *value = doc.get(key);
-    doc.set(legacy_key, value ? *value : json::Value());
-  }
-  if (const auto *no_check = doc.get("dataMappingViewNoCheck")) {
-    doc.set("duality_view_no_check", *no_check);
+  for (const auto &[key, legacy_key] : k_duality_view_flags) {
+    if (const auto *value = doc.get(key)) {
+      doc.set(std::string(legacy_key), json::Value(*value));
+    } else if (const auto *legacy = doc.get(legacy_key)) {
+      doc.set(std::string(key), json::Value(*legacy));
+    }
   }
   return doc.dump();
 }
@@ -169,7 +175,7 @@ void add_reference_row(sql::Insert *insert, const Data_mapping_reference &ref) {
       .set("row_ownership_field_id", sql::Value::id(ref.row_ownership_field_id))
       .set("reference_mapping", ref.reference_mapping.dump())
       .set("unnest", ref.unnest)
-      .set("options", ref.options ? sql::Value(with_legacy_option_keys(*ref.options))
+      .set("options", ref.options ? sql::Value(with_both_flag_names(*ref.options))
                                   : sql::Value())
       .set("sdk_options", json_value(ref.sdk_options))
       .set("comments", ref.comments);
@@ -207,7 +213,7 @@ void add_object_row(sql::Insert *insert, const Id &rest_object_id,
       .set("position", object.position)
       .set("row_ownership_field_id", sql::Value::id(object.row_ownership_field_id))
       .set("options", object.options
-                          ? sql::Value(with_legacy_option_keys(*object.options))
+                          ? sql::Value(with_both_flag_names(*object.options))
                           : sql::Value())
       .set("sdk_options", json_value(object.sdk_options))
       .set("comments", object.comments);
@@ -514,16 +520,16 @@ std::string reference_attributes(const Data_mapping_reference &reference) {
   if (reference.unnest || reference.reduce_to_value_of_field_id) {
     attributes.push_back("@UNNEST");
   }
-  if (mapping_option(reference.options, "dataMappingViewInsert")) {
+  if (mapping_option(reference.options, "dualityViewInsert")) {
     attributes.push_back("@INSERT");
   }
-  if (mapping_option(reference.options, "dataMappingViewUpdate")) {
+  if (mapping_option(reference.options, "dualityViewUpdate")) {
     attributes.push_back("@UPDATE");
   }
-  if (mapping_option(reference.options, "dataMappingViewDelete")) {
+  if (mapping_option(reference.options, "dualityViewDelete")) {
     attributes.push_back("@DELETE");
   }
-  if (mapping_option(reference.options, "dataMappingViewNoCheck")) {
+  if (mapping_option(reference.options, "dualityViewNoCheck")) {
     attributes.push_back("@NOCHECK");
   }
   return join(attributes, " ");
@@ -578,10 +584,10 @@ std::string walk(const std::vector<Data_mapping_field> &fields,
 
 std::string class_header(const Data_mapping &object) {
   std::string header = "CLASS " + identifier_text(object.name);
-  if (mapping_option(object.options, "dataMappingViewInsert")) header += " @INSERT";
-  if (mapping_option(object.options, "dataMappingViewUpdate")) header += " @UPDATE";
-  if (mapping_option(object.options, "dataMappingViewDelete")) header += " @DELETE";
-  if (mapping_option(object.options, "dataMappingViewNoCheck")) header += " @NOCHECK";
+  if (mapping_option(object.options, "dualityViewInsert")) header += " @INSERT";
+  if (mapping_option(object.options, "dualityViewUpdate")) header += " @UPDATE";
+  if (mapping_option(object.options, "dualityViewDelete")) header += " @DELETE";
+  if (mapping_option(object.options, "dualityViewNoCheck")) header += " @NOCHECK";
   return header;
 }
 
@@ -813,10 +819,10 @@ void delete_rest_object(Db_session *session, const Id &id,
 std::string mapping_options_json(bool insert, bool update, bool del,
                                  bool no_check) {
   json::Value doc = json::Value::object();
-  doc.set("dataMappingViewInsert", json::Value(insert));
-  doc.set("dataMappingViewUpdate", json::Value(update));
-  doc.set("dataMappingViewDelete", json::Value(del));
-  doc.set("dataMappingViewNoCheck", json::Value(no_check));
+  doc.set("dualityViewInsert", json::Value(insert));
+  doc.set("dualityViewUpdate", json::Value(update));
+  doc.set("dualityViewDelete", json::Value(del));
+  doc.set("dualityViewNoCheck", json::Value(no_check));
   return doc.dump();
 }
 
@@ -824,7 +830,13 @@ bool mapping_option(const std::optional<std::string> &options,
                     std::string_view key) {
   if (!options) return false;
   const auto doc = json::try_parse(*options);
-  return doc && doc->get_bool(key);
+  if (!doc) return false;
+  if (!doc->get(key)) {
+    for (const auto &[name, legacy_key] : k_duality_view_flags) {
+      if (name == key) return doc->get_bool(legacy_key);
+    }
+  }
+  return doc->get_bool(key);
 }
 
 bool has_objects(Db_session *session, const Id &rest_object_id) {
@@ -890,7 +902,7 @@ void update_object(Db_session *session, const Id &data_mapping_id,
                    const std::optional<std::string> &options) {
   sql::Update update("data_mapping");
   update.set("name", name);
-  update.set("options", options ? sql::Value(with_legacy_option_keys(*options))
+  update.set("options", options ? sql::Value(with_both_flag_names(*options))
                                 : sql::Value());
   update.where("id", Value::id(data_mapping_id));
   session->execute(update);
@@ -920,9 +932,9 @@ std::vector<std::string> calculate_crud_operations(
 
   const auto &object = objects.front();
   std::vector<std::string> crud{"READ"};
-  if (mapping_option(object.options, "dataMappingViewInsert")) crud.push_back("CREATE");
-  if (mapping_option(object.options, "dataMappingViewUpdate")) crud.push_back("UPDATE");
-  if (mapping_option(object.options, "dataMappingViewDelete")) crud.push_back("DELETE");
+  if (mapping_option(object.options, "dualityViewInsert")) crud.push_back("CREATE");
+  if (mapping_option(object.options, "dualityViewUpdate")) crud.push_back("UPDATE");
+  if (mapping_option(object.options, "dualityViewDelete")) crud.push_back("DELETE");
 
   // Changing nested documents updates the top level document, so a
   // reference allowing any change makes the object updatable
@@ -931,9 +943,9 @@ std::vector<std::string> calculate_crud_operations(
     for (const auto &field : object.fields) {
       if (!field.reference) continue;
       const auto &ref_options = field.reference->options;
-      if (mapping_option(ref_options, "dataMappingViewInsert") ||
-          mapping_option(ref_options, "dataMappingViewUpdate") ||
-          mapping_option(ref_options, "dataMappingViewDelete")) {
+      if (mapping_option(ref_options, "dualityViewInsert") ||
+          mapping_option(ref_options, "dualityViewUpdate") ||
+          mapping_option(ref_options, "dualityViewDelete")) {
         crud.push_back("UPDATE");
         break;
       }

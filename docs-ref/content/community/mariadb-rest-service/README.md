@@ -91,7 +91,7 @@ Connecting through the MariaDB client/server protocol with a MariaDB Connector i
 | --- | --- |
 | REST service lifecycle management | Shared development of new REST services, and publishing of production-ready REST services. |
 | AutoREST | Enabling REST access to a table, view, or procedure makes it available through RESTful services. AutoREST is a quick way to expose database tables as REST resources. |
-| REST data mapping views | REST data mapping views combine the advantages of relational schemas with the ease of use of document databases. Your data is organized both relationally and hierarchically. |
+| JSON-Relational Duality Views | JSON-Relational Duality Views combine the advantages of relational schemas with the ease of use of document databases. Your data is organized both relationally and hierarchically. |
 | Serving static content | In addition to dynamic content from AutoREST, you can upload static content such as HTML, CSS, and image files. This feature does not replace dedicated HTTP servers with capabilities like server-side programming, but it speeds up the deployment of prototypes and proofs of concept. |
 | End user authentication | MRS supports several authentication methods: MRS authentication specific to a REST service, MariaDB internal authentication with MariaDB accounts, and OAuth2 authentication (Sign in with Facebook and Google). |
 | End user authorization | Built-in support for row-level security, role-based security, user-hierarchy-based security, group-based security, group-hierarchy-based security, and custom authorization. |

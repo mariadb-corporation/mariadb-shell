@@ -179,12 +179,13 @@ struct Data_mapping {
   std::vector<Data_mapping_field> fields;
 };
 
-// The options document of an object or reference holding the data mapping
-// view flags: {"dataMappingViewInsert": ..., "dataMappingViewUpdate": ...,
-// "dataMappingViewDelete": ..., "dataMappingViewNoCheck": ...}.
+// The options document of an object or reference holding the duality view
+// flags: {"dualityViewInsert": ..., "dualityViewUpdate": ...,
+// "dualityViewDelete": ..., "dualityViewNoCheck": ...}.
 std::string mapping_options_json(bool insert, bool update, bool del,
                                  bool no_check);
-// Reads one of the dataMappingView* flags of such a document.
+// Reads one of the dualityView* flags of such a document, by its older name
+// (duality_view_*) when it has no current one.
 bool mapping_option(const std::optional<std::string> &options,
                     std::string_view key);
 

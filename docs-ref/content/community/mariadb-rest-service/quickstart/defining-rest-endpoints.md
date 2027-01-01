@@ -70,7 +70,7 @@ Before you add an object of a database schema as a REST endpoint, you must add i
 
 The REST object dialog opens.
 
-![The REST object dialog with the request path, the access control options, and the Data Mapping tab](../../../.gitbook/assets/mariadb-rest-service/vsc-mrs-object-dialog.svg)
+![The REST object dialog with the request path, the access control options, and the JSON-Relational Duality tab](../../../.gitbook/assets/mariadb-rest-service/vsc-mrs-object-dialog.svg)
 
 The dialog shows the full request path of the REST endpoint, which consists of the `REST Service Path`, the `REST Schema Path`, and the `REST Object Path`. In this case, the path is `/myService/sakila/city`.
 
@@ -78,7 +78,7 @@ The dialog shows the full request path of the REST endpoint, which consists of t
 For this quickstart, the REST endpoint does not require authentication. Turn off the `Auth. Required` option in the `Access Control` section in the upper-right area of the dialog.
 {% endhint %}
 
-The `Data Mapping` tab shows how the JSON fields map to the table columns. You can rename JSON fields or add referenced tables as nested JSON documents. See [REST Data Mapping Views](../developer-guide/rest-data-mapping-views.md) for details.
+The `JSON-Relational Duality` tab shows how the JSON fields map to the table columns. You can rename JSON fields or add referenced tables as nested JSON documents. See [JSON-Relational Duality Views](../developer-guide/json-relational-duality-views.md) for details.
 
 To allow write access through the REST endpoint, click the `INSERT`, `UPDATE`, and `DELETE` buttons next to the database schema name.
 

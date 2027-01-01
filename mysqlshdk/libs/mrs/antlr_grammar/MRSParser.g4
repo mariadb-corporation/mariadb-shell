@@ -298,8 +298,8 @@ restSchemaOptions: (
 
 createRestViewStatement:
     (
-        CREATE_SYMBOL OR_SYMBOL REPLACE_SYMBOL REST_SYMBOL DATA_SYMBOL? MAPPING_SYMBOL? VIEW_SYMBOL
-        | CREATE_SYMBOL REST_SYMBOL DATA_SYMBOL? MAPPING_SYMBOL? VIEW_SYMBOL (
+        CREATE_SYMBOL OR_SYMBOL REPLACE_SYMBOL REST_SYMBOL ((JSON_SYMBOL RELATIONAL_SYMBOL?)? DUALITY_SYMBOL)? VIEW_SYMBOL
+        | CREATE_SYMBOL REST_SYMBOL ((JSON_SYMBOL RELATIONAL_SYMBOL?)? DUALITY_SYMBOL)? VIEW_SYMBOL (
             IF_SYMBOL NOT_SYMBOL EXISTS_SYMBOL
         )?
     ) viewRequestPath (ON_SYMBOL serviceSchemaSelector)? AS_SYMBOL qualifiedIdentifier (
@@ -571,7 +571,7 @@ alterRestSchemaStatement:
 // - ALTER REST VIEW --------------------------------------------------------
 
 alterRestViewStatement:
-    ALTER_SYMBOL REST_SYMBOL DATA_SYMBOL? MAPPING_SYMBOL? VIEW_SYMBOL viewRequestPath (
+    ALTER_SYMBOL REST_SYMBOL ((JSON_SYMBOL RELATIONAL_SYMBOL?)? DUALITY_SYMBOL)? VIEW_SYMBOL viewRequestPath (
         ON_SYMBOL serviceSchemaSelector
     )? (NEW_SYMBOL REQUEST_SYMBOL PATH_SYMBOL newViewRequestPath)? (
         CLASS_SYMBOL restObjectName graphQlCrudOptions? graphQlObj?
@@ -661,7 +661,7 @@ dropRestSchemaStatement:
 ;
 
 dropRestViewStatement:
-    DROP_SYMBOL REST_SYMBOL DATA_SYMBOL? MAPPING_SYMBOL? VIEW_SYMBOL (
+    DROP_SYMBOL REST_SYMBOL ((JSON_SYMBOL RELATIONAL_SYMBOL?)? DUALITY_SYMBOL)? VIEW_SYMBOL (
         IF_SYMBOL EXISTS_SYMBOL
     )? viewRequestPath (FROM_SYMBOL serviceSchemaSelector)?
 ;
@@ -819,7 +819,7 @@ showRestSchemasStatement:
 ;
 
 showRestViewsStatement:
-    SHOW_SYMBOL REST_SYMBOL DATA_SYMBOL? MAPPING_SYMBOL? VIEWS_SYMBOL (
+    SHOW_SYMBOL REST_SYMBOL ((JSON_SYMBOL RELATIONAL_SYMBOL?)? DUALITY_SYMBOL)? VIEWS_SYMBOL (
         (ON_SYMBOL | FROM_SYMBOL) serviceSchemaSelector
     )? formatClause?
 ;
@@ -930,7 +930,7 @@ showCreateRestSchemaStatement:
 ;
 
 showCreateRestViewStatement:
-    SHOW_SYMBOL CREATE_SYMBOL REST_SYMBOL DATA_SYMBOL? MAPPING_SYMBOL? VIEW_SYMBOL viewRequestPath (
+    SHOW_SYMBOL CREATE_SYMBOL REST_SYMBOL ((JSON_SYMBOL RELATIONAL_SYMBOL?)? DUALITY_SYMBOL)? VIEW_SYMBOL viewRequestPath (
         (ON_SYMBOL | FROM_SYMBOL) serviceSchemaSelector
     )? formatClause?
 ;
@@ -1258,7 +1258,6 @@ graphQlAllowedKeyword:
     | CLASS_SYMBOL
     | DEVELOPMENT_SYMBOL
     | SCRIPTS_SYMBOL
-    | MAPPING_SYMBOL
     | TYPESCRIPT_SYMBOL
     | ROLES_SYMBOL
     | EXTENDS_SYMBOL
@@ -1331,6 +1330,8 @@ identifierKeyword:
     | CURRENT_SYMBOL
     | CACHE_SYMBOL
     | NOCACHE_SYMBOL
+    | RELATIONAL_SYMBOL
+    | DUALITY_SYMBOL
 ;
 
 identifierList: // ident_string_list in sql_yacc.yy.

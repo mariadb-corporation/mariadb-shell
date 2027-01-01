@@ -1,6 +1,6 @@
 ---
 description: >-
-  Create, change, list, and drop REST data mapping views, which serve tables and
+  Create, change, list, and drop JSON-Relational Duality Views, which serve tables and
   views as JSON documents, define their structure with the extended GraphQL
   syntax, and set the options of REST objects.
 ---
@@ -14,15 +14,15 @@ description: >-
   GitBook editor is overwritten by the next sync.
 -->
 
-A REST data mapping view, or REST view, of the MariaDB REST Service (MRS) serves the data of database tables or views as JSON documents. Its structure is defined with an extended GraphQL syntax. To learn more about REST data mapping views, see [REST Data Mapping Views](../developer-guide/rest-data-mapping-views.md).
+A JSON-Relational Duality View, or REST view, of the MariaDB REST Service (MRS) serves the data of database tables or views as JSON documents. Its structure is defined with an extended GraphQL syntax. To learn more about JSON-Relational Duality Views, see [JSON-Relational Duality Views](../developer-guide/json-relational-duality-views.md).
 
-In the statements, `REST VIEW`, `REST DATA VIEW`, `REST MAPPING VIEW`, and `REST DATA MAPPING VIEW` are synonyms.
+In the statements, `REST VIEW`, `REST DUALITY VIEW`, `REST JSON DUALITY VIEW`, and `REST JSON RELATIONAL DUALITY VIEW` are synonyms.
 
 ## CREATE REST VIEW
 
-The `CREATE REST DATA MAPPING VIEW` statement adds REST endpoints for database schema tables or views. Their data is served as JSON documents.
+The `CREATE REST JSON RELATIONAL DUALITY VIEW` statement adds REST endpoints for database schema tables or views. Their data is served as JSON documents.
 
-The structure of the served JSON documents is defined with an [extended GraphQL syntax](#defining-the-graphql-definition-for-a-rest-view), which lets you define even complex REST data mapping views in a simple and readable way.
+The structure of the served JSON documents is defined with an [extended GraphQL syntax](#defining-the-graphql-definition-for-a-rest-view), which lets you define even complex JSON-Relational Duality Views in a simple and readable way.
 
 `CREATE OR REPLACE` updates an existing REST view in place. The view keeps its ID, and with it its row group security and content set links, and the privileges are adjusted to the new definition. Its database object, data mapping and options become those of the statement: an option the statement leaves out gets the value a new REST view would get. `CREATE REST VIEW IF NOT EXISTS` leaves an existing REST view unchanged.
 
@@ -30,8 +30,8 @@ The structure of the served JSON documents is defined with an [extended GraphQL 
 
 ```antlr
 createRestViewStatement:    (
-        CREATE OR REPLACE REST DATA? MAPPING? VIEW
-        | CREATE REST DATA? MAPPING? VIEW (
+        CREATE OR REPLACE REST ((JSON RELATIONAL?)? DUALITY)? VIEW
+        | CREATE REST ((JSON RELATIONAL?)? DUALITY)? VIEW (
             IF NOT EXISTS
         )?
     ) viewRequestPath (ON serviceSchemaSelector)? AS qualifiedIdentifier (
@@ -74,7 +74,7 @@ The `serviceSchemaSelector` selects the REST service and the REST schema. Withou
 
 ### Examples
 
-The following example adds a REST data mapping view for the `sakila.city` database schema table.
+The following example adds a JSON-Relational Duality View for the `sakila.city` database schema table.
 
 ```sql
 CREATE REST VIEW /city
@@ -88,7 +88,7 @@ AS `sakila`.`city` {
 AUTHENTICATION REQUIRED;
 ```
 
-A query of the REST data mapping view with the TypeScript SDK returns the following JSON document.
+A query of the JSON-Relational Duality View with the TypeScript SDK returns the following JSON document.
 
 ```typescript
 ts> myService.sakila.city.findFirst();
@@ -103,7 +103,7 @@ ts> myService.sakila.city.findFirst();
 }
 ```
 
-The following example adds the referenced table `sakila.country` to the REST data mapping view.
+The following example adds the referenced table `sakila.country` to the JSON-Relational Duality View.
 
 ```sql
 CREATE OR REPLACE REST VIEW /city
@@ -122,7 +122,7 @@ AS `sakila`.`city` {
 AUTHENTICATION REQUIRED;
 ```
 
-This is what the REST data mapping view looks like in the interactive REST Object dialog of MariaDB Shell for VS Code.
+This is what the JSON-Relational Duality View looks like in the interactive REST Object dialog of MariaDB Shell for VS Code.
 
 ![The REST Object dialog of MariaDB Shell for VS Code, showing the city table with the referenced country table added](../../../.gitbook/assets/mariadb-rest-service/vsc-mrs-rest-object-editor-2-referenced-table.png)
 
@@ -148,24 +148,24 @@ ts> myService.sakila.city.findFirst();
 
 ### Preconditions
 
-You define a REST data mapping view against a set of tables related by primary key (PK), foreign key (FK), or unique key (UK) constraints. The following rules apply:
+You define a JSON-Relational Duality View against a set of tables related by primary key (PK), foreign key (FK), or unique key (UK) constraints. The following rules apply:
 
 * The constraints must be declared in the database.
 * The relationship type can be 1-to-1, 1-to-N, or N-to-M (using a mapping table with two FKs). You can think of an N-to-M relationship as the combination of a 1-to-N and a 1-to-1 relationship.
 * Columns of two or more tables with 1-to-1 or N-to-1 relationships can be merged into the same JSON object with `@UNNEST`. Otherwise, a nested JSON object is created.
 * Tables with a 1-to-N relationship create a nested JSON array.
-* Each item in the data mapping view is one JSON object, which is typically a hierarchy of nested objects and arrays.
+* Each item in the JSON-Relational Duality View is one JSON object, which is typically a hierarchy of nested objects and arrays.
 * Each application object is built from values that originate from one or more rows of the underlying tables of the view. Typically, each table contributes one (nested) JSON object.
 
 ### Enabling or Disabling a REST View
 
-The [`enabledDisabledPrivate`](rest-schemas.md#enabling-or-disabling-a-rest-object) option specifies whether the REST data mapping view is enabled, disabled, or private when it is created.
+The [`enabledDisabledPrivate`](rest-schemas.md#enabling-or-disabling-a-rest-object) option specifies whether the JSON-Relational Duality View is enabled, disabled, or private when it is created.
 
-Setting a REST data mapping view to private disables public access through HTTPS, but keeps it available for private access from MRS scripts.
+Setting a JSON-Relational Duality View to private disables public access through HTTPS, but keeps it available for private access from MRS scripts.
 
 ### Requiring Authentication
 
-The `authenticationRequired` option specifies whether a REST data mapping view requires authentication before its REST endpoints can be accessed. The same option applies to [REST schemas](rest-schemas.md#create-rest-schema), [REST procedures and functions](rest-routines.md), and [content sets and files](rest-content.md).
+The `authenticationRequired` option specifies whether a JSON-Relational Duality View requires authentication before its REST endpoints can be accessed. The same option applies to [REST schemas](rest-schemas.md#create-rest-schema), [REST procedures and functions](rest-routines.md), and [content sets and files](rest-content.md).
 
 ```antlr
 authenticationRequired:
@@ -179,11 +179,11 @@ authenticationRequired:
 
 ### Specifying the Page Size for REST Views
 
-The [`itemsPerPage`](rest-schemas.md#specifying-the-default-page-size) option specifies the number of items returned for queries run against the REST data mapping view.
+The [`itemsPerPage`](rest-schemas.md#specifying-the-default-page-size) option specifies the number of items returned for queries run against the JSON-Relational Duality View.
 
 ### Setting the Media Type for REST Views
 
-If the REST data mapping view returns a specific MIME type, set it with the `restViewMediaType` option. To have MRS detect the type from the content, use the `AUTODETECT` option.
+If the JSON-Relational Duality View returns a specific MIME type, set it with the `restViewMediaType` option. To have MRS detect the type from the content, use the `AUTODETECT` option.
 
 ```antlr
 restViewMediaType:
@@ -200,7 +200,7 @@ restViewMediaType:
 
 ### Setting the Result Format for REST Views
 
-A REST data mapping view returns one of the following formats, set with the `restViewFormat` option:
+A JSON-Relational Duality View returns one of the following formats, set with the `restViewFormat` option:
 
 * `FEED`: a list of result JSON objects.
 * `ITEM`: a single result item.
@@ -243,7 +243,7 @@ cacheSeconds:
 
 ![Railroad diagram of cacheSeconds](../../../.gitbook/assets/mariadb-rest-service/sql/cacheSeconds.svg)
 
-A new REST data mapping view is cached for one second. Its clients can therefore see data that is up to one second old, and a busy endpoint needs only about one query a second for each different request. Use `NOCACHE` for data that has to be current in every response, and a longer time for data that rarely changes.
+A new JSON-Relational Duality View is cached for one second. Its clients can therefore see data that is up to one second old, and a busy endpoint needs only about one query a second for each different request. Use `NOCACHE` for data that has to be current in every response, and a longer time for data that rarely changes.
 
 * **A signed-in client sees its own writes.** After a write, the requests of the same session skip the cache for the cache time.
 * **A client without a session may not.** If a view can be written to without authentication, use `NOCACHE`, or [`readOwnWrites`](../client-sdk/working-with-rest-views.md#read-your-writes-consistency) in the client SDK. `CREATE` and `ALTER` return a note for a cached view that allows writes while neither the view nor its REST schema requires authentication.
@@ -263,7 +263,7 @@ CACHE 300;
 
 ### Using a Custom Authentication Procedure for a REST View
 
-If the built-in authentication handling doesn't cover the use case of a REST data mapping view, a stored procedure can handle the authentication check for the given user and the requested CRUD operation.
+If the built-in authentication handling doesn't cover the use case of a JSON-Relational Duality View, a stored procedure can handle the authentication check for the given user and the requested CRUD operation.
 
 The stored procedure has to be in the same schema as the database schema object, and it has to accept the following parameters: `(IN user_id BINARY(16), IN schema VARCHAR(255), IN object VARCHAR(255), IN crud_operation VARCHAR(4))`. It needs to return `true` or `false`.
 
@@ -463,13 +463,13 @@ The following example grants the `SELECT` privilege only on the `id` and `name` 
 
 ## ALTER REST VIEW
 
-The `ALTER REST DATA MAPPING VIEW` statement changes an existing REST data mapping view. To design the GraphQL definition, see [Defining the GraphQL Definition for a REST View](#defining-the-graphql-definition-for-a-rest-view). The options are the `restObjectOptions` of [`CREATE REST VIEW`](#create-rest-view).
+The `ALTER REST JSON RELATIONAL DUALITY VIEW` statement changes an existing JSON-Relational Duality View. To design the GraphQL definition, see [Defining the GraphQL Definition for a REST View](#defining-the-graphql-definition-for-a-rest-view). The options are the `restObjectOptions` of [`CREATE REST VIEW`](#create-rest-view).
 
 ### Syntax
 
 ```antlr
 alterRestViewStatement:
-    ALTER REST DATA? MAPPING? VIEW viewRequestPath (
+    ALTER REST ((JSON RELATIONAL?)? DUALITY)? VIEW viewRequestPath (
         ON serviceSchemaSelector
     )? (NEW REQUEST PATH newViewRequestPath)? (
         CLASS restObjectName graphQlCrudOptions? graphQlObj?
@@ -483,7 +483,7 @@ alterRestViewStatement:
 
 ### Examples
 
-The following example changes the REST data mapping view `/city` for the `sakila.city` database schema table and sets a new list of fields.
+The following example changes the JSON-Relational Duality View `/city` for the `sakila.city` database schema table and sets a new list of fields.
 
 ```sql
 ALTER REST VIEW /city
@@ -496,13 +496,13 @@ CLASS MyServiceSakilaCity {
 
 ## DROP REST VIEW
 
-The `DROP REST DATA MAPPING VIEW` statement drops an existing REST data mapping view. With `IF EXISTS`, it does nothing when the view, or the REST service or REST schema it names, doesn't exist, or when the server has no REST metadata at all.
+The `DROP REST JSON RELATIONAL DUALITY VIEW` statement drops an existing JSON-Relational Duality View. With `IF EXISTS`, it does nothing when the view, or the REST service or REST schema it names, doesn't exist, or when the server has no REST metadata at all.
 
 ### Syntax
 
 ```antlr
 dropRestViewStatement:
-    DROP REST DATA? MAPPING? VIEW (
+    DROP REST ((JSON RELATIONAL?)? DUALITY)? VIEW (
         IF EXISTS
     )? viewRequestPath (FROM serviceSchemaSelector)?
 ;
@@ -514,7 +514,7 @@ dropRestViewStatement:
 
 ### Examples
 
-The following example drops the REST data mapping view with the request path `/city`.
+The following example drops the JSON-Relational Duality View with the request path `/city`.
 
 ```sql
 DROP REST VIEW /city
@@ -523,13 +523,13 @@ FROM SERVICE /myService SCHEMA /sakila;
 
 ## SHOW REST VIEWS
 
-The `SHOW REST DATA MAPPING VIEWS` statement lists all REST data mapping views of the given or the current REST schema.
+The `SHOW REST JSON RELATIONAL DUALITY VIEWS` statement lists all JSON-Relational Duality Views of the given or the current REST schema.
 
 ### Syntax
 
 ```antlr
 showRestViewsStatement:
-    SHOW REST DATA? MAPPING? VIEWS (
+    SHOW REST ((JSON RELATIONAL?)? DUALITY)? VIEWS (
         (ON | FROM) serviceSchemaSelector
     )? formatClause?
 ;
@@ -543,7 +543,7 @@ With `FORMAT=JSON`, the result is one JSON array of the REST views, without thei
 
 ### Examples
 
-The following example lists all REST data mapping views of the given REST schema.
+The following example lists all JSON-Relational Duality Views of the given REST schema.
 
 ```sql
 SHOW REST VIEWS FROM SERVICE /myService SCHEMA /sakila;
@@ -551,13 +551,13 @@ SHOW REST VIEWS FROM SERVICE /myService SCHEMA /sakila;
 
 ## SHOW CREATE REST VIEW
 
-The `SHOW CREATE REST DATA MAPPING VIEW` statement shows the DDL statement for the given REST data mapping view.
+The `SHOW CREATE REST JSON RELATIONAL DUALITY VIEW` statement shows the DDL statement for the given JSON-Relational Duality View.
 
 ### Syntax
 
 ```antlr
 showCreateRestViewStatement:
-    SHOW CREATE REST DATA? MAPPING? VIEW viewRequestPath (
+    SHOW CREATE REST ((JSON RELATIONAL?)? DUALITY)? VIEW viewRequestPath (
         (ON | FROM) serviceSchemaSelector
     )? formatClause?
 ;
@@ -571,7 +571,7 @@ For `formatClause`, see [SHOW CREATE ... FORMAT=JSON](rest-metadata.md).
 
 ### Examples
 
-The following example shows the DDL statement for the given REST data mapping view.
+The following example shows the DDL statement for the given JSON-Relational Duality View.
 
 ```sql
 SHOW CREATE REST VIEW /city ON SERVICE /myService SCHEMA /sakila;
