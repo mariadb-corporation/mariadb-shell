@@ -191,7 +191,7 @@ struct Schema_options {
   std::optional<Json> metadata;
 };
 
-// The longest time of a CACHE clause: a year
+// The shortest and the longest time (a year) of a CACHE clause
 inline constexpr double k_min_cache_ttl = 0.001;  // the daemon counts in ms
 inline constexpr int k_max_cache_ttl = 365 * 24 * 60 * 60;
 
