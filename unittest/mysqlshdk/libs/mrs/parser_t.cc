@@ -379,7 +379,7 @@ TEST(Mrs_parser, cache_clause) {
         .options.cache_ttl;
   };
   EXPECT_FALSE(ttl("").has_value());
-  EXPECT_EQ(0, ttl("CACHE OFF").value());
+  EXPECT_EQ(0, ttl("NOCACHE").value());
   EXPECT_EQ(0, ttl("cache 0").value());
   EXPECT_EQ(30, ttl("CACHE 30").value());
   EXPECT_EQ(0.5, ttl("CACHE .5 COMMENT 'c'").value());
@@ -393,9 +393,9 @@ TEST(Mrs_parser, cache_clause) {
 
   // Both words stay names
   const auto &s = parse_as<Create_rest_view>(
-      "CREATE REST VIEW /cache AS cache.off CLASS cache CACHE OFF");
+      "CREATE REST VIEW /cache AS cache.nocache CLASS cache NOCACHE");
   EXPECT_EQ("cache", *s.object.schema);
-  EXPECT_EQ("off", s.object.name);
+  EXPECT_EQ("nocache", s.object.name);
   EXPECT_EQ("cache", *s.class_name);
   EXPECT_EQ(0, s.options.cache_ttl.value());
 }

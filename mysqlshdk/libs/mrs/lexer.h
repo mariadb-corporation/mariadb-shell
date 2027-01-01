@@ -150,7 +150,7 @@ struct Sql_mode {
   X(REQUIRED_SYMBOL, "REQUIRED")                       \
   X(ITEMS_SYMBOL, "ITEMS")                             \
   X(CACHE_SYMBOL, "CACHE")                             \
-  X(OFF_SYMBOL, "OFF")                                 \
+  X(NOCACHE_SYMBOL, "NOCACHE")                         \
   X(PER_SYMBOL, "PER")                                 \
   X(CONTENT_SYMBOL, "CONTENT")                         \
   X(MEDIA_SYMBOL, "MEDIA")                             \

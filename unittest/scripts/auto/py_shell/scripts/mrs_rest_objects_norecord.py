@@ -397,11 +397,11 @@ def cache_ttl(path):
 
 def cache_clause(path):
     lines = [line.strip().rstrip(";") for line in show_create("SHOW CREATE REST VIEW " + path).split("\n")]
-    return next((line for line in lines if line.startswith("CACHE ")), None)
+    return next((line for line in lines if line.startswith("CACHE ") or line == "NOCACHE"), None)
 
 rest("CREATE REST VIEW /cached AS sakila.language")
 EXPECT_EQ("1", str(cache_ttl("/cached")))
-for clause, stored, shown in [("CACHE 30", "30", "CACHE 30"), ("CACHE .5", "0.5", "CACHE 0.5"), ("CACHE 0.1", "0.1", "CACHE 0.1"), ("CACHE 1e1", "10", "CACHE 10"), ("CACHE OFF", "0", "CACHE OFF"), ("CACHE 0", "0", "CACHE OFF"), ("CACHE 31536000", "31536000", "CACHE 31536000")]:
+for clause, stored, shown in [("CACHE 30", "30", "CACHE 30"), ("CACHE .5", "0.5", "CACHE 0.5"), ("CACHE 0.1", "0.1", "CACHE 0.1"), ("CACHE 1e1", "10", "CACHE 10"), ("NOCACHE", "0", "NOCACHE"), ("CACHE 0", "0", "NOCACHE"), ("CACHE 31536000", "31536000", "CACHE 31536000")]:
     rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language " + clause)
     EXPECT_EQ(stored, str(cache_ttl("/cached")))
     EXPECT_EQ(shown, cache_clause("/cached"))
@@ -427,14 +427,14 @@ EXPECT_EQ("CACHE 8", cache_clause("/cached"))
 rest("ALTER REST VIEW /cached CACHE 9")
 EXPECT_EQ("CACHE 9", cache_clause("/cached"))
 EXPECT_IN('OPTIONS {\n        "x": 1\n    }', show_create("SHOW CREATE REST VIEW /cached"))
-rest("ALTER REST VIEW /cached CACHE OFF MERGE OPTIONS {\"y\": 2}")
-EXPECT_EQ("CACHE OFF", cache_clause("/cached"))
+rest("ALTER REST VIEW /cached NOCACHE MERGE OPTIONS {\"y\": 2}")
+EXPECT_EQ("NOCACHE", cache_clause("/cached"))
 EXPECT_IN('OPTIONS {\n        "x": 1,\n        "y": 2\n    }', show_create("SHOW CREATE REST VIEW /cached"))
 rest("ALTER REST VIEW /cached MERGE OPTIONS {\"result\": {\"cacheTimeToLive\": 4}}")
 EXPECT_EQ("CACHE 4", cache_clause("/cached"))
 
 #@<> CACHE: times in the OPTIONS that are not plain numbers
-for value, clause in [('"60"', "CACHE 60"), ("true", "CACHE 1"), ("null", "CACHE OFF"), ("-1", "CACHE OFF"), ("0.0001", "CACHE OFF")]:
+for value, clause in [('"60"', "CACHE 60"), ("true", "CACHE 1"), ("null", "NOCACHE"), ("-1", "NOCACHE"), ("0.0001", "NOCACHE")]:
     rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language OPTIONS {\"result\": {\"cacheTimeToLive\": %s}}" % value)
     EXPECT_EQ(clause, cache_clause("/cached"))
     rest("ALTER REST VIEW /cached OPTIONS {\"x\": 1}")
@@ -452,8 +452,8 @@ EXPECT_EQ(None, cache_ttl("/cached"))
 EXPECT_EQ(None, cache_clause("/cached"))
 rest(show_create("SHOW CREATE REST VIEW /cached"))
 EXPECT_EQ(None, cache_ttl("/cached"))
-rest("ALTER REST VIEW /cached CACHE OFF")
-EXPECT_EQ("CACHE OFF", cache_clause("/cached"))
+rest("ALTER REST VIEW /cached NOCACHE")
+EXPECT_EQ("NOCACHE", cache_clause("/cached"))
 rest("ALTER REST VIEW /cached MERGE OPTIONS {\"result\": {\"cacheTimeToLive\": null}}")
 EXPECT_EQ(None, cache_clause("/cached"))
 rest("ALTER REST SCHEMA /sakila MERGE OPTIONS {\"result\": null}")
@@ -467,7 +467,7 @@ EXPECT_EQ(None, cache_ttl("/cached"))
 rest("ALTER REST SCHEMA /sakila OPTIONS {}")
 rest("ALTER REST SERVICE /svc MERGE OPTIONS {\"result\": null}")
 # Nothing to inherit any more: it is not cached
-EXPECT_EQ("CACHE OFF", cache_clause("/cached"))
+EXPECT_EQ("NOCACHE", cache_clause("/cached"))
 rest("ALTER REST SERVICE /svc MERGE OPTIONS {\"result\": {\"cacheTimeToLive\": 60}}")
 EXPECT_EQ(None, cache_clause("/cached"))
 rest("ALTER REST SERVICE /svc MERGE OPTIONS {\"result\": null}")
@@ -478,7 +478,7 @@ def cache_notes(statement):
 
 EXPECT_EQ(0, len(cache_notes("CREATE OR REPLACE REST VIEW /cached AS sakila.language AUTHENTICATION NOT REQUIRED")))
 EXPECT_EQ(0, len(cache_notes("CREATE OR REPLACE REST VIEW /cached AS sakila.language @INSERT")))
-EXPECT_EQ(0, len(cache_notes("CREATE OR REPLACE REST VIEW /cached AS sakila.language @INSERT AUTHENTICATION NOT REQUIRED CACHE OFF")))
+EXPECT_EQ(0, len(cache_notes("CREATE OR REPLACE REST VIEW /cached AS sakila.language @INSERT AUTHENTICATION NOT REQUIRED NOCACHE")))
 rest("ALTER REST SCHEMA /sakila AUTHENTICATION NOT REQUIRED")
 EXPECT_EQ(1, len(cache_notes("CREATE OR REPLACE REST VIEW /cached AS sakila.language @INSERT AUTHENTICATION NOT REQUIRED")))
 EXPECT_EQ(0, len(cache_notes("ALTER REST VIEW /cached COMMENT 'c'")))
@@ -633,7 +633,7 @@ EXPECT_EQ("Execute", routine_privileges("film_in_stock", "PROCEDURE"))
 
 #@<> CACHE is for REST VIEWs only
 EXPECT_THROWS(lambda: rest("CREATE OR REPLACE REST PROCEDURE /filmInStock AS sakila.film_in_stock CACHE 1"), "The CACHE clause is for REST VIEWs only")
-EXPECT_THROWS(lambda: rest("ALTER REST PROCEDURE /filmInStock CACHE OFF"), "The CACHE clause is for REST VIEWs only")
+EXPECT_THROWS(lambda: rest("ALTER REST PROCEDURE /filmInStock NOCACHE"), "The CACHE clause is for REST VIEWs only")
 
 #@<> SHOW CREATE REST PROCEDURE FORMAT=JSON
 doc = json.loads(show_create("SHOW CREATE REST PROCEDURE /filmInStock FORMAT=JSON"))

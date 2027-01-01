@@ -599,7 +599,7 @@ std::optional<std::string> take_cache_clause(const Rest_object &rest_object,
   const auto ttl = cache_ttl(*options);
   if (!ttl) {
     if (rest_object.inherited_cache_ttl) return std::nullopt;
-    return "CACHE OFF";
+    return "NOCACHE";
   }
   if (*ttl > ast::k_max_cache_ttl) return std::nullopt;
 
@@ -609,7 +609,7 @@ std::optional<std::string> take_cache_clause(const Rest_object &rest_object,
   if (result->as_object().empty()) doc.remove("result");
   *options = doc.dump();
   return *ttl >= ast::k_min_cache_ttl ? "CACHE " + json::Value(*ttl).dump()
-                                      : "CACHE OFF";
+                                      : "NOCACHE";
 }
 
 }  // namespace
