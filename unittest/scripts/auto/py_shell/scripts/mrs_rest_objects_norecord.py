@@ -1,7 +1,7 @@
 #@ {__server_is_maria_db}
 #@<> Initialization
 # The REST SQL statements of the mrs module for database objects: REST VIEW
-# (data mapping views), REST PROCEDURE and REST FUNCTION.
+# (JSON-Relational Duality Views), REST PROCEDURE and REST FUNCTION.
 import json
 import os
 
@@ -165,7 +165,7 @@ EXPECT_EQ("Select,Insert,Update,Delete", table_privileges("address"))
 EXPECT_EQ([["/city", "DISABLED"]], rest_rows("SHOW REST VIEWS"))
 
 #@<> The stored data mapping
-EXPECT_EQ("true", metadata_value("SELECT JSON_EXTRACT(options, '$.dataMappingViewInsert') FROM mariadb_rest_service.data_mapping WHERE name = 'MyCity'"))
+EXPECT_EQ("true", metadata_value("SELECT JSON_EXTRACT(options, '$.dualityViewInsert') FROM mariadb_rest_service.data_mapping WHERE name = 'MyCity'"))
 EXPECT_EQ("true", metadata_value("SELECT JSON_EXTRACT(options, '$.duality_view_insert') FROM mariadb_rest_service.data_mapping WHERE name = 'MyCity'"))
 EXPECT_EQ("true", metadata_value("SELECT JSON_EXTRACT(options, '$.duality_view_no_check') FROM mariadb_rest_service.data_mapping WHERE name = 'MyCity'"))
 EXPECT_EQ("true", metadata_value("SELECT JSON_EXTRACT(db_column, '$.is_primary') FROM mariadb_rest_service.data_mapping_field WHERE name = 'cityId' AND parent_reference_id IS NULL"))
@@ -176,7 +176,7 @@ EXPECT_EQ(1, metadata_value("SELECT no_update FROM mariadb_rest_service.data_map
 EXPECT_EQ("n:1", metadata_value("SELECT JSON_VALUE(r.reference_mapping, '$.kind') FROM mariadb_rest_service.data_mapping_reference r JOIN mariadb_rest_service.data_mapping_field f ON f.represents_reference_id = r.id WHERE f.name = 'country'"))
 EXPECT_EQ("1:n", metadata_value("SELECT JSON_VALUE(r.reference_mapping, '$.kind') FROM mariadb_rest_service.data_mapping_reference r JOIN mariadb_rest_service.data_mapping_field f ON f.represents_reference_id = r.id WHERE f.name = 'addresses'"))
 EXPECT_EQ("city_id", metadata_value("SELECT JSON_VALUE(r.reference_mapping, '$.column_mapping[0].base') FROM mariadb_rest_service.data_mapping_reference r JOIN mariadb_rest_service.data_mapping_field f ON f.represents_reference_id = r.id WHERE f.name = 'addresses'"))
-EXPECT_EQ("true", metadata_value("SELECT JSON_EXTRACT(r.options, '$.dataMappingViewInsert') FROM mariadb_rest_service.data_mapping_reference r JOIN mariadb_rest_service.data_mapping_field f ON f.represents_reference_id = r.id WHERE f.name = 'addresses'"))
+EXPECT_EQ("true", metadata_value("SELECT JSON_EXTRACT(r.options, '$.dualityViewInsert') FROM mariadb_rest_service.data_mapping_reference r JOIN mariadb_rest_service.data_mapping_field f ON f.represents_reference_id = r.id WHERE f.name = 'addresses'"))
 EXPECT_EQ(1, metadata_value("SELECT r.unnest FROM mariadb_rest_service.data_mapping_reference r JOIN mariadb_rest_service.data_mapping_field f ON f.represents_reference_id = r.id WHERE f.name = 'country'"))
 # The fields of a referenced table hang below the reference
 EXPECT_EQ("country", metadata_value("SELECT p.name FROM mariadb_rest_service.data_mapping_field f JOIN mariadb_rest_service.data_mapping_field p ON p.represents_reference_id = f.parent_reference_id WHERE f.name = 'country' AND f.db_column IS NOT NULL"))
@@ -184,7 +184,7 @@ EXPECT_EQ("country", metadata_value("SELECT p.name FROM mariadb_rest_service.dat
 #@<> SHOW CREATE REST VIEW round trip
 EXPECT_EQ("REST VIEW `/svc/sakila/city` created successfully.", rest_info(full_city))
 EXPECT_EQ(full_city, show_create("SHOW CREATE REST VIEW /city"))
-EXPECT_EQ(full_city, show_create("SHOW CREATE REST DATA MAPPING VIEW /city ON SERVICE /svc SCHEMA /sakila"))
+EXPECT_EQ(full_city, show_create("SHOW CREATE REST JSON RELATIONAL DUALITY VIEW /city ON SERVICE /svc SCHEMA /sakila"))
 
 #@<> SHOW CREATE REST VIEW writes the annotations in the order they parse
 # The value options, @DATATYPE, the CRUD options, JSON SCHEMA; @UNNEST before
@@ -209,8 +209,8 @@ annotated = """CREATE OR REPLACE REST VIEW /payment
 EXPECT_EQ("REST VIEW `/svc/sakila/payment` created successfully.", rest_info(annotated))
 # payment_date is a DATETIME: its @DATATYPE says nothing and is not written
 EXPECT_EQ(annotated.replace(' @DATATYPE("datetime")', ''), show_create("SHOW CREATE REST VIEW /payment"))
-EXPECT_EQ("true", metadata_value("SELECT JSON_EXTRACT(r.options, '$.dataMappingViewNoCheck') FROM mariadb_rest_service.data_mapping_reference r JOIN mariadb_rest_service.data_mapping_field f ON f.represents_reference_id = r.id WHERE f.name = 'customer'"))
-EXPECT_EQ("true", metadata_value("SELECT JSON_EXTRACT(r.options, '$.dataMappingViewInsert') FROM mariadb_rest_service.data_mapping_reference r JOIN mariadb_rest_service.data_mapping_field f ON f.represents_reference_id = r.id WHERE f.name = 'rental'"))
+EXPECT_EQ("true", metadata_value("SELECT JSON_EXTRACT(r.options, '$.dualityViewNoCheck') FROM mariadb_rest_service.data_mapping_reference r JOIN mariadb_rest_service.data_mapping_field f ON f.represents_reference_id = r.id WHERE f.name = 'customer'"))
+EXPECT_EQ("true", metadata_value("SELECT JSON_EXTRACT(r.options, '$.dualityViewInsert') FROM mariadb_rest_service.data_mapping_reference r JOIN mariadb_rest_service.data_mapping_field f ON f.represents_reference_id = r.id WHERE f.name = 'rental'"))
 rest("DROP REST VIEW /payment")
 
 #@<> SHOW CREATE REST VIEW FORMAT=JSON
@@ -222,7 +222,7 @@ EXPECT_EQ(rest_object_column("/city", "id"), doc["id"])
 EXPECT_EQ(1, len(doc["data_mappings"]))
 obj = doc["data_mappings"][0]
 EXPECT_EQ(["MyCity", "RESULT"], [obj["name"], obj["kind"]])
-EXPECT_TRUE(obj["options"]["dataMappingViewInsert"])
+EXPECT_TRUE(obj["options"]["dualityViewInsert"])
 # Columns left out of the mapping are stored as disabled fields
 fields = [f for f in obj["fields"] if f["enabled"]]
 EXPECT_EQ(["cityId", "city", "lastUpdate", "country", "addresses"], [f["name"] for f in fields if f["parent_reference_id"] is None])
@@ -239,7 +239,18 @@ EXPECT_EQ(country["represents_reference_id"], reference["id"])
 EXPECT_EQ(["n:1", "country"], [reference["reference_mapping"]["kind"], reference["reference_mapping"]["referenced_table"]])
 EXPECT_TRUE(reference["unnest"])
 EXPECT_EQ(["country"], [f["name"] for f in fields if f["parent_reference_id"] == reference["id"]])
-EXPECT_EQ(doc, json.loads(show_create("SHOW CREATE REST DATA MAPPING VIEW /city ON SERVICE /svc SCHEMA /sakila FORMAT=JSON")))
+EXPECT_EQ(doc, json.loads(show_create("SHOW CREATE REST DUALITY VIEW /city ON SERVICE /svc SCHEMA /sakila FORMAT=JSON")))
+
+#@<> CRUD flags stored before their current names are still read
+for table in ("data_mapping", "data_mapping_reference"):
+    session.run_sql("UPDATE mariadb_rest_service.%s SET options = JSON_REMOVE(options, '$.dualityViewInsert', '$.dualityViewUpdate', '$.dualityViewDelete', '$.dualityViewNoCheck') WHERE options IS NOT NULL" % table)
+EXPECT_EQ(None, metadata_value("SELECT JSON_EXTRACT(options, '$.dualityViewInsert') FROM mariadb_rest_service.data_mapping WHERE name = 'MyCity'"))
+EXPECT_IN("CLASS MyCity @INSERT @UPDATE @DELETE", full_city)
+EXPECT_EQ(full_city, show_create("SHOW CREATE REST VIEW /city"))
+# A clone stores them under both names
+rest("CLONE REST SERVICE /svc NEW REQUEST PATH /older")
+EXPECT_EQ(1, metadata_value("SELECT COUNT(*) FROM mariadb_rest_service.data_mapping WHERE name = 'MyCity' AND JSON_VALUE(options, '$.dualityViewInsert') = 1 AND JSON_VALUE(options, '$.duality_view_insert') = 1"))
+rest("DROP REST SERVICE /older")
 
 #@<> CREATE REST VIEW: IF NOT EXISTS and OR REPLACE
 EXPECT_EQ("REST VIEW `/svc/sakila/city` created successfully.", rest_info("CREATE REST VIEW IF NOT EXISTS /city AS sakila.city"))
@@ -306,7 +317,7 @@ EXPECT_EQ("""CREATE OR REPLACE REST VIEW /country
 EXPECT_EQ("city", metadata_value("SELECT f2.name FROM mariadb_rest_service.data_mapping_reference r JOIN mariadb_rest_service.data_mapping_field f ON f.represents_reference_id = r.id JOIN mariadb_rest_service.data_mapping_field f2 ON f2.id = r.reduce_to_value_of_field_id WHERE f.name = 'cities'"))
 EXPECT_EQ("countryId", metadata_value("SELECT f.name FROM mariadb_rest_service.data_mapping o JOIN mariadb_rest_service.data_mapping_field f ON f.id = o.row_ownership_field_id WHERE o.name = 'SvcSakilaCountry'"))
 EXPECT_EQ([["/city", "DISABLED"], ["/country", "ENABLED"]], rest_rows("SHOW REST VIEWS"))
-EXPECT_EQ([["/city", "DISABLED"], ["/country", "ENABLED"]], rest_rows("SHOW REST DATA MAPPING VIEWS ON SERVICE /svc SCHEMA /sakila"))
+EXPECT_EQ([["/city", "DISABLED"], ["/country", "ENABLED"]], rest_rows("SHOW REST JSON RELATIONAL DUALITY VIEWS ON SERVICE /svc SCHEMA /sakila"))
 
 #@<> CREATE REST VIEW: error cases
 EXPECT_THROWS(lambda: rest("CREATE REST VIEW /bad AS sakila.country { countryId: country_id, cities: sakila.city @UNNEST { cityId: city_id, city: city } }"), "Failed to create the REST VIEW `/svc/sakila/bad`. Only one column `cityId` must be defined for a N:1 unnest operation. The column `city` needs to be removed.")
@@ -582,7 +593,7 @@ EXPECT_EQ("REST VIEW `/svc/sakila/filmList` dropped successfully.", rest_info("D
 EXPECT_EQ(None, table_privileges("film_list"))
 EXPECT_THROWS(lambda: rest("DROP REST VIEW /filmList"), "Failed to drop the REST VIEW `/svc/sakila/filmList`. The given REST VIEW `/svc/sakila/filmList` could not be found.")
 EXPECT_EQ("REST VIEW `/svc/sakila/filmList` dropped successfully.", rest_info("DROP REST VIEW IF EXISTS /filmList"))
-EXPECT_EQ("REST VIEW `/svc/sakila/filmList` dropped successfully.", rest_info("DROP REST DATA MAPPING VIEW IF EXISTS /filmList FROM SERVICE /svc SCHEMA /sakila"))
+EXPECT_EQ("REST VIEW `/svc/sakila/filmList` dropped successfully.", rest_info("DROP REST JSON DUALITY VIEW IF EXISTS /filmList FROM SERVICE /svc SCHEMA /sakila"))
 EXPECT_EQ([["/city", "DISABLED"], ["/country", "ENABLED"]], rest_rows("SHOW REST VIEWS"))
 EXPECT_THROWS(lambda: rest("SHOW CREATE REST VIEW /filmList"), "Failed to get the REST VIEW `/svc/sakila/filmList`. The given REST VIEW `/svc/sakila/filmList` could not be found.")
 
@@ -869,7 +880,7 @@ for kind in ["VIEW", "PROCEDURE", "FUNCTION"]:
         full = json.loads(show_create("SHOW CREATE REST %s %s FORMAT=JSON" % (kind, doc["request_path"])))
         del full["data_mappings"]
         EXPECT_EQ(full, doc)
-EXPECT_EQ(["/city", "/country"], [d["request_path"] for d in json_list("SHOW REST DATA MAPPING VIEWS FROM SERVICE /svc SCHEMA /sakila FORMAT=JSON", "REST VIEWS")])
+EXPECT_EQ(["/city", "/country"], [d["request_path"] for d in json_list("SHOW REST DUALITY VIEWS FROM SERVICE /svc SCHEMA /sakila FORMAT=JSON", "REST VIEWS")])
 EXPECT_EQ(["TABLE", "TABLE"], [d["object_type"] for d in json_list("SHOW REST VIEWS ON SCHEMA /sakila FORMAT=JSON", "REST VIEWS")])
 EXPECT_EQ(["/filmInStock"], [d["request_path"] for d in json_list("SHOW REST PROCEDURES FORMAT=JSON", "REST PROCEDURES")])
 EXPECT_EQ(["/customerBalance"], [d["request_path"] for d in json_list("SHOW REST FUNCTIONS FORMAT=JSON", "REST FUNCTIONS")])

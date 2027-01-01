@@ -23,7 +23,7 @@ This makes creating a REST service for your application as easy as creating a da
 
 ## Example
 
-The following script configures the MariaDB REST Service, creates a REST service `/myService`, and adds a REST schema `/sakila` and a REST data mapping view `/actor` that lists all actors and their film titles.
+The following script configures the MariaDB REST Service, creates a REST service `/myService`, and adds a REST schema `/sakila` and a JSON-Relational Duality View `/actor` that lists all actors and their film titles.
 
 ```sql
 CONFIGURE REST METADATA;

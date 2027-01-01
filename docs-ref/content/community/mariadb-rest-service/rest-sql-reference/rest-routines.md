@@ -14,11 +14,11 @@ description: >-
   GitBook editor is overwritten by the next sync.
 -->
 
-REST procedures and REST functions of the MariaDB REST Service (MRS) add REST endpoints for the stored procedures and stored functions of a database schema. They belong to a [REST schema](rest-schemas.md), and use the same [extended GraphQL syntax](rest-views.md#defining-the-graphql-definition-for-a-rest-view) as REST data mapping views to describe their parameters and results.
+REST procedures and REST functions of the MariaDB REST Service (MRS) add REST endpoints for the stored procedures and stored functions of a database schema. They belong to a [REST schema](rest-schemas.md), and use the same [extended GraphQL syntax](rest-views.md#defining-the-graphql-definition-for-a-rest-view) as JSON-Relational Duality Views to describe their parameters and results.
 
 ## CREATE REST PROCEDURE
 
-The `CREATE REST PROCEDURE` statement adds REST endpoints for database schema stored procedures. It uses the [extended GraphQL syntax](rest-views.md#defining-the-graphql-definition-for-a-rest-view) of REST data mapping views to describe the parameters and result sets of the REST procedure.
+The `CREATE REST PROCEDURE` statement adds REST endpoints for database schema stored procedures. It uses the [extended GraphQL syntax](rest-views.md#defining-the-graphql-definition-for-a-rest-view) of JSON-Relational Duality Views to describe the parameters and result sets of the REST procedure.
 
 `CREATE OR REPLACE` updates an existing REST procedure in place, as it does a [REST view](rest-views.md#create-rest-view): it keeps its ID, and its routine, parameters, results and options become those of the statement. The same holds for `CREATE OR REPLACE REST FUNCTION`.
 
@@ -85,7 +85,7 @@ In some cases, a REST procedure needs to be created before the database schema p
 
 ## CREATE REST FUNCTION
 
-The `CREATE REST FUNCTION` statement adds REST endpoints for database schema stored functions. It uses the [extended GraphQL syntax](rest-views.md#defining-the-graphql-definition-for-a-rest-view) of REST data mapping views to describe the parameters and the result of the REST function.
+The `CREATE REST FUNCTION` statement adds REST endpoints for database schema stored functions. It uses the [extended GraphQL syntax](rest-views.md#defining-the-graphql-definition-for-a-rest-view) of JSON-Relational Duality Views to describe the parameters and the result of the REST function.
 
 ### Syntax
 
@@ -126,7 +126,7 @@ In some cases, a REST function needs to be created before the database schema fu
 
 The `ALTER REST PROCEDURE` statement changes the REST endpoints of database schema stored procedures.
 
-It uses the [extended GraphQL syntax](rest-views.md#defining-the-graphql-definition-for-a-rest-view) of REST data mapping views to describe the parameters and result sets of the REST procedure.
+It uses the [extended GraphQL syntax](rest-views.md#defining-the-graphql-definition-for-a-rest-view) of JSON-Relational Duality Views to describe the parameters and result sets of the REST procedure.
 
 ### Syntax
 
@@ -150,7 +150,7 @@ For `serviceSchemaSelector` and `restObjectOptions`, see [CREATE REST VIEW](rest
 
 The `ALTER REST FUNCTION` statement changes the REST endpoints of database schema stored functions.
 
-It uses the [extended GraphQL syntax](rest-views.md#defining-the-graphql-definition-for-a-rest-view) of REST data mapping views to describe the parameters and the result of the REST function.
+It uses the [extended GraphQL syntax](rest-views.md#defining-the-graphql-definition-for-a-rest-view) of JSON-Relational Duality Views to describe the parameters and the result of the REST function.
 
 ### Syntax
 

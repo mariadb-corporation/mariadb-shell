@@ -171,7 +171,8 @@ struct Sql_mode {
   X(CLASS_SYMBOL, "CLASS")                             \
   X(DEVELOPMENT_SYMBOL, "DEVELOPMENT")                 \
   X(SCRIPTS_SYMBOL, "SCRIPTS")                         \
-  X(MAPPING_SYMBOL, "MAPPING")                         \
+  X(RELATIONAL_SYMBOL, "RELATIONAL")                   \
+  X(DUALITY_SYMBOL, "DUALITY")                         \
   X(TYPESCRIPT_SYMBOL, "TYPESCRIPT")                   \
   X(ROLES_SYMBOL, "ROLES")                             \
   X(EXTENDS_SYMBOL, "EXTENDS")                         \

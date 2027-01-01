@@ -158,10 +158,10 @@ The following figure shows a REST schema and its REST objects:
 
 ![A REST schema with its REST objects in the DATABASE CONNECTIONS view](../../../.gitbook/assets/mariadb-rest-service/vsc-mrs-schema-and-objects.png)
 
-Tables and views are added as [REST data mapping views](rest-data-mapping-views.md), stored procedures as REST procedures.
+Tables and views are added as [JSON-Relational Duality Views](json-relational-duality-views.md), stored procedures as REST procedures.
 
 {% hint style="info" %}
-REST data mapping views let application developers take a document-centric approach to their applications. See [REST Data Mapping Views](rest-data-mapping-views.md) for their advantages.
+JSON-Relational Duality Views let application developers take a document-centric approach to their applications. See [JSON-Relational Duality Views](json-relational-duality-views.md) for their advantages.
 {% endhint %}
 
 You add database objects with MariaDB Shell for VS Code or with MariaDB Shell.
@@ -170,7 +170,7 @@ You add database objects with MariaDB Shell for VS Code or with MariaDB Shell.
 
 In MariaDB Shell, run the [`CREATE REST VIEW`](../rest-sql-reference/rest-views.md#create-rest-view) statement to add a table or view as a REST object, and the [`CREATE REST PROCEDURE`](../rest-sql-reference/rest-routines.md#create-rest-procedure) statement to add a stored procedure.
 
-The following example adds a REST data mapping view for the table `sakila.city`:
+The following example adds a JSON-Relational Duality View for the table `sakila.city`:
 
 ```sql
 CREATE REST VIEW /city
