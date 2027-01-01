@@ -319,10 +319,8 @@ restObjectOptions: (
 ;
 
 restViewCache:
-    CACHE_SYMBOL (
-        cacheSeconds
-        | OFF_SYMBOL
-    )
+    CACHE_SYMBOL cacheSeconds
+    | NOCACHE_SYMBOL
 ;
 
 cacheSeconds:
@@ -1329,7 +1327,7 @@ identifierKeyword:
     | DAEMONS_SYMBOL
     | CURRENT_SYMBOL
     | CACHE_SYMBOL
-    | OFF_SYMBOL
+    | NOCACHE_SYMBOL
 ;
 
 identifierList: // ident_string_list in sql_yacc.yy.

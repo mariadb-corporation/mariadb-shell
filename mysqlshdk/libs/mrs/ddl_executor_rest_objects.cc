@@ -195,7 +195,7 @@ void note_public_writes(Db_session *session, const metadata::Schema &schema,
       "note", 0,
       "The REST VIEW can be written to without authentication and its "
       "responses are cached: a client may not see its own write until the cache time is "
-      "over. Use CACHE OFF, or readOwnWrites in the client."});
+      "over. Use NOCACHE, or readOwnWrites in the client."});
 }
 
 void no_cache_of_routines(const Object_options &options) {

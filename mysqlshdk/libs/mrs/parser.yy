@@ -197,7 +197,7 @@ Statement make_statement(T &&value, const Parser::location_type &loc) {
   MARIADB_SYMBOL "MARIADB" USERS_SYMBOL "USERS" ALLOW_SYMBOL "ALLOW"
   REGISTER_SYMBOL "REGISTER" CLASS_SYMBOL "CLASS"
   DEVELOPMENT_SYMBOL "DEVELOPMENT" SCRIPTS_SYMBOL "SCRIPTS"
-  CACHE_SYMBOL "CACHE" OFF_SYMBOL "OFF"
+  CACHE_SYMBOL "CACHE" NOCACHE_SYMBOL "NOCACHE"
   MAPPING_SYMBOL "MAPPING" TYPESCRIPT_SYMBOL "TYPESCRIPT" ROLES_SYMBOL "ROLES"
   EXTENDS_SYMBOL "EXTENDS" OBJECT_SYMBOL "OBJECT" HIERARCHY_SYMBOL "HIERARCHY"
   INCLUDE_SYMBOL "INCLUDE" INCLUDING_SYMBOL "INCLUDING"
@@ -847,7 +847,7 @@ rest_object_options:
 
 rest_view_cache:
     CACHE_SYMBOL json_number { $$ = cache_seconds($2, @2); }
-  | CACHE_SYMBOL OFF_SYMBOL { $$ = 0; }
+  | NOCACHE_SYMBOL { $$ = 0; }
   ;
 
 rest_view_format:
@@ -2376,7 +2376,7 @@ identifier_keyword:
   | DAEMONS_SYMBOL { $$ = keyword_text(driver, @1); }
   | CURRENT_SYMBOL { $$ = keyword_text(driver, @1); }
   | CACHE_SYMBOL { $$ = keyword_text(driver, @1); }
-  | OFF_SYMBOL { $$ = keyword_text(driver, @1); }
+  | NOCACHE_SYMBOL { $$ = keyword_text(driver, @1); }
   ;
 
 /* An identifier where the rule using it accepts a double quoted string in

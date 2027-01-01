@@ -204,7 +204,7 @@ struct Object_options : public Schema_options {
   std::optional<Result_format> format;
   std::optional<Qualified_name> auth_procedure;
   // CACHE: how long the REST daemon may answer from its cache, in seconds;
-  // 0 for CACHE OFF. REST VIEWs only.
+  // 0 for NOCACHE. REST VIEWs only.
   std::optional<double> cache_ttl;
 };
 
