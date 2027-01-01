@@ -14,13 +14,14 @@ name: MariaDB-Shell-Server-Matrix
 # new series joins the matrix, and one past its end of life leaves it, without
 # a change here.
 #
-# The shell is built once and the suite then runs against each series in turn,
-# in one call of MariaDB-Shell-CI with test_server_versions set: the tests run
-# against MariaDB's own Linux tarball of each release, which
-# Weekly-Server-Update-CI keeps in ~/.cache/ci/released/<version> on the
-# self-hosted runner (scripts/released_servers.py). No server is built. The run's
-# summary has the result for each series, and its test execution artifacts a
-# report for each (test-execution-<version>/report.html).
+# The shell is built once, in one call of MariaDB-Shell-CI with
+# test_server_versions set, and the suite then runs against each series in a
+# job of its own, "Released Servers / Test against MariaDB <version>", so the
+# run shows each series' result at a glance. The tests run against MariaDB's
+# own Linux tarball of each release, which Weekly-Server-Update-CI keeps in
+# ~/.cache/ci/released/<version> on the self-hosted runner
+# (scripts/released_servers.py). No server is built. Each job's artifact,
+# test-execution-<version>, holds its report.html and the failed suites' logs.
 #
 # Weekly, and by hand: on a branch, `gh workflow run server-matrix.yml --ref
 # <branch>` tests that branch, for instance release/candidate before a release.
