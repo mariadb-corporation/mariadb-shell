@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, MariaDB plc.
+ * Copyright (c) 2026, 2027, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -142,6 +142,67 @@ metadata::Rest_object_definition rest_object_definition(
   if (options.options) definition.options = options.options->value;
   definition.metadata = options.metadata;
   return definition;
+}
+
+// What a new REST VIEW gets without a CACHE clause, in seconds
+constexpr double k_default_cache_ttl = 1;
+
+// A new REST VIEW is cached for a second unless the statement says otherwise:
+// with its CACHE clause, in its OPTIONS, or in those of the REST schema or
+// service, which the view inherits.
+void set_cache_ttl(Db_session *session, const Object_options &options,
+                   metadata::Rest_object_definition *definition) {
+  auto ttl = options.cache_ttl;
+  if (!ttl && !metadata::cache_ttl(definition->options) &&
+      !metadata::inherited_cache_ttl(session, definition->rest_schema_id)) {
+    ttl = k_default_cache_ttl;
+  }
+  if (ttl) definition->options = metadata::with_cache_ttl(definition->options, *ttl);
+}
+
+// The cache time is the CACHE clause's to change: new OPTIONS that do not
+// name it keep the one the view has.
+void set_cache_ttl(const Object_options &options,
+                   const metadata::Rest_object &rest_object,
+                   metadata::Rest_object_changes *changes) {
+  auto ttl = options.cache_ttl;
+  if (!ttl && changes->options && !changes->merge_options &&
+      !metadata::cache_ttl(changes->options)) {
+    ttl = metadata::cache_ttl(rest_object.options);
+  }
+  if (!ttl) return;
+  if (!changes->options) changes->merge_options = true;
+  changes->options = metadata::with_cache_ttl(changes->options, *ttl);
+}
+
+// A client without a session has no claim to read its own writes: with a
+// cache it may get the old data for as long as the cache time.
+void note_public_writes(Db_session *session, const metadata::Schema &schema,
+                        const std::string &request_path, Statement_result *r) {
+  if (schema.requires_auth) return;
+  const auto rest_object =
+      metadata::find_rest_object(session, schema.id, request_path);
+  if (!rest_object || rest_object->requires_auth) return;
+  const auto &crud = rest_object->crud_operations;
+  if (std::all_of(crud.begin(), crud.end(),
+                  [](const auto &operation) { return operation == "READ"; })) {
+    return;
+  }
+  const auto own = metadata::cache_ttl(rest_object->options);
+  if (own.value_or(rest_object->inherited_cache_ttl.value_or(0)) <= 0) return;
+
+  r->warnings.push_back(Statement_result::Warning{
+      "note", 0,
+      "The REST VIEW can be written to without authentication and its "
+      "responses are cached: a client may not see its own write until the cache time is "
+      "over. Use NOCACHE, or readOwnWrites in the client."});
+}
+
+void no_cache_of_routines(const Object_options &options) {
+  if (!options.cache_ttl) return;
+  throw std::runtime_error(
+      "The CACHE clause is for REST VIEWs only: a cached call of a routine "
+      "would not run it.");
 }
 
 metadata::Rest_object_changes rest_object_changes(
@@ -805,12 +866,15 @@ void Ddl_executor::do_execute(const Create_rest_view &s, Statement_result *r) {
     return;
   }
 
+  auto definition =
+      rest_object_definition(schema.id, name, s.path, *object_type, s.options);
+  set_cache_ttl(m_session, s.options, &definition);
+
   Mapping_builder builder(m_session, schema_name, name);
-  add_new_rest_object(
-      m_session, replaced, full_path, false,
-      rest_object_definition(schema.id, name, s.path, *object_type, s.options),
-      {builder.view_object(s.class_name, s.crud, s.mapping)}, schema_name, false,
-      r);
+  add_new_rest_object(m_session, replaced, full_path, false, definition,
+                      {builder.view_object(s.class_name, s.crud, s.mapping)},
+                      schema_name, false, r);
+  note_public_writes(m_session, schema, s.path, r);
 
   r->message = "REST VIEW `" + full_path + "` created successfully.";
 }
@@ -819,6 +883,7 @@ void Ddl_executor::do_execute(const Create_rest_routine &s, Statement_result *r)
   const auto type = kind_caption(s.kind);
   const auto full_path = full_schema_path(s.on, s.path);
   set_failure_context("Failed to create the REST " + type + " `" + full_path + "`.");
+  no_cache_of_routines(s.options);
 
   const auto schema = rest_object_schema(s.on);
   const auto [schema_name, name] = database_object_name(s.object, schema);
@@ -855,6 +920,7 @@ void Ddl_executor::do_execute(const Alter_rest_view &s, Statement_result *r) {
   }
 
   auto changes = rest_object_changes(s.options, s.new_path);
+  set_cache_ttl(s.options, *rest_object, &changes);
   auto objects = metadata::get_objects(m_session, rest_object->id);
   const auto old_grants = metadata::grant_statements(
       m_session, rest_object->schema_name, rest_object->name, rest_object->object_type,
@@ -904,6 +970,9 @@ void Ddl_executor::do_execute(const Alter_rest_view &s, Statement_result *r) {
   metadata::update_rest_object(m_session, rest_object->id, changes);
   transaction.commit();
   restorer.keep();
+  if (s.class_def || changes.options || changes.requires_auth) {
+    note_public_writes(m_session, schema, s.new_path.value_or(s.path), r);
+  }
 
   r->affected_items_count = 1;
 }
@@ -912,6 +981,7 @@ void Ddl_executor::do_execute(const Alter_rest_routine &s, Statement_result *r) 
   const auto type = kind_caption(s.kind);
   const auto full_path = full_schema_path(s.on, s.path);
   set_failure_context("Failed to update the REST " + type + " `" + full_path + "`.");
+  no_cache_of_routines(s.options);
 
   const auto schema = rest_object_schema(s.on);
   const auto rest_object = metadata::find_rest_object(m_session, schema.id, s.path);

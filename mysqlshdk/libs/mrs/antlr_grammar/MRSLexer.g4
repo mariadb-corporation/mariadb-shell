@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2023, 2026, Oracle and/or its affiliates.
- * Copyright (c) 2026, MariaDB plc.
+ * Copyright (c) 2026, 2027, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify it under the terms of the
  * GNU General Public License, version 2.0, as published by the Free Software Foundation.
@@ -123,6 +123,8 @@ MANAGEMENT_SYMBOL:  M A N A G E M E N T;
 AVAILABLE_SYMBOL:   A V A I L A B L E;
 REQUIRED_SYMBOL:    R E Q U I R E D;
 ITEMS_SYMBOL:       I T E M S;
+CACHE_SYMBOL:       C A C H E;
+NOCACHE_SYMBOL:     N O C A C H E;
 PER_SYMBOL:         P E R;
 CONTENT_SYMBOL:     C O N T E N T;
 MEDIA_SYMBOL:       M E D I A;

@@ -62,7 +62,8 @@ EXPECT_EQ("""CREATE OR REPLACE REST VIEW /city
         countryId: country_id,
         lastUpdate: last_update
     }
-    AUTHENTICATION REQUIRED;""", show_create("SHOW CREATE REST VIEW /city"))
+    AUTHENTICATION REQUIRED
+    CACHE 1;""", show_create("SHOW CREATE REST VIEW /city"))
 EXPECT_EQ("TABLE", rest_object_column("/city", "object_type"))
 EXPECT_EQ("READ", rest_object_column("/city", "crud_operations"))
 EXPECT_EQ(1, rest_object_column("/city", "requires_auth"))
@@ -146,6 +147,7 @@ full_city = """CREATE OR REPLACE REST VIEW /city
     COMMENT 'The cities'
     MEDIA TYPE 'application/json'
     FORMAT ITEM
+    CACHE 1
     OPTIONS {
         "a": 1
     }
@@ -202,7 +204,8 @@ annotated = """CREATE OR REPLACE REST VIEW /payment
             rentalDate: rental_date
         }
     }
-    AUTHENTICATION REQUIRED;"""
+    AUTHENTICATION REQUIRED
+    CACHE 1;"""
 EXPECT_EQ("REST VIEW `/svc/sakila/payment` created successfully.", rest_info(annotated))
 # payment_date is a DATETIME: its @DATATYPE says nothing and is not written
 EXPECT_EQ(annotated.replace(' @DATATYPE("datetime")', ''), show_create("SHOW CREATE REST VIEW /payment"))
@@ -214,7 +217,7 @@ rest("DROP REST VIEW /payment")
 res = rest("SHOW CREATE REST VIEW /city FORMAT=JSON")
 EXPECT_EQ(["CREATE REST VIEW"], res.get_column_names())
 doc = json.loads(res.fetch_one()[0])
-EXPECT_EQ({"name": "city", "schema_name": "sakila", "request_path": "/city", "object_type": "TABLE", "crud_operations": ["CREATE", "READ", "UPDATE", "DELETE"], "format": "ITEM", "enabled": 0, "requires_auth": False, "items_per_page": 10, "media_type": "application/json", "comments": "The cities", "options": {"a": 1}, "metadata": {"m": [1, 2]}}, {k: doc[k] for k in ["name", "schema_name", "request_path", "object_type", "crud_operations", "format", "enabled", "requires_auth", "items_per_page", "media_type", "comments", "options", "metadata"]})
+EXPECT_EQ({"name": "city", "schema_name": "sakila", "request_path": "/city", "object_type": "TABLE", "crud_operations": ["CREATE", "READ", "UPDATE", "DELETE"], "format": "ITEM", "enabled": 0, "requires_auth": False, "items_per_page": 10, "media_type": "application/json", "comments": "The cities", "options": {"a": 1, "result": {"cacheTimeToLive": 1}}, "metadata": {"m": [1, 2]}}, {k: doc[k] for k in ["name", "schema_name", "request_path", "object_type", "crud_operations", "format", "enabled", "requires_auth", "items_per_page", "media_type", "comments", "options", "metadata"]})
 EXPECT_EQ(rest_object_column("/city", "id"), doc["id"])
 EXPECT_EQ(1, len(doc["data_mappings"]))
 obj = doc["data_mappings"][0]
@@ -298,7 +301,8 @@ EXPECT_EQ("""CREATE OR REPLACE REST VIEW /country
             city: city
         }
     }
-    AUTHENTICATION REQUIRED;""", show_create("SHOW CREATE REST VIEW /country"))
+    AUTHENTICATION REQUIRED
+    CACHE 1;""", show_create("SHOW CREATE REST VIEW /country"))
 EXPECT_EQ("city", metadata_value("SELECT f2.name FROM mariadb_rest_service.data_mapping_reference r JOIN mariadb_rest_service.data_mapping_field f ON f.represents_reference_id = r.id JOIN mariadb_rest_service.data_mapping_field f2 ON f2.id = r.reduce_to_value_of_field_id WHERE f.name = 'cities'"))
 EXPECT_EQ("countryId", metadata_value("SELECT f.name FROM mariadb_rest_service.data_mapping o JOIN mariadb_rest_service.data_mapping_field f ON f.id = o.row_ownership_field_id WHERE o.name = 'SvcSakilaCountry'"))
 EXPECT_EQ([["/city", "DISABLED"], ["/country", "ENABLED"]], rest_rows("SHOW REST VIEWS"))
@@ -342,6 +346,7 @@ EXPECT_EQ("""CREATE OR REPLACE REST VIEW /cities
     ITEMS PER PAGE 20
     COMMENT 'altered'
     MEDIA TYPE 'application/json'
+    CACHE 1
     OPTIONS {
         "x": 1
     }
@@ -358,6 +363,103 @@ EXPECT_IN('OPTIONS {\n        "y": 2\n    }', show_create("SHOW CREATE REST VIEW
 EXPECT_EQ("Select,Insert,Update,Delete", table_privileges("city"))
 EXPECT_THROWS(lambda: rest("ALTER REST VIEW /city DISABLED"), "Failed to update the REST VIEW `/svc/sakila/city`. The given REST VIEW `/svc/sakila/city` could not be found.")
 EXPECT_THROWS(lambda: rest("ALTER REST VIEW /cities ON SERVICE /svc SCHEMA /nope DISABLED"), "Failed to update the REST VIEW `/svc/nope/cities`. The REST schema `/svc/nope` was not found.")
+
+#@<> CACHE: the cache time of a REST VIEW
+def cache_ttl(path):
+    return metadata_value("SELECT JSON_EXTRACT(options, '$.result.cacheTimeToLive') FROM mariadb_rest_service.rest_object WHERE request_path = '%s'" % path)
+
+def cache_clause(path):
+    lines = [line.strip().rstrip(";") for line in show_create("SHOW CREATE REST VIEW " + path).split("\n")]
+    return next((line for line in lines if line.startswith("CACHE ") or line == "NOCACHE"), None)
+
+rest("CREATE REST VIEW /cached AS sakila.language")
+EXPECT_EQ("1", str(cache_ttl("/cached")))
+for clause, stored, shown in [("CACHE 30", "30", "CACHE 30"), ("CACHE .5", "0.5", "CACHE 0.5"), ("CACHE 0.1", "0.1", "CACHE 0.1"), ("CACHE 1e1", "10", "CACHE 10"), ("NOCACHE", "0", "NOCACHE"), ("CACHE 0", "0", "NOCACHE"), ("CACHE 31536000", "31536000", "CACHE 31536000")]:
+    rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language " + clause)
+    EXPECT_EQ(stored, str(cache_ttl("/cached")))
+    EXPECT_EQ(shown, cache_clause("/cached"))
+    # It survives the round trip
+    rest(show_create("SHOW CREATE REST VIEW /cached"))
+    EXPECT_EQ(stored, str(cache_ttl("/cached")))
+
+EXPECT_THROWS(lambda: rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language CACHE 31536001"), "The CACHE time needs to be 0 or between 0.001 and 31536000 seconds")
+EXPECT_THROWS(lambda: rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language CACHE -1"), "Syntax error, unexpected -")
+
+# The OPTIONS may name it instead; the clause wins over them
+rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language OPTIONS {\"result\": {\"cacheTimeToLive\": 7, \"includeLinks\": false}}")
+EXPECT_EQ("7", str(cache_ttl("/cached")))
+EXPECT_IN('    CACHE 7\n    OPTIONS {\n        "result": {\n            "includeLinks": false\n        }\n    };', show_create("SHOW CREATE REST VIEW /cached"))
+rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language CACHE 8 OPTIONS {\"result\": {\"cacheTimeToLive\": 7}}")
+EXPECT_EQ("8", str(cache_ttl("/cached")))
+
+#@<> CACHE: ALTER REST VIEW changes it only with the clause or when the OPTIONS name it
+rest("ALTER REST VIEW /cached COMMENT 'c'")
+EXPECT_EQ("CACHE 8", cache_clause("/cached"))
+rest("ALTER REST VIEW /cached OPTIONS {\"x\": 1}")
+EXPECT_EQ("CACHE 8", cache_clause("/cached"))
+rest("ALTER REST VIEW /cached CACHE 9")
+EXPECT_EQ("CACHE 9", cache_clause("/cached"))
+EXPECT_IN('OPTIONS {\n        "x": 1\n    }', show_create("SHOW CREATE REST VIEW /cached"))
+rest("ALTER REST VIEW /cached NOCACHE MERGE OPTIONS {\"y\": 2}")
+EXPECT_EQ("NOCACHE", cache_clause("/cached"))
+EXPECT_IN('OPTIONS {\n        "x": 1,\n        "y": 2\n    }', show_create("SHOW CREATE REST VIEW /cached"))
+rest("ALTER REST VIEW /cached MERGE OPTIONS {\"result\": {\"cacheTimeToLive\": 4}}")
+EXPECT_EQ("CACHE 4", cache_clause("/cached"))
+
+#@<> CACHE: times in the OPTIONS that are not plain numbers
+for value, clause in [('"60"', "CACHE 60"), ("true", "CACHE 1"), ("null", "NOCACHE"), ("-1", "NOCACHE"), ("0.0001", "NOCACHE")]:
+    rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language OPTIONS {\"result\": {\"cacheTimeToLive\": %s}}" % value)
+    EXPECT_EQ(clause, cache_clause("/cached"))
+    rest("ALTER REST VIEW /cached OPTIONS {\"x\": 1}")
+    EXPECT_EQ(clause, cache_clause("/cached"))
+rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language OPTIONS {\"result\": {\"cacheTimeToLive\": 31536001}}")
+EXPECT_EQ(None, cache_clause("/cached"))
+EXPECT_IN('"cacheTimeToLive": 31536001', show_create("SHOW CREATE REST VIEW /cached"))
+rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language OPTIONS null")
+EXPECT_EQ("CACHE 1", cache_clause("/cached"))
+
+#@<> CACHE: a view that names no time inherits that of the schema or the service
+rest("ALTER REST SCHEMA /sakila MERGE OPTIONS {\"result\": {\"cacheTimeToLive\": 60}}")
+rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language")
+EXPECT_EQ(None, cache_ttl("/cached"))
+EXPECT_EQ(None, cache_clause("/cached"))
+rest(show_create("SHOW CREATE REST VIEW /cached"))
+EXPECT_EQ(None, cache_ttl("/cached"))
+rest("ALTER REST VIEW /cached NOCACHE")
+EXPECT_EQ("NOCACHE", cache_clause("/cached"))
+rest("ALTER REST VIEW /cached MERGE OPTIONS {\"result\": {\"cacheTimeToLive\": null}}")
+EXPECT_EQ(None, cache_clause("/cached"))
+rest("ALTER REST SCHEMA /sakila MERGE OPTIONS {\"result\": null}")
+# The schema names none: the time of the service, unless the schema's is null
+rest("ALTER REST SERVICE /svc MERGE OPTIONS {\"result\": {\"cacheTimeToLive\": 60}}")
+rest("ALTER REST SCHEMA /sakila MERGE OPTIONS {\"result\": {\"includeLinks\": false}}")
+EXPECT_EQ(None, cache_clause("/cached"))
+rest("ALTER REST SCHEMA /sakila OPTIONS {\"result\": {\"cacheTimeToLive\": null}}")
+rest("CREATE OR REPLACE REST VIEW /cached AS sakila.language")
+EXPECT_EQ(None, cache_ttl("/cached"))
+rest("ALTER REST SCHEMA /sakila OPTIONS {}")
+rest("ALTER REST SERVICE /svc MERGE OPTIONS {\"result\": null}")
+# Nothing to inherit any more: it is not cached
+EXPECT_EQ("NOCACHE", cache_clause("/cached"))
+rest("ALTER REST SERVICE /svc MERGE OPTIONS {\"result\": {\"cacheTimeToLive\": 60}}")
+EXPECT_EQ(None, cache_clause("/cached"))
+rest("ALTER REST SERVICE /svc MERGE OPTIONS {\"result\": null}")
+
+#@<> CACHE: a note when clients without a session can write
+def cache_notes(statement):
+    return [w for w in rest(statement).get_warnings() if "readOwnWrites" in str(w)]
+
+EXPECT_EQ(0, len(cache_notes("CREATE OR REPLACE REST VIEW /cached AS sakila.language AUTHENTICATION NOT REQUIRED")))
+EXPECT_EQ(0, len(cache_notes("CREATE OR REPLACE REST VIEW /cached AS sakila.language @INSERT")))
+EXPECT_EQ(0, len(cache_notes("CREATE OR REPLACE REST VIEW /cached AS sakila.language @INSERT AUTHENTICATION NOT REQUIRED NOCACHE")))
+rest("ALTER REST SCHEMA /sakila AUTHENTICATION NOT REQUIRED")
+EXPECT_EQ(1, len(cache_notes("CREATE OR REPLACE REST VIEW /cached AS sakila.language @INSERT AUTHENTICATION NOT REQUIRED")))
+EXPECT_EQ(0, len(cache_notes("ALTER REST VIEW /cached COMMENT 'c'")))
+EXPECT_EQ(1, len(cache_notes("ALTER REST VIEW /cached CACHE 5")))
+rest("ALTER REST SCHEMA /sakila AUTHENTICATION REQUIRED")
+EXPECT_EQ(0, len(cache_notes("ALTER REST VIEW /cached CACHE 5")))
+rest("ALTER REST SCHEMA /sakila AUTHENTICATION NOT REQUIRED")
+rest("DROP REST VIEW /cached")
 
 #@<> ALTER REST VIEW: CLASS without a mapping renames the object and keeps the fields
 res = rest("ALTER REST VIEW /cities CLASS Cities2 @INSERT")
@@ -384,6 +486,7 @@ EXPECT_EQ("""CREATE OR REPLACE REST VIEW /cities
     ITEMS PER PAGE 20
     COMMENT 'altered'
     MEDIA TYPE 'application/json'
+    CACHE 1
     OPTIONS {
         "y": 2
     }
@@ -500,6 +603,10 @@ EXPECT_EQ("REST PROCEDURE `/svc/sakila/filmInStock` created successfully.", rest
 EXPECT_EQ(procedure_id, rest_object_column("/filmInStock", "id"))
 EXPECT_EQ(film_in_stock, show_create("SHOW CREATE REST PROCEDURE /filmInStock"))
 EXPECT_EQ("Execute", routine_privileges("film_in_stock", "PROCEDURE"))
+
+#@<> CACHE is for REST VIEWs only
+EXPECT_THROWS(lambda: rest("CREATE OR REPLACE REST PROCEDURE /filmInStock AS sakila.film_in_stock CACHE 1"), "The CACHE clause is for REST VIEWs only")
+EXPECT_THROWS(lambda: rest("ALTER REST PROCEDURE /filmInStock NOCACHE"), "The CACHE clause is for REST VIEWs only")
 
 #@<> SHOW CREATE REST PROCEDURE FORMAT=JSON
 doc = json.loads(show_create("SHOW CREATE REST PROCEDURE /filmInStock FORMAT=JSON"))

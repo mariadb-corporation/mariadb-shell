@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, MariaDB plc.
+ * Copyright (c) 2026, 2027, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -95,6 +95,7 @@ using Privilege_list = std::vector<Privilege>;
 #include <limits>
 #include <system_error>
 
+#include "mysqlshdk/libs/mrs/json.h"
 #include "mysqlshdk/libs/mrs/parser_driver.h"
 #include "mysqlshdk/libs/mrs/strings.h"
 
@@ -129,6 +130,9 @@ std::string daemon_id(const std::string &text, const Parser::location_type &loc)
 // passed on as the largest one, which the server refuses like any other
 // out-of-range value.
 int64_t items_per_page(const std::string &digits);
+
+// The seconds of a CACHE clause.
+double cache_seconds(const std::string &number, const Parser::location_type &loc);
 
 // A SHOW CREATE statement with the format of its FORMAT=<name> clause.
 template <typename T>
@@ -193,6 +197,7 @@ Statement make_statement(T &&value, const Parser::location_type &loc) {
   MARIADB_SYMBOL "MARIADB" USERS_SYMBOL "USERS" ALLOW_SYMBOL "ALLOW"
   REGISTER_SYMBOL "REGISTER" CLASS_SYMBOL "CLASS"
   DEVELOPMENT_SYMBOL "DEVELOPMENT" SCRIPTS_SYMBOL "SCRIPTS"
+  CACHE_SYMBOL "CACHE" NOCACHE_SYMBOL "NOCACHE"
   MAPPING_SYMBOL "MAPPING" TYPESCRIPT_SYMBOL "TYPESCRIPT" ROLES_SYMBOL "ROLES"
   EXTENDS_SYMBOL "EXTENDS" OBJECT_SYMBOL "OBJECT" HIERARCHY_SYMBOL "HIERARCHY"
   INCLUDE_SYMBOL "INCLUDE" INCLUDING_SYMBOL "INCLUDING"
@@ -321,6 +326,7 @@ Statement make_statement(T &&value, const Parser::location_type &loc) {
 %nterm <Enabled_state> enabled_disabled_private
 %nterm <bool> authentication_required
 %nterm <int64_t> items_per_page
+%nterm <double> rest_view_cache
 %nterm <Json_options> json_options
 %nterm <std::string> metadata comments
 %nterm <Text_or_default> quoted_text_or_default
@@ -835,6 +841,13 @@ rest_object_options:
     { $$ = std::move($1); $$.format = $2; }
   | rest_object_options AUTHENTICATION_SYMBOL PROCEDURE_SYMBOL qualified_identifier
     { $$ = std::move($1); $$.auth_procedure = std::move($4); }
+  | rest_object_options rest_view_cache
+    { $$ = std::move($1); $$.cache_ttl = $2; }
+  ;
+
+rest_view_cache:
+    CACHE_SYMBOL json_number { $$ = cache_seconds($2, @2); }
+  | NOCACHE_SYMBOL { $$ = 0; }
   ;
 
 rest_view_format:
@@ -2362,6 +2375,8 @@ identifier_keyword:
   | DAEMON_SYMBOL { $$ = keyword_text(driver, @1); }
   | DAEMONS_SYMBOL { $$ = keyword_text(driver, @1); }
   | CURRENT_SYMBOL { $$ = keyword_text(driver, @1); }
+  | CACHE_SYMBOL { $$ = keyword_text(driver, @1); }
+  | NOCACHE_SYMBOL { $$ = keyword_text(driver, @1); }
   ;
 
 /* An identifier where the rule using it accepts a double quoted string in
@@ -2423,6 +2438,17 @@ int64_t items_per_page(const std::string &digits) {
     return std::numeric_limits<int64_t>::max();
   }
   return value;
+}
+
+double cache_seconds(const std::string &number, const Parser::location_type &loc) {
+  const auto seconds = json::Value::number(number).as_double();
+  if (seconds != 0 &&
+      !(seconds >= k_min_cache_ttl && seconds <= k_max_cache_ttl)) {
+    throw Parser::syntax_error(
+        loc, "The CACHE time needs to be 0 or between 0.001 and " +
+                 std::to_string(k_max_cache_ttl) + " seconds");
+  }
+  return seconds;
 }
 
 std::string daemon_id(const std::string &text, const Parser::location_type &loc) {

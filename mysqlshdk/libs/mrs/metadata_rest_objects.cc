@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, MariaDB plc.
+ * Copyright (c) 2026, 2027, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -30,6 +30,7 @@
 #include <set>
 #include <stdexcept>
 
+#include "mysqlshdk/libs/mrs/ast.h"
 #include "mysqlshdk/libs/mrs/lexer.h"
 #include "mysqlshdk/libs/mrs/strings.h"
 
@@ -44,8 +45,22 @@ bool is_routine_type(std::string_view object_type) {
   return object_type == "PROCEDURE" || object_type == "FUNCTION";
 }
 
+// The cache time a REST object inherits: the REST daemon takes the option of
+// the service unless the REST schema names it. A null turns the cache off.
+const std::string k_inherited_cache_ttl = R"(
+    CASE WHEN JSON_EXISTS(sc.options, '$.result.cacheTimeToLive')
+        THEN COALESCE(JSON_VALUE(sc.options, '$.result.cacheTimeToLive'), 0)
+        WHEN JSON_EXISTS(se.options, '$.result.cacheTimeToLive')
+        THEN COALESCE(JSON_VALUE(se.options, '$.result.cacheTimeToLive'), 0)
+    END AS inherited_cache_ttl)";
+
+std::optional<double> inherited_cache_ttl_from_row(const Db_row &row) {
+  const auto &ttl = row["inherited_cache_ttl"];
+  return ttl.is_null() ? std::nullopt : std::optional(ttl.as_double());
+}
+
 // The column list of the rest_object queries.
-const char *k_rest_object_select = R"(
+const std::string k_rest_object_select = R"(
 SELECT o.id, o.rest_schema_id, o.name, o.request_path,
     o.requires_auth, o.enabled, o.object_type,
     o.items_per_page, o.comments,
@@ -55,7 +70,7 @@ SELECT o.id, o.rest_schema_id, o.name, o.request_path,
     o.media_type, o.auto_detect_media_type,
     o.auth_stored_procedure, o.options,
     o.metadata, o.internal,
-    se.id AS service_id, sc.name AS schema_name
+    se.id AS service_id, sc.name AS schema_name,)" + k_inherited_cache_ttl + R"(
 FROM `{metadata_schema}`.`rest_object` o
     LEFT OUTER JOIN `{metadata_schema}`.`rest_schema` sc
         ON sc.id = o.rest_schema_id
@@ -92,6 +107,7 @@ Rest_object rest_object_from_row(const Db_row &row) {
   o.comments = row["comments"].as_optional_string();
   o.options = row["options"].as_optional_string();
   o.metadata = row["metadata"].as_optional_string();
+  o.inherited_cache_ttl = inherited_cache_ttl_from_row(row);
   return o;
 }
 
@@ -570,6 +586,28 @@ bool is_empty_json_object(const std::string &text) {
   return doc && doc->is_object() && doc->as_object().empty();
 }
 
+// The CACHE clause of a REST VIEW, whose time leaves the options. Without a
+// time of its own the view is not cached, which CREATE REST VIEW needs to be
+// told, or inherits one, which it leaves alone when there is no clause. A time
+// too long for the clause stays in the options.
+std::optional<std::string> take_cache_clause(const Rest_object &rest_object,
+                                             std::optional<std::string> *options) {
+  const auto ttl = cache_ttl(*options);
+  if (!ttl) {
+    if (rest_object.inherited_cache_ttl) return std::nullopt;
+    return "NOCACHE";
+  }
+  if (*ttl > ast::k_max_cache_ttl) return std::nullopt;
+
+  auto doc = json::parse(**options);
+  auto *result = doc.get("result");
+  result->remove("cacheTimeToLive");
+  if (result->as_object().empty()) doc.remove("result");
+  *options = doc.dump();
+  return *ttl >= ast::k_min_cache_ttl ? "CACHE " + json::Value(*ttl).dump()
+                                      : "NOCACHE";
+}
+
 }  // namespace
 
 // -- rest_object rows -----------------------------------------------------------
@@ -710,6 +748,40 @@ std::optional<std::string> options_after(Db_session *session,
               {Value(*rest_object.options), Value(*changes.options)})
       .first()["options"]
       .as_string();
+}
+
+std::optional<double> cache_ttl(const std::optional<std::string> &options) {
+  const auto doc = json::try_parse(options.value_or(""));
+  const auto *result = doc ? doc->get("result") : nullptr;
+  const auto *ttl = result ? result->get("cacheTimeToLive") : nullptr;
+  if (!ttl) return std::nullopt;
+  return ttl->as_double();
+}
+
+std::string with_cache_ttl(const std::optional<std::string> &options,
+                           double seconds) {
+  auto doc = options ? json::parse(*options) : json::Value::object();
+  if (doc.is_null()) doc = json::Value::object();
+  if (!doc.is_object()) {
+    throw std::runtime_error(
+        "The OPTIONS need to be a JSON object to hold the CACHE time.");
+  }
+  const auto *result = doc.get("result");
+  if (!result || !result->is_object()) doc.set("result", json::Value::object());
+  doc.get("result")->set("cacheTimeToLive", json::Value(seconds));
+  return doc.dump();
+}
+
+std::optional<double> inherited_cache_ttl(Db_session *session,
+                                          const Id &schema_id) {
+  const auto result = session->query(
+      "SELECT" + k_inherited_cache_ttl + " FROM " +
+          sql::metadata_table("rest_schema") + " sc JOIN " +
+          sql::metadata_table("service") +
+          " se ON se.id = sc.service_id WHERE sc.id = ?",
+      {Value::id(schema_id)});
+  return result.empty() ? std::nullopt
+                        : inherited_cache_ttl_from_row(result.first());
 }
 
 void delete_rest_object(Db_session *session, const Id &id,
@@ -1029,8 +1101,14 @@ std::string rest_object_create_statement(Db_session *session,
   if (rest_object.auth_stored_procedure && !rest_object.auth_stored_procedure->empty()) {
     lines.push_back("    AUTHENTICATION PROCEDURE " + *rest_object.auth_stored_procedure);
   }
-  if (rest_object.options && !is_empty_json_object(*rest_object.options)) {
-    lines.push_back(format_json_entry("OPTIONS", rest_object.options));
+  auto options = rest_object.options;
+  if (object_type == "VIEW") {
+    if (auto cache = take_cache_clause(rest_object, &options)) {
+      lines.push_back("    " + *cache);
+    }
+  }
+  if (options && !is_empty_json_object(*options)) {
+    lines.push_back(format_json_entry("OPTIONS", options));
   }
   if (rest_object.metadata && !is_empty_json_object(*rest_object.metadata)) {
     lines.push_back(format_json_entry("METADATA", rest_object.metadata));

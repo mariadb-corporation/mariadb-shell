@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, MariaDB plc.
+ * Copyright (c) 2026, 2027, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -68,6 +68,9 @@ struct Rest_object {
   std::optional<std::string> comments;
   std::optional<std::string> options;
   std::optional<std::string> metadata;
+  // The cache time the REST daemon takes from the options of the REST schema
+  // or service when the options of the object hold none
+  std::optional<double> inherited_cache_ttl;
 
   bool is_routine() const {
     return object_type == "PROCEDURE" || object_type == "FUNCTION";
@@ -249,6 +252,25 @@ Id add_rest_object(Db_session *session, const Rest_object_definition &definition
 void replace_rest_object(Db_session *session, const Id &id,
                          const Rest_object_definition &definition,
                          const std::vector<Data_mapping> &objects);
+
+// -- The response cache -----------------------------------------------------
+//
+// The option result.cacheTimeToLive: how many seconds the REST daemon may
+// answer from its cache. The CACHE clause of a REST VIEW sets it; 0 is off.
+// Where the options of an object do not hold it, the daemon takes it from
+// those of the REST schema, then the service.
+
+// The cache time of an options document, if it names one: what is not a number
+// above 0 turns the cache off.
+std::optional<double> cache_ttl(const std::optional<std::string> &options);
+
+// The options document with the cache time set.
+std::string with_cache_ttl(const std::optional<std::string> &options,
+                           double seconds);
+
+// The cache time a new object of the REST schema inherits.
+std::optional<double> inherited_cache_ttl(Db_session *session,
+                                          const Id &schema_id);
 
 struct Rest_object_changes {
   std::optional<std::string> request_path;

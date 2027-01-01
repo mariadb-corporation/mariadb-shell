@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2023, 2025, Oracle and/or its affiliates.
- * Copyright (c) 2026, MariaDB plc.
+ * Copyright (c) 2026, 2027, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify it under the terms of the
  * GNU General Public License, version 2.0, as published by the Free Software Foundation.
@@ -314,7 +314,19 @@ restObjectOptions: (
         | restViewMediaType
         | restViewFormat
         | restViewAuthenticationProcedure
+        | restViewCache
     )+
+;
+
+restViewCache:
+    CACHE_SYMBOL cacheSeconds
+    | NOCACHE_SYMBOL
+;
+
+cacheSeconds:
+    INT_NUMBER
+    | DECIMAL_NUMBER
+    | FLOAT_NUMBER
 ;
 
 restViewMediaType:
@@ -1314,6 +1326,8 @@ identifierKeyword:
     | DAEMON_SYMBOL
     | DAEMONS_SYMBOL
     | CURRENT_SYMBOL
+    | CACHE_SYMBOL
+    | NOCACHE_SYMBOL
 ;
 
 identifierList: // ident_string_list in sql_yacc.yy.

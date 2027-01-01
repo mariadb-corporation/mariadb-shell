@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, MariaDB plc.
+ * Copyright (c) 2026, 2027, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -373,6 +373,33 @@ TEST(Mrs_parser, rest_schema_statements) {
   }
 }
 
+TEST(Mrs_parser, cache_clause) {
+  const auto ttl = [](const std::string &clause) {
+    return parse_as<Create_rest_view>("CREATE REST VIEW /v AS s.v " + clause)
+        .options.cache_ttl;
+  };
+  EXPECT_FALSE(ttl("").has_value());
+  EXPECT_EQ(0, ttl("NOCACHE").value());
+  EXPECT_EQ(0, ttl("cache 0").value());
+  EXPECT_EQ(30, ttl("CACHE 30").value());
+  EXPECT_EQ(0.5, ttl("CACHE .5 COMMENT 'c'").value());
+  EXPECT_EQ(31536000, ttl("CACHE 31536000").value());
+  EXPECT_THROW(ttl("CACHE"), Parse_error);
+  EXPECT_THROW(ttl("CACHE -1"), Parse_error);
+  EXPECT_THROW(ttl("CACHE 31536001"), Parse_error);
+  EXPECT_THROW(ttl("CACHE 1e999"), Parse_error);
+  EXPECT_EQ(0.001, ttl("CACHE 0.001").value());
+  EXPECT_THROW(ttl("CACHE 0.0005"), Parse_error);
+
+  // Both words stay names
+  const auto &s = parse_as<Create_rest_view>(
+      "CREATE REST VIEW /cache AS cache.nocache CLASS cache NOCACHE");
+  EXPECT_EQ("cache", *s.object.schema);
+  EXPECT_EQ("nocache", s.object.name);
+  EXPECT_EQ("cache", *s.class_name);
+  EXPECT_EQ(0, s.options.cache_ttl.value());
+}
+
 TEST(Mrs_parser, create_rest_view_with_data_mapping) {
   const auto &s = parse_as<Create_rest_view>(R"sql(
     CREATE OR REPLACE REST DATA MAPPING VIEW /city
@@ -392,7 +419,8 @@ TEST(Mrs_parser, create_rest_view_with_data_mapping) {
     }
     ENABLED AUTHENTICATION REQUIRED ITEMS PER PAGE 25
     COMMENT "The sakila.city table" MEDIA TYPE "Test" FORMAT FEED
-    AUTHENTICATION PROCEDURE sakila.auth_proc)sql");
+    AUTHENTICATION PROCEDURE sakila.auth_proc CACHE 2.5)sql");
+  EXPECT_EQ(2.5, s.options.cache_ttl.value());
   EXPECT_TRUE(s.flags.or_replace);
   EXPECT_EQ("/city", s.path);
   EXPECT_EQ("/myTestService", s.on->service->path);

@@ -145,7 +145,10 @@ ITEMS PER PAGE 25
 COMMENT "The sakila.country table"
 MEDIA TYPE "Test"
 FORMAT FEED
-AUTHENTICATION PROCEDURE sakila.auth_proc;
+AUTHENTICATION PROCEDURE sakila.auth_proc
+CACHE 2.5;
+
+ALTER REST VIEW /country NOCACHE;
 
 CREATE OR REPLACE REST DATA MAPPING VIEW /actor
 AS `sakila`.`actor` CLASS MyServiceSakilaActor {
