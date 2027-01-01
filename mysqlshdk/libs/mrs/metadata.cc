@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, MariaDB plc.
+ * Copyright (c) 2026, 2027, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -924,7 +924,7 @@ void set_schema_columns(Statement *statement, const std::string &name,
   statement->set("name", name);
   statement->set("requires_auth", definition.requires_auth.value_or(false));
   statement->set("enabled", definition.enabled.value_or(1));
-  statement->set("items_per_page", definition.items_per_page.value_or(25));
+  statement->set("items_per_page", definition.items_per_page.value_or(k_default_items_per_page));
   statement->set("comments", definition.comments.value_or(""));
   statement->set("options", definition.options);
   statement->set("metadata", definition.metadata);
@@ -1032,7 +1032,7 @@ std::string schema_create_statement(Db_session *session, const Schema &schema,
   }
   output += schema.requires_auth ? "\n    AUTHENTICATION REQUIRED"
                                  : "\n    AUTHENTICATION NOT REQUIRED";
-  if (schema.items_per_page && *schema.items_per_page != 25) {
+  if (schema.items_per_page && *schema.items_per_page != k_default_items_per_page) {
     output += "\n    ITEMS PER PAGE " + std::to_string(*schema.items_per_page);
   }
   if (schema.comments && !schema.comments->empty()) {

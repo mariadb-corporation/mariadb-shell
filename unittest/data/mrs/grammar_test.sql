@@ -150,6 +150,8 @@ CACHE 2.5;
 
 ALTER REST VIEW /country NOCACHE;
 
+ALTER REST VIEW /country ITEMS PER PAGE DEFAULT;
+
 CREATE OR REPLACE REST DATA MAPPING VIEW /actor
 AS `sakila`.`actor` CLASS MyServiceSakilaActor {
     actorId: actor_id @SORTABLE,

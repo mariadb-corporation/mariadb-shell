@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, MariaDB plc.
+ * Copyright (c) 2026, 2027, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -108,6 +108,9 @@ void Ddl_executor::do_execute(const Alter_rest_schema &s, Statement_result *r) {
   changes.requires_auth = s.options.requires_auth;
   if (s.options.enabled) changes.enabled = static_cast<int>(*s.options.enabled);
   changes.items_per_page = s.options.items_per_page;
+  if (s.options.default_items_per_page) {
+    changes.items_per_page = metadata::k_default_items_per_page;
+  }
   changes.comments = s.options.comments;
   if (s.options.options) {
     changes.options = s.options.options->value;

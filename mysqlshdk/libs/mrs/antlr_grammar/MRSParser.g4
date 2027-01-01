@@ -140,7 +140,10 @@ authenticationRequired:
 ;
 
 itemsPerPage:
-    ITEMS_SYMBOL PER_SYMBOL PAGE_SYMBOL itemsPerPageNumber
+    ITEMS_SYMBOL PER_SYMBOL PAGE_SYMBOL (
+        itemsPerPageNumber
+        | DEFAULT_SYMBOL
+    )
 ;
 
 itemsPerPageNumber:

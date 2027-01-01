@@ -212,6 +212,7 @@ metadata::Rest_object_changes rest_object_changes(
   if (options.enabled) changes.enabled = static_cast<int>(*options.enabled);
   changes.requires_auth = options.requires_auth;
   changes.items_per_page = options.items_per_page;
+  changes.inherit_items_per_page = options.default_items_per_page;
   if (options.format) changes.format = format_caption(*options.format);
   changes.comments = options.comments;
   changes.media_type = options.media_type;

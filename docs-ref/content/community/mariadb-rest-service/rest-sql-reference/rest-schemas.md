@@ -97,7 +97,10 @@ The `itemsPerPage` option specifies the default number of items returned for que
 
 ```antlr
 itemsPerPage:
-    ITEMS PER PAGE itemsPerPageNumber
+    ITEMS PER PAGE (
+        itemsPerPageNumber
+        | DEFAULT
+    )
 ;
 ```
 
@@ -105,7 +108,9 @@ itemsPerPage:
 
 ![Railroad diagram of itemsPerPage](../../../.gitbook/assets/mariadb-rest-service/sql/itemsPerPage.svg)
 
-You can also specify the number of items per page for each REST object individually.
+A REST schema without the option returns 25 items per page.
+
+You can also specify the number of items per page for each REST object individually. Leave the option out to use the page size of the REST schema. `ITEMS PER PAGE DEFAULT` in an `ALTER` statement takes a REST object back to the page size of its REST schema, and a REST schema back to 25.
 
 ### REST Schema JSON Options
 

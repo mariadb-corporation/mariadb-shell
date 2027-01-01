@@ -68,6 +68,8 @@ struct Rest_object {
   std::optional<std::string> comments;
   std::optional<std::string> options;
   std::optional<std::string> metadata;
+  // The page size the object has without one of its own
+  int64_t schema_items_per_page = k_default_items_per_page;
   // The cache time the REST daemon takes from the options of the REST schema
   // or service when the options of the object hold none
   std::optional<double> inherited_cache_ttl;
@@ -277,6 +279,7 @@ struct Rest_object_changes {
   std::optional<int> enabled;
   std::optional<bool> requires_auth;
   std::optional<int64_t> items_per_page;
+  bool inherit_items_per_page = false;  // back to that of the REST schema
   std::optional<std::string> format;
   std::optional<std::string> comments;
   std::optional<std::string> media_type;

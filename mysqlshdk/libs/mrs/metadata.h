@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026, MariaDB plc.
+ * Copyright (c) 2026, 2027, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -365,6 +365,9 @@ Id add_schema(Db_session *session, const Schema_definition &definition);
 // schema has REST objects.
 void replace_schema(Db_session *session, const Schema &schema,
                     const Schema_definition &definition);
+
+// The page size of a REST schema that names none
+inline constexpr int64_t k_default_items_per_page = 25;
 
 struct Schema_changes {
   std::optional<Id> service_id;

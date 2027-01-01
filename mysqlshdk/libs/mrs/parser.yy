@@ -325,7 +325,7 @@ Statement make_statement(T &&value, const Parser::location_type &loc) {
 %nterm <bool> enabled_disabled published_unpublished
 %nterm <Enabled_state> enabled_disabled_private
 %nterm <bool> authentication_required
-%nterm <int64_t> items_per_page
+%nterm <std::optional<int64_t>> items_per_page
 %nterm <double> rest_view_cache
 %nterm <Json_options> json_options
 %nterm <std::string> metadata comments
@@ -548,6 +548,7 @@ authentication_required:
 items_per_page:
     ITEMS_SYMBOL PER_SYMBOL PAGE_SYMBOL INT_NUMBER
     { $$ = items_per_page($4); }
+  | ITEMS_SYMBOL PER_SYMBOL PAGE_SYMBOL DEFAULT_SYMBOL { $$ = std::nullopt; }
   ;
 
 service_schema_selector:
@@ -771,7 +772,11 @@ rest_schema_options:
   | rest_schema_options authentication_required
     { $$ = std::move($1); $$.requires_auth = $2; }
   | rest_schema_options items_per_page
-    { $$ = std::move($1); $$.items_per_page = $2; }
+    {
+      $$ = std::move($1);
+      $$.items_per_page = $2;
+      $$.default_items_per_page = !$2;
+    }
   | rest_schema_options json_options
     { $$ = std::move($1); $$.options = std::move($2); }
   | rest_schema_options comments
@@ -826,7 +831,11 @@ rest_object_options:
   | rest_object_options authentication_required
     { $$ = std::move($1); $$.requires_auth = $2; }
   | rest_object_options items_per_page
-    { $$ = std::move($1); $$.items_per_page = $2; }
+    {
+      $$ = std::move($1);
+      $$.items_per_page = $2;
+      $$.default_items_per_page = !$2;
+    }
   | rest_object_options json_options
     { $$ = std::move($1); $$.options = std::move($2); }
   | rest_object_options comments
