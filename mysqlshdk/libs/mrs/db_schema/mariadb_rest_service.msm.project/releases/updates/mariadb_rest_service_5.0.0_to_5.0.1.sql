@@ -95,13 +95,10 @@ DELIMITER ;
 -- -----------------------------------------------------------------------------
 -- TABLE changes and DROP statements
 -- #############################################################################
-
 -- msm.editSchema: modify_column data_mapping options
 ALTER TABLE `data_mapping` MODIFY COLUMN `options` JSON COMMENT 'Holds JSON-Relational Duality View options for INSERT, UPDATE, DELETE and CHECK, e.g. { dualityViewInsert: true, dualityViewUpdate: true, dualityViewDelete: false, dualityViewNoCheck: false }';
 -- msm.editSchema: modify_column data_mapping_reference options
 ALTER TABLE `data_mapping_reference` MODIFY COLUMN `options` JSON COMMENT 'Holds JSON-Relational Duality View options for INSERT, UPDATE, DELETE and CHECK, e.g. { dualityViewInsert: true, dualityViewUpdate: true, dualityViewDelete: false, dualityViewNoCheck: false }';
-
-
 -- #############################################################################
 -- MSM Section 260: Removal of PROCEDUREs and FUNCTIONs
 -- -----------------------------------------------------------------------------
