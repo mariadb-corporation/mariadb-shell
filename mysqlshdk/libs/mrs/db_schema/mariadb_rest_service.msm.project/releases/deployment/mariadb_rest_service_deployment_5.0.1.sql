@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2025, Oracle and/or its affiliates.
- * Copyright (c) 2026, MariaDB plc.
+ * Copyright (c) 2026, 2027, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -82,6 +82,10 @@ CREATE PROCEDURE `msm_update_5.0.0_to_5.0.1`()
 SQL SECURITY INVOKER
 BEGIN
     -- ### MSM-UPDATE-STEP-START 5.0.0 5.0.1
+    -- msm.editSchema: modify_column data_mapping options
+    ALTER TABLE `data_mapping` MODIFY COLUMN `options` JSON COMMENT 'Holds JSON-Relational Duality View options for INSERT, UPDATE, DELETE and CHECK, e.g. { dualityViewInsert: true, dualityViewUpdate: true, dualityViewDelete: false, dualityViewNoCheck: false }';
+    -- msm.editSchema: modify_column data_mapping_reference options
+    ALTER TABLE `data_mapping_reference` MODIFY COLUMN `options` JSON COMMENT 'Holds JSON-Relational Duality View options for INSERT, UPDATE, DELETE and CHECK, e.g. { dualityViewInsert: true, dualityViewUpdate: true, dualityViewDelete: false, dualityViewNoCheck: false }';
     -- ### MSM-UPDATE-STEP-END 5.0.0 5.0.1
 END%%
 
@@ -736,7 +740,7 @@ BEGIN
       `kind` ENUM('RESULT', 'PARAMETERS', 'INTERFACE') NOT NULL DEFAULT 'RESULT',
       `position` INT NOT NULL DEFAULT 0,
       `row_ownership_field_id` UUID NULL,
-      `options` JSON NULL COMMENT 'Holds data mapping view options for INSERT, UPDATE, DELETE and CHECK, e.g. { dataMappingViewInsert: true, dataMappingViewUpdate: true, dataMappingViewDelete: false, dataMappingViewNoCheck: false }',
+      `options` JSON COMMENT 'Holds JSON-Relational Duality View options for INSERT, UPDATE, DELETE and CHECK, e.g. { dualityViewInsert: true, dualityViewUpdate: true, dualityViewDelete: false, dualityViewNoCheck: false }',
       `sdk_options` JSON NULL,
       `comments` VARCHAR(512) NULL,
       PRIMARY KEY (`id`),
@@ -759,7 +763,7 @@ BEGIN
       `row_ownership_field_id` UUID NULL,
       `reference_mapping` JSON NOT NULL COMMENT 'Holds all column mappings of the FK, {kind:\"n:1\", constraint: \"constraint_name\", referenced_schema: \"schema_name\", referenced_table: \"table_name\", column_mapping: [{\"column_name\": \"referenced_column_name\"}, \"to_many\": true, \"id_generation\": \"auto_increment\"}. \"id_generation\" can be undefined or \"auto_increment\" for tables using AUTO_INCREMENT or \"reverse_uuid\" for tables using BINARY(16) for the primary key.',
       `unnest` BIT(1) NOT NULL DEFAULT 0 COMMENT 'If set to TRUE, the properties will be directly added to the parent',
-      `options` JSON NULL COMMENT 'Holds data mapping view options for INSERT, UPDATE, DELETE and CHECK, e.g. { dataMappingViewInsert: true, dataMappingViewUpdate: true, dataMappingViewDelete: false, dataMappingViewNoCheck: false }',
+      `options` JSON COMMENT 'Holds JSON-Relational Duality View options for INSERT, UPDATE, DELETE and CHECK, e.g. { dualityViewInsert: true, dualityViewUpdate: true, dualityViewDelete: false, dualityViewNoCheck: false }',
       `sdk_options` JSON NULL,
       `comments` VARCHAR(512) NULL,
       PRIMARY KEY (`id`),
@@ -912,20 +916,20 @@ BEGIN
     ALTER TABLE `service`
       ADD CONSTRAINT in_development_developers_check CHECK(
         JSON_SCHEMA_VALID('{
-        "id": "https://mariadb.com/mrs/service/in_development",
-        "type": "object",
-        "properties": {
-            "developers": {
-                "type": "array",
-                "items": {
-                    "type": "string"
-                },
-                "minItems": 1,
-                "uniqueItems": true
-            }
-        },
-        "required": [ "developers" ]
-        }', in_development)
+    "id": "https://mariadb.com/mrs/service/in_development",
+    "type": "object",
+    "properties": {
+        "developers": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+        }
+    },
+    "required": [ "developers" ]
+    }', in_development)
     );
 
     -- Ensure roles associated to a service are deleted in order when that service is deleted.
@@ -5229,7 +5233,7 @@ SELECT 'schema_definition', 'msm-catalog/1',
 '{
   "format": "msm-catalog/1",
   "schema": "mariadb_rest_service",
-  "source_hash": "sha256:8042ce3db6e2bee47454e61f12dac697543a0d97bfef70ad709b0de549ae806f",
+  "source_hash": "sha256:0eacfacc827eae16419933c278e6360c78bd249ea40632c2784aead95fceec7b",
   "options": {"charset": "utf8mb4", "collation": "utf8mb4_uca1400_nopad_ai_ci"},
   "tables": [
     {
@@ -5716,7 +5720,7 @@ SELECT 'schema_definition', 'msm-catalog/1',
       "checks": [
         {
           "name": "in_development_developers_check",
-          "expression": "JSON_SCHEMA_VALID(\'{ \\"id\\": \\"https://mariadb.com/mrs/service/in_development\\", \\"type\\": \\"object\\", \\"properties\\": { \\"developers\\": { \\"type\\": \\"array\\", \\"items\\": { \\"type\\": \\"string\\" }, \\"minItems\\": 1, \\"uniqueItems\\": true } }, \\"required\\": [ \\"developers\\" ] }\', in_development)",
+          "expression": "JSON_SCHEMA_VALID(\'{\\n    \\"id\\": \\"https://mariadb.com/mrs/service/in_development\\",\\n    \\"type\\": \\"object\\",\\n    \\"properties\\": {\\n        \\"developers\\": {\\n            \\"type\\": \\"array\\",\\n            \\"items\\": {\\n                \\"type\\": \\"string\\"\\n            },\\n            \\"minItems\\": 1,\\n            \\"uniqueItems\\": true\\n        }\\n    },\\n    \\"required\\": [ \\"developers\\" ]\\n    }\', in_development)",
           "column": null
         }
       ],
@@ -10639,7 +10643,7 @@ SELECT 'schema_definition', 'msm-catalog/1',
           "nullable": true,
           "default": null,
           "auto_increment": false,
-          "comment": "Holds data mapping view options for INSERT, UPDATE, DELETE and CHECK, e.g. { dataMappingViewInsert: true, dataMappingViewUpdate: true, dataMappingViewDelete: false, dataMappingViewNoCheck: false }",
+          "comment": "Holds JSON-Relational Duality View options for INSERT, UPDATE, DELETE and CHECK, e.g. { dualityViewInsert: true, dualityViewUpdate: true, dualityViewDelete: false, dualityViewNoCheck: false }",
           "collation": null,
           "generated": null,
           "charset": null,
@@ -10843,7 +10847,7 @@ SELECT 'schema_definition', 'msm-catalog/1',
           "nullable": true,
           "default": null,
           "auto_increment": false,
-          "comment": "Holds data mapping view options for INSERT, UPDATE, DELETE and CHECK, e.g. { dataMappingViewInsert: true, dataMappingViewUpdate: true, dataMappingViewDelete: false, dataMappingViewNoCheck: false }",
+          "comment": "Holds JSON-Relational Duality View options for INSERT, UPDATE, DELETE and CHECK, e.g. { dualityViewInsert: true, dualityViewUpdate: true, dualityViewDelete: false, dualityViewNoCheck: false }",
           "collation": null,
           "generated": null,
           "charset": null,
@@ -11816,7 +11820,7 @@ SELECT 'schema_definition', 'msm-catalog/1',
     {
       "name": "data_mapping_fields_with_references",
       "columns": [],
-      "definition": "WITH RECURSIVE obj_fields ( caption, lev, position, id, represents_reference_id, parent_reference_id, data_mapping_id, name, db_column, enabled, allow_filtering, allow_sorting, no_check, no_update, options, sdk_options, comments, data_mapping_reference) AS ( SELECT CONCAT(\'- \', f.name) as caption, 1 AS lev, f.position, f.id, f.represents_reference_id, f.parent_reference_id, f.data_mapping_id, f.name, f.db_column, f.enabled, f.allow_filtering, f.allow_sorting, f.no_check, f.no_update, f.options, f.sdk_options, f.comments, IF(ISNULL(f.represents_reference_id), NULL, JSON_OBJECT( \'reduce_to_value_of_field_id\', r.reduce_to_value_of_field_id, \'row_ownership_field_id\', r.row_ownership_field_id, \'reference_mapping\', r.reference_mapping, \'unnest\', (r.unnest = 1), \'options\', r.options, \'sdk_options\', r.sdk_options, \'comments\', r.comments )) AS data_mapping_reference FROM `data_mapping_field` f LEFT OUTER JOIN `data_mapping_reference` AS r ON r.id = f.represents_reference_id WHERE ISNULL(parent_reference_id) UNION ALL SELECT CONCAT(REPEAT(\' \', p.lev), \'- \', f.name) as caption, p.lev+1 AS lev, f.position, f.id, f.represents_reference_id, f.parent_reference_id, f.data_mapping_id, f.name, f.db_column, f.enabled, f.allow_filtering, f.allow_sorting, f.no_check, f.no_update, f.options, f.sdk_options, f.comments, IF(ISNULL(f.represents_reference_id), NULL, JSON_OBJECT( \'reduce_to_value_of_field_id\', rc.reduce_to_value_of_field_id, \'row_ownership_field_id\', rc.row_ownership_field_id, \'reference_mapping\', rc.reference_mapping, \'unnest\', (rc.unnest = 1), \'options\', rc.options, \'sdk_options\', rc.sdk_options, \'comments\', rc.comments )) AS data_mapping_reference FROM obj_fields AS p JOIN `data_mapping_reference` AS r ON r.id = p.represents_reference_id LEFT OUTER JOIN `data_mapping_field` AS f ON r.id = f.parent_reference_id LEFT OUTER JOIN `data_mapping_reference` AS rc ON rc.id = f.represents_reference_id WHERE f.id IS NOT NULL ) SELECT * FROM obj_fields",
+      "definition": "WITH RECURSIVE obj_fields ( caption, lev, position, id, represents_reference_id, parent_reference_id, data_mapping_id, name, db_column, enabled, allow_filtering, allow_sorting, no_check, no_update, options, sdk_options, comments, data_mapping_reference) AS ( SELECT CONCAT(\'- \', f.name) as caption, 1 AS lev, f.position, f.id, f.represents_reference_id, f.parent_reference_id, f.data_mapping_id, f.name, f.db_column, f.enabled, f.allow_filtering, f.allow_sorting, f.no_check, f.no_update, f.options, f.sdk_options, f.comments, IF(ISNULL(f.represents_reference_id), NULL, JSON_OBJECT( \'reduce_to_value_of_field_id\', r.reduce_to_value_of_field_id, \'row_ownership_field_id\', r.row_ownership_field_id, \'reference_mapping\', r.reference_mapping, \'unnest\', (r.unnest = 1), \'options\', r.options, \'sdk_options\', r.sdk_options, \'comments\', r.comments )) AS data_mapping_reference FROM `data_mapping_field` f LEFT OUTER JOIN `data_mapping_reference` AS r ON r.id = f.represents_reference_id WHERE ISNULL(parent_reference_id) UNION ALL SELECT CONCAT(REPEAT(\'  \', p.lev), \'- \', f.name) as caption, p.lev+1 AS lev, f.position, f.id, f.represents_reference_id, f.parent_reference_id, f.data_mapping_id, f.name, f.db_column, f.enabled, f.allow_filtering, f.allow_sorting, f.no_check, f.no_update, f.options, f.sdk_options, f.comments, IF(ISNULL(f.represents_reference_id), NULL, JSON_OBJECT( \'reduce_to_value_of_field_id\', rc.reduce_to_value_of_field_id, \'row_ownership_field_id\', rc.row_ownership_field_id, \'reference_mapping\', rc.reference_mapping, \'unnest\', (rc.unnest = 1), \'options\', rc.options, \'sdk_options\', rc.sdk_options, \'comments\', rc.comments )) AS data_mapping_reference FROM obj_fields AS p JOIN `data_mapping_reference` AS r ON r.id = p.represents_reference_id LEFT OUTER JOIN `data_mapping_field` AS f ON r.id = f.parent_reference_id LEFT OUTER JOIN `data_mapping_reference` AS rc ON rc.id = f.represents_reference_id WHERE f.id IS NOT NULL ) SELECT * FROM obj_fields",
       "algorithm": null,
       "security": "INVOKER",
       "definer": null,

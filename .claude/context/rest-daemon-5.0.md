@@ -78,7 +78,7 @@ The daemon reads these tables to load every REST endpoint, so every query on the
 
 ## 3. Schema version
 
-- `msm_schema_version` (view, columns `major`, `minor`, `patch`) reports `5.0.1` (5.0.0 until MariaDB Shell's release after 26.12.2; 5.0.1 changed only `rest_daemon_status_downsample` and renamed msm's own `msm_schema_diagrams` VIEW to `msm_metadata`, neither of which the daemon reads). The daemon must accept 5.0.x and refuse 4.x: `is_compatible()` compares major and minor only.
+- `msm_schema_version` (view, columns `major`, `minor`, `patch`) reports `5.0.1` (5.0.0 until MariaDB Shell's release after 26.12.2; 5.0.1 changed only `rest_daemon_status_downsample` and two column comments, and renamed msm's own `msm_schema_diagrams` VIEW to `msm_metadata`, neither of which the daemon reads). The daemon must accept 5.0.x and refuse 4.x: `is_compatible()` compares major and minor only.
 - The old `schema_version` view of MySQL's versions before 4.0 does not exist.
 - MariaDB Shell's `SHOW REST METADATA STATUS` reports `required_rest_daemon_version` **26.10.0** (was `required_router_version` 8.1.0, MySQL Router's number; `k_required_rest_daemon_version` in `mysqlshdk/libs/mrs/metadata_schema.h`): the first MariaDB REST Daemon release must support 5.0.0 and carry version 26.10.0 or later, and should refuse to start on a metadata schema that is newer than it supports.
 

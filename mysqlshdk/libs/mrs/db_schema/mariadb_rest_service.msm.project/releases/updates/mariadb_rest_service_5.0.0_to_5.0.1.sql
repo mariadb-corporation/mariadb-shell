@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2025, Oracle and/or its affiliates.
- * Copyright (c) 2026, MariaDB plc.
+ * Copyright (c) 2026, 2027, MariaDB plc.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2.0,
@@ -95,8 +95,10 @@ DELIMITER ;
 -- -----------------------------------------------------------------------------
 -- TABLE changes and DROP statements
 -- #############################################################################
-
-
+-- msm.editSchema: modify_column data_mapping options
+ALTER TABLE `data_mapping` MODIFY COLUMN `options` JSON COMMENT 'Holds JSON-Relational Duality View options for INSERT, UPDATE, DELETE and CHECK, e.g. { dualityViewInsert: true, dualityViewUpdate: true, dualityViewDelete: false, dualityViewNoCheck: false }';
+-- msm.editSchema: modify_column data_mapping_reference options
+ALTER TABLE `data_mapping_reference` MODIFY COLUMN `options` JSON COMMENT 'Holds JSON-Relational Duality View options for INSERT, UPDATE, DELETE and CHECK, e.g. { dualityViewInsert: true, dualityViewUpdate: true, dualityViewDelete: false, dualityViewNoCheck: false }';
 -- #############################################################################
 -- MSM Section 260: Removal of PROCEDUREs and FUNCTIONs
 -- -----------------------------------------------------------------------------

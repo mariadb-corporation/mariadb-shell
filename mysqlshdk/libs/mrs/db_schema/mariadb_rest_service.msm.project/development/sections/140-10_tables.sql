@@ -1,5 +1,5 @@
 -- Copyright (c) 2021, 2025, Oracle and/or its affiliates.
--- Copyright (c) 2026, MariaDB plc.
+-- Copyright (c) 2026, 2027, MariaDB plc.
 -- -----------------------------------------------------------------------------
 -- MSM Section 140: TABLEs
 -- -----------------------------------------------------
@@ -644,7 +644,7 @@ CREATE TABLE IF NOT EXISTS `data_mapping` (
   `kind` ENUM('RESULT', 'PARAMETERS', 'INTERFACE') NOT NULL DEFAULT 'RESULT',
   `position` INT NOT NULL DEFAULT 0,
   `row_ownership_field_id` UUID NULL,
-  `options` JSON NULL COMMENT 'Holds data mapping view options for INSERT, UPDATE, DELETE and CHECK, e.g. { dataMappingViewInsert: true, dataMappingViewUpdate: true, dataMappingViewDelete: false, dataMappingViewNoCheck: false }',
+  `options` JSON COMMENT 'Holds JSON-Relational Duality View options for INSERT, UPDATE, DELETE and CHECK, e.g. { dualityViewInsert: true, dualityViewUpdate: true, dualityViewDelete: false, dualityViewNoCheck: false }',
   `sdk_options` JSON NULL,
   `comments` VARCHAR(512) NULL,
   PRIMARY KEY (`id`),
@@ -667,7 +667,7 @@ CREATE TABLE IF NOT EXISTS `data_mapping_reference` (
   `row_ownership_field_id` UUID NULL,
   `reference_mapping` JSON NOT NULL COMMENT 'Holds all column mappings of the FK, {kind:\"n:1\", constraint: \"constraint_name\", referenced_schema: \"schema_name\", referenced_table: \"table_name\", column_mapping: [{\"column_name\": \"referenced_column_name\"}, \"to_many\": true, \"id_generation\": \"auto_increment\"}. \"id_generation\" can be undefined or \"auto_increment\" for tables using AUTO_INCREMENT or \"reverse_uuid\" for tables using BINARY(16) for the primary key.',
   `unnest` BIT(1) NOT NULL DEFAULT 0 COMMENT 'If set to TRUE, the properties will be directly added to the parent',
-  `options` JSON NULL COMMENT 'Holds data mapping view options for INSERT, UPDATE, DELETE and CHECK, e.g. { dataMappingViewInsert: true, dataMappingViewUpdate: true, dataMappingViewDelete: false, dataMappingViewNoCheck: false }',
+  `options` JSON COMMENT 'Holds JSON-Relational Duality View options for INSERT, UPDATE, DELETE and CHECK, e.g. { dualityViewInsert: true, dualityViewUpdate: true, dualityViewDelete: false, dualityViewNoCheck: false }',
   `sdk_options` JSON NULL,
   `comments` VARCHAR(512) NULL,
   PRIMARY KEY (`id`),

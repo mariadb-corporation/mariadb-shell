@@ -9,7 +9,8 @@
         {
             "holder": "MariaDB plc.",
             "yearOfCreation": "2026",
-            "tracksUpdates": true
+            "tracksUpdates": true,
+            "yearOfLastUpdate": "2027"
         }
     ],
     "customLicense": "",
