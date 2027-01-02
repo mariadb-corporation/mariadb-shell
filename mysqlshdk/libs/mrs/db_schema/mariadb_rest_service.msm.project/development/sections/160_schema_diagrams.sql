@@ -1,5 +1,5 @@
 -- Copyright (c) 2025, Oracle and/or its affiliates.
--- Copyright (c) 2026, MariaDB plc.
+-- Copyright (c) 2026, 2027, MariaDB plc.
 -- -----------------------------------------------------------------------------
 -- MSM Section 160: Schema Diagrams, written by msm
 CREATE OR REPLACE SQL SECURITY INVOKER
@@ -8,7 +8,7 @@ SELECT 'schema_definition', 'msm-catalog/1',
 '{
   "format": "msm-catalog/1",
   "schema": "mariadb_rest_service",
-  "source_hash": "sha256:8042ce3db6e2bee47454e61f12dac697543a0d97bfef70ad709b0de549ae806f",
+  "source_hash": "sha256:0eacfacc827eae16419933c278e6360c78bd249ea40632c2784aead95fceec7b",
   "options": {"charset": "utf8mb4", "collation": "utf8mb4_uca1400_nopad_ai_ci"},
   "tables": [
     {
@@ -5418,7 +5418,7 @@ SELECT 'schema_definition', 'msm-catalog/1',
           "nullable": true,
           "default": null,
           "auto_increment": false,
-          "comment": "Holds data mapping view options for INSERT, UPDATE, DELETE and CHECK, e.g. { dataMappingViewInsert: true, dataMappingViewUpdate: true, dataMappingViewDelete: false, dataMappingViewNoCheck: false }",
+          "comment": "Holds JSON-Relational Duality View options for INSERT, UPDATE, DELETE and CHECK, e.g. { dualityViewInsert: true, dualityViewUpdate: true, dualityViewDelete: false, dualityViewNoCheck: false }",
           "collation": null,
           "generated": null,
           "charset": null,
@@ -5622,7 +5622,7 @@ SELECT 'schema_definition', 'msm-catalog/1',
           "nullable": true,
           "default": null,
           "auto_increment": false,
-          "comment": "Holds data mapping view options for INSERT, UPDATE, DELETE and CHECK, e.g. { dataMappingViewInsert: true, dataMappingViewUpdate: true, dataMappingViewDelete: false, dataMappingViewNoCheck: false }",
+          "comment": "Holds JSON-Relational Duality View options for INSERT, UPDATE, DELETE and CHECK, e.g. { dualityViewInsert: true, dualityViewUpdate: true, dualityViewDelete: false, dualityViewNoCheck: false }",
           "collation": null,
           "generated": null,
           "charset": null,

@@ -4,6 +4,7 @@
 
 - `rest_daemon_status_downsample` takes from the status variable list in `rest_daemon.attributes`, which the daemon account writes, only names that are identifiers and columns that are counter columns of `rest_daemon_status`, and quotes the columns; other entries are skipped. Before, the names went into the aggregation statement as they were, so the account could run SQL of its own with the privileges of the account that runs the hourly `rest_daemon_status_cleanup` event, or stop the cleanup with an invalid name
 - msm's metadata VIEW of Section 160 is `msm_metadata` (was `msm_schema_diagrams`); an update drops the old one
+- The comments of the `options` columns of `data_mapping` and `data_mapping_reference` name the JSON-Relational Duality View options `dualityViewInsert`, `dualityViewUpdate`, `dualityViewDelete` and `dualityViewNoCheck`
 
 ## 5.0.0
 

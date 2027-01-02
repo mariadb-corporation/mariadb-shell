@@ -1,5 +1,5 @@
 -- Copyright (c) 2025, Oracle and/or its affiliates.
--- Copyright (c) 2026, MariaDB plc.
+-- Copyright (c) 2026, 2027, MariaDB plc.
 -- -----------------------------------------------------
 -- Config
 

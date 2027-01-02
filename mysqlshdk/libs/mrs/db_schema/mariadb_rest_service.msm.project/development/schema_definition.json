@@ -2,7 +2,7 @@
  "format": "msm-schema/1",
  "schema": "mariadb_rest_service",
  "outline_format": 1,
- "source_hash": "sha256:8042ce3db6e2bee47454e61f12dac697543a0d97bfef70ad709b0de549ae806f",
+ "source_hash": "sha256:0eacfacc827eae16419933c278e6360c78bd249ea40632c2784aead95fceec7b",
  "files": [
   "mariadb_rest_service_next.sql",
   "sections/140-10_tables.sql",
@@ -13801,7 +13801,7 @@
      "nullable": true,
      "default": null,
      "auto_increment": false,
-     "comment": "Holds data mapping view options for INSERT, UPDATE, DELETE and CHECK, e.g. { dataMappingViewInsert: true, dataMappingViewUpdate: true, dataMappingViewDelete: false, dataMappingViewNoCheck: false }",
+     "comment": "Holds JSON-Relational Duality View options for INSERT, UPDATE, DELETE and CHECK, e.g. { dualityViewInsert: true, dualityViewUpdate: true, dualityViewDelete: false, dualityViewNoCheck: false }",
      "collation": null,
      "generated": null,
      "charset": null,
@@ -13820,7 +13820,7 @@
       },
       "end": {
        "line": 646,
-       "character": 228
+       "character": 218
       }
      },
      "selection_range": {
@@ -14315,7 +14315,7 @@
      "nullable": true,
      "default": null,
      "auto_increment": false,
-     "comment": "Holds data mapping view options for INSERT, UPDATE, DELETE and CHECK, e.g. { dataMappingViewInsert: true, dataMappingViewUpdate: true, dataMappingViewDelete: false, dataMappingViewNoCheck: false }",
+     "comment": "Holds JSON-Relational Duality View options for INSERT, UPDATE, DELETE and CHECK, e.g. { dualityViewInsert: true, dualityViewUpdate: true, dualityViewDelete: false, dualityViewNoCheck: false }",
      "collation": null,
      "generated": null,
      "charset": null,
@@ -14334,7 +14334,7 @@
       },
       "end": {
        "line": 669,
-       "character": 228
+       "character": 218
       }
      },
      "selection_range": {
